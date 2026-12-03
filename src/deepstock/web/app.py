@@ -215,7 +215,9 @@ def _latest_run(session: Session, strategy_id: str) -> ResearchRun | None:
     return session.scalar(
         select(ResearchRun)
         .where(ResearchRun.strategy_id == strategy_id)
-        .order_by(desc(ResearchRun.as_of_date), desc(ResearchRun.created_at))
+        # A same-time catalog placeholder must not hide a published result.
+        .order_by(desc(ResearchRun.as_of_date), desc(ResearchRun.created_at),
+                  ResearchRun.id.startswith("catalog-").asc(), ResearchRun.id)
         .limit(1)
     )
 
@@ -573,7 +575,8 @@ def strategy_detail(
     runs = session.scalars(
         select(ResearchRun)
         .where(ResearchRun.strategy_id == strategy_id)
-        .order_by(desc(ResearchRun.as_of_date), desc(ResearchRun.created_at))
+        .order_by(desc(ResearchRun.as_of_date), desc(ResearchRun.created_at),
+                  ResearchRun.id.startswith("catalog-").asc(), ResearchRun.id)
     ).all()
     progress = session.scalars(
         select(ProgressEvent)

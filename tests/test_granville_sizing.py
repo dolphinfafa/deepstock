@@ -186,8 +186,10 @@ def test_new_sizing_plan_keeps_completed_both_evidence_in_latest_display(catalog
     value = fixture_value()
     run_id = "granville-synthetic-latest-evidence"
     session = catalog_only_session
+    placeholder = session.get(ResearchRun, "catalog-granville_stock_portfolio-granville-stocks-fixed-v1-20261006")
     session.add(ResearchRun(id=run_id, strategy_id="granville_stock_portfolio", run_type="granville_stock_entry_episodes",
-                            status="completed_with_blocks", as_of_date="2026-10-06", details=value))
+                            status="completed_with_blocks", as_of_date=placeholder.as_of_date,
+                            created_at=placeholder.created_at, details=value))
     session.commit()
     ingest_catalog(session)
     display = _strategy_summary(session, session.get(Strategy, "granville_stock_portfolio"))
