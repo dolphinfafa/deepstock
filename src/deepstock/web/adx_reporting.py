@@ -14,24 +14,24 @@ def ingest(session,value):
     report_id='adx-shadow-'+item.data_date+'-'+digest[:16]
     if session.get(ResearchReport,report_id):
         return {'status':'already_recorded','report_id':report_id}
-    text=f'''# ADX 完整路由前瞻对照
+    text=f'''# Full ADX routing forward comparison
 
-数据日期：{item.data_date}；观察段：{item.segment}；状态：{item.status}
+Data date: {item.data_date} · Observation segment: {item.segment} · Status: {item.status}
 
-已结算交易日：{item.sessions}；ADX有效状态切换：{item.switches}；输入阻塞：{item.coverage_failures}
+Settled sessions: {item.sessions} · ADX regime changes: {item.switches} · Input blocks: {item.coverage_failures}
 
-126个有效交易日且4次切换后进入人工复核。当前复核门槛：{'已达到' if item.review_ready else '未达到'}。
-所有历史仅作暖期；完整原始数据、计划和持仓留在量化电脑。未授权订单。
+Manual review requires 126 valid sessions and four switches. Review threshold: {'met' if item.review_ready else 'pending'}.
+All history is used for warm-up. Full source data, plans, and holdings stay on the quantitative computer. Orders are disabled.
 
-| 对照 | 累计成本后收益 | 最大回撤 | Sharpe | 累计成本 | 换手 |
+| Comparison | Cumulative return after costs | Maximum drawdown | Sharpe | Cumulative costs | Turnover |
 | --- | ---: | ---: | ---: | ---: | ---: |
 '''
     for name,metrics in item.summaries.items():
         text+=f"| {name} | {metrics['total_return']:.4%} | {metrics['max_drawdown']:.4%} | {metrics['sharpe']} | {metrics['transaction_cost']:.4%} | {metrics['turnover']:.4f} |\n"
-    session.add(ResearchReport(id=report_id,strategy_id='arc',run_id=None,title='ADX完整路由前瞻记录',
+    session.add(ResearchReport(id=report_id,strategy_id='arc',run_id=None,title='Full ADX routing forward record',
         report_type='prospective_shadow',as_of_date=item.data_date,content=text,
         artifact_path='artifacts/adx_node/latest.json',content_hash=hashlib.sha256(text.encode()).hexdigest()))
-    session.add(ProgressEvent(id=digest[:32],strategy_id='arc',stage='prospective',title='ADX前瞻对照',
-        detail=f"截至{item.data_date}：{item.sessions}/126个结算日，{item.switches}/4次切换，{item.status}；输入阻塞{item.coverage_failures}。",
+    session.add(ProgressEvent(id=digest[:32],strategy_id='arc',stage='prospective',title='ADX forward comparison',
+        detail=f"As of {item.data_date}: {item.sessions}/126 settled sessions, {item.switches}/4 switches, {item.status}. Input blocks: {item.coverage_failures}.",
         status='current' if item.status in ('recorded','already_recorded') else 'blocked',source='adx_node',occurred_at=item.captured_at_utc))
     return {'status':'published','report_id':report_id}

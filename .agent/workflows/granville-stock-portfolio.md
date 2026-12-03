@@ -721,7 +721,7 @@ move to the server under `artifacts/research/granville-us-audits/<id>/`.
 remain on the quantitative computer. The importer creates one immutable
 ResearchReport linked to the original correction run, no ResearchRun/Metric,
 checks original source identity/status/metrics/hashes, and is idempotent.
-Strategy detail links this separate report with “仅诊断，未做新回测”. Database
+Strategy detail links this separate report with “Diagnostic only. No new backtest.”. Database
 backup precedes import. Server tests/build → GitHub → clean quant ff-only pull
 is required. No CN rerun, parameter/order/email/schedule or live-gate changes.
 

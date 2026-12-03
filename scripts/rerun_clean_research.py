@@ -63,7 +63,7 @@ def publish(strategy, folder, summary_path, daily_path, scope, label, baseline=N
     cost_bps = config.get("transaction_cost_bps")
     if cost_bps is None:
         raise ValueError("Publication needs the actual fixed transaction-cost contract")
-    annual = annualize_net_returns(daily.portfolio_net_return, scope, f"原固定参数；按成交权重收取{cost_bps:g}bp成本，沿用原成交模型；未另计市场冲击")
+    annual = annualize_net_returns(daily.portfolio_net_return, scope, f"Original fixed parameters. Apply {cost_bps:g} bp to traded weights under the original execution model, excluding additional market impact")
     selected = {name: float(metrics[name]) for name in ["total_return", "annualized_return", "sharpe_ratio", "maximum_drawdown", "total_transaction_cost", "total_turnover"] if metrics.get(name) is not None}
     # The defensive CLI exports a full-history summary, not an OOS summary.
     # All displayed OOS statistics must come from the very same daily slice.
@@ -79,12 +79,12 @@ def publish(strategy, folder, summary_path, daily_path, scope, label, baseline=N
         if scope == "oos":
             old = old.get("out_of_sample", old)
         comparison = {k: {"old": old[k], "new": v, "delta": v - float(old[k])} for k, v in selected.items() if isinstance(old.get(k), (float, int))}
-    report = f"# 清洗版本固定回测：{label}\n\n区间 {annual['data_start']} 至 {annual['data_end']}；{annual['sessions']} 交易日，范围 {scope}。\n\n参数、成本、候选集均不按新OOS结果选择。旧报告保留。\n\n年化 {annual['value']:.2%}。\n\n输入版本 {len(refs)} 个；缺失行情没有插值补造。\n\n旧结果对照：\n\n```json\n{json.dumps(comparison, ensure_ascii=False, indent=2)}\n```\n"
+    report = f"# Fixed backtest on cleaned data: {label}\n\nPeriod  {annual['data_start']}  to  {annual['data_end']} · {annual['sessions']}  trading sessions · Scope  {scope}.\n\nParameters, costs, and candidates were fixed before evaluating the new OOS results. Prior reports remain available.\n\nAnnualized return  {annual['value']:.2%}.\n\nInput versions:  {len(refs)} . Missing quotes remain unfilled.\n\nComparison with prior results:\n\n```json\n{json.dumps(comparison, ensure_ascii=False, indent=2)}\n```\n"
     provenance_path = run_folder / "code_provenance.json"
-    provenance = json.loads(provenance_path.read_text(encoding="utf-8")) if provenance_path.exists() else {"status": "legacy_start_not_captured", "reason": "本轮迁移回测未在计算前冻结代码指纹；不追认当前提交为回测代码"}
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8")) if provenance_path.exists() else {"status": "legacy_start_not_captured", "reason": "The initial migration run lacked a pre-computation code fingerprint. Its results cannot be attributed to this commit."}
     if provenance.get("source_sha256"):
         provenance["changed_during_run"] = provenance["source_sha256"] != capture_code_provenance()["source_sha256"]
-    report += "\n\n代码来源：\n\n```json\n" + json.dumps(provenance, ensure_ascii=False, indent=2) + "\n```\n"
+    report += "\n\nCode provenance:\n\n```json\n" + json.dumps(provenance, ensure_ascii=False, indent=2) + "\n```\n"
     value = {"id": publication_id(strategy, folder, run_folder), "strategy_id": strategy, "status": "complete", "scope": scope,
              "as_of_date": datetime.now(timezone.utc).date().isoformat(), "data_start": annual["data_start"], "data_end": annual["data_end"],
              "annualization": annual, "metrics": selected, "data_versions": refs, "config": config,
@@ -92,7 +92,7 @@ def publish(strategy, folder, summary_path, daily_path, scope, label, baseline=N
              "code_version": provenance.get("base_commit"), "code_provenance": provenance,
              "source_summary": str(summary_path.relative_to(ROOT)), "source_daily": str(daily_path.relative_to(ROOT)),
              "source_summary_sha256": digest(summary_path), "source_daily_sha256": digest(daily_path),
-             "summary": label + "：固定参数、清洗版本、成本后结果", "comparison": comparison, "report_md": report}
+             "summary": label + ": Fixed parameters, cleaned versions, after-cost results", "comparison": comparison, "report_md": report}
     write_json(folder / "publication.json", value)
 
 
@@ -141,8 +141,8 @@ def main():
             process = subprocess.run([sys.executable, *commands[args.strategy], "--output-dir", str(run_folder)], cwd=ROOT, stdout=log, stderr=log, check=False)
     if not args.publish_existing and process.returncode:
         value = {"id": "reclean-" + args.strategy + "-" + run_folder.name, "strategy_id": args.strategy, "status": "blocked",
-                 "as_of_date": datetime.now(timezone.utc).date().isoformat(), "summary": "清洗版本固定回测阻塞，保留上一成功结果", "metrics": {},
-                 "report_md": "# 固定回测阻塞\n\n" + (run_folder / "run.log").read_text(encoding="utf-8")[-4000:]}
+                 "as_of_date": datetime.now(timezone.utc).date().isoformat(), "summary": "Fixed backtest blocked on cleaned inputs. Prior successful result retained.", "metrics": {},
+                 "report_md": "# Fixed backtest blocked\n\n" + (run_folder / "run.log").read_text(encoding="utf-8")[-4000:]}
         write_json(run_folder / "publication.json", value)
         print(json.dumps({"strategy": args.strategy, "status": "blocked", "folder": str(run_folder)}))
         return
@@ -153,11 +153,11 @@ def main():
         # Principal is the preregistered anti-churn controller, not the best rerun.
         principal = run_folder / "adx_14_5_confirm_10_hold_20_reentry/publication.json"
         value = json.loads(principal.read_text(encoding="utf-8"))
-        value["report_md"] += "\n\n三种既定控制器全部保留；主展示固定为原已登记抗抖动候选，不按收益切换。"
+        value["report_md"] += "\n\nAll three prespecified controllers remain. The registered anti-whipsaw candidate retains the headline."
         write_json(run_folder / "publication.json", value)
     elif args.strategy == "stock_turtle":
         turtle_summary(source_folder, run_folder)
-        publish(args.strategy, run_folder, run_folder / "summary.json", source_folder / "baseline_55_20_5_standalone_daily.csv", "oos", "个股海龟固定55/20基线；全部六候选保留", run_folder=source_folder)
+        publish(args.strategy, run_folder, run_folder / "summary.json", source_folder / "baseline_55_20_5_standalone_daily.csv", "oos", "Fixed 55/20 Stock Turtle baseline. All six candidates retained.", run_folder=source_folder)
     else:
         scope = "full" if args.strategy == "range_grid" else "oos"
         old = ROOT / ("artifacts/robustness/arc-grid-2026-08-22/summary.json" if args.strategy == "range_grid" else "artifacts/robustness/spy-mean-reversion-2026-08-25/summary.json")

@@ -184,7 +184,7 @@ def clean_dividends(frame: pd.DataFrame):
     identifier = "ts_code" if "ts_code" in frame else "symbol"
     frame[identifier] = frame[identifier].astype("string").str.strip().str.upper()
     bad = frame[identifier].isna() | frame[identifier].eq("")
-    implemented = frame.div_proc.eq("实施") if "div_proc" in frame else pd.Series(True, index=frame.index)
+    implemented = frame.div_proc.eq("\u5b9e\u65bd") if "div_proc" in frame else pd.Series(True, index=frame.index)
     invalid_dates = 0
     for col in [c for c in frame if c.endswith("date")]:
         # Nullable provider integer dates arrive as CSV floats (20260119.0).
@@ -378,7 +378,7 @@ def clean_stock_dividends(frame: pd.DataFrame):
     identifier = "ts_code" if "ts_code" in frame else "symbol"
     frame[identifier] = frame[identifier].astype("string").str.upper().str.strip()
     bad = frame[identifier].isna() | frame[identifier].eq("")
-    implemented = frame.div_proc.eq("实施")
+    implemented = frame.div_proc.eq("\u5b9e\u65bd")
     invalid_dates = 0
     for col in [c for c in frame if c.endswith("date")]:
         values = frame[col].astype("string").str.replace(r"\.0$", "", regex=True)
@@ -400,7 +400,7 @@ def clean_stock_dividends(frame: pd.DataFrame):
     conflicts = pd.Series(False, index=frame.index)
     superseded = pd.Series(False, index=frame.index)
     alternatives = pd.Series(False, index=frame.index)
-    implemented = frame.div_proc.eq("实施")
+    implemented = frame.div_proc.eq("\u5b9e\u65bd")
     economics = [c for c in ["cash_div_tax", "stk_div", "record_date", "pay_date", "div_listdate"] if c in frame]
     # Multiple fiscal-period entitlements may share one ex-date. Only compare
     # revisions within the same supplied period; absent period evidence must

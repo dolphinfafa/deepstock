@@ -201,29 +201,29 @@ def run(market, data_dir, benchmark_path, output, config_path, benchmark_version
 
 def render_report(value):
     correction = value.get("publication_scope") == "US_effective_membership_correction_v1"
-    lines = ["# 葛兰威尔多股票组合：美股有效日成员修正" if correction else "# 葛兰威尔多股票组合：美股与A股", "", value["summary"], "",
-             "预先指定主展示 trend_pullback / time_7。最多5只，每个新仓目标16%，开仓总暴露上限80%；价格漂移不强制调仓。",
-             "按前收盘126日强度排序，只补空位，不按每日排名换仓。先卖后买，失败卖出不释放仓位或现金。",
-             "三类入场 × 两类固定退出 × 基础/10bp滑点压力 = 每市场12组，全部保留，不按收益挑选赢家。",
-             "MA20/60/200、ATR14；前收盘信号下一合法开盘成交，8%收盘止损。time_7第7日收盘发退出，trend_only不设时间退出。",
-             "普通退出最少持有3日，逐股冷却3日。入场原始整手参考US1股/CN100股，前日成交量1%容量。",
-             "US：佣金2.5bp/最低USD1、滑点2.5bp；CN：佣金3bp/最低CNY5、滑点5bp、股票卖出印花税5bp、双边过户0.1bp。现金利息0。",
-             "使用复权经济收益分析单位，不是实际股数/分红到账/税务结算执行复刻。CN固定扣除持仓除息现金分红20%，不重复添加复权分红现金；US个人预扣/资本利得税未计。",
-             "US历史S&P500区间；CN滞后月末CSI300快照代理，不能声称精确每日成员或首见发布时间。无历史行业上限证据。",
-             "共同评估2025-01-02—2026-09-29；2026-01-02后仅回溯诊断，不是前瞻OOS。样本不足504+252，不虚构Walk-Forward窗口。", ""]
+    lines = ["# Granville Multi-Stock Portfolio: US Effective-Date Membership Correction" if correction else "# Granville Multi-Stock Portfolio: US Equities and A-shares", "", value["summary"], "",
+             "Preregistered headline: trend_pullback / time_7. Hold up to five stocks with a 16% target for each new position and an 80% aggregate opening cap. Price drift does not force rebalancing.",
+             "Rank using 126-day strength at the prior close. Fill vacancies without daily rank-based rotation. Sell before buying. Failed sales do not free slots or cash.",
+             "Three entries × two fixed exits × base and 10 bp stress slippage gives 12 cases per market. Report all cases and retain the predefined headline.",
+             "MA20/60/200 and ATR14. Execute the prior close signal at the next eligible open. Use an 8% close stop. time_7 signals a close-based exit on day seven. trend_only has no time exit.",
+             "Ordinary exits require a three-session hold and a three-session per-stock cooldown. Use US one-share or CN 100-share entry lots, with a 1% cap on prior-session volume.",
+             "US commission 2.5 bp (USD 1 minimum) and 2.5 bp slippage. CN commission 3 bp (CNY 5 minimum), 5 bp slippage, 5 bp sell stamp duty, and 0.1 bp transfer fee per side. Zero cash interest.",
+             "Adjusted economic-return units are analytical. CN applies a 20% deduction for cash dividends on ex-date holdings without adding adjusted dividends twice. US personal withholding and capital gains tax are excluded.",
+             "US uses historical S&P 500 intervals. CN uses lagged month-end CSI 300 snapshots as a proxy. Exact daily membership, publication time, and historical industry caps remain unverified.",
+             "Common evaluation period: 2025-01-02 to 2026-09-29. The period from 2026-01-02 is a retrospective diagnostic holdout. It is too short for a 504 + 252 session walk-forward window.", ""]
     if correction:
         us = value["market_results"]["US"]
-        lines += ["本轮仅重跑美股原v1的12组，不重跑或复制A股，不重跑v2/v3优化。旧报告/账本及其数据缺陷告警仍保留；本报告不是对旧绩效的追认。",
-                  "新版成员为供应商按生效日评估的ALLMARKETDAYS序列，不含公告日期；股票价格仍为NONE，不填充报价。",
-                  f"成员版本 `{us['fresh_membership_capture_version']}`；价格库存版本 `{us['price_inventory_version']}`。",
-                  f"新固定区间输入SHA `{us['dataset_manifest_sha256']}`；起始代码 `{us['code_provenance']['base_commit']}`。", ""]
+        lines += ["This run reruns the 12 original US v1 cases. A-share and v2/v3 studies retain their earlier results. Original reports, ledgers, and data-quality notices remain available.",
+                  "The provider evaluates the new ALLMARKETDAYS membership series by effective date. Announcement dates are unavailable. Stock prices are NONE, with no quote padding.",
+                  f"Membership version `{us['fresh_membership_capture_version']}` · Quote inventory version `{us['price_inventory_version']}`.",
+                  f"New fixed-period input SHA `{us['dataset_manifest_sha256']}` · Starting code `{us['code_provenance']['base_commit']}`.", ""]
     for market, result in value["market_results"].items():
-        lines += [f"## {market} · {result['universe_count']}只历史成员 · {result['currency']}", "",
-                  "|入场 / 退出 / 成本|累计|年化|Sharpe|回撤|年化换手|平均暴露|成交成本金额（含税）|", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        lines += [f"## {market} · {result['universe_count']} historical members · {result['currency']}", "",
+                  "| Entry / exit / cost | Cumulative | Annualized | Sharpe | Drawdown | Annual turnover | Avg exposure | Trading costs incl. tax |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
         for case in result["cases"]:
             label = f"{case['variant']} / {case['exit_policy']} / {case['cost_case']}"
             if case["status"] != "completed":
-                lines.append(f"|{label}|阻塞：{case['blocking_reason']}|—|—|—|—|—|—|")
+                lines.append(f"|{label}|Blocked: {case['blocking_reason']}|—|—|—|—|—|—|")
                 continue
             m = case["periods"]["full"]
             sharpe = "—" if m["sharpe_ratio"] is None else f"{m['sharpe_ratio']:.2f}"
@@ -233,39 +233,39 @@ def render_report(value):
             for name, periods in benchmarks.items():
                 m = periods["full"]
                 lines.append(f"|{result['cost_basis']['benchmark']} {name} / {cost}|{m['total_return']:.2%}|{m['annualized_return']:.2%}|{m['sharpe_ratio']:.2f}|{m['maximum_drawdown']:.2%}|{m['annualized_turnover']:.2f}|{m['average_exposure']:.2%}|{m['commission']+m['slippage']:.2f}|")
-        lines += ["", "### 回溯留出：全部候选", "", "|入场 / 退出 / 成本|累计|年化|回撤|", "|---|---:|---:|---:|"]
+        lines += ["", "### Retrospective holdout: All candidates", "", "| Entry / exit / costs | Cumulative | Annualized | Drawdown |", "|---|---:|---:|---:|"]
         for case in result["cases"]:
             m = case["periods"].get("retrospective_holdout")
             if m:
                 lines.append(f"|{case['variant']} / {case['exit_policy']} / {case['cost_case']}|{m['total_return']:.2%}|{m['annualized_return']:.2%}|{m['maximum_drawdown']:.2%}|")
         diag = {k: v for k, v in result["diagnostics"].items() if k not in {"quantity_unit"}}
-        lines += ["", "### 固定主展示诊断", "", "```json", json.dumps(diag, ensure_ascii=False, indent=2), "```", "",
-                  "基准采用原ETF账户口径：US总收益分析单位；CN原始价、现金分红、ETF税费及整手，不与股票所得税口径混同。", ""]
-    lines += ["## 证据与后续", "", f"配置SHA256 `{value['config_hash']}`；各节点起始代码、输入版本及账本哈希在结构化结果内。",
-              "所有未完成候选保留阻塞原因；未知价不插值，真实终止证券缺兑付证据不得虚构成交。",
-              "下一步需更长点时历史、退市/合并兑付、历史行业分类、真实股数/结算账本以及前瞻验证；新实验另行固定，不能从本轮反选参数。",
-              "本次仅研究，未创建影子任务、Paper订单或实盘权限。"]
+        lines += ["", "### Fixed headline diagnostics", "", "```json", json.dumps(diag, ensure_ascii=False, indent=2), "```", "",
+                  "Benchmarks retain the original ETF account method. US uses total-return analytical units. CN uses raw prices, cash dividends, ETF taxes and fees, and lots. Stock tax accounting remains separate.", ""]
+    lines += ["## Evidence and next steps", "", f"Configuration SHA-256 `{value['config_hash']}`. Starting code, input versions, and ledger hashes by node are recorded in structured results.",
+              "Retain the reasons for incomplete candidates. Leave unknown quotes unfilled and require evidence of terminal proceeds before booking fills.",
+              "Longer point-in-time history, delisting and merger proceeds, historical industry, actual share and settlement ledgers, and forward verification are pending. New experiments require separate preregistration.",
+              "Research run only. Shadow tasks, paper orders, and live authorization were outside this run."]
     if correction:
         us = value["market_results"]["US"]
         completed = [c for c in us["cases"] if c["status"] == "completed"]
         negative = sum(c["periods"]["full"]["total_return"] < 0 for c in completed)
-        lines += ["", "## 本轮判断（不选参）", "",
-                  f"12组中{len(completed)}组完成、{12-len(completed)}组阻塞；完成组中{negative}组累计为负。失败组没有补造净值。",
-                  "报价入口通过不等于公司行动/实盘账本全部完备。允许的入池前暖期缺报价保持NaN，连续指标就绪前不产生信号。"]
+        lines += ["", "## Prespecified evaluation", "",
+                  f"Of 12 cases, {len(completed)} completed, {12-len(completed)} were blocked, and {negative} completed cases had negative cumulative returns. Failed cases have no fabricated equity.",
+                  "The quote gate passed. Corporate actions and executable ledgers require separate evidence. Approved pre-membership warm-up quote gaps stay NaN and signals require continuous indicators."]
         for gap in us.get("data_audit", {}).get("pre_eligibility_incomplete_warmup", []):
-            lines += [f"{gap['symbol']}：{gap['missing_sessions']}个入池前暖期缺报价日（{gap['first']}—{gap['last']}），首个成员生效日{gap['first_eligible']}；没有补造价格。"]
+            lines += [f"{gap['symbol']}: {gap['missing_sessions']} missing pre-membership warm-up quote dates ({gap['first']}—{gap['last']}), first effective membership {gap['first_eligible']}. Prices remain unfilled."]
         if us["metrics"]:
             m = us["metrics"]
             stress = next(c for c in us["cases"] if (c["variant"], c["exit_policy"], c["cost_case"]) == ("trend_pullback", "time_7", "stress"))
             full, matched = us["benchmark_metrics"], us["matched_benchmark_metrics"]
-            lines += [f"固定主候选年化{m['annualized_return']:.2%}，100% SPY基准{full['annualized_return']:.2%}，80%初始暴露基准{matched['annualized_return']:.2%}；",
-                      f"相应回撤为{m['maximum_drawdown']:.2%} / {full['maximum_drawdown']:.2%} / {matched['maximum_drawdown']:.2%}，Sharpe为{m['sharpe_ratio']:.2f} / {full['sharpe_ratio']:.2f} / {matched['sharpe_ratio']:.2f}。",
-                      f"主候选年化换手{m['annualized_turnover']:.2f}、平均暴露{m['average_exposure']:.2%}，累计佣金与滑点{m['commission']+m['slippage']:.2f} USD。成本金额不等于复利收益损失。"]
+            lines += [f"Fixed headline annualized return {m['annualized_return']:.2%}, 100% SPY benchmark {full['annualized_return']:.2%}, 80% initial exposure benchmark {matched['annualized_return']:.2%} · ",
+                      f"Corresponding drawdowns: {m['maximum_drawdown']:.2%} / {full['maximum_drawdown']:.2%} / {matched['maximum_drawdown']:.2%} · Sharpe: {m['sharpe_ratio']:.2f} / {full['sharpe_ratio']:.2f} / {matched['sharpe_ratio']:.2f}.",
+                      f"Headline annualized turnover {m['annualized_turnover']:.2f}, average exposure {m['average_exposure']:.2%}, total commission and slippage {m['commission']+m['slippage']:.2f}  USD. Cash costs and compounded return drag are separate measures."]
             if stress["status"] == "completed":
-                lines += [f"固定10bp压力滑点下，主候选年化降至{stress['periods']['full']['annualized_return']:.2%}，不能忽略成交成本敏感性。"]
-        lines += ["WBA现金/或有权利及结算仍不完整；504+252日窗口为0，2026年留出已见，不是前瞻OOS。",
-                  "后续先补终止兑付、历史行业/上市资格与长历史固定滚动验证，再讨论单项改进；当前不改参数、不晋升、不进入Paper。",
-                  "完整逐日/逐笔账本和定仓明细留在量化电脑。网页只发布聚合指标、计数、固定输入版本及源结果哈希。"]
+                lines += [f"With fixed 10 bp stress slippage, headline annualized return fell to {stress['periods']['full']['annualized_return']:.2%}. Results are sensitive to trading costs."]
+        lines += ["WBA cash and contingent-right settlement remain incomplete. There are zero 504 + 252 session windows. The 2026 holdout has already been observed.",
+                  "Resolve terminal proceeds, historical industry and listing eligibility, and fixed long-history rolling evidence before testing changes. Parameters, promotion status, and Paper remain governed by the fixed protocol.",
+                  "Full daily and trade-level ledgers and sizing details stay on the quantitative computer. The web report publishes aggregates, counts, fixed input versions, and source result hashes."]
     return "\n".join(lines) + "\n"
 
 
@@ -284,7 +284,7 @@ def publish(us_path, cn_path, output, config_path):
              "config": cfg, "config_hash": digest(config_path), "code_version": None, "market_results": results,
              "config_semantic_hash": hashlib.sha256(json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
              "source_config_hashes": {market: result["config_hash"] for market, result in results.items()},
-             "summary": "双市场多股票组合固定诊断：最多5只、卖出后补位，24组全部保留；回溯诊断，未授权交易。",
+             "summary": "Fixed dual-market portfolio diagnostic with up to five stocks and replacement after fills. All 24 cases are retained. Retrospective research with orders disabled.",
              "source_summary_hashes": {"US": digest(us_path), "CN": digest(cn_path)},
              "data_versions": list({v["version"]: v for r in results.values() for v in r["data_versions"]}.values()),
              "input_exclusions": [v for r in results.values() for v in r["input_exclusions"]]}
@@ -314,7 +314,7 @@ def publish_corrected_us(us_path, output, config_path):
              "config": cfg, "config_hash": digest(config_path), "code_version": us["code_provenance"]["base_commit"],
              "config_semantic_hash": hashlib.sha256(json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
              "source_config_hashes": {"US": us["config_hash"]}, "source_summary_hashes": {"US": digest(us_path)},
-             "summary": "仅美股有效日成员修正：原v1的12组及真实阻塞全部保留，主展示不变；A股未重跑，旧报告不改写。仅回溯研究，未授权交易。",
+             "summary": "US effective-date membership correction. All 12 original v1 cases and observed blocks retained. The headline stays fixed. A-share backtests and older reports remain unchanged. Retrospective research with orders disabled.",
              "data_versions": us["data_versions"], "input_exclusions": us["input_exclusions"]}
     shutil.copyfile(us_path, output / "US-market_summary.json")
     value["report_md"] = render_report(value)

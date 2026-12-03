@@ -14,7 +14,7 @@ const html = computed(() => {
     const details = document.createElement('details')
     details.className = 'report-table'
     const summary = document.createElement('summary')
-    summary.textContent = `表格 ${index + 1} · ${table.querySelectorAll('tbody tr').length} 行 · 展开 / 收起`
+    summary.textContent = `Table ${index + 1} · ${table.querySelectorAll('tbody tr').length} rows · Expand / collapse`
     const wrap = document.createElement('div')
     wrap.className = 'table-wrap'
     table.replaceWith(details)
@@ -30,6 +30,6 @@ function toggleTables(open: boolean) {
 </script>
 
 <template>
-  <div v-if="hasTables" class="report-table-actions"><button class="secondary-button" @click="toggleTables(true)">展开全部表格</button><button class="secondary-button" @click="toggleTables(false)">收起全部表格</button></div>
+  <div v-if="hasTables" class="report-table-actions"><button class="secondary-button" @click="toggleTables(true)">Expand all tables</button><button class="secondary-button" @click="toggleTables(false)">Collapse all tables</button></div>
   <div ref="container" class="markdown" v-html="html" />
 </template>

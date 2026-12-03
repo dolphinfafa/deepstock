@@ -13,28 +13,28 @@ from deepstock.scheduled_mail import STAT_LABELS, TASKS, TaskResult, outbox
 
 LOCAL = ZoneInfo('Asia/Shanghai')
 SLOTS = (time(9, 50), time(20))
-STATUS = {'completed': '完成', 'failed': '失败', 'blocked': '阻塞', 'skipped': '正常跳过'}
+STATUS = {'completed': 'Completed', 'failed': 'Failed', 'blocked': 'Blocked', 'skipped': 'Skipped'}
 REASONS = {
-    'process_failed': '程序执行失败，具体原因待核查',
-    'waiting_for_quota': '本地调用额度保护，等待下一次允许调用',
-    'waiting_for_provider_quota': '供应商返回调用额度不足',
-    'fetch_failed': '补数请求失败，具体原因待核查',
-    'finalize_failed': '完整报告生成失败',
-    'missed_decision_cutoff': '错过正式决策截止时间，不能补作事前计划',
-    'result_unavailable': '结果摘要缺失或无法核对',
-    'input_blocked': '研究输入完整性检查未通过，具体原因待核查',
-    'settlement_blocked': '事前计划结算缺少报价',
-    'already_recorded': '已有记录', 'nothing_pending': '无需处理',
-    'skipped_locked': '已有任务运行', 'skipped_non_trading_day': '非交易日',
+    'process_failed': 'Task failed. Check the logs for the cause.',
+    'waiting_for_quota': 'Local quota guard is waiting for the next allowed request',
+    'waiting_for_provider_quota': 'Provider quota exhausted',
+    'fetch_failed': 'Backfill request failed. Check the logs for the cause.',
+    'finalize_failed': 'Complete report generation failed',
+    'missed_decision_cutoff': 'The decision cutoff passed before a prospective plan could be recorded',
+    'result_unavailable': 'Result summary is missing or could not be verified',
+    'input_blocked': 'Research input validation failed. Check the logs for the cause.',
+    'settlement_blocked': 'Quotes needed to settle the prospective plan are missing',
+    'already_recorded': 'Already recorded', 'nothing_pending': 'No work needed',
+    'skipped_locked': 'Another instance is running', 'skipped_non_trading_day': 'Non-trading day',
 }
 SECTIONS = (
-    ('公告采集', ('auction-collect',)),
-    ('集合竞价', ('auction-signal', 'auction-fill', 'auction-settle',
+    ('Announcement collection', ('auction-collect',)),
+    ('Opening auction', ('auction-signal', 'auction-fill', 'auction-settle',
                   'auction-settle-counterfactual', 'auction-report')),
-    ('历史分钟补数', ('auction-minute-backfill',)),
-    ('ADX', ('adx-shadow',)), ('葛兰威尔', ('granville-shadow',)),
-    ('防御型ETF', ('defensive-observation',)),
-    ('系统维护', ('app-ingest', 'database-backup')),
+    ('Historical minute backfill', ('auction-minute-backfill',)),
+    ('ADX', ('adx-shadow',)), ('Granville', ('granville-shadow',)),
+    ('Defensive ETF', ('defensive-observation',)),
+    ('System maintenance', ('app-ingest', 'database-backup')),
 )
 SUM_FIELDS = {'auction-collect': ('rows_inserted', 'identity_recovered'),
               'auction-fill': ('filled',), 'auction-settle': ('closed',),
@@ -99,42 +99,46 @@ def _value(key, value):
     if key.endswith('return') or key == 'daily_win_rate':
         return f'{value:.2%}'
     if isinstance(value, bool):
-        return '是' if value else '否'
+        return 'Yes' if value else 'No'
     return str(value)
+
+
+def _count_label(count, noun):
+    return f"{count} {noun}{'' if count == 1 else 's'}"
 
 
 def _task_text(rows):
     last = _effective(rows)
     counts = Counter(r.status for r in rows)
-    parts = [f"执行{len(rows)}次（" + '、'.join(f'{STATUS[k]}{counts[k]}次' for k in STATUS if counts[k]) + '）',
-             f'最新有效状态：{STATUS[last.status]}']
+    parts = [f"{_count_label(len(rows), 'run')} (" + ', '.join(f'{STATUS[k]}: {counts[k]}' for k in STATUS if counts[k]) + ')',
+             f'Latest effective status: {STATUS[last.status]}']
     anomalies = [r for r in rows if r.status in ('failed', 'blocked')]
     if anomalies:
         reasons = Counter(r.reason for r in anomalies)
-        parts.append('本期异常：' + '；'.join(f'{REASONS.get(k, "具体原因待核查")}，{v}次' for k, v in sorted(reasons.items())))
+        parts.append('Issues this period: ' + '. '.join(f'{REASONS.get(k, "Check the logs for the cause")} ({_count_label(v, "run")})' for k, v in sorted(reasons.items())))
         codes = sorted({r.exit_code for r in anomalies if r.exit_code})
         if codes:
-            parts.append('失败退出码：' + '、'.join(map(str, codes)))
+            parts.append('Failure exit codes: ' + ', '.join(map(str, codes)))
         if last.status == 'completed':
-            parts.append('其后有成功执行，本期异常记录仍保留')
+            parts.append('A later run succeeded')
     elif counts['skipped']:
         reasons = Counter(r.reason for r in rows if r.status == 'skipped')
-        parts.append('跳过原因：' + '、'.join(REASONS.get(k, '无需处理') for k in sorted(reasons)))
+        parts.append('Skip reasons: ' + ', '.join(REASONS.get(k, 'No work needed') for k in sorted(reasons)))
     for key in SUM_FIELDS.get(last.task_id, ()):
         values = [r.stats[key] for r in rows if type(r.stats.get(key)) in (int, float)]
         if values:
-            label = '恢复身份数' if key == 'identity_recovered' else STAT_LABELS[key]
-            parts.append(f'本期{label}：{sum(values)}')
+            label = 'Identities recovered' if key == 'identity_recovered' else STAT_LABELS[key]
+            parts.append(f'{label} this period: {sum(values)}')
     fields = LAST_FIELDS.get(last.task_id, ())
     measured = next((r for r in reversed(rows) if any(r.stats.get(k) is not None for k in fields)), None)
-    metrics = [f'{STAT_LABELS[key]}：{_value(key, measured.stats[key])}' for key in fields
+    metrics = [f'{STAT_LABELS[key]}: {_value(key, measured.stats[key])}' for key in fields
                if measured is not None and measured.stats.get(key) is not None]
     if metrics:
-        stamp = f'（数据日{measured.data_date}）' if measured.data_date else ''
-        parts.append(f'最近记录{stamp}：' + '，'.join(metrics))
+        stamp = f' (data date {measured.data_date})' if measured.data_date else ''
+        parts.append(f'Latest records{stamp}: ' + ', '.join(metrics))
     if last.data_date and (measured is None or measured.data_date != last.data_date):
-        parts.append(f'最新有效数据日：{last.data_date}')
-    return '；'.join(parts) + '。'
+        parts.append(f'Latest effective data date: {last.data_date}')
+    return '. '.join(parts) + '.'
 
 
 def summarize_digest(events, *, start, end, created, unconfirmed=0):
@@ -146,37 +150,38 @@ def summarize_digest(events, *, start, end, created, unconfirmed=0):
     unresolved = [rows for rows in grouped.values() if _effective(rows).status in ('failed', 'blocked')]
     attention = len(unresolved) + bool(unconfirmed)
     due = datetime.fromtimestamp(end, LOCAL)
-    label = f'{"早报" if due.time() == SLOTS[0] else "晚报"} · {due:%Y-%m-%d} · 待关注{attention}项'
-    span = f'{datetime.fromtimestamp(start, LOCAL):%m-%d %H:%M} 至 {due:%m-%d %H:%M}（北京时间）'
+    label = f'{"Morning digest" if due.time() == SLOTS[0] else "Evening digest"} · {due:%Y-%m-%d} · {attention} requiring attention'
+    span = f'{datetime.fromtimestamp(start, LOCAL):%m-%d %H:%M} to {due:%m-%d %H:%M} (Beijing time)'
     counts = Counter(event.status for event in unique.values())
-    lines = [f'汇总范围：{span}',
-             f'本期共{len(unique)}次执行、{len(grouped)}类任务；' +
-             '，'.join(f'{STATUS[k]}{counts[k]}次' for k in STATUS if counts[k]) + '。',
-             f'最新有效状态仍有{len(unresolved)}类任务需要关注。' if unresolved else '本期各任务最新有效状态均无失败或阻塞。']
+    lines = [f'Digest period: {span}',
+             f'{_count_label(len(unique), "run")} across {_count_label(len(grouped), "task group")}. ' +
+             ', '.join(f'{STATUS[k]}: {counts[k]}' for k in STATUS if counts[k]) + '.',
+             f'{_count_label(len(unresolved), "task group")} still need attention.' if len(unresolved) > 1 else
+             'One task group still needs attention.' if unresolved else 'No task group currently has a failed or blocked status.']
     if created > end + 60:
-        lines.append('本封为补发汇总；错过的发送时段已合并，不逐封补发。')
+        lines.append('This catch-up digest combines the missed delivery windows.')
     delayed = sum(r.finished_at.timestamp() < start for r in unique.values())
     if delayed:
-        lines.append(f'含{delayed}次延迟上传或切换前待发送记录，实际数据日期按各任务注明。')
+        lines.append(f'Includes {delayed} late or previously pending receipts. Data dates are shown by task.')
     if unconfirmed:
-        lines.append(f'此前{unconfirmed}封汇总的发送结果未确认，未自动重发；需核查邮件服务记录。')
+        lines.append(f'Delivery remains unconfirmed for {_count_label(unconfirmed, "earlier digest")}. Review the mail provider records before resending.')
     for section, tasks in SECTIONS:
         entries = [(task, node) for task in tasks for node in ('server', 'quant') if (task, node) in grouped]
         if entries:
             lines.extend(['', section])
             for task, node in entries:
-                lines.append(f'{TASKS[task]}（{"服务器" if node == "server" else "量化电脑"}）：' + _task_text(grouped[task, node]))
+                lines.append(f'{TASKS[task]} ({"Server" if node == "server" else "Quantitative computer"}): ' + _task_text(grouped[task, node]))
     actions = set()
     for rows in unresolved:
         reason = _effective(rows).reason
         if reason in ('waiting_for_quota', 'waiting_for_provider_quota'):
-            actions.add('等待允许调用的时段；持续限额时核对供应商与本地调用记录')
+            actions.add('Wait for the next request window and review provider and local request records if limits persist')
         elif reason in ('input_blocked', 'settlement_blocked'):
-            actions.add('核查输入完整性及缺失报价，不能跳过数据检查')
+            actions.add('Check input completeness and missing quotes')
         else:
-            actions.add('核查相应任务的本地日志和执行结果')
+            actions.add('Check local logs and results for the affected tasks')
     if actions:
-        lines.extend(['', '待处理：' + '；'.join(sorted(actions)) + '。'])
+        lines.extend(['', 'Follow-up: ' + '. '.join(sorted(actions)) + '.'])
     return label, '\n'.join(lines)
 
 

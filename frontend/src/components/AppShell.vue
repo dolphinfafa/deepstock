@@ -12,13 +12,13 @@ const live = useLiveStore()
 let source: EventSource | null = null
 
 const links = [
-  { to: '/', label: '策略研究库', icon: '◫' },
-  { to: '/frozen-strategies', label: '冻结策略', icon: '□' },
-  { to: '/reports', label: '研究报告', icon: '≡' },
-  { to: '/data', label: '数据中心', icon: '▤' },
-  { to: '/execution', label: '执行中心', icon: '↗' },
-  { to: '/alerts', label: '告警', icon: '!' },
-  { to: '/system', label: '系统状态', icon: '⌁' },
+  { to: '/', label: 'Strategy Research Library', icon: '◫' },
+  { to: '/frozen-strategies', label: 'Frozen Strategies', icon: '□' },
+  { to: '/reports', label: 'Research Reports', icon: '≡' },
+  { to: '/data', label: 'Data Center', icon: '▤' },
+  { to: '/execution', label: 'Execution Center', icon: '↗' },
+  { to: '/alerts', label: 'Alerts', icon: '!' },
+  { to: '/system', label: 'System Status', icon: '⌁' },
 ]
 
 async function logout() {
@@ -55,8 +55,8 @@ onBeforeUnmount(() => source?.close())
       </nav>
       <div class="sidebar-foot">
         <span :class="['connection-dot', { online: live.connected }]" />
-        {{ live.connected ? '实时通道已连接' : '实时通道重连中' }}
-        <button class="link-button" @click="logout">退出 {{ auth.user?.username }}</button>
+        {{ live.connected ? 'Live connection active' : 'Reconnecting live connection' }}
+        <button class="link-button" @click="logout">Sign out {{ auth.user?.username }}</button>
       </div>
     </aside>
     <main class="main-panel"><slot /></main>

@@ -3,13 +3,13 @@
 ## Decision and Scope
 
 - Strategy ID: `cn_etf_tail_momentum`.
-- Market category: `CN` (A股 only). US extension and ARC integration are not
+- Market category: `CN` (A-shares only). US extension and ARC integration are not
   approved. Canonical code: `src/deepstock/strategies/cn/tail_momentum.py`.
 - Version: `tail-momentum-t1-v1-20261006`.
 - Approved for independent testing by the user on 2026-10-06.
 - Source note: `71581a3c-2c76-484a-9088-e65d94b5ac5c`.
 - Status: `research_only_no_orders`; no broker or controller integration.
-- Research state: `paused_missing_data` / “需要更多数据”, by the user's
+- Research state: `paused_missing_data` / “More data required”, by the user's
   explicit instruction on 2026-10-06. Stop all data acquisition and market
   backtesting. Acquiring data alone does not resume this study; require an
   explicit user resumption decision. Download/backtest CLI entry points and

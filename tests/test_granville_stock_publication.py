@@ -119,7 +119,7 @@ def test_separate_us_correction_preserves_old_run_and_blocked_candidates(tmp_pat
             assert len(new.details["market_results"]["US"]["cases"]) == 12
             assert session.get(ResearchRun, old_id).details == original
             from deepstock.web.annualization import annualization_payload
-            assert "A股未重跑" in annualization_payload(session, new)["reason"]
+            assert "A-shares were not rerun" in annualization_payload(session, new)["reason"]
         finally:
             session.rollback()
             report = session.get(ResearchReport, value["id"] + "-report")

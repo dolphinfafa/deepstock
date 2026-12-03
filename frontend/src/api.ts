@@ -22,7 +22,7 @@ export async function api<T>(
     credentials: 'include',
   })
   if (!response.ok) {
-    let message = `请求失败 (${response.status})`
+    let message = `Request failed (${response.status})`
     try {
       const payload = await response.json()
       message = payload.detail || message

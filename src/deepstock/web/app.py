@@ -489,7 +489,7 @@ def data_list(market: str | None = None, provider: str | None = None, node: str 
 def data_detail(version: str, _auth=Depends(_auth_dependency), session: Session = Depends(get_session)):
     row = session.get(DataVersion, version)
     if row is None:
-        raise HTTPException(404, "数据版本不存在")
+        raise HTTPException(404, "Data version not found")
     return {**dataset_payload(row), "research_runs": list(session.scalars(select(ResearchDataInput.run_id).where(ResearchDataInput.version_id == version)))}
 
 
@@ -498,9 +498,9 @@ def data_preview(version: str, layer: str = Query("clean", pattern="^(raw|clean)
                  limit: int = Query(50, ge=1, le=100), _auth=Depends(_auth_dependency), session: Session = Depends(get_session)):
     row = session.get(DataVersion, version)
     if row is None:
-        raise HTTPException(404, "数据版本不存在")
+        raise HTTPException(404, "Data version not found")
     if not row.preview_allowed or row.node != "deepstock-server":
-        return {"rows": [], "columns": [], "reason": "节点本地或许可受限数据，仅展示元信息和质量报告"}
+        return {"rows": [], "columns": [], "reason": "Only metadata and quality reports are available for node-local or license-restricted data"}
     store = DataStore(settings.project_root)
     try:
         manifest = store.get(version)
@@ -514,7 +514,7 @@ def data_preview(version: str, layer: str = Query("clean", pattern="^(raw|clean)
             rows = [{"symbol": k, "intervals": v} for k, v in value.items()][offset:offset + limit]
             return {"rows": rows, "columns": ["symbol", "intervals"], "reason": None}
         if path.suffix == ".sqlite3":
-            return {"rows": [], "columns": [], "reason": "数据库归档仅作历史证据；行情已单独提取清洗"}
+            return {"rows": [], "columns": [], "reason": "Database archive retained as historical evidence. Market data was extracted and cleaned separately."}
         import pandas as pd
         frame = pd.read_csv(path, skiprows=range(1, offset + 1), nrows=limit, dtype={"stock_code": str})
         return {"rows": json.loads(frame.to_json(orient="records")), "columns": frame.columns.tolist(), "reason": None}
@@ -904,8 +904,8 @@ def test_email(
     alert = Alert(
         severity="error",
         category="system_test",
-        title="邮件告警测试",
-        message="Deepstock 邮件告警通道测试成功后才允许开启有限实盘。",
+        title="Email alert test",
+        message="Deepstock must verify the email alert channel before limited live trading can be enabled.",
     )
     session.add(alert)
     session.commit()
@@ -1458,7 +1458,7 @@ def agent_order(
             session,
             severity="error",
             category="broker_order",
-            title=f"订单失败 · {payload.symbol}",
+            title=f"Order failed · {payload.symbol}",
             message=payload.last_error or payload.status,
             strategy_id=plan.strategy_id,
             commit=False,

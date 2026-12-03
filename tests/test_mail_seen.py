@@ -75,7 +75,7 @@ def test_uid_reset_and_identity_mismatch_never_flags_wrong_mail(db, config):
 
 
 @pytest.mark.parametrize('item,expected', [
-    ({'type':'agentMessage','text':'已开始检查','phase':'commentary'}, True),
+    ({'type':'agentMessage','text':'Review started','phase':'commentary'}, True),
     ({'type':'reasoning','text':'thinking'}, False),
     ({'type':'plan','text':'plan'}, False),
     ({'type':'commandExecution','status':'inProgress'}, False),

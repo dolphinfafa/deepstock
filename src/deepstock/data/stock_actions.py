@@ -9,7 +9,7 @@ import pandas as pd
 
 
 def reconcile_stock_actions(bars, declarations, first, last, *, allow_unresolved_entitlements=False):
-    active = declarations.loc[declarations.div_proc.eq("实施")].copy()
+    active = declarations.loc[declarations.div_proc.eq("\u5b9e\u65bd")].copy()
     for name in ["ann_date", "ex_date"]:
         active[name] = pd.to_datetime(active[name], errors="coerce")
     if "imp_ann_date" in active:
@@ -27,7 +27,7 @@ def reconcile_stock_actions(bars, declarations, first, last, *, allow_unresolved
     active = active.loc[active.ex_date.between(first, last)]
     events, audits = [], []
     def retain_unknown(symbol, day, group, reason):
-        events.append({"ts_code": symbol, "ann_date": group.ann_date.max(), "ex_date": day, "div_proc": "实施", "cash_div_tax": np.nan, "stk_div": np.nan})
+        events.append({"ts_code": symbol, "ann_date": group.ann_date.max(), "ex_date": day, "div_proc": "\u5b9e\u65bd", "cash_div_tax": np.nan, "stk_div": np.nan})
         audits.append({"symbol": symbol, "ex_date": str(day.date()), "disclosure_count": len(group),
                        "verified_cash_per_share": None, "verified_stock_per_share": None,
                        "unspecified_cash_entitlement_blocks_held_strategy": True,
@@ -107,7 +107,7 @@ def reconcile_stock_actions(bars, declarations, first, last, *, allow_unresolved
         cash, stock = candidates.pop()
         if unknown_cash:
             cash = np.nan
-        events.append({"ts_code": symbol, "ann_date": group.ann_date.max(), "ex_date": day, "div_proc": "实施",
+        events.append({"ts_code": symbol, "ann_date": group.ann_date.max(), "ex_date": day, "div_proc": "\u5b9e\u65bd",
                        "cash_div_tax": cash, "stk_div": stock})
         audits.append({"symbol": symbol, "ex_date": str(day.date()), "disclosure_count": len(group),
                        "verified_cash_per_share": None if unknown_cash else cash, "verified_stock_per_share": stock,

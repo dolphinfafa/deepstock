@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "removed_strategies": [
-    {"id": "granville_ma_swing", "removed_at": "2026-10-06", "reason": "用户删除独立ETF均线波段策略；只保留历史研究证据与组合共用信号，不再展示或运行。"}
+    {"id": "granville_ma_swing", "removed_at": "2026-10-06", "reason": "The owner removed the standalone ETF moving-average swing strategy. Its historical evidence and shared portfolio signals are retained. It no longer appears in the library or runs independently."}
   ],
   "strategies": [
     {
       "id": "adaptive_defensive_etf",
-      "display_name": "防御型 ETF",
+      "display_name": "Defensive ETF",
       "code": "ETF",
       "market": "US",
       "asset_class": "ETF",
-      "summary": "趋势与动量驱动的低换手多资产防守配置。",
-      "thesis_md": "在股票、债券、黄金和短债 ETF 之间按长期趋势与相对动量配置，弱势时期降低风险暴露并转向 SHY。策略目标是控制回撤和保持运行稳定，而不是在所有牛市阶段追平 SPY。",
-      "status": "影子观察",
+      "summary": "Low-turnover multi-asset defensive allocation driven by trends and momentum.",
+      "thesis_md": "Allocates among equity, bond, gold, and short Treasury ETFs using long-term trends and relative momentum. Reduces risk exposure and moves to SHY in weak markets. The design prioritizes drawdown control and operational stability.",
+      "status": "Shadow observation",
       "execution_status": "shadow_observation_no_orders",
       "spec_path": ".agent/workflows/defensive-etf-observation.md",
       "version": "defensive-fixed-20260831",
@@ -24,19 +24,19 @@
         "benchmark_return": {"value": 0.8479, "unit": "ratio", "scope": "oos", "benchmark": "SPY"}
       },
       "progress": [
-        {"stage": "research", "title": "固定 OOS 与 Walk-Forward", "detail": "完成固定参数验证和成本后评估。", "status": "done"},
-        {"stage": "shadow", "title": "每日影子观察", "detail": "继续累计会话并检查负窗口、Sharpe 与风险复核。", "status": "current"},
-        {"stage": "paper", "title": "Paper 准入", "detail": "当前未达到治理门槛。", "status": "blocked"}
+        {"stage": "research", "title": "Fixed OOS and walk-forward", "detail": "Fixed-parameter validation and evaluation after costs are complete.", "status": "done"},
+        {"stage": "shadow", "title": "Daily shadow observation", "detail": "Record more sessions and review negative windows, Sharpe, and risk.", "status": "current"},
+        {"stage": "paper", "title": "Paper admission", "detail": "The governance gate remains unmet.", "status": "blocked"}
       ]
     },
     {
       "id": "arc",
-      "display_name": "ARC / ADX 状态路由",
+      "display_name": "ARC / ADX Regime Routing",
       "code": "ARC",
       "market": "US",
       "asset_class": "Multi-asset",
-      "summary": "根据市场状态在防御 ETF、震荡模块和趋势模块之间路由。",
-      "thesis_md": "ARC 研究市场环境识别和模块分流。ADX 版本降低了回撤，但低 ADX 的缓慢上涨容易被误判为震荡，防御状态也会延续到反弹期。当前规则保留为研究候选，不因样本外结果直接替换控制器。",
+      "summary": "Selects a defensive ETF, range, or trend module by market regime.",
+      "thesis_md": "ARC studies regime recognition and module routing. ADX reduced drawdown, but a slow rally with low ADX can be classified as range-bound and defense can persist into a rebound. The rules remain a research candidate pending independent validation.",
       "status": "Research-only",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/arc-strategy.md",
@@ -49,20 +49,20 @@
         "benchmark_return": {"value": 8.6023, "unit": "ratio", "scope": "full", "benchmark": "SPY"}
       },
       "progress": [
-        {"stage": "controller", "title": "ADX 固定候选验证", "detail": "19 个固定窗口完成。", "status": "done"},
-        {"stage": "prospective", "title": "完整路由前瞻对照", "detail": "每天07:45采集完整股票和ETF输入，保存ADX/原ARC/SPY事前计划及逐日结算；输入缺口阻塞，至少126个有效结算日和4次状态切换后人工复核。", "status": "current"},
-        {"stage": "execution", "title": "订单授权", "detail": "长期收益和状态延迟仍未通过。", "status": "blocked"}
+        {"stage": "controller", "title": "Fixed ADX candidate validation", "detail": "19 fixed windows completed.", "status": "done"},
+        {"stage": "prospective", "title": "Full routing forward comparison", "detail": "At 07:45 daily, collect complete stock and ETF inputs and record prospective ADX, original ARC, and SPY plans and daily settlements. Missing inputs block the run. Manual review requires at least 126 valid settled sessions and four regime changes.", "status": "current"},
+        {"stage": "execution", "title": "Order authorization", "detail": "Long-run returns and regime timing still fail the admission criteria.", "status": "blocked"}
       ]
     },
     {
       "id": "stock_turtle",
-      "display_name": "个股海龟",
+      "display_name": "Stock Turtle",
       "code": "TUR",
       "market": "US",
       "asset_class": "Equity",
-      "summary": "使用点时 S&P 500 股票池、突破入场和流动性过滤的趋势策略。",
-      "thesis_md": "策略只允许在历史成分有效期间开仓，以价格通道突破入场、较短通道退出，并通过 ATR、总暴露和单仓上限控制风险。当前仍缺少完整退市收益假设和点时行业分类。",
-      "status": "稳健性研究",
+      "summary": "Trend strategy with a point-in-time S&P 500 universe, breakout entry, and liquidity filters.",
+      "thesis_md": "Opens positions only during effective historical membership. Enters on a price-channel breakout and exits on a shorter channel. ATR, gross exposure, and per-position caps control risk. Complete delisting proceeds and point-in-time industry classifications are pending.",
+      "status": "Robustness research",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/stock-turtle-research.md",
       "version": "turtle-55-20-top5-adv25m",
@@ -74,9 +74,9 @@
         "benchmark_return": {"value": 0.8479, "unit": "ratio", "scope": "oos", "benchmark": "SPY"}
       },
       "progress": [
-        {"stage": "data", "title": "点时成员与流动性数据", "detail": "1,301 个请求代码，价格、成交量和成交额已导出。", "status": "done"},
-        {"stage": "robustness", "title": "六个固定候选", "detail": "样本内排名和 OOS 已分离。", "status": "done"},
-        {"stage": "data-gap", "title": "退市和历史行业约束", "detail": "补齐后再运行固定验证。", "status": "current"}
+        {"stage": "data", "title": "Point-in-time membership and liquidity data", "detail": "Price, volume, and dollar volume exported for 1,301 requested symbols.", "status": "done"},
+        {"stage": "robustness", "title": "Six fixed candidates", "detail": "In-sample ranking and OOS evaluation are separate.", "status": "done"},
+        {"stage": "data-gap", "title": "Delistings and historical industry constraints", "detail": "Rerun fixed validation once the inputs are complete.", "status": "current"}
       ]
     },
     {
@@ -85,9 +85,9 @@
       "code": "GRID",
       "market": "US",
       "asset_class": "ETF",
-      "summary": "只在震荡状态运行、以库存上限为核心的 SPY 网格防守模块。",
-      "thesis_md": "以 50 日价格锚点和 20 日波动率确定网格间距，最大风险库存 40%，异常波动触发退出。该模块定位为回撤控制工具。",
-      "status": "模块验证",
+      "summary": "Defensive SPY grid with an inventory cap for range-bound regimes.",
+      "thesis_md": "A 50-day price anchor and 20-day volatility determine grid spacing. Risk inventory is capped at 40%, and abnormal volatility triggers an exit. The module is designed to control drawdown.",
+      "status": "Module validation",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/arc-strategy.md",
       "version": "range-grid-fixed-v1",
@@ -99,19 +99,19 @@
         "transaction_cost": {"value": 0.0481, "unit": "ratio", "scope": "full"}
       },
       "progress": [
-        {"stage": "validation", "title": "19 个固定窗口", "detail": "库存上限和异常退出已验证。", "status": "done"},
-        {"stage": "boundary", "title": "趋势恢复响应", "detail": "继续检查停止网格是否及时。", "status": "current"}
+        {"stage": "validation", "title": "19 fixed windows", "detail": "The inventory cap and shock exit were verified.", "status": "done"},
+        {"stage": "boundary", "title": "Response when trends resume", "detail": "Continue checking whether the grid stops promptly.", "status": "current"}
       ]
     },
     {
       "id": "spy_mean_reversion",
-      "display_name": "SPY 均值回归",
+      "display_name": "SPY Mean Reversion",
       "code": "MR",
       "market": "US",
       "asset_class": "ETF",
-      "summary": "使用短期价格偏离和长期趋势过滤的 SPY/SHY 独立基线。",
-      "thesis_md": "当 SPY 位于长期趋势之上且短期 Z-score 极端偏低时进入，偏离恢复或趋势失效时退出。固定 OOS 和多窗口结果未显示稳定执行价值。",
-      "status": "基线未通过",
+      "summary": "Standalone SPY/SHY baseline using short-term price deviations and a long-term trend filter.",
+      "thesis_md": "Enters when SPY is above its long-term trend and the short-term Z-score is extremely low. Exits when the deviation closes or the trend fails. Fixed OOS and multi-window results did not establish reliable execution value.",
+      "status": "Baseline failed",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/mean-reversion-strategy.md",
       "version": "spy-z20-trend200-v1",
@@ -123,45 +123,45 @@
         "negative_windows": {"value": 7, "unit": "count", "scope": "walk_forward"}
       },
       "progress": [
-        {"stage": "baseline", "title": "固定 OOS 和 Walk-Forward", "detail": "22 个窗口完成。", "status": "done"},
-        {"stage": "decision", "title": "保留否定性基线", "detail": "不使用现有 OOS 回调阈值。", "status": "blocked"}
+        {"stage": "baseline", "title": "Fixed OOS and walk-forward", "detail": "22 windows completed.", "status": "done"},
+        {"stage": "decision", "title": "Retain the failed baseline", "detail": "Thresholds remain fixed for existing OOS evidence.", "status": "blocked"}
       ]
     },
     {
       "id": "cn_etf_tail_momentum",
       "as_of_date": "2026-10-06",
-      "display_name": "A股ETF尾盘动量 T+1",
+      "display_name": "A-share ETF Afternoon Momentum T+1",
       "code": "TAIL",
       "market": "CN",
       "asset_class": "ETF",
-      "summary": "独立A股ETF尾盘动量与隔夜择时研究。已暂停：需要更多一分钟历史数据，暂无合格真实行情回测。",
-      "thesis_md": "研究假设是：13:30—14:00的正收益可能对随后下午及隔夜收益具有弱条件预测。固定主路径在信号完成后延迟一分钟，以14:01—14:02分钟VWAP模拟买入，次日09:30—09:31分钟VWAP退出；同时完整报告次日收盘退出、14:30双确认两个对照。资本10万元、100份整手、不杠杆、1%分钟参与率；主模型往返名义10bp并含最低佣金。与各自相同持有窗口、成本和资金限制的基准比较，不把公开视频数据视为独立OOS，不声称复制论文收益。",
-      "status": "需要更多数据",
+      "summary": "Independent study of late-session momentum and overnight timing in A-share ETFs. Research is paused until more one-minute history and a qualifying backtest on real quotes are available.",
+      "thesis_md": "The hypothesis is that positive returns from 13:30 to 14:00 may weakly predict afternoon and overnight returns. The fixed primary path waits one minute, buys at the 14:01–14:02 VWAP, and exits at the next day's 09:30–09:31 VWAP. The next-close exit and 14:30 double-confirmation paths are also reported. Uses CNY 100,000, 100-share lots, no leverage, and a 1% minute participation cap. The main round-trip cost is 10 bp plus the minimum commission constraint. Benchmarks match each path's holding window, costs, and capital constraints. Public video data is development evidence, and paper return replication has not been established.",
+      "status": "More data required",
       "research_status": "paused_missing_data",
-      "pause_reason": "2026-10-06 用户要求暂停；当前无更多数据。待补齐510300.SH一分钟长历史、交易日历和公司行动后，经用户明确恢复再回测。",
-      "data_requirements": ["510300.SH原始一分钟OHLCV及成交额", "对应的SSE交易日历", "分红除权与支付日期、份额变更记录", "数据来源、实际覆盖及使用权限"],
+      "pause_reason": "The owner paused research on 2026-10-06. Backtesting requires long one-minute history for 510300.SH, trading calendars, corporate actions, and an explicit decision to resume.",
+      "data_requirements": ["Unadjusted one-minute OHLCV and turnover for 510300.SH", "Corresponding SSE trading calendar", "Dividend ex-dates, payment dates, and unit adjustments", "Data source, actual coverage, and usage rights"],
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/etf-tail-momentum.md",
       "version": "tail-momentum-t1-v1-20261006",
       "metrics": {},
       "progress": [
-        {"stage": "preregistration", "title": "独立策略立项与规则固定", "detail": "2026-10-06 用户批准单独测试；一条主路径、两条对照与全部成本模型均报告，不事后择优。", "status": "done"},
-        {"stage": "implementation", "title": "T+1回测与成交账本", "detail": "信号/成交分离，现金与整手约束、部分成交、延迟退出、分红到账和匹配基准。", "status": "done"},
-        {"stage": "data", "title": "需要更多数据 · 研究已暂停", "detail": "用户暂时没有更多数据。Tushare etf_mins权限不足，公开接口未取得可核验完整输入；不继续下载或回测，等待数据及明确恢复指令。", "status": "paused"}
+        {"stage": "preregistration", "title": "Independent strategy design and fixed rules", "detail": "The owner approved separate testing on 2026-10-06. Report the main path, both comparisons, and all cost models. Preserve the preregistered selection.", "status": "done"},
+        {"stage": "implementation", "title": "T+1 backtest and execution ledger", "detail": "Separate signals and fills. Account for cash and lot constraints, partial fills, delayed exits, dividend receipts, and matched benchmarks.", "status": "done"},
+        {"stage": "data", "title": "More data required · Research paused", "detail": "The owner currently has no additional data. Tushare etf_mins permission is insufficient, and the public source did not provide complete verifiable inputs. Acquisition and backtesting are paused pending data and explicit resumption.", "status": "paused"}
       ]
     },
     {
       "id": "ahl_global_futures_trend",
       "is_archived": true,
       "archived_at": "2026-10-05T15:00:00+00:00",
-      "archive_reason": "按用户决定暂停研究，保留预注册设计与数据要求，待明确恢复后继续。",
-      "display_name": "AHL-inspired 全球期货趋势",
+      "archive_reason": "The owner paused research. The preregistered design and data requirements remain available for an explicitly authorized resumption.",
+      "display_name": "AHL-inspired Global Futures Trend",
       "code": "AHL",
       "market": "US",
       "asset_class": "Futures",
-      "summary": "多资产期货趋势、波动率目标和资产类别风险上限研究。",
-      "thesis_md": "在股指、利率、商品和外汇期货之间分散配置，按 63/126/252 日趋势确定方向，以 10% 波动率目标和风险上限约束仓位。",
-      "status": "已冻结",
+      "summary": "Multi-asset futures trends, volatility targeting, and asset-class risk caps.",
+      "thesis_md": "Diversifies across equity-index, interest-rate, commodity, and FX futures. Uses 63/126/252-day trends for direction, with a 10% volatility target and risk caps for sizing.",
+      "status": "Frozen",
       "execution_status": "frozen_research_no_orders",
       "spec_path": ".agent/workflows/ahl-global-futures-trend.md",
       "version": "ahl-preregistered-v1",
@@ -170,56 +170,56 @@
         "target_volatility": {"value": 0.10, "unit": "ratio", "scope": "planned"}
       },
       "progress": [
-        {"stage": "design", "title": "研究边界和候选预注册", "detail": "市场池、信号、风险和验证窗口已冻结。", "status": "done"},
-        {"stage": "data", "title": "连续期货数据", "detail": "研究暂停；恢复后再获取合规逐合约价格、换月和成本数据。", "status": "blocked"},
-        {"stage": "freeze", "title": "暂停研究并归档", "detail": "2026-10-05 按用户决定冻结，保留已有设计。", "status": "paused"}
+        {"stage": "design", "title": "Research scope and preregistered candidate", "detail": "The universe, signals, risk rules, and validation windows are frozen.", "status": "done"},
+        {"stage": "data", "title": "Continuous futures data", "detail": "Research is paused. After resumption, obtain licensed contract-level prices, rolls, and costs.", "status": "blocked"},
+        {"stage": "freeze", "title": "Pause and archive research", "detail": "The owner froze research on 2026-10-05 and retained the design.", "status": "paused"}
       ]
     },
     {
       "id": "granville_stock_portfolio",
       "as_of_date": "2026-10-06",
-      "display_name": "葛兰威尔多股票组合",
+      "display_name": "Granville Multi-Stock Portfolio",
       "code": "GMP",
       "market": "Both",
       "asset_class": "Equity",
-      "summary": "美股恢复固定规则影子观察：事前计划、次日模拟成交，基础/压力成本与SPY对照；60个有效结算日后人工复核。历史补洞和参数优化继续暂停，原US/CN报告保留，尚未启用IBKR Paper下单。",
+      "summary": "US fixed-rule shadow observation resumed. Prospective plans simulate next-day fills and compare base and stress costs with SPY. Manual review follows 60 valid settled sessions. Historical gap investigation and optimization remain paused. Original US and CN reports remain available. IBKR Paper orders remain disabled.",
       "research_status": "paused_research_review",
       "authorized_research_scopes": ["us_prospective_shadow_v1"],
-      "pause_reason": "2026-10-13 用户继续指令仅恢复美股固定规则影子观察（us_prospective_shadow_v1）；历史回测、参数优化、长历史补洞、WBA重复取证及A股新研究继续暂停。既有报告保留，尚未启用IBKR Paper或实盘下单。",
-      "thesis_md": "## 策略思想\n将葛兰威尔均线结构信号用于多股票组合：符合条件的股票可以买入，多只同时持有；退出信号实际成交后，再从此前已知的候选中补位。不每天按排名更换持仓，也不加入ARC。\n\n## 固定组合规则\n最多5只，新仓目标16%，开仓总暴露上限80%，单股开仓上限20%。前收盘126日强度排序，同分按股票代码；只补空位，不加仓。沿用20/60/200均线、ATR14、两日确认和8%收盘止损。固定比较第7日时间退出与仅趋势/风险退出，全部三类入场与两种成本保留；主展示预先指定trend_pullback/time_7，不依据新结果选赢家。\n\n## 市场和数据\n美股使用历史S&P500成分；A股使用滞后月末CSI300快照代理。前20日平均成交额至少USD1000万/CNY1亿元，前日成交量1%容量，A股整手参考和T+1，停牌/涨跌停保守延迟。输入来自不可变原始与清洗版本，股息多期披露与复权步骤交叉审计。\n\n## 成本与边界\n美股佣金2.5bp/最低USD1、滑点2.5bp；A股佣金3bp/最低CNY5、滑点5bp、卖出印花税5bp、双边过户0.1bp，两市场都有10bp滑点压力。现金利息0。采用复权经济收益分析单位，不是实际股数/结算执行复刻；A股固定扣持仓除息股息20%，美股个人税未计。\n\n## 证据和后续\n共同窗口2025-01-02—2026-09-29，仅回溯诊断，不是真正前瞻OOS。短样本不足504+252，不虚构滚动窗口。历史行业和真实公司行动结算仍不足，未知兑付不得假造；失败候选保留阻塞原因，不能改选替代。只做研究，不授权Paper或实盘。",
+      "pause_reason": "The 2026-10-13 continuation resumed only fixed-rule US shadow observation (us_prospective_shadow_v1). Historical backtests, tuning, long-history gap work, repeat WBA evidence gathering, and new A-share research remain paused. Existing reports are retained. Paper and live orders remain disabled.",
+      "thesis_md": "## Strategy thesis\nA multi-stock portfolio applies Granville moving-average structures to eligible stocks. It can hold multiple stocks and fills a vacant slot from previously known candidates once an exit fills. Daily ranking does not rotate holdings. The strategy runs independently of ARC.\n\n## Fixed portfolio rules\nHold up to five stocks. Target 16% for a new position, with an 80% aggregate opening exposure cap and a 20% cap per stock. Rank by 126-day strength at the prior close, breaking ties by symbol. Fill vacant slots only. Retain 20/60/200-day averages, ATR14, two-day confirmation, and an 8% close stop. Compare the day-seven time exit with trend/risk exits. Retain all three entries and both cost cases. The preregistered headline is trend_pullback/time_7.\n\n## Markets and data\nUS stocks use historical S&P 500 membership. A-shares use lagged month-end CSI 300 snapshots as a proxy. Minimum prior 20-day average dollar volume is USD 10 million or CNY 100 million. Capacity is 1% of prior-day volume. The A-share model uses board lots and T+1, with conservative delays for suspensions and price limits. Inputs pin immutable raw and clean versions, and dividend disclosures are reconciled against adjustment steps.\n\n## Costs and scope\nUS commission is 2.5 bp with a USD 1 minimum, plus 2.5 bp slippage. A-share commission is 3 bp with a CNY 5 minimum, plus 5 bp slippage, 5 bp sell-side stamp duty, and 0.1 bp transfer fees on both sides. Both markets test 10 bp slippage under stress. Cash earns zero interest. Adjusted economic units are analytical. The A-share model deducts 20% of dividends on holdings at the ex-date. US personal taxes are excluded.\n\n## Evidence and next steps\nThe common 2025-01-02 to 2026-09-29 window is retrospective. It is shorter than 504 + 252 sessions, leaving no complete rolling window. Historical industry and actual corporate-action settlement remain incomplete. Missing proceeds block affected candidates, and the designated candidate stays fixed. Research only, with paper and live orders disabled.",
       "status": "Research-only",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/granville-stock-portfolio.md",
       "version": "granville-stocks-fixed-v1-20261006",
       "metrics": {},
       "progress": [
-        {"stage": "design", "title": "冻结5股票补位规则与两类退出", "detail": "三类入场×两类退出×两类成本，主展示预先固定，不按结果选参。", "status": "done"},
-        {"stage": "data", "title": "历史成分、行情与公司行动审计", "detail": "US535只、CN338只历史成员；原始/复权OHLC、限价、停牌和披露审计。暖期缺失保留NaN，兑付和现金权益未知不虚构。", "status": "done"},
-        {"stage": "backtest", "title": "双市场历史回测已留档 · 美股待数据校正", "detail": "原24组均保留：22组有账本，2组因WBA兑付阻塞。后续发现美股成员资格缺覆盖，美股数字不再作为有效完整区间绩效；A股独立证据保留。", "status": "done"},
-        {"stage": "optimization", "title": "重入及成本历史对照已留档", "detail": "原8组可以复现同一输入，连续信号重复成功开仓均为0；但美股输入后来确认受缺覆盖影响，不据此评价优化。A股对照未改善；未晋升任何候选。", "status": "done"},
-        {"stage": "optimization", "title": "美股4组可复现 · 绩效结论待数据修复", "detail": "两套基线逐日/逐笔复现一致，但后续审计发现成员缓存只到8月21日、行情到9月29日，26日资格未知、末20日空仓。旧12.32%/3.86%等指标仅留审计，不能作为有效全区间比较；A股本轮未回测。", "status": "blocked"},
-        {"stage": "data", "title": "旧NONE成员记录缺口留档 · 旧版本不改写", "detail": "完整历史列表1305代码、截止9月29日503个正成员。旧原始成员仍缺BIGGQ/SBNY/YELLQ的10/30/128个日期，旧版本继续blocked；后续独立有效日合同已取得对应状态，不在旧文件补0。VYLR报价生命期在区间外。", "status": "blocked"},
-        {"stage": "data", "title": "全历史行情库存完成 · 尚未通过回测入口", "detail": "完整1305代码清单保留；1043只区间内证券的NONE/TOTALRETURN OHLC共4133033行通过行级清洗，262只经元数据核实报价生命期在区间外。历史12693个缺失证券日期仍不填充；新版成员语义已解决，但价格入口及WBA兑付仍需独立验证，未运行新绩效。", "status": "done"},
-        {"stage": "data", "title": "非报价日成员诊断与供应商语义确认", "detail": "旧接口诊断和6份响应保持不变。后续用户转交Norgate明确答复：ALLMARKETDAYS按历史生效日期评估未交易日成员状态，只给生效日期而无公告日期；不授权价格padding或交易。", "status": "done"},
-        {"stage": "data", "title": "已收到用户转交的Norgate技术回复", "detail": "10月8日01:28获授权提交询问；用户已转交Richard Dale回复（邮件标注10:00 GMT+11，即北京时间07:00）。保存转交文本及哈希，未取得原始MIME/完整头部，不声称自动读取邮箱；无后续发信。", "status": "done"},
-        {"stage": "data", "title": "新版有效日成员采集与核对完成", "detail": "独立v1合同、Norgate1.0.77及标准S&P500 ALLMARKETDAYS，全1305代码保留，成员缺口0；原所需168个日期均返回0，所有旧观察日期/值一致。按固定版本读清洗快照，旧数据和别名不改写；只解决成员输入，不恢复旧收益。", "status": "done"},
-        {"stage": "data", "title": "新版固定区间输入及报价入口通过", "detail": "离线复用原始NONE/TOTALRETURN库存，538只有效历史成员、365088行、688个来源交易日；无下载/补价/删股。SW的82个入池前暖期缺报价保持NaN，连续指标就绪前无信号。12只终止证券的真实持仓兑付仍独立检查。", "status": "done"},
-        {"stage": "backtest", "title": "美股原12组修正完成 · 2组保留WBA阻塞", "detail": "2025-01-02—2026-09-29共436交易日，10组完成、8组累计负收益；趋势回踩/7日退出主展示累计29.21%、年化15.96%、回撤-17.89%。趋势回踩/仅趋势退出两成本均因WBA完整兑付未知阻塞；A股、旧v2/v3本轮未重跑。", "status": "done"},
-        {"stage": "validation", "title": "有效短期成本与退出诊断完成", "detail": "10组有效账本核对通过，2组WBA阻塞保留。主展示年化换手33.40，压力成本使累计收益下降19.27个百分点，其中额外直接成本8.19、成交持仓路径11.08个百分点；重复同信号开仓0。退出分组不能证明新规则效果；尚无稳健优势，不晋升。", "status": "done"},
-        {"stage": "validation", "title": "长历史验证暂停", "detail": "保留18个预定窗口、14个成员期报价缺口和终止事件未知，不再重复补洞或WBA取证；不补价、不删股、不筛选有利窗口。", "status": "paused"},
-        {"stage": "research", "title": "历史回测与参数优化继续暂停", "detail": "仅恢复用户随后批准的美股影子观察；新数据不自动恢复历史补洞、调参或A股新研究。既有US/CN报告保留。", "status": "paused"},
-        {"stage": "prospective", "title": "美股固定规则影子观察", "detail": "每天北京时间08:10保存trend_pullback/time_7事前计划，次日开盘模拟成交；基础/压力成本和SPY100%/80%独立账本。60个有效结算日后仅人工复核，尚未启用IBKR Paper或实盘。", "status": "current"}
+        {"stage": "design", "title": "Fixed five-stock replacement rule and two exits", "detail": "Three entries × two exits × two cost cases. The headline candidate was fixed in advance.", "status": "done"},
+        {"stage": "data", "title": "Historical membership, quotes, and corporate-action audit", "detail": "535 US and 338 CN historical members. Audit of raw and adjusted OHLC, limits, suspensions, and disclosures. Missing warm-up prices stay NaN and unknown proceeds remain unresolved.", "status": "done"},
+        {"stage": "backtest", "title": "Historical backtests archived for both markets · US data correction pending", "detail": "All 24 cases are retained. 22 have ledgers and two are blocked on WBA settlement. A subsequent membership coverage gap invalidated full-period US results. A-share evidence is independent.", "status": "done"},
+        {"stage": "optimization", "title": "Archived historical re-entry and cost comparisons", "detail": "The eight cases reproduce with identical inputs and zero successful repeated entries in a continuous signal. A later US coverage gap prevents an optimization conclusion. The A-share comparison improved neither the case nor its admission status.", "status": "done"},
+        {"stage": "optimization", "title": "Four US cases reproduce · Performance awaits corrected data", "detail": "Both baselines reproduce daily and trade-level results. Membership ends August 21 and quotes run through September 29. Eligibility is unknown for 26 sessions, with cash for the final 20. Historical 12.32% and 3.86% metrics are for audit only. A-shares were not rerun.", "status": "blocked"},
+        {"stage": "data", "title": "Legacy NONE membership gaps archived", "detail": "The full historical list contains 1,305 symbols and 503 positive members on September 29. The blocked original still lacks 10/30/128 dates for BIGGQ/SBNY/YELLQ. The separate effective-date contract resolves those states without modifying the older file. VYLR's quote lifetime is outside the period.", "status": "blocked"},
+        {"stage": "data", "title": "Full historical quote inventory complete · Backtest admission pending", "detail": "The 1,305-symbol list is retained. There are 4,133,033 cleaned NONE/TOTALRETURN OHLC rows for 1,043 in-range securities. Metadata places 262 outside the window. The 12,693 historical missing security-dates remain unfilled. Membership semantics are resolved, while price and WBA settlement checks remain pending. No new performance run.", "status": "done"},
+        {"stage": "data", "title": "Non-quote-day membership diagnosis and provider clarification", "detail": "The earlier diagnostic and six responses are retained. Norgate clarified that ALLMARKETDAYS evaluates historical effective membership on non-trading dates and provides effective dates only. Price padding and trading remain outside scope.", "status": "done"},
+        {"stage": "data", "title": "Norgate technical response forwarded by the owner", "detail": "The inquiry was authorized at 01:28 China time on October 8. The owner forwarded Richard Dale's response dated 10:00 GMT+11, or 07:00 China time. The forwarded text and hash are retained. Original MIME and full headers were unavailable. No follow-up was sent.", "status": "done"},
+        {"stage": "data", "title": "Effective-date membership collection and reconciliation complete", "detail": "Independent v1 contract with Norgate 1.0.77 and standard S&P 500 ALLMARKETDAYS. All 1,305 symbols are retained with no membership gaps. All 168 previously missing dates return zero, and prior observations agree. Cleaned snapshots are pinned to fixed versions. Historical versions, aliases, and reported returns retain their prior status.", "status": "done"},
+        {"stage": "data", "title": "Corrected fixed-period data and quote checks passed", "detail": "Offline NONE/TOTALRETURN inventory reuse covers 538 historical members, 365,088 rows, and 688 source sessions. Prices and symbols are preserved. SW retains 82 pre-membership warm-up gaps as NaN, with signals blocked until indicators are ready. Settlement for actual holdings in 12 terminated securities remains a separate check.", "status": "done"},
+        {"stage": "backtest", "title": "Twelve original US cases revisited · Two WBA blocks remain", "detail": "The 2025-01-02 to 2026-09-29 period spans 436 sessions. Ten cases completed and eight had negative cumulative returns. The trend-pullback/seven-day headline returned 29.21% cumulative, 15.96% annualized, and -17.89% drawdown. Both trend-only exit cost cases for trend pullback remain blocked on WBA proceeds. A-shares and prior v2/v3 were not rerun.", "status": "done"},
+        {"stage": "validation", "title": "Short-period cost and exit diagnostics complete", "detail": "Ten ledgers passed reconciliation and two WBA blocks remain. Headline annual turnover was 33.40. Stress costs reduced cumulative return by 19.27 percentage points, split into 8.19 in direct costs and 11.08 from the trade and holding path. Zero repeat entries in the same signal. Exit groupings do not establish the effects of a new rule. No promotion.", "status": "done"},
+        {"stage": "validation", "title": "Long-history validation paused", "detail": "Retain the 18 predefined windows, 14 membership-period quote gaps, and unresolved terminal events. Historical gap collection and WBA inquiries are paused. Keep prices, symbols, and evaluation windows fixed.", "status": "paused"},
+        {"stage": "research", "title": "Historical backtests and tuning remain paused", "detail": "Only the subsequently approved US shadow study resumed. New data does not reopen historical gap work, tuning, or new A-share studies. Existing US and CN reports remain available.", "status": "paused"},
+        {"stage": "prospective", "title": "US fixed-rule shadow observation", "detail": "Save trend_pullback/time_7 plans at 08:10 China time and simulate next-open fills. Maintain separate base, stress, and 100%/80% SPY ledgers. After 60 valid settlements, review manually. IBKR Paper and live orders remain disabled.", "status": "current"}
       ]
     },
     {
       "id": "csi300_opening_auction",
-      "display_name": "沪深300集合竞价",
+      "display_name": "CSI 300 Opening Auction",
       "code": "AUC",
       "market": "CN",
       "asset_class": "Equity",
-      "summary": "根据集合竞价结果对沪深300进行短期排序，并以前向模拟验证。",
-      "thesis_md": "使用点时沪深300成分、前一日及更早日线、当日集合竞价特征，在 09:30 前生成排名，以 09:31 第一连续竞价分钟 VWAP 模拟买入并在下一交易日收盘退出。",
-      "status": "前向模拟",
+      "summary": "Short-horizon ranking of CSI 300 constituents using opening auction results, evaluated in forward simulation.",
+      "thesis_md": "Before 09:30, rank point-in-time CSI 300 members using daily data through the prior session and today's auction features. Simulate entries at the 09:31 VWAP of the first continuous minute and exit at the next trading day's close.",
+      "status": "Forward simulation",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/csi300-opening-auction.md",
       "version": "auction_context_v1_frozen_20260829",
@@ -231,11 +231,11 @@
         "minute_backfill_completed": {"value": 8, "unit": "count", "scope": "prospective"}
       },
       "progress": [
-        {"stage": "freeze", "title": "冻结策略和防泄漏检查", "detail": "2026-08-31 起作为前瞻区间。", "status": "done"},
-        {"stage": "backfill", "title": "9 月 09:31 标签补数", "detail": "当前 8/21，按每日两次额度继续。", "status": "current"},
-        {"stage": "forward", "title": "前向模拟稳健性", "detail": "20 批完成，目标至少 60 批。", "status": "current"},
-        {"stage": "notebook_study", "title": "前日状态与竞价强度独立诊断", "detail": "auction_state_strength_v1 固定三组对照；历史56个共同日未见改善、4天覆盖不足。原版继续，新版仅独立前瞻诊断，不自动晋升。", "status": "current"},
-        {"stage": "execution", "title": "券商执行", "detail": "尚无 A 股券商通道。", "status": "blocked"}
+        {"stage": "freeze", "title": "Frozen strategy and leakage checks", "detail": "Forward observation begins on 2026-08-31.", "status": "done"},
+        {"stage": "backfill", "title": "September 09:31 label backfill", "detail": "8 of 21 complete at the time of this record. Continue under the two-request daily quota.", "status": "current"},
+        {"stage": "forward", "title": "Forward-simulation robustness", "detail": "20 cohorts complete, with a minimum target of 60.", "status": "current"},
+        {"stage": "notebook_study", "title": "Independent prior-day state and auction-strength diagnostic", "detail": "auction_state_strength_v1 uses three fixed comparison arms. No improvement appeared across 56 common historical sessions, and four failed coverage. The baseline continues. The variant remains a separate forward diagnostic.", "status": "current"},
+        {"stage": "execution", "title": "Broker execution", "detail": "No A-share broker route is available.", "status": "blocked"}
       ]
     }
   ]

@@ -22,6 +22,12 @@ out of scope until separately designed, reviewed, and approved.
    required variable names without values.
 4. Run every Python command in the `deepstock` Conda environment:
    `conda run -n deepstock python ...`.
+5. Write project-authored code comments, documentation, filenames, user-facing
+   templates, and fixtures in English. Encode exact foreign-language provider
+   literals with Unicode escapes when compatibility requires the original
+   runtime value. Keep original user messages, provider captures, and immutable
+   evidence on their authorized nodes. Run `python scripts/check_english_sources.py`
+   from the project environment before release.
 
 ## Engineering Baseline
 

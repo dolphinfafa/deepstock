@@ -51,46 +51,46 @@ def verify_input(root: Path) -> tuple[pd.DataFrame, pd.DatetimeIndex, pd.DataFra
 
 def format_report(report: dict) -> str:
     common = (
-        "# A股ETF尾盘动量 T+1 · 独立研究\n\n"
-        "主信号：13:30—14:00 收益为正；信号完成后延迟一分钟买入，次日首分钟卖出。\n\n"
-        "这是对笔记的保守成交适配，不是保证14:00收盘价买入、次日精确开盘价卖出。\n\n"
-        "资金：10万元、100份整手、不杠杆；成交限于分钟成交量1%；T+1持仓不能提前出售。\n\n"
-        "主成本：每侧佣金2.5bp（最低5元）+滑点2.5bp，往返名义10bp；另展示6/20bp与理想化视频1bp。\n\n"
+        "# A-share ETF Afternoon Momentum T+1 · Independent research\n\n"
+        "Primary signal: a positive 13:30–14:00 return. Wait one minute after the signal, then enter. Sell in the first minute of the following session.\n\n"
+        "Execution uses conservative fills. The exact 14:00 close and next opening price are not assumed.\n\n"
+        "Capital is CNY 100,000, in 100-share lots, without leverage. Fills are capped at 1% of minute volume and positions observe T+1.\n\n"
+        "Primary cost uses 2.5 bp commission per side (CNY 5 minimum) and 2.5 bp slippage, or a nominal 10 bp round trip. Also show 6 and 20 bp and the idealized 1 bp video case.\n\n"
     )
     if report["status"] == "blocked_data":
         return common + (
-            "## 数据阻塞：尚无真实行情回测结果\n\n" + report["reason"] + "\n\n"
-            "没有使用视频收益、日线、粗周期K线或合成数据充当市场回测。\n\n"
-            "## 下一步\n\n"
-            "提供已授权的510300.SH一分钟原始OHLCV/成交额、交易日历及分红/份额变更记录，"
-            "或明确开通ETF分钟权限后运行下载与回测命令。不得自动购买权限或占用集合竞价股票分钟配额。\n"
+            "## Data blocked: No backtest on real quotes\n\n" + report["reason"] + "\n\n"
+            "Market backtesting requires actual minute quotes. Public video returns, daily bars, coarser bars, and synthetic data are excluded.\n\n"
+            "## Next steps\n\n"
+            "Provide authorized unadjusted one-minute OHLCV and turnover for 510300.SH, the trading calendar, and dividend and unit-change records, "
+            "or explicitly enable ETF minute access before downloading and backtesting. Keep existing permissions and auction-stock minute quotas intact.\n"
         )
-    text = common + f"实际数据：{report['data_start']} — {report['data_end']}，{report['sessions']} 个交易日。\n\n"
-    text += f"证据阶段：{report['evidence_stage']}；公司行动口径：{report['corporate_action_status']}。\n\n"
+    text = common + f"Actual data: {report['data_start']} — {report['data_end']}, {report['sessions']} trading sessions.\n\n"
+    text += f"Evidence stage: {report['evidence_stage']} · Corporate-action basis: {report['corporate_action_status']}.\n\n"
     if report['sessions'] < 756:
-        text += "**仅为短样本流程验证：不足756个交易日，固定Walk-Forward窗口为0；不能据此判断策略有效。**\n\n"
-    text += "|路径|成本模型|净收益|匹配窗口基准|差值（百分点）|Sharpe|最大回撤|完成交易|\n|---|---|---:|---:|---:|---:|---:|---:|\n"
+        text += "**Short-sample workflow check only: fewer than 756 trading sessions and zero fixed walk-forward windows. Strategy validity remains unverified.**\n\n"
+    text += "| Path | Cost model | Net return | Matched-window benchmark | Difference (percentage points) | Sharpe | Maximum drawdown | Completed trades |\n|---|---|---:|---:|---:|---:|---:|---:|\n"
     for case in report["cases"]:
         s, b = case["summary"], case["matched_benchmark"]
         sharpe = f"{s['sharpe_ratio']:.2f}" if s["sharpe_ratio"] is not None else "—"
         text += f"|{case['path']}|{case['cost_case']}|{s['total_return']:.2%}|{b['total_return']:.2%}|{(s['total_return'] - b['total_return']) * 100:.2f}|{sharpe}|{s['maximum_drawdown']:.2%}|{s['completed_trades']}|\n"
-    text += "\n## 成交与成本审计（主成本）\n\n|路径|佣金（元）|滑点（元）|换手倍数|阻塞入场|延迟退出日|未平仓份额|\n|---|---:|---:|---:|---:|---:|---:|\n"
+    text += "\n## Execution and cost audit (primary costs)\n\n| Path | Commission (CNY) | Slippage (CNY) | Turnover multiple | Blocked entries | Delayed exit days | Open units |\n|---|---:|---:|---:|---:|---:|---:|\n"
     for case in report["cases"]:
         if case["cost_case"] == "primary_10bp":
             s = case["summary"]
             text += f"|{case['path']}|{s['commission_cny']:.2f}|{s['slippage_cny']:.2f}|{s['total_turnover']:.2f}|{s['blocked_entries']}|{s['delayed_exit_sessions']}|{s['unclosed_shares']}|\n"
-    text += "\n## 连续买入持有对照\n\n此对照在样本首日09:31分钟买入并持有，不自动平仓；仍受1%参与率和100份整手限制，实际投入可能小于10万元。\n\n|成本模型|连续持有净收益|最大回撤|平均收盘暴露|\n|---|---:|---:|---:|\n"
+    text += "\n## Continuous buy-and-hold benchmark\n\nEnters at the 09:31 bar on the first sample day and stays invested through the end. The 1% participation limit and 100-share lot size can reduce deployed capital below CNY 100,000.\n\n| Cost model | Net buy-and-hold return | Maximum drawdown | Average closing exposure |\n|---|---:|---:|---:|\n"
     for case in report["cases"]:
         if case["path"] == PATHS[0]:
             b = case["full_buy_hold"]
             text += f"|{case['cost_case']}|{b['total_return']:.2%}|{b['maximum_drawdown']:.2%}|{b['average_exposure']:.2%}|\n"
     text += (
-        "\n理想化1bp不含最低佣金/滑点，不能作为实际券商费用。"
-        "上表没有挑选最好候选；年化与Sharpe仅为统计缩放，短样本不代表可持续收益。\n\n"
-        "分红未核验时仅为价格口径诊断，不能声称总收益或通过策略准入。"
-        "已公开的视频区间不视为独立OOS；没有自动交易授权。\n\n"
-        "## 下一步\n\n检查完整长历史、多行情阶段、固定滚动窗口、真实费用与成交延迟；"
-        "短样本或缺失公司行动时先补数据，不利用现有结果反选参数。\n"
+        "\nThe idealized 1 bp case omits minimum commissions and slippage. Broker costs are reported separately. "
+        "All candidates are shown. Annualization and Sharpe scale the short sample and do not establish durable returns.\n\n"
+        "Unverified dividends limit the analysis to price returns. Total returns and strategy admission remain unverified. "
+        "Public video periods are excluded from independent OOS evidence. Automated orders remain disabled.\n\n"
+        "## Next steps\n\nCheck complete long history, multiple market regimes, fixed rolling windows, realistic costs, and execution delays. "
+        "Collect more history or corporate-action data if needed, and keep parameter selection independent of current results.\n"
     )
     return text
 

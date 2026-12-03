@@ -332,14 +332,14 @@ def test_unavailable_session_preserves_queue_without_claim(db, config, mode):
 def test_only_known_quoted_content_removed_inline_and_uncertain_content_retained(html):
     message = BytesParser(policy=policy.default).parsebytes(mail(html=html))
     if html:
-        message.set_content('<p>新增请求</p><blockquote><p>这是已知父邮件中的问题第一行。</p>'
-                            '<p>这是已知父邮件中的问题第二行。</p></blockquote><p>行内回答</p>'
-                            '<blockquote><p>无法确认的引用</p></blockquote>', subtype='html')
+        message.set_content('<p>\u65b0\u589e\u8bf7\u6c42</p><blockquote><p>\u8fd9\u662f\u5df2\u77e5\u7236\u90ae\u4ef6\u4e2d\u7684\u95ee\u9898\u7b2c\u4e00\u884c\u3002</p>'
+                            '<p>\u8fd9\u662f\u5df2\u77e5\u7236\u90ae\u4ef6\u4e2d\u7684\u95ee\u9898\u7b2c\u4e8c\u884c\u3002</p></blockquote><p>\u884c\u5185\u56de\u7b54</p>'
+                            '<blockquote><p>\u65e0\u6cd5\u786e\u8ba4\u7684\u5f15\u7528</p></blockquote>', subtype='html')
     else:
-        message.set_content('新增请求\n> 这是已知父邮件中的问题第一行。\n> 这是已知父邮件中的问题第二行。\n'
-                            '行内回答\n> 无法确认的引用\n不带引用标记的原文保留')
-    result = reply_text(message, ['这是已知父邮件中的问题第一行。\n这是已知父邮件中的问题第二行。'])
-    assert '已知父邮件' not in result
-    assert all(value in result for value in ('新增请求', '行内回答', '无法确认的引用'))
+        message.set_content('\u65b0\u589e\u8bf7\u6c42\n> \u8fd9\u662f\u5df2\u77e5\u7236\u90ae\u4ef6\u4e2d\u7684\u95ee\u9898\u7b2c\u4e00\u884c\u3002\n> \u8fd9\u662f\u5df2\u77e5\u7236\u90ae\u4ef6\u4e2d\u7684\u95ee\u9898\u7b2c\u4e8c\u884c\u3002\n'
+                            '\u884c\u5185\u56de\u7b54\n> \u65e0\u6cd5\u786e\u8ba4\u7684\u5f15\u7528\n\u4e0d\u5e26\u5f15\u7528\u6807\u8bb0\u7684\u539f\u6587\u4fdd\u7559')
+    result = reply_text(message, ['\u8fd9\u662f\u5df2\u77e5\u7236\u90ae\u4ef6\u4e2d\u7684\u95ee\u9898\u7b2c\u4e00\u884c\u3002\n\u8fd9\u662f\u5df2\u77e5\u7236\u90ae\u4ef6\u4e2d\u7684\u95ee\u9898\u7b2c\u4e8c\u884c\u3002'])
+    assert '\u5df2\u77e5\u7236\u90ae\u4ef6' not in result
+    assert all(value in result for value in ('\u65b0\u589e\u8bf7\u6c42', '\u884c\u5185\u56de\u7b54', '\u65e0\u6cd5\u786e\u8ba4\u7684\u5f15\u7528'))
     if not html:
-        assert '不带引用标记的原文保留' in result
+        assert '\u4e0d\u5e26\u5f15\u7528\u6807\u8bb0\u7684\u539f\u6587\u4fdd\u7559' in result

@@ -18,7 +18,7 @@ async function submit() {
     await auth.login(username.value, password.value)
     await router.push(typeof route.query.next === 'string' ? route.query.next : '/')
   } catch (reason: any) {
-    error.value = reason.message || '登录失败'
+    error.value = reason.message || 'Sign-in failed'
   } finally {
     loading.value = false
   }
@@ -29,20 +29,20 @@ async function submit() {
   <div class="login-page">
     <section class="login-story">
       <div class="eyebrow">QUANTITATIVE RESEARCH CONTROL PLANE</div>
-      <h1>让每一项策略<br />都留下可验证的证据。</h1>
-      <p>研究、前瞻观察、模拟执行与风险授权，在同一条审计链上完成。</p>
+      <h1>Save verifiable evidence<br />for every strategy.</h1>
+      <p>Research, forward observation, paper execution, and risk authorization share one audit trail.</p>
       <div class="signal-lines"><i /><i /><i /><i /><i /></div>
     </section>
     <section class="login-panel">
       <form class="login-card" @submit.prevent="submit">
         <span class="brand-mark large">DS</span>
-        <h2>进入 Deepstock</h2>
-        <p>策略研究库与自动化交易控制台</p>
-        <label>用户名<input v-model="username" autocomplete="username" /></label>
-        <label>密码<input v-model="password" type="password" autocomplete="current-password" /></label>
+        <h2>Sign in to Deepstock</h2>
+        <p>Strategy research library and automated trading console</p>
+        <label>Username<input v-model="username" autocomplete="username" /></label>
+        <label>Password<input v-model="password" type="password" autocomplete="current-password" /></label>
         <div v-if="error" class="form-error">{{ error }}</div>
-        <button class="primary-button" :disabled="loading">{{ loading ? '验证中…' : '登录' }}</button>
-        <small>会话使用 HttpOnly 安全 Cookie，所有写操作均需 CSRF 校验。</small>
+        <button class="primary-button" :disabled="loading">{{ loading ? 'Verifying…' : 'Sign in' }}</button>
+        <small>Sessions use secure HttpOnly cookies. Every write requires CSRF validation.</small>
       </form>
     </section>
   </div>

@@ -70,24 +70,24 @@ STRATEGY_ROLES = {
 }
 
 POSITIVE_RULES = (
-    ("buyback", ("回购股份", "股份回购")),
-    ("insider_increase", ("增持计划", "增持股份", "完成增持")),
-    ("contract_win", ("中标通知书", "项目中标", "签订重大合同", "重大合同")),
-    ("earnings_up", ("业绩预增", "扭亏为盈", "大幅增长")),
-    ("cash_dividend", ("现金分红", "特别分红")),
+    ("buyback", ("\u56de\u8d2d\u80a1\u4efd", "\u80a1\u4efd\u56de\u8d2d")),
+    ("insider_increase", ("\u589e\u6301\u8ba1\u5212", "\u589e\u6301\u80a1\u4efd", "\u5b8c\u6210\u589e\u6301")),
+    ("contract_win", ("\u4e2d\u6807\u901a\u77e5\u4e66", "\u9879\u76ee\u4e2d\u6807", "\u7b7e\u8ba2\u91cd\u5927\u5408\u540c", "\u91cd\u5927\u5408\u540c")),
+    ("earnings_up", ("\u4e1a\u7ee9\u9884\u589e", "\u626d\u4e8f\u4e3a\u76c8", "\u5927\u5e45\u589e\u957f")),
+    ("cash_dividend", ("\u73b0\u91d1\u5206\u7ea2", "\u7279\u522b\u5206\u7ea2")),
 )
 NEGATIVE_RULES = (
-    ("investigation", ("立案调查", "被立案", "立案告知书")),
-    ("penalty", ("行政处罚", "纪律处分", "监管警示", "警示函")),
-    ("litigation", ("重大诉讼", "重大仲裁")),
-    ("earnings_down", ("业绩预亏", "首亏", "大幅下降")),
-    ("debt_stress", ("债务逾期", "未能清偿", "账户被冻结", "股份被冻结")),
-    ("delisting_risk", ("退市风险", "风险警示")),
-    ("restructuring_terminated", ("终止重大资产重组", "终止重组")),
-    ("buyback_terminated", ("终止回购",)),
-    ("shareholder_reduction", ("减持计划", "减持股份")),
+    ("investigation", ("\u7acb\u6848\u8c03\u67e5", "\u88ab\u7acb\u6848", "\u7acb\u6848\u544a\u77e5\u4e66")),
+    ("penalty", ("\u884c\u653f\u5904\u7f5a", "\u7eaa\u5f8b\u5904\u5206", "\u76d1\u7ba1\u8b66\u793a", "\u8b66\u793a\u51fd")),
+    ("litigation", ("\u91cd\u5927\u8bc9\u8bbc", "\u91cd\u5927\u4ef2\u88c1")),
+    ("earnings_down", ("\u4e1a\u7ee9\u9884\u4e8f", "\u9996\u4e8f", "\u5927\u5e45\u4e0b\u964d")),
+    ("debt_stress", ("\u503a\u52a1\u903e\u671f", "\u672a\u80fd\u6e05\u507f", "\u8d26\u6237\u88ab\u51bb\u7ed3", "\u80a1\u4efd\u88ab\u51bb\u7ed3")),
+    ("delisting_risk", ("\u9000\u5e02\u98ce\u9669", "\u98ce\u9669\u8b66\u793a")),
+    ("restructuring_terminated", ("\u7ec8\u6b62\u91cd\u5927\u8d44\u4ea7\u91cd\u7ec4", "\u7ec8\u6b62\u91cd\u7ec4")),
+    ("buyback_terminated", ("\u7ec8\u6b62\u56de\u8d2d",)),
+    ("shareholder_reduction", ("\u51cf\u6301\u8ba1\u5212", "\u51cf\u6301\u80a1\u4efd")),
 )
-NEGATIVE_EXCLUSIONS = ("不减持", "未减持", "终止减持", "提前终止减持")
+NEGATIVE_EXCLUSIONS = ("\u4e0d\u51cf\u6301", "\u672a\u51cf\u6301", "\u7ec8\u6b62\u51cf\u6301", "\u63d0\u524d\u7ec8\u6b62\u51cf\u6301")
 
 
 SCHEMA = """

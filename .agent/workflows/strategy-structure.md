@@ -2,8 +2,8 @@
 
 ## Mandatory Scope Rules
 
-Every registered strategy declares exactly one category: `US` (美股), `CN`
-(A股), or `Both` (explicit US and A-share research coverage). Never infer
+Every registered strategy declares exactly one category: `US` (US equities), `CN`
+(A-shares), or `Both` (explicit US and A-share research coverage). Never infer
 `Both` from a portable indicator or a generic engine. Each market needs its own
 calendar, instrument rules, transaction costs, data evidence and validation.
 Category is not an execution permission or a passed research gate.
@@ -80,7 +80,7 @@ or evidence-table rebuild is needed. Catalog ingestion rejects invalid market
 values before writing. The registry must agree with the catalog. The API
 `GET /api/strategies?market=US|CN|Both` filters exact categories (including a
 separate `archived=true` option); invalid values return 422. The homepage and
-frozen archive expose All / 美股 / A股 / Both tabs, counts and bookmarkable
+frozen archive expose All / US equities / A-shares / Both tabs, counts and bookmarkable
 `?market=...` links. Details return to their selected category.
 
 Market filtering never changes freeze status, parameters, holdings or order

@@ -7,7 +7,11 @@ from deepstock.web.models import ResearchReport, Strategy
 
 def load_notices(root):
     path = root / "config/research_evidence_notices.json"
-    return json.loads(path.read_text(encoding="utf-8"))["notices"] if path.exists() else []
+    if not path.exists():
+        return []
+    config = json.loads(path.read_text(encoding="utf-8"))
+    suffix = "-report-en" if config.get("report_language") == "en" else "-report"
+    return [{**value, "report_id": value["id"] + suffix} for value in config["notices"]]
 
 
 def notices_for_run(root, strategy_id, details):
@@ -21,7 +25,7 @@ def ingest_evidence_notices(session, root):
     for value in load_notices(root):
         if not session.get(Strategy, value["strategy_id"]):
             continue
-        report_id = value["id"] + "-report"
+        report_id = value["report_id"]
         content = value["report_md"]
         checksum = hashlib.sha256(content.encode()).hexdigest()
         existing = session.get(ResearchReport, report_id)

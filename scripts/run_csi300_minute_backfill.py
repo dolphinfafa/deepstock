@@ -101,7 +101,7 @@ def run_backfill(source: Path, python: Path, destination: Path) -> dict:
                 key = attempted[0].replace("-", "")
                 outcome = minute_manifest.get(f"{key}_{key}", {})
                 attempt['window_status'] = outcome.get('status', 'unknown')
-                if "频率超限" in outcome.get("error", ""):
+                if "\u9891\u7387\u8d85\u9650" in outcome.get("error", ""):
                     ledger.setdefault("provider_exhausted_dates", []).append(now.astimezone(ZoneInfo("Asia/Shanghai")).date().isoformat())
                     result["status"] = "waiting_for_provider_quota"
                 elif outcome.get("status") == "error":

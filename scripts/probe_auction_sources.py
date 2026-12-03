@@ -284,7 +284,7 @@ async def run_probe(args: argparse.Namespace) -> dict:
             last_error = error
             if frame is not None and len(frame) >= args.minimum_coverage:
                 return frame, None
-            if error and ("没有接口" in error or "权限" in error):
+            if error and ("\u6ca1\u6709\u63a5\u53e3" in error or "\u6743\u9650" in error):
                 return None, error
             if args.once:
                 break

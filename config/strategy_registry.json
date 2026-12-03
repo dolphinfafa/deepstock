@@ -41,7 +41,7 @@
       "strategy_id": "cn_etf_tail_momentum",
       "market": "CN",
       "research_status": "paused_missing_data",
-      "pause_reason": "用户要求暂停并标记需要更多数据；取得合格分钟历史后仍需用户明确恢复。",
+      "pause_reason": "The owner paused research and marked it as needing more data. A qualifying minute-history source and explicit resumption are required.",
       "display_name": "CN ETF Afternoon Momentum T+1",
       "execution_status": "research_only_no_orders",
       "specification": ".agent/workflows/etf-tail-momentum.md"
@@ -58,7 +58,7 @@
       "market": "Both",
       "research_status": "paused_research_review",
       "authorized_research_scopes": ["us_prospective_shadow_v1"],
-      "pause_reason": "2026-10-13 用户继续指令仅恢复美股固定规则影子观察（us_prospective_shadow_v1）；历史回测、参数优化、长历史补洞、WBA重复取证及A股新研究继续暂停。既有报告保留，尚未启用IBKR Paper或实盘下单。",
+      "pause_reason": "The 2026-10-13 continuation resumed only fixed-rule US shadow observation (us_prospective_shadow_v1). Historical backtests, tuning, long-history gap work, repeat WBA evidence gathering, and new A-share research remain paused. Existing reports are retained. Paper and live orders remain disabled.",
       "display_name": "Granville Multi-Stock Portfolio",
       "execution_status": "research_only_no_orders",
       "specification": ".agent/workflows/granville-stock-portfolio.md"

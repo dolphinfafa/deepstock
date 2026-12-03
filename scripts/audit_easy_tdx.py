@@ -202,11 +202,11 @@ def run(output):
 def write_report(report, comparisons, output):
     pd.DataFrame(comparisons, columns=["comparison", "symbol", "date", "field", "tdx", "reference", "difference", "tolerance"]).to_csv(output / "discrepancies.csv", index=False)
     write_json(output / "quality_report.json", report)
-    lines = ["# easy-tdx：独立A股小样本数据审计", "", f"状态：{report['status']}；实际请求{report['actual_requests']}/70（含握手、分页、重试）。",
-             "未接入葛兰威尔或其他策略；没有调用受限分钟接口、恢复暂停策略、创建任务或下单。软件MIT许可不代表行情可转载，原始/清洗预览均关闭。",
-             "日线与已注册Tushare样本交叉核对；价格允许一个最小价位，量额允许0.1%+舍入。超阈值逐行保留，绝不拟合比例或补造缺口。",
-             "分钟仅检查最近5个完整交易日和聚合内部一致性；没有本窗口独立分钟源，不宣称准确性已经独立证明。国庆休市由注册日历确认。",
-             "QFQ没有点时公司行动验证；报价没有独立时效证据，不具备实盘实时数据准入。", "", "```json", json.dumps(report, ensure_ascii=False, indent=2), "```"]
+    lines = ["# easy-tdx: Independent small-sample A-share data audit", "", f"Status: {report['status']} · Requests: {report['actual_requests']}/70, including handshakes, pagination, and retries.",
+             "This audit operates independently of Granville and other strategies. It used no restricted minute endpoint, strategy resumption, job scheduling, or orders. The software's MIT license does not establish redistribution rights for quotes. Both raw and cleaned previews are disabled.",
+             "Daily samples were compared with registered Tushare evidence. Prices allow one tick and volume or amount allow 0.1% plus rounding. Every threshold breach is retained. Ratios are not fitted and gaps remain unfilled.",
+             "Minute checks cover the five latest complete sessions and internal aggregation. This window has no independent minute reference. The registered calendar confirms the National Day closure.",
+             "QFQ adjustments lack point-in-time corporate-action verification. Quotes lack independent freshness evidence and remain outside live data admission.", "", "```json", json.dumps(report, ensure_ascii=False, indent=2), "```"]
     (output / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     report["report_md"] = "\n".join(lines) + "\n"
     report["artifact_hashes"] = {p.name: digest(p) for p in output.glob("*") if p.is_file()}

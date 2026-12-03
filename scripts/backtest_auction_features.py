@@ -460,7 +460,7 @@ def fetch_execution_entries(args: argparse.Namespace) -> dict:
                     next_tushare_request_at[0] = time.monotonic() + request_spacing
                 if attempt < args.retries:
                     wait = args.retry_wait_seconds * (attempt + 1)
-                    if minute_source == "tushare" and "频率超限" in str(exc):
+                    if minute_source == "tushare" and "\u9891\u7387\u8d85\u9650" in str(exc):
                         wait = max(wait, 3605.0)
                     time.sleep(wait)
         assert last_error is not None

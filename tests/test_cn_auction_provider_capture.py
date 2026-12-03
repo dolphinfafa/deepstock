@@ -35,7 +35,7 @@ def test_explicit_permission_denial_disables_only_that_endpoint_across_restarts(
                 endpoint = (args[0] if args else kwargs['api_name']) if name == 'query' else name
                 self.calls.append(endpoint)
                 if endpoint == 'anns_d':
-                    raise Exception('抱歉，您没有访问该接口的权限，权限的具体详情访问网站')
+                    raise Exception('\u62b1\u6b49\uff0c\u60a8\u6ca1\u6709\u8bbf\u95ee\u8be5\u63a5\u53e3\u7684\u6743\u9650\uff0c\u6743\u9650\u7684\u5177\u4f53\u8be6\u60c5\u8bbf\u95ee\u7f51\u7ad9')
                 return pd.DataFrame()
             return fetch
 
@@ -53,8 +53,8 @@ def test_explicit_permission_denial_disables_only_that_endpoint_across_restarts(
 
 
 @pytest.mark.parametrize('message', [
-    'Read timed out', 'Connection reset by peer', '每分钟最多访问该接口200次',
-    '积分不足，请增加积分', '每天最多访问该接口2次', '您的token不对，请确认',
+    'Read timed out', 'Connection reset by peer', '\u6bcf\u5206\u949f\u6700\u591a\u8bbf\u95ee\u8be5\u63a5\u53e3200\u6b21',
+    '\u79ef\u5206\u4e0d\u8db3\uff0c\u8bf7\u589e\u52a0\u79ef\u5206', '\u6bcf\u5929\u6700\u591a\u8bbf\u95ee\u8be5\u63a5\u53e32\u6b21', '\u60a8\u7684token\u4e0d\u5bf9\uff0c\u8bf7\u786e\u8ba4',
 ])
 def test_transient_errors_quotas_credits_and_invalid_tokens_do_not_disable_endpoint(tmp_path, message):
     class Client:
@@ -75,7 +75,7 @@ def test_transient_errors_quotas_credits_and_invalid_tokens_do_not_disable_endpo
 def test_disabled_minute_endpoint_does_not_consume_shared_quota(tmp_path, monkeypatch):
     class Client:
         def stk_mins(self):
-            raise Exception('权限不足')
+            raise Exception('\u6743\u9650\u4e0d\u8db3')
 
     calls = []
     monkeypatch.setattr('deepstock.strategies.cn.auction.quota.consume_minute_request', lambda: calls.append(1))

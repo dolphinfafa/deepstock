@@ -96,25 +96,25 @@ def run(data_dir, baseline_dir, output, config_path):
 
 def render_report(value):
     us = value["market_results"]["US"]
-    lines = ["# 葛兰威尔美股组合：仅风险缩仓对照", "", value["summary"], "",
-             "固定公式：16% × min(1, 历史合资格股票池20日波动中位数 / 个股20日波动)。使用前收盘复权收益、ddof=0；低波动不加仓，无效波动禁止开仓并登记。余款留现金。",
-             "同一535只历史成员、同一清洗版本与成本；入场、排名、7日退出、止损、冷却都不变。仅补实际空位，最多5仓，80%开仓总上限，不每日再平衡。",
-             "两套基线逐日/逐笔复现且验证旧文件SHA。原24组、v2与CN历史全部保留；本轮没有回测CN。主展示仍为基线，不按结果晋升。",
-             "已见历史：2025-01-02—2026-09-29，零完整504+252窗口，不是前瞻OOS。", "",
-             "|仓位 / 成本|累计|年化|Sharpe|回撤|年换手|均暴露|均现金|直接成本/初始资金|",
+    lines = ["# US Granville Portfolio: Risk-Based Sizing Only", "", value["summary"], "",
+             "Fixed formula: 16% × min(1, median 20-day volatility among historically eligible stocks / stock 20-day volatility). Use adjusted returns through the prior close, ddof=0. Low-volatility stocks retain their normal size. Invalid volatility blocks entry and is recorded. Residual capital stays in cash.",
+             "Use the same 535 historical members, cleaned versions, and costs. Retain entry, ranking, seven-day exit, stops, and cooldown. Fill actual vacancies only, up to five positions and 80% opening exposure. No daily rebalancing.",
+             "Both baselines match daily and trade-level results and historical file hashes. Original 24 cases, v2, and CN history are retained. CN was not rerun. The original baseline is the headline.",
+             "Observed history 2025-01-02 through 2026-09-29, with zero full 504 + 252 windows and no prospective OOS.", "",
+             "| Sizing / costs | Cumulative | Annualized | Sharpe | Drawdown | Annual turnover | Avg exposure | Avg cash | Direct cost / initial capital |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for case in us["sizing_experiment"]["cases"]:
         if case["status"] != "completed":
-            lines.append(f"|{case['sizing_policy']} / {case['cost_case']}|阻塞：{case['blocking_reason']}|—|—|—|—|—|—|—|")
+            lines.append(f"|{case['sizing_policy']} / {case['cost_case']}|Blocked: {case['blocking_reason']}|—|—|—|—|—|—|—|")
             continue
         m = case["periods"]["full"]
         lines.append(f"|{case['sizing_policy']} / {case['cost_case']}|{m['total_return']:.2%}|{m['annualized_return']:.2%}|{m['sharpe_ratio']:.2f}|{m['maximum_drawdown']:.2%}|{m['annualized_turnover']:.2f}|{m['average_exposure']:.2%}|{case['average_cash_fraction']:.2%}|{case['diagnostics']['cash_identity']['direct_cost_initial_capital_ratio']:.2%}|")
     for name in ["benchmark_metrics", "matched_benchmark_metrics"]:
         m = us[name]
-        lines += ["", f"SPY {name}：累计{m['total_return']:.2%}、年化{m['annualized_return']:.2%}、回撤{m['maximum_drawdown']:.2%}。80%基准是初始暴露，不是与缩仓方案动态现金匹配。"]
-    lines += ["", "## 分段、费用与成交路径", "", "```json",
+        lines += ["", f"SPY {name}: Cumulative {m['total_return']:.2%}, annualized {m['annualized_return']:.2%}, drawdown {m['maximum_drawdown']:.2%}. The 80% benchmark matches initial exposure only."]
+    lines += ["", "## Subperiods, costs, and execution paths", "", "```json",
               json.dumps(us["sizing_experiment"], ensure_ascii=False, indent=2), "```", "",
-              "现金收益0；金额成本比不是复利拖累。经济总收益单位不等于可执行真实股数。原终止兑付、历史行业、税务结算与长历史限制不变；无Paper/Live权限。CN仅沿用10月6日证据，未在本轮回测。"]
+              "Cash earns zero. Recorded expenses divided by initial capital are distinct from compounding drag. Economic total-return units do not establish executable share counts. Terminal proceeds, historical industry, tax settlement, and long-history limits remain open. Paper and live rights remain disabled. CN retains the October 6 evidence."]
     return "\n".join(lines) + "\n"
 
 
@@ -136,7 +136,7 @@ def publish(us_path, history_path, output, config_path):
              "config": history["config"], "config_hash": history["config_hash"], "experiment_hash": digest(config_path),
              "data_start": history["data_start"], "data_end": history["data_end"], "as_of_date": datetime.now(timezone.utc).date().isoformat(),
              "market_results": {"US": result, "CN": cn}, "status": "completed_with_blocks",
-             "summary": "美股固定单项风险缩仓实验：两种仓位×两种成本共4组；原基线主展示及Both历史保留，A股本轮未回测。不是前瞻OOS或模拟盘准入。",
+             "summary": "Fixed US risk-sizing experiment: two sizing rules × two cost cases. Keep the baseline headline and both-market history. A-shares were not rerun. No new prospective OOS or paper admission evidence.",
              "source_summary_hash": digest(us_path), "history_publication_hash": digest(history_path),
              "data_versions": list({v["version"]: v for r in [result, cn] for v in r["data_versions"]}.values()),
              "input_exclusions": [*result["input_exclusions"], *cn["input_exclusions"]]}

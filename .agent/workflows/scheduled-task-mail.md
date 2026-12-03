@@ -18,7 +18,7 @@ Empty windows advance their watermark without sending. Activation adopts only
 pending/unclaimed receipts; sent/suppressed/previously claimed history never
 replays. High-frequency successes remain queued for digest counts.
 
-Deterministic Chinese templates group announcement collection, auction,
+Deterministic English templates group announcement collection, auction,
 minute backfill, ADX, Granville, defensiveETF and maintenance. Each task/node
 gets invocation/status counts, latest effective status, distinct reasons and
 relevant aggregates. Benign skips cannot clear an actual failure. Later success

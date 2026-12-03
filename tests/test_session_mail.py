@@ -38,7 +38,7 @@ def thread(config, **changes):
 
 def turn(**changes):
     return {'id': 'turn-a', 'status': 'completed', 'completedAt': 2000,
-            'items': [{'type': 'agentMessage', 'phase': 'final', 'text': '请回复研究方向'}], **changes}
+            'items': [{'type': 'agentMessage', 'phase': 'final', 'text': 'Please reply with the research direction'}], **changes}
 
 
 def prepare(db, config, state='sent', message_id='<deepstock-a@example.test>'):
@@ -57,7 +57,7 @@ def mail(*, sender='owner@example.test', reply_to='<deepstock-a@example.test>',
         value['In-Reply-To'] = reply_to
     if refs:
         value['References'] = refs
-    value.set_content('<p>邮件回复</p><script>ignored()</script>' if html else '邮件回复', subtype='html' if html else 'plain')
+    value.set_content('<p>\u90ae\u4ef6\u56de\u590d</p><script>ignored()</script>' if html else '\u90ae\u4ef6\u56de\u590d', subtype='html' if html else 'plain')
     return value.as_bytes(policy=policy.default)
 
 
@@ -81,17 +81,17 @@ def test_wait_boundary_and_single_send_persist_across_restart(db, config):
 @pytest.mark.parametrize('phase', ['final', 'final_answer'])
 def test_codex_completed_summary_final_phase_starts_timer(db, config, phase):
     observe(db, thread(config), turn(items=[
-        {'type': 'userMessage', 'content': [{'type': 'text', 'text': '用户消息'}]},
-        {'type': 'agentMessage', 'phase': phase, 'text': '等待用户回复'},
+        {'type': 'userMessage', 'content': [{'type': 'text', 'text': 'User message'}]},
+        {'type': 'agentMessage', 'phase': phase, 'text': 'Waiting for a user reply'},
     ]), config.root)
     session = db.execute('SELECT * FROM sessions').fetchone()
     assert session['status'] == 'waiting'
-    assert session['final_text'] == '等待用户回复'
+    assert session['final_text'] == 'Waiting for a user reply'
     assert send_due(db, config, lambda *_: None, 2000 + WAIT_SECONDS) == 1
 
 
 @pytest.mark.parametrize('change', [{'completedAt': 999}, {'status': 'inProgress'}, {'completedAt': None},
-                                    {'items': []}, {'items': [{'type': 'agentMessage', 'phase': 'commentary', 'text': '进度'}]}])
+                                    {'items': []}, {'items': [{'type': 'agentMessage', 'phase': 'commentary', 'text': 'Progress'}]}])
 def test_no_old_history_running_or_unrecognized_message_send(db, config, change):
     observe(db, thread(config), turn(**change), config.root)
     assert send_due(db, config, lambda *_: pytest.fail('Must not send'), 999999) == 0
@@ -137,7 +137,7 @@ def test_from_display_reply_to_and_owner_only_smtp(monkeypatch, config):
             capture.update(message=value, envelope=kwargs)
             return {}
     monkeypatch.setattr('deepstock.session_mail.smtplib.SMTP_SSL', SMTP)
-    send_reminder(config, {'thread_id': 'thread-a', 'final_text': '待回复'}, '<deepstock-a@example.test>')
+    send_reminder(config, {'thread_id': 'thread-a', 'final_text': 'Awaiting reply'}, '<deepstock-a@example.test>')
     assert capture['message']['From'] == 'deepstock <agents@example.test>'
     assert capture['message']['Reply-To'] == 'deepstock <agents@example.test>'
     assert capture['message']['Message-ID'] == '<deepstock-a@example.test>'
@@ -219,7 +219,7 @@ def test_shared_mailbox_only_matching_reply_body_read_and_deduplicated(db, confi
     assert mailbox.body_fetches == [b'3']
     assert poll_replies(db, config, mailbox) == 0
     assert mailbox.body_fetches == [b'3']
-    assert db.execute('SELECT body FROM replies').fetchone()[0] == '邮件回复'
+    assert db.execute('SELECT body FROM replies').fetchone()[0] == '\u90ae\u4ef6\u56de\u590d'
     assert db.execute('SELECT status FROM sessions').fetchone()[0] == 'answered'
 
 
@@ -229,7 +229,7 @@ def test_references_and_html_replies_work_without_html_execution(db, config, kin
     value = mail(reply_to=None, refs='<other-agent@example.test> <deepstock-a@example.test>') if kind == 'references' else mail(html=True)
     mailbox = Mailbox({b'3': value})
     assert poll_replies(db, config, mailbox) == 1
-    assert db.execute('SELECT body FROM replies').fetchone()[0] == '邮件回复'
+    assert db.execute('SELECT body FROM replies').fetchone()[0] == '\u90ae\u4ef6\u56de\u590d'
 
 
 def test_oversized_message_body_not_fetched(db, config):
@@ -289,7 +289,7 @@ def test_reply_forwarded_to_original_session_once_with_no_permission_overrides(d
     method, params = codex.calls[-1]
     assert method == 'turn/start' and params['threadId'] == 'thread-a'
     assert set(params) == {'threadId', 'clientUserMessageId', 'input', 'turnTrigger'}
-    assert '邮件回复' in params['input'][0]['text']
+    assert '\u90ae\u4ef6\u56de\u590d' in params['input'][0]['text']
 
 
 def test_ambiguous_reply_forward_never_replayed(db, config):
@@ -406,7 +406,7 @@ def test_completion_formatter_keeps_ascii_token_and_standard_reply_headers(monke
         def send_message(self, value, **kwargs): sent.append(value); return {}
     monkeypatch.setattr('deepstock.session_mail.smtplib.SMTP_SSL', SMTP)
     mid = '<deepstock-completion@example.test>'
-    send_contact(config, {'thread_id': 'thread-a', 'final_text': '任务完成'}, mid,
+    send_contact(config, {'thread_id': 'thread-a', 'final_text': 'Task complete'}, mid,
                  parent_id='<owner-reply@example.test>', references=['<deepstock-a@example.test>'])
     assert sent[0]['In-Reply-To'] == '<owner-reply@example.test>'
     assert sent[0]['References'] == '<deepstock-a@example.test> <owner-reply@example.test>'

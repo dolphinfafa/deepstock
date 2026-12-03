@@ -1,78 +1,94 @@
-# 2026-10-13 策略与邮件跟进
+# 2026-10-13 Strategy and Mail Follow-up
 
-本轮沿用固定参数和研究门槛。策略独立，未授权订单。
+This work used fixed parameters, independent strategies, and existing research
+gates. Broker orders were outside the scope.
 
-## 邮件
+## Mail
 
-服务器实际验证3封有执行/回复证据的 Deepstock 邮件，均成功添加已读
-标志；后续轮询添加0次，正文读取及 session 注入均为0。私有 SQLite
-迁移前在线备份，完整性检查通过。只改该邮件的 Seen 标志，保留其他
-标志；成功后用户手动改回未读不会被重复覆盖。
+The server added Seen to three confirmed Deepstock replies with evidence of
+execution or a response. Later polls made zero Seen changes, body reads, or
+session injections. The private SQLite was backed up online before migration
+and passed integrity checks. Only Seen was added. A later manual mark as unread
+remains respected.
 
-## ADX / 原 ARC / SPY
+## ADX, original ARC, and SPY
 
-独立任务 Deepstock_ADX_Shadow 每天北京时间07:45。原防御ETF任务仍为
-07:30。完整采集保留1305代码历史名单、成分有效状态和七只ETF输入，
-本机原生采集验证缺口0，697个历史交易日已成功生成ADX、原ARC、SPY
-完整目标，验证过程未写前瞻计划。原始数据、计划及账本留量化电脑。
+`Deepstock_ADX_Shadow` runs independently at 07:45 China time. Defensive ETF
+retains 07:30. Collection preserves all 1,305 historical symbols, effective
+membership, and seven ETF inputs. Native validation found zero gaps and
+generated complete historical ADX, original ARC, and SPY targets on 697
+sessions. The validation wrote no prospective plans. Source data, plans, and
+ledgers remain on the quantitative computer.
 
-已结算前瞻样本0。当天部署已晚于下一美国交易日开盘，禁止回填计划；
-错过时限单列为 missed_decision_cutoff，不计作缺数据。随后按收盘计划
-与次日结算积累。126个有效结算日、4次状态切换仅允许人工复核。
+There were zero settled forward samples at deployment. It was already after
+the next US trading-day open, so the cutoff was recorded separately as
+`missed_decision_cutoff`. Subsequent close plans and next-day settlement accrue
+naturally. Manual review requires 126 valid settlements and four regime changes.
 
-## A股集合竞价
+## A-share opening auction
 
-全市场响应中的350行空价格不再使其5740行有效数据全部失效。保存的
-两份10月13日响应均覆盖CSI300的299/300成分，即99.67%，满足原95%
-来源覆盖和240横截面门槛。离线核对未发起新供应商请求或生成正式信号。
-继续按原时段等待真实信号、09:31分钟及D+1结算验收；不补造晚到信号。
-历史分钟当前9/21，12日未完成，保持每日2次、间隔3700秒额度规则。
+The 350 missing prices in a market-wide response no longer invalidate its
+5,740 valid rows. Both saved October 13 responses included 299 of 300 CSI 300
+constituents (99.67%), exceeding 95% coverage and the 240 cross-sectional
+minimum. The comparison used no new request and generated no official signal.
+Real signal, 09:31 minute, and D+1 settlement acceptance require normal
+on-time runs. History remained at 9/21 with 12 dates missing, under the existing
+two calls per day and 3,700-second spacing.
 
-## 葛兰威尔
+## Granville
 
-在量化电脑重新请求7证券14个有效成分缺口日的未填充原始/复权报价，
-并验证Major Exchange Listed状态。14日均未找回报价，上市状态均为
-主要交易所。结合已固定的供应商说明，这些日期没有符合条件的成交；
-不能由此推导可成交价格、正式停牌或现金结算。历史18窗口仍需输入与
-终止事件门槛；不筛选有利子样本，不填价格、不改旧报告。
+On the quantitative computer, seven securities and 14 effective-membership
+quote gaps were checked using unpadded raw and adjusted quotes and Major
+Exchange Listed status. All 14 remained missing and were on major exchanges.
+With the pinned provider clarification these dates lack qualifying trades.
+Executable prices, formal suspensions, and cash settlement require separate
+evidence. The 18 historical windows still need input and terminal-event
+checks. Samples, prices, and reports retained their historical scope.
 
-Norgate资本事件接口的WBA返回保留8980行原始时间序列。行数不代表
-8980次事件，也不构成完整兑付证据。原始时间序列及逐证券日期不出本机。
-Platinum覆盖2005起的历史，调用这些接口无需额外购买权限。
+The Norgate capital-events WBA response contains 8,980 raw time-series rows.
+This count is distinct from the number of events or confirmed payouts.
+Individual dates and raw series stay on the computer. Platinum covers the
+history from 2005 and these calls required no extra entitlement.
 
-官方[完成公告](https://www.sycamorepartners.com/news-article/sycamore-partners-completes-acquisition-of-walgreens-boots-alliance)
-与本轮成功获取的[SEC 8-K](https://www.sec.gov/Archives/edgar/data/1618921/000119312525190603/d87240d8k.htm)
-确认2025-08-28完成收购、每股11.45美元现金及一份附带资产收益权，
-附带权利上限3美元。实际到账日期、权利公允价值和付款证据仍未知。
-上限不得当成现金，也不得把未知权利估值改成0。
+The official [closing notice](https://www.sycamorepartners.com/news-article/sycamore-partners-completes-acquisition-of-walgreens-boots-alliance)
+and the retrieved [SEC 8-K](https://www.sec.gov/Archives/edgar/data/1618921/000119312525190603/d87240d8k.htm)
+confirm completion on 2025-08-28 for USD 11.45 in cash per share plus a
+contingent right with a USD 3 cap. Payment date, fair value, and settlement
+evidence remain unknown. The cap is contingent and the right remains unvalued.
 
-新增严格、独立版本的终止事件输入入口：固定来源哈希，分析单位转为
-最后已验证的原始股数参考；现金到账前记应收，附带权利逐日验证估值，
-到账才变可用现金。终止分配单独记事件账，不伪造SELL交易。旧账本
-审计没有自动扩展为对新事件账的认证；真实股数、行业及执行门槛继续保留。
+The separate versioned terminal-event input checks source hashes and converts
+analytical units to the last verified original-share reference. Recognize cash
+as a receivable until paid and verify contingent valuation each day. Record
+payouts in a separate event ledger. Prior ledger checks do not establish new
+event accounting. Real shares, industry, and execution require separate review.
 
-原生缺口诊断汇总证据SHA-256：
-`94f341b9485d73fe8a42107903cad07ef2e2f6002d39a6e68e3fe6e13be1bbc1`。
-SEC原文SHA-256：
-`a15012971b9839cfecb7c7a80f16842001b68714b69f35e6144f901b16fe5dec`。
+Native gap summary SHA-256
+`94f341b9485d73fe8a42107903cad07ef2e2f6002d39a6e68e3fe6e13be1bbc1`.
+SEC body SHA-256
+`a15012971b9839cfecb7c7a80f16842001b68714b69f35e6144f901b16fe5dec`.
 
-## 后续决定：葛兰威尔研究暂停
+## Follow-up decision: Pause Granville research
 
-用户要求不能停留在长历史验证，继续推进或暂停。本轮复核已有有效短期
-账本诊断后，选择暂停葛兰威尔新研究，状态为 `paused_research_review`。
-主候选基础/压力年化15.96%/5.63%，尚无稳健风险收益优势。压力成本下
-累计收益下降19.2686个百分点，其中额外直接成本8.1910、实际持仓成交
-路径毛损益下降11.0776个百分点；不是纯手续费扣减或年化差额。
+The owner asked to advance beyond long-history validation or pause. A review
+of valid short-term ledgers led to `paused_research_review`. The headline base
+and stress annualized returns were 15.96% and 5.63%, without robust
+risk-adjusted advantage. Stress reduced cumulative return by 19.2686
+percentage points: 8.1910 in additional direct costs and 11.0776 in changed
+gross P&L from the trade and holding path.
 
-两成本下同一连续信号重复成功开仓均为0。时间退出231笔仍贡献正的
-已实现净损益；亏损退出分组不能证明删除退出或调参有效。因此停止新
-回测、优化、长历史补洞和WBA重复取证，保留10组有效账本、2组阻塞、
-全部旧报告和缺口证据。此次没有新增绩效结果。
+Both cost cases had zero successful re-entries within the same episode. The
+231 time exits still contributed positive realized net P&L. Losses by exit
+group do not establish benefits from removing exits or tuning. The pause
+covers backtests, optimization, historical gap filling, and repeat WBA
+collection. Ten valid ledgers, two blocked cases, all prior reports, and gap
+evidence remain available. No new returns were calculated.
 
-暂停状态写入持久配置并由研究入口执行；已有报告仍可查看。新数据
-到达不自动恢复，需新的可验证研究依据及用户明确恢复。ADX前瞻观察和
-A股集合竞价独立继续，不调整其时间、参数或额度。
+The pause is persisted and enforced at research entry. Resumption requires
+new verifiable research grounds and explicit owner direction. ADX forward
+observation and the A-share auction continue independently on existing
+schedules, parameters, and quotas.
 
-暂停控制已发布并同步量化电脑：服务器完整509项测试通过，本机完整
-507项通过、2项Unix专用测试跳过。策略页暂停进度可见，最新有效绩效、
-4个历史运行、42项指标、11份报告和8393条输入关联保持原样。
+The controls were released and synchronized. Server regression passed 509.
+Windows passed 507 with two Unix-only skips. The strategy page shows pause
+progress and retains the latest valid performance, four historical runs,
+42 metrics, 11 reports, and 8,393 input links.

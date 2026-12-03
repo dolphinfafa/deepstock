@@ -196,7 +196,7 @@ class OfficialAnnouncements:
                 continue
             name = str(names[i]) if i < len(names) else ''
             headline = clean_title
-            if source == 'szse' and name and headline.startswith((name + '：', name + ':')):
+            if source == 'szse' and name and headline.startswith((name + '\uff1a', name + ':')):
                 headline = headline[len(name) + 1:].strip()
             records.append({'ts_code': code + ('.SH' if code.startswith('6') else '.SZ'),
                 'name': name, 'ann_date': day.isoformat(), 'title': headline, 'url': url,

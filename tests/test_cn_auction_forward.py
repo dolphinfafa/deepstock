@@ -65,12 +65,12 @@ def _report():
 
 
 def test_announcement_classifier_uses_conservative_title_rules():
-    assert classify_announcement("关于回购股份方案的公告").score == 1
-    assert classify_announcement("收到中标通知书").event_type == "contract_win"
-    assert classify_announcement("收到立案告知书").score == -1
-    assert classify_announcement("股东减持计划公告").score == -1
-    assert classify_announcement("股东减持期满暨未减持股份").score == 0
-    assert classify_announcement("董事会会议决议公告").score == 0
+    assert classify_announcement("\u5173\u4e8e\u56de\u8d2d\u80a1\u4efd\u65b9\u6848\u7684\u516c\u544a").score == 1
+    assert classify_announcement("\u6536\u5230\u4e2d\u6807\u901a\u77e5\u4e66").event_type == "contract_win"
+    assert classify_announcement("\u6536\u5230\u7acb\u6848\u544a\u77e5\u4e66").score == -1
+    assert classify_announcement("\u80a1\u4e1c\u51cf\u6301\u8ba1\u5212\u516c\u544a").score == -1
+    assert classify_announcement("\u80a1\u4e1c\u51cf\u6301\u671f\u6ee1\u66a8\u672a\u51cf\u6301\u80a1\u4efd").score == 0
+    assert classify_announcement("\u8463\u4e8b\u4f1a\u4f1a\u8bae\u51b3\u8bae\u516c\u544a").score == 0
 
 
 def test_tushare_announcement_fetch_is_paginated():
@@ -99,10 +99,10 @@ def test_first_seen_is_immutable_and_backfill_is_not_a_live_event(tmp_path):
     connection = open_store(tmp_path)
     first = datetime(2026, 8, 31, 20, 0, tzinfo=SHANGHAI)
     later = datetime(2026, 8, 31, 21, 0, tzinfo=SHANGHAI)
-    frame = _announcement_frame([("600001", "关于回购股份方案的公告")])
+    frame = _announcement_frame([("600001", "\u5173\u4e8e\u56de\u8d2d\u80a1\u4efd\u65b9\u6848\u7684\u516c\u544a")])
     store_announcement_frame(connection, frame, first, "live")
     store_announcement_frame(connection, frame, later, "live")
-    backfill = _announcement_frame([("600004", "收到中标通知书")])
+    backfill = _announcement_frame([("600004", "\u6536\u5230\u4e2d\u6807\u901a\u77e5\u4e66")])
     store_announcement_frame(connection, backfill, first, "backfill")
 
     row = connection.execute(
@@ -128,9 +128,9 @@ def test_signal_paper_fills_and_delayed_limit_down_exit(tmp_path):
     connection = open_store(tmp_path)
     observed = datetime(2026, 8, 31, 20, 0, tzinfo=SHANGHAI)
     frame = _announcement_frame([
-        ("600001", "关于回购股份方案的公告"),
-        ("600002", "收到立案告知书"),
-        ("600004", "收到中标通知书"),
+        ("600001", "\u5173\u4e8e\u56de\u8d2d\u80a1\u4efd\u65b9\u6848\u7684\u516c\u544a"),
+        ("600002", "\u6536\u5230\u7acb\u6848\u544a\u77e5\u4e66"),
+        ("600004", "\u6536\u5230\u4e2d\u6807\u901a\u77e5\u4e66"),
     ])
     store_announcement_frame(connection, frame, observed, "live")
     result = record_signal_report(
@@ -332,9 +332,9 @@ def test_late_auction_counterfactual_is_isolated_and_settles(tmp_path):
     connection = open_store(tmp_path)
     observed = datetime(2026, 8, 31, 20, 0, tzinfo=SHANGHAI)
     frame = _announcement_frame([
-        ("600001", "关于回购股份方案的公告"),
-        ("600002", "收到立案告知书"),
-        ("600004", "收到中标通知书"),
+        ("600001", "\u5173\u4e8e\u56de\u8d2d\u80a1\u4efd\u65b9\u6848\u7684\u516c\u544a"),
+        ("600002", "\u6536\u5230\u7acb\u6848\u544a\u77e5\u4e66"),
+        ("600004", "\u6536\u5230\u4e2d\u6807\u901a\u77e5\u4e66"),
     ])
     store_announcement_frame(connection, frame, observed, "live")
     auction = pd.DataFrame([

@@ -249,10 +249,11 @@ control plane. New major infrastructure still requires user confirmation.
 
 ### London Mac
 
-November15 owner names the computer reached at FRPS remote port20009
-**伦敦 Mac** (London Mac). The verified SSH hostname is `Mac`, and login user
-is `jay`. From this server, use the same existing local identity for the jump
-and destination:
+The owner calls the machine reached through FRPS port 20009 **London Mac**.
+The login user is `jay`. The original SSH hostname was `Mac` and the December 3
+check reported `Jays-Mac-mini.local`. The owner keeps projects in
+`/Users/jay/workspace`. From this server, use the existing local identity for
+both the jump and destination:
 
 ```bash
 ssh -o BatchMode=yes -o ConnectTimeout=8 -o IdentitiesOnly=yes \
@@ -260,9 +261,17 @@ ssh -o BatchMode=yes -o ConnectTimeout=8 -o IdentitiesOnly=yes \
   -p 20009 -i /home/zheyang/.ssh/lq_1101 jay@127.0.0.1 'hostname && whoami'
 ```
 
-The read-only login check returned `Mac` and `jay`, exit0. Use the owner's
-name in subsequent communication; this records a device identity, not a change
-to its system hostname or deployment role.
+Apple Command Line Tools and Git were verified in the SSH session. The owner
+can open Claude locally. The December 3 SSH check still returned
+`Not logged in` for a noninteractive Claude prompt. Verify that context before
+assigning development work. All Codex–Claude communication is in English.
+Codex owns the repository translation and does not delegate it to Claude.
+
+London Mac develops strategies and runs tests and backtests with authorized
+local inputs. Windows runs scheduled scripts and collectors and executes
+backtest commands that need Windows SDKs or licensed Windows-local data. Codex
+coordinates task handoffs, review, verification, and release. Use Git to
+exchange code and share only permitted summaries and evidence references.
 
 ### Windows Node Synchronization
 
@@ -298,7 +307,8 @@ US-market work. Its Deepstock tasks are disabled; its FRP startup task remains
 enabled for administration and historical-data recovery.
 Use this sequence for every project change:
 
-1. Make and verify the change in this server workspace.
+1. Verify the change in this server workspace. Review London Mac changes from
+   a separate development branch before applying this step.
 2. Commit and push the verified change to GitHub.
 3. On the quantitative computer, confirm a clean worktree and fast-forward it by
    pulling the pushed commit.

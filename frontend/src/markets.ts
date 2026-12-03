@@ -1,6 +1,6 @@
 export const markets = [
-  { value: 'US', label: '美股' },
-  { value: 'CN', label: 'A股' },
+  { value: 'US', label: 'US equities' },
+  { value: 'CN', label: 'A-shares' },
   { value: 'Both', label: 'Both' },
 ] as const
 

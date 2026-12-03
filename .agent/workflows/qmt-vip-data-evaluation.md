@@ -80,7 +80,7 @@ Each sampled `openVol` equals its post09:25tick cumulative volume. However,
 auction volume computed later. It does not prove availability before09:30.
 Pre-open tick `lastPrice` is zero in these samples while bid1 is positive;
 indicative-price semantics need separate mapping. Historical quote snapshots
-are not proof of Level2逐笔委托/成交, unmatched quantity semantics or complete
+are not proof of Level 2 order and trade records, unmatched quantity semantics or complete
 auction order flow.
 
 The existing Tushare normalizer separately compares timezone-aware cleaned

@@ -61,7 +61,7 @@ def ingest_granville_stock_runs(session, root, *, subdirectory="granville-stocks
                                        unit="number" if name in {"sharpe_ratio", "annualized_turnover"} else "ratio"))
         content = value["report_md"]
         session.add(ResearchReport(id=value["id"] + "-report", strategy_id=value["strategy_id"], run_id=value["id"],
-                                   report_type="granville_stock_us_effective_correction" if correction else "granville_stock_us_sizing" if sizing else "granville_stock_entry_diagnostics" if optimization else "granville_stock_dual_market_comparison", title="葛兰威尔美股：有效日成员固定规则修正报告" if correction else "葛兰威尔美股：风险缩仓对照报告" if sizing else "葛兰威尔组合：重入及成本归因报告" if optimization else "葛兰威尔：双市场多股票组合完整报告",
+                                   report_type="granville_stock_us_effective_correction" if correction else "granville_stock_us_sizing" if sizing else "granville_stock_entry_diagnostics" if optimization else "granville_stock_dual_market_comparison", title="US Granville: fixed-rule correction with effective-date membership" if correction else "US Granville: risk-based sizing comparison" if sizing else "Granville portfolio: re-entry and cost attribution" if optimization else "Granville dual-market multi-stock portfolio report",
                                    as_of_date=value["as_of_date"], format="markdown", content=content,
                                    content_hash=hashlib.sha256(content.encode()).hexdigest()))
         count += 1

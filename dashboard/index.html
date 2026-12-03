@@ -1,57 +1,57 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deepstock 策略研究库</title>
+  <title>Deepstock Strategy Research Library</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="ahl.css">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html"><span class="brand-mark">D</span>DEEPSTOCK</a>
-    <div class="header-meta"><span>策略研究库</span><span class="status">研究环境 · 不执行订单</span></div>
+    <div class="header-meta"><span>Strategy Research Library</span><span class="status">Research environment · Orders disabled</span></div>
   </header>
   <main class="container">
     <section class="intro">
-      <div class="intro-copy"><p class="eyebrow">DEEPSTOCK · RESEARCH REGISTRY</p><h1>策略研究库</h1><p>记录每个策略的设计假设、固定回测结果和当前研究阶段。所有展示结果均为研究用途，不构成交易建议或交易指令。</p></div>
-      <div class="research-score" aria-label="研究计划概览"><div><span>在研策略</span><b>06</b></div><div><span>影子观测</span><b>01</b></div><div><span>订单授权</span><b>00</b></div></div>
+      <div class="intro-copy"><p class="eyebrow">DEEPSTOCK · RESEARCH REGISTRY</p><h1>Strategy Research Library</h1><p>Each strategy has documented assumptions, fixed backtest results, and a current research stage. These results are for research only and carry no trading recommendation or instruction.</p></div>
+      <div class="research-score" aria-label="Research program overview"><div><span>Active research strategies</span><b>06</b></div><div><span>Shadow observation</span><b>01</b></div><div><span>Order authorization</span><b>00</b></div></div>
     </section>
 
     <section class="notice">
-      <strong>执行状态</strong>
-      <span>ARC、个股海龟、Range Grid、SPY 均值回归和全球期货趋势均为研究阶段。防御型 ETF 正在进行无订单影子观测，尚未进入模拟盘。</span>
+      <strong>Execution status</strong>
+      <span>ARC, Stock Turtle, Range Grid, SPY Mean Reversion, and Global Futures Trend are in research. Defensive ETF is in shadow observation with orders disabled. Paper trading is pending.</span>
     </section>
 
     <section class="registry" aria-labelledby="registry-title">
-      <div class="section-head"><div><p class="eyebrow">CURRENT PROGRAMS</p><h2 id="registry-title">已研究策略</h2></div><p><span class="live-dot"></span>最近更新：2026-09-30</p></div>
+      <div class="section-head"><div><p class="eyebrow">CURRENT PROGRAMS</p><h2 id="registry-title">Researched strategies</h2></div><p><span class="live-dot"></span>Last updated: 2026-09-30</p></div>
       <div class="strategy-table" role="list">
         <a class="strategy-row" href="arc.html" role="listitem">
-          <span class="code arc">ARC</span><span class="strategy-name"><strong>Adaptive Regime Controller</strong><small>四状态路由组合：Defensive ETF / Range Grid / Stock Turtle</small></span><span class="result"><b>110.30%</b><small>总收益 · Sharpe 0.39</small></span><span class="stage blocked">研究锁定</span><span class="arrow">&#8594;</span>
+          <span class="code arc">ARC</span><span class="strategy-name"><strong>Adaptive Regime Controller</strong><small>Four-regime portfolio: Defensive ETF / Range Grid / Stock Turtle</small></span><span class="result"><b>110.30%</b><small>Total return · Sharpe 0.39</small></span><span class="stage blocked">Research locked</span><span class="arrow">&#8594;</span>
         </a>
         <a class="strategy-row" href="defensive-etf.html" role="listitem">
-          <span class="code etf">ETF</span><span class="strategy-name"><strong>防御型 ETF</strong><small>趋势与动量驱动的低换手多资产防守配置</small></span><span class="result"><b>39.30%</b><small>固定 OOS · Sharpe 1.18</small></span><span class="stage observing">影子观测</span><span class="arrow">&#8594;</span>
+          <span class="code etf">ETF</span><span class="strategy-name"><strong>Defensive ETF</strong><small>Low-turnover multi-asset defense using trend and momentum</small></span><span class="result"><b>39.30%</b><small>Fixed OOS · Sharpe 1.18</small></span><span class="stage observing">Shadow observation</span><span class="arrow">&#8594;</span>
         </a>
         <a class="strategy-row" href="stock-turtle.html" role="listitem">
-          <span class="code turtle">TUR</span><span class="strategy-name"><strong>个股海龟</strong><small>点时 S&amp;P 500 股票池、突破入场与流动性限制</small></span><span class="result"><b>60.59%</b><small>固定 OOS · Sharpe 0.60</small></span><span class="stage active">稳健性研究</span><span class="arrow">&#8594;</span>
+          <span class="code turtle">TUR</span><span class="strategy-name"><strong>Stock Turtle</strong><small>Point-in-time S&amp;P 500 universe, breakout entries, and liquidity limits</small></span><span class="result"><b>60.59%</b><small>Fixed OOS · Sharpe 0.60</small></span><span class="stage active">Robustness research</span><span class="arrow">&#8594;</span>
         </a>
         <a class="strategy-row" href="range-grid.html" role="listitem">
-          <span class="code grid">GRID</span><span class="strategy-name"><strong>Range Grid</strong><small>仅在震荡状态启用的 SPY 有界网格</small></span><span class="result"><b>54.98%</b><small>总收益 · Sharpe 1.09</small></span><span class="stage active">模块验证</span><span class="arrow">&#8594;</span>
+          <span class="code grid">GRID</span><span class="strategy-name"><strong>Range Grid</strong><small>Bounded SPY grid used only in range-bound markets</small></span><span class="result"><b>54.98%</b><small>Total return · Sharpe 1.09</small></span><span class="stage active">Module validation</span><span class="arrow">&#8594;</span>
         </a>
         <a class="strategy-row" href="spy-mean-reversion.html" role="listitem">
-          <span class="code mean">MR</span><span class="strategy-name"><strong>SPY 均值回归</strong><small>20 日 Z-score · 200 日趋势过滤 · SPY / SHY</small></span><span class="result"><b>15.00%</b><small>固定 OOS · Sharpe 0.50</small></span><span class="stage blocked">基线未通过</span><span class="arrow">&#8594;</span>
+          <span class="code mean">MR</span><span class="strategy-name"><strong>SPY Mean Reversion</strong><small>20-day Z-score · 200-day trend filter · SPY / SHY</small></span><span class="result"><b>15.00%</b><small>Fixed OOS · Sharpe 0.50</small></span><span class="stage blocked">Baseline failed</span><span class="arrow">&#8594;</span>
         </a>
         <a class="strategy-row" href="ahl-global-futures-trend.html" role="listitem">
-          <span class="code ahl">AHL</span><span class="strategy-name"><strong>AHL-inspired 全球期货趋势</strong><small>多资产期货趋势、波动率目标与资产类别风险上限</small></span><span class="result"><b>未回测</b><small>待合规连续期货数据</small></span><span class="stage planned">计划中</span><span class="arrow">&#8594;</span>
+          <span class="code ahl">AHL</span><span class="strategy-name"><strong>AHL-inspired Global Futures Trend</strong><small>Multi-asset futures trends, volatility targets, and asset-class risk caps</small></span><span class="result"><b>Backtest pending</b><small>Awaiting licensed continuous futures history</small></span><span class="stage planned">Planned</span><span class="arrow">&#8594;</span>
         </a>
       </div>
     </section>
 
     <section class="principles">
-      <div><p class="eyebrow">RESEARCH STANDARD</p><h2>共同研究规则</h2></div>
-      <ul><li>固定样本外切分与 Walk-Forward 窗口，不以 OOS 表现反选参数。</li><li>统一纳入 5 bps 成本假设；涉及股票时使用点时成分与 ADV 约束。</li><li>每日影子评估只生成审核建议；近期回测优秀不会自动切换策略或授权订单。</li></ul>
+      <div><p class="eyebrow">RESEARCH STANDARD</p><h2>Shared research rules</h2></div>
+      <ul><li>Fix out-of-sample splits and walk-forward windows before evaluation. Exclude OOS performance from parameter selection.</li><li>Include a 5 bps cost assumption. Stock studies use point-in-time membership and ADV constraints.</li><li>Daily shadow evaluation provides review evidence only. Strategy switching and order authorization require separate decisions.</li></ul>
     </section>
   </main>
-  <footer>Deepstock Research Library · 数据与结果截至 2026-09-30</footer>
+  <footer>Deepstock Research Library · Data and results through 2026-09-30</footer>
 </body>
 </html>

@@ -15,7 +15,7 @@ _pro = None
 
 def permission_denied(error):
     # Rate limits/credits, timeouts and invalid tokens are not endpoint permissions.
-    return bool(re.search(r'没有访问该接口的权限|没有.*接口.*权限|权限不足|无权访问该接口|'
+    return bool(re.search(r'\u6ca1\u6709\u8bbf\u95ee\u8be5\u63a5\u53e3\u7684\u6743\u9650|\u6ca1\u6709.*\u63a5\u53e3.*\u6743\u9650|\u6743\u9650\u4e0d\u8db3|\u65e0\u6743\u8bbf\u95ee\u8be5\u63a5\u53e3|'
                           r'permission denied|insufficient permissions?|no permission to access',
                           str(error), re.I))
 

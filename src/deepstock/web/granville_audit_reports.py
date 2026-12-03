@@ -93,27 +93,27 @@ def render_report(value):
         return "—" if x is None else f"{x:.2%}"
     def num(x):
         return "—" if x is None else f"{x:.2f}"
-    label = {"time_exit": "时间退出", "signal_exit": "趋势/回归信号退出", "close_stop": "收盘止损"}
+    label = {"time_exit": "Time exit", "signal_exit": "Trend or reversion signal exit", "close_stop": "Close stop"}
     cases = value["ledgers"]["cases"]
     history = value["history"]
-    lines = ["# 美股葛兰威尔：成交成本、退出归因与长历史准入检查", "",
-             "**仅诊断，未做新回测。** 原12组全部保留，主展示仍为趋势回踩＋7日退出；A股未处理。固定参数、旧年化、旧报告和交易授权不变。", "",
-             f"关联修正运行：`{value['source_run_id']}`。账户、费用和盈亏允许最多USD0.01误差；失败案例不补造统计。", "",
-             "## 12组审计状态", "", "|入场|退出|成本|原运行|本轮诊断|阻塞原因|", "|---|---|---|---|---|---|"]
+    lines = ["# US Granville: trading costs, exit attribution, and long-history admission", "",
+             "**Diagnostic only. No new backtest.** All 12 original cases remain available. The headline retains trend pullback with a seven-day exit. A-share results, fixed parameters, past annualized returns, prior reports, and trading authorization retain their original state.", "",
+             f"Corrected run: `{value['source_run_id']}`. Account values, costs, and P&L allow up to USD 0.01 of rounding error. Failed cases have no invented statistics.", "",
+             "## Audit status for 12 cases", "", "| Entry | Exit | Costs | Original run | Diagnostic | Block reason |", "|---|---|---|---|---|---|"]
     for c in cases:
         lines.append(f"|{c['variant']}|{c['exit_policy']}|{c['cost_case']}|{c['source_status']}|{c['status']}|{c.get('blocking_reason', '—')}|")
-    lines += ["", "## 账户表现与现金日期费用（USD）", "",
-              "分段收益由连续账户净值计算，2026年从2025年末净值开始；已实现盈亏不替代账户收益。分段年化仅为原账本诊断，其中不足252日为短样本参考。", "",
-              "|候选/退出/成本|区间|交易日|期初净值|期末净值|累计收益|年化|回撤|佣金|滑点|", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += ["", "## Account results and cash-date expenses (USD)", "",
+              "Subperiod returns use continuous account equity, starting 2026 at year-end 2025 equity. Realized P&L is tracked separately. Subperiod annualization describes the original ledger, and periods below 252 sessions are indicative.", "",
+              "| Candidate / exit / costs | Period | Sessions | Start equity | End equity | Cumulative | Annualized | Drawdown | Commission | Slippage |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for c in cases:
         if c["status"] != "diagnosed":
             continue
         for name, part in c["diagnostics"]["periods"].items():
             a, f = part["account"], part["fees_paid"]
             lines.append(f"|{c['variant']}/{c['exit_policy']}/{c['cost_case']}|{name}: {a['start']}—{a['end']}|{a['trading_days']}|{num(part['opening_nav'])}|{num(part['closing_nav'])}|{pct(a['total_return'])}|{pct(a['annualized_return'])}|{pct(a['maximum_drawdown'])}|{num(f['commission'])}|{num(f['slippage'])}|")
-    lines += ["", "## 完整持仓周期的退出归因（USD）", "",
-              "部分卖出按实际卖出数量分摊入场佣金和滑点；每个完整周期按最终平仓日及最终退出原因只计一次。跨年周期的全部费用归于最终退出分段，因此这里的费用贡献不同于上表按现金日期扣款的费用。扣费前盈亏使用实际路径的未加滑点参考成交额，扣费后包括入场/退出佣金与滑点；美股个人税未计。", "",
-              "|候选/退出/成本|分段|最终退出原因|周期数|平均/中位持有日|扣费前/后胜率|扣费前盈亏|扣费后盈亏|佣金贡献|滑点贡献|费用使盈利转非盈利次数|",
+    lines += ["", "## Exit attribution for completed holding cycles (USD)", "",
+              "Partial sales allocate entry commission and slippage using the actual quantity sold. Each complete cycle is counted once at its final close date and exit reason. Cross-year expenses belong to the final exit segment, while the previous table assigns cash expenses by date. Gross P&L uses actual path fills at the reference price before slippage. Net P&L includes entry and exit commission and slippage. US personal taxes are excluded.", "",
+              "| Candidate / exit / costs | Segment | Final exit reason | Cycles | Mean / median hold | Gross / net win rate | Gross P&L | Net P&L | Commission | Slippage | Profit lost to costs |",
               "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for c in cases:
         if c["status"] != "diagnosed":
@@ -121,52 +121,52 @@ def render_report(value):
         for name, part in c["diagnostics"]["periods"].items():
             for reason, s in part["exit_reasons"].items():
                 lines.append(f"|{c['variant']}/{c['exit_policy']}/{c['cost_case']}|{name}|{label[reason]}|{s['closed_positions']}|{num(s['mean_holding_sessions'])}/{num(s['median_holding_sessions'])}|{pct(s['gross_win_fraction'])}/{pct(s['net_win_fraction'])}|{num(s['gross_realized_pnl'])}|{num(s['net_realized_pnl'])}|{num(s['commission'])}|{num(s['slippage'])}|{s['gross_profit_to_nonpositive_net_count']}|")
-    lines += ["", "## 期末未平仓（单独列示，不强制清仓）", "",
-              "未平仓已发生的全部费用包含尚未分摊给卖出的入场费用；部分卖出已实现盈亏和剩余仓位毛浮盈分别展示。", "",
-              "|候选/退出/成本|未平仓数|部分卖出笔数|已实现净盈亏|剩余毛浮盈|已发生佣金|已发生滑点|未分摊入场佣金/滑点|", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += ["", "## Open positions at period end", "",
+              "Reported expenses include entry costs not yet allocated to sales. Partial-sale realized P&L and remaining gross unrealized P&L are shown separately. Open positions are carried to period end.", "",
+              "| Candidate / exit / costs | Open positions | Partial sales | Realized net P&L | Gross unrealized P&L | Commission incurred | Slippage incurred | Unallocated entry commission / slippage |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for c in cases:
         if c["status"] == "diagnosed":
             s = c["diagnostics"]["open_positions"]
             lines.append(f"|{c['variant']}/{c['exit_policy']}/{c['cost_case']}|{s['count']}|{s['sell_fills']}|{num(s['net_realized_pnl'])}|{num(s['gross_unrealized_pnl'])}|{num(s['commission'])}|{num(s['slippage'])}|{num(s['unallocated_entry_commission'])}/{num(s['unallocated_entry_slippage'])}|")
-    lines += ["", "## 基础与10bp压力：各自真实路径", "",
-              "累计净收益差＝持仓路径的已实现＋期末标记毛盈亏变化－直接费用变化。以下均为初始资金比例；不把全部差额解释为滑点扣款，不估算零成本策略年化。", "",
-              "|入场/退出|压力－基础净收益|额外直接费用|路径毛盈亏变化|状态|", "|---|---:|---:|---:|---|"]
+    lines += ["", "## Actual base and 10 bp stress paths", "",
+              "Net cumulative difference equals the change in realized and end-marked gross P&L less the change in direct expenses. Values are fractions of initial capital. Slippage is one component, and no zero-cost annualized return is estimated.", "",
+              "| Entry / exit | Stress less base net return | Additional direct costs | Change in gross path P&L | Status |", "|---|---:|---:|---:|---|"]
     for p in value["ledgers"]["cost_path_pairs"]:
         lines.append(f"|{p['variant']}/{p['exit_policy']}|{pct(p.get('stress_minus_base_net_return'))}|{pct(p.get('additional_direct_cost_initial_capital_ratio'))}|{pct(p.get('changed_position_path_gross_pnl_initial_capital_ratio'))}|{p['status']}|")
     totals = history["coverage_totals"]
-    lines += ["", "## 2005-01-01—2026-09-29长历史准入", "",
-              f"全部{history['historical_list_count']}代码保留，{history['sessions']}个XNYS交易日；{history['outside_quote_lifetime_count']}只报价生命期在区间外。按历史身份逐证券核对；未使用当前538只股票作为长历史固定池。研究输入状态：**{history['research_input_status']}**。", "",
-              f"缺报价证券日期：有效成员期间{totals['member_missing']}，入池前暖期{totals['pre_member_warmup_missing']}，其他生命期内缺报价{totals['other_internal_missing']}；未知成员状态{totals['unknown_membership']}。这些是证券日期数，允许同一市场日期对应多只证券。报价生命期之外另列，不制造价格或延长成员状态。", "",
-              "研究输入阻塞包括有效成员缺报价、未知成员身份和核验失败。暖期缺口仍保留，未来只能在连续指标就绪后产生信号；本轮未计算信号。行业、上市资格及终止兑付属于独立执行证据不足，不能因覆盖核对或库存清洗通过而解除。", "",
-              "## 固定窗口清单（仅覆盖计划）", "",
-              f"最初252个交易日暖期：{history['plan']['warmup']['start']}—{history['plan']['warmup']['end']}。之后504日历史、252日测试、252日步进；末尾不足252日仅列尾段。", "",
-              "|类型|504日历史|测试区间|测试日数|历史/测试成员缺报价|历史/测试未知成员|覆盖状态|", "|---|---|---|---:|---:|---:|---|"]
-    windows = [("完整", w) for w in history["plan"]["windows"]] + ([("尾段", history["plan"]["tail"])] if history["plan"]["tail"] else [])
+    lines += ["", "## Long-history admission: 2005-01-01 to 2026-09-29", "",
+              f"All {history['historical_list_count']} symbols retained across {history['sessions']} XNYS sessions. {history['outside_quote_lifetime_count']} quote lifetimes are outside the period. Each security was checked using historical identity. Research input status: **{history['research_input_status']}**.", "",
+              f"Missing quote security-dates during membership: {totals['member_missing']}, before membership in warm-up: {totals['pre_member_warmup_missing']}, elsewhere within the quote lifetime: {totals['other_internal_missing']}, unknown membership: {totals['unknown_membership']}. Multiple securities can contribute to a single market date. Dates outside the quote lifetime are reported separately. Prices and membership intervals are preserved.", "",
+              "Input blocks include missing prices during effective membership, unknown membership, and failed verification. Warm-up gaps remain and future signals require continuous indicators. Signals were not computed in this run. Industry, listing eligibility, and terminal payouts require independent execution evidence beyond coverage and cleaning.", "",
+              "## Fixed windows for coverage review", "",
+              f"Initial 252-session warm-up: {history['plan']['warmup']['start']}—{history['plan']['warmup']['end']}. Then 504 history sessions, 252 test sessions, and a 252-session step. The tail contains fewer than 252 sessions.", "",
+              "| Type | 504-session history | Test period | Test sessions | Missing member quotes in history / test | Unknown members in history / test | Coverage |", "|---|---|---|---:|---:|---:|---|"]
+    windows = [("Complete", w) for w in history["plan"]["windows"]] + ([("Tail", history["plan"]["tail"])] if history["plan"]["tail"] else [])
     for kind, w in windows:
         h, t = w["history"], w["test"]
         lines.append(f"|{kind}|{h['start']}—{h['end']}|{t['start']}—{t['end']}|{t['sessions']}|{h['coverage']['member_missing']}/{t['coverage']['member_missing']}|{h['coverage']['unknown_membership']}/{t['coverage']['unknown_membership']}|{w['status']}|")
-    lines += ["", "未运行长历史策略，不能断言任一窗口实际持有终止证券，也不能声称窗口已通过策略或执行验证。", "", "## 独立证据缺口", ""]
+    lines += ["", "The long-history strategy was not run. The windows show input coverage only and do not verify actual holdings of terminated securities.", "", "## Independent evidence gaps", ""]
     lines += ["- " + gap for gap in history["execution_evidence_gaps"]]
-    lines += ["", "历史有效成员中报价已终止、兑付未验证的证券（只是证据清单，不代表实际持有）：", "",
-              "|证券|最后报价|实际持有检查|兑付检查|", "|---|---|---|---|"]
-    lines += [f"|{r['symbol']}|{r['last_quote']}|未运行策略|缺独立完整证据|" for r in history["terminal_evidence_gaps"]]
-    lines += ["", "WBA现金＋或有权利的完整估值/结算缺口继续保留，现有两组WBA阻塞不由长历史检查替代。", "",
-              "## 全部证券覆盖清单", "", "价格与逐日成员序列留在量化电脑；这里只列身份、计数、阻塞和版本。成员/暖期/其他三列均为生命期内缺报价。", "",
-              "|证券/assetid|报价生命期|有效成员日|观察报价日|成员缺价|暖期缺价|其他缺价|未知成员|状态|成员版本|价格版本|",
+    lines += ["", "Historical members with terminated quotes and unverified payouts (evidence inventory):", "",
+              "| Security | Last quote | Holding check | Payout check |", "|---|---|---|---|"]
+    lines += [f"|{r['symbol']}|{r['last_quote']}|Strategy not run|Independent evidence incomplete|" for r in history["terminal_evidence_gaps"]]
+    lines += ["", "The two WBA cases remain blocked until cash and contingent-right valuation and settlement are complete.", "",
+              "## All-security coverage", "", "Prices and daily membership stay on the quantitative computer. The table lists identifiers, counts, blocks, and versions. Member, warm-up, and other quote gaps all refer to dates within quote lifetimes.", "",
+              "| Security / asset ID | Quote lifetime | Effective member sessions | Observed quote sessions | Member gaps | Warm-up gaps | Other gaps | Unknown membership | Status | Membership version | Price version |",
               "|---|---|---:|---:|---:|---:|---:|---:|---|---|---|"]
     for r in history["securities"]:
         def ref(key):
             version = r.get(key)
             return f"[{version[:12]}](/deepstock/data?version={version})" if version else "—"
-        lines.append(f"|{r['symbol']}/{r['assetid']}|{r['first_quote']}—{r['last_quote'] or '未终止'}|{r.get('effective_member_sessions', '—')}|{r.get('observed_price_sessions', '—')}|{r.get('member_missing', '—')}|{r.get('pre_member_warmup_missing', '—')}|{r.get('other_internal_missing', '—')}|{r.get('unknown_membership', '—')}|{r['status']}: {r.get('blocking_reason', '')}|{ref('member_version')}|{ref('price_version')}|")
-    lines += ["", "## 不可变版本与哈希", "",
-              f"原运行发布SHA256：`{value['source_run_sha256']}`；原始修正结果SHA256：`{value['source_summary_sha256']}`。",
-              f"成员版本：`{history['membership_version']}`；清单SHA256：`{history['membership_manifest_sha256']}`。",
-              f"原始/总收益库存版本：`{history['inventory_version']}`；清单SHA256：`{history['inventory_manifest_sha256']}`。",
-              f"XNYS日期清单SHA256：`{history['calendar_sha256']}`；受限持仓周期明细SHA256：`{value['cycles_sha256']}`。",
-              f"诊断源码：`{value['code_provenance']['base_commit']}`；源码指纹：`{value['code_provenance']['source_sha256']}`。",
-              "完整逐日净值、逐笔成交、OHLC、日度成员、持仓周期均留量化电脑。聚合发布文件另绑定逐案例账本及逐证券快照哈希。",
-              "费用贡献供后续研究审阅，本轮不选择新退出规则或优化赢家；研究状态和实盘锁保持不变。", ""]
+        lines.append(f"|{r['symbol']}/{r['assetid']}|{r['first_quote']}—{r['last_quote'] or 'Active'}|{r.get('effective_member_sessions', '—')}|{r.get('observed_price_sessions', '—')}|{r.get('member_missing', '—')}|{r.get('pre_member_warmup_missing', '—')}|{r.get('other_internal_missing', '—')}|{r.get('unknown_membership', '—')}|{r['status']}: {r.get('blocking_reason', '')}|{ref('member_version')}|{ref('price_version')}|")
+    lines += ["", "## Immutable versions and hashes", "",
+              f"Original published run SHA-256: `{value['source_run_sha256']}`. Original corrected result SHA-256: `{value['source_summary_sha256']}`.",
+              f"Membership version: `{history['membership_version']}`. Manifest SHA-256: `{history['membership_manifest_sha256']}`.",
+              f"Raw and total-return quote inventory version: `{history['inventory_version']}`. Manifest SHA-256: `{history['inventory_manifest_sha256']}`.",
+              f"XNYS calendar SHA-256: `{history['calendar_sha256']}`. Restricted holding-cycle detail SHA-256: `{value['cycles_sha256']}`.",
+              f"Diagnostic source commit: `{value['code_provenance']['base_commit']}`. Source fingerprint: `{value['code_provenance']['source_sha256']}`.",
+              "Daily equity, trades, OHLC, daily membership, and holding cycles stay on the quantitative computer. Aggregate publication records separate per-case ledger hashes and per-security snapshot hashes.",
+              "Expense attribution supports future review. Strategy research status, exit rules, and live safeguards remain in force.", ""]
     return "\n".join(lines)
 
 
@@ -206,22 +206,31 @@ def ingest_granville_audit_reports(session, root):
         # Preserve a canonical envelope alongside the visible Markdown, so an
         # unchanged report cannot hide mutated aggregate fields on reimport.
         envelope_hash = hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
-        content = render_report(value) + f"\n聚合发布内容SHA256：`{envelope_hash}`。\n"
+        content = render_report(value) + f"\nAggregate publication SHA-256: `{envelope_hash}`.\n"
         checksum = hashlib.sha256(content.encode()).hexdigest()
-        existing = session.get(ResearchReport, value["id"])
+        legacy = session.get(ResearchReport, value["id"])
+        if legacy:
+            # Verify the original report and its source envelope before appending a translation.
+            legacy_footer = f"\n\u805a\u5408\u53d1\u5e03\u5185\u5bb9SHA256\uff1a`{envelope_hash}`\u3002\n"
+            if (legacy.run_id != run.id or legacy.strategy_id != run.strategy_id or legacy.report_type != REPORT_TYPE
+                    or hashlib.sha256(legacy.content.encode()).hexdigest() != legacy.content_hash
+                    or not legacy.content.endswith(legacy_footer)):
+                raise ValueError("Immutable aggregate audit changed; add a new report")
+        report_id = value["id"] + "-en"
+        existing = session.get(ResearchReport, report_id)
         if existing:
             if existing.content_hash != checksum or existing.run_id != run.id or existing.report_type != REPORT_TYPE:
                 raise ValueError("Immutable aggregate audit changed; add a new report")
             continue
-        session.add(ResearchReport(id=value["id"], strategy_id=value["strategy_id"], run_id=run.id,
-                                   title="美股葛兰威尔：成本与退出归因、长历史准入检查（仅诊断）", report_type=REPORT_TYPE,
+        session.add(ResearchReport(id=report_id, strategy_id=value["strategy_id"], run_id=run.id,
+                                   title="US Granville: cost and exit attribution and long-history admission (diagnostic)", report_type=REPORT_TYPE,
                                    as_of_date=value["as_of_date"], format="markdown", content=content,
                                    content_hash=checksum, artifact_path=str(path.relative_to(root))))
         diagnosed = sum(c["status"] == "diagnosed" for c in value["ledgers"]["cases"])
         failed = sum(c["status"] == "diagnostic_failed" for c in value["ledgers"]["cases"])
         session.add(ProgressEvent(strategy_id=value["strategy_id"], stage="diagnostic",
-                                  title="成本与退出归因、长历史准入 · 仅诊断，未做新回测",
-                                  detail=f"原12组保留；{diagnosed}组账本完成诊断、{failed}组诊断失败。原兑付阻塞不解除；1305代码长历史输入状态：{value['history']['research_input_status']}，窗口只列覆盖、未运行策略。",
+                                  title="Cost and exit attribution, long-history admission · Diagnostic only. No new backtest.",
+                                  detail=f"All 12 original cases retained. {diagnosed} ledgers diagnosed and {failed} diagnostics failed. Original payout blocks remain. Long-history input status for 1,305 symbols: {value['history']['research_input_status']}. Windows show coverage only.",
                                   status="blocked" if failed or value["history"]["research_input_status"] == "blocked" else "done",
                                   source=REPORT_TYPE))
         count += 1

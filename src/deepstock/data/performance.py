@@ -13,4 +13,4 @@ def annualize_net_returns(returns: pd.Series, scope: str, cost_basis: str) -> di
     return {"value": growth ** (252 / len(values)) - 1, "scope": scope, "sessions": len(values),
             "data_start": returns.index[0].date().isoformat(), "data_end": returns.index[-1].date().isoformat(),
             "short_sample": len(values) < 252, "source": "continuous_net_returns", "cost_basis": cost_basis,
-            "reason": "短样本参考年化，不作为准入依据" if len(values) < 252 else "成本后复合年化，包含空仓交易日"}
+            "reason": "Indicative annualization for a short sample. Excluded from admission decisions." if len(values) < 252 else "Compounded annualized return after costs, including cash-only sessions"}

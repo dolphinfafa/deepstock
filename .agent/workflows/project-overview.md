@@ -51,7 +51,7 @@ these diagnostic captures into the existing strategy.
 
 November4 scheduled notifications use owner-selected09:50/20:00China digests
 instead of per-invocation mail. The existing bridge groups aggregate receipts
-into short Chinese progress/reason/action summaries, including repeated blocks
+into short English progress, reason, and action summaries, including repeated blocks
 and high-frequency successes. Private arrival/batch/member state and a delivery
 lock preserve at-most-once SMTP claims across restarts and late uploads;
 ambiguous sends remain unconfirmed. Replies retain original-session routing.
@@ -287,10 +287,13 @@ local research data, emits deterministic target weights and a `plan_id`, and
 supports a kill switch. It has no broker dependency and never submits an order;
 the laptop is the only paper TWS connection point.
 
-November15 owner identifies the separately connected computer as **伦敦 Mac**
-(London Mac): SSH hostname `Mac`, user `jay`, destination port20009 via
+The separately connected **London Mac** uses SSH user `jay`, destination port 20009 via
 `root@frps.yios.cn`. Existing local identity authentication succeeded and the
-read-only hostname/user check exited0. See project-index.md for its route.
+read-only hostname/user check exited 0. The owner keeps projects under
+`/Users/jay/workspace`. London Mac is the strategy development workspace.
+The quantitative Windows node owns scheduled collection and local licensed-data
+runs. Codex coordinates work and communicates with Claude in English. See
+project-index.md for the route and the noninteractive Claude readiness check.
 
 The active Windows data and execution node is `DESKTOP-ORNLESD` (the
 quantitative computer), reachable through SSH FRP port 20008. From

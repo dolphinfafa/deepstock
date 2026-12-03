@@ -41,7 +41,7 @@ def test_oos_metrics_cost_and_legacy_code_provenance_are_consistent(tmp_path, mo
     assert result["metrics"]["maximum_drawdown"] == pytest.approx(-.01)
     assert result["metrics"]["total_turnover"] == 3
     assert result["metrics"]["total_transaction_cost"] == pytest.approx(.003)
-    assert result["annualization"]["sessions"] == 2 and "10bp" in result["annualization"]["cost_basis"]
+    assert result["annualization"]["sessions"] == 2 and "10 bp" in result["annualization"]["cost_basis"]
     assert result["code_version"] is None
     assert result["code_provenance"]["status"] == "legacy_start_not_captured"
     before = (folder / "publication.json").read_bytes()

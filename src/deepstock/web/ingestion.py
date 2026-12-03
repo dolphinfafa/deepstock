@@ -227,7 +227,7 @@ def ingest_catalog(session: Session, catalog_path: Path | None = None) -> dict[s
                     "id": report_id,
                     "strategy_id": item["id"],
                     "run_id": run.id,
-                    "title": f"{item['display_name']} 研究规范",
+                    "title": f"{item['display_name']} research protocol",
                     "report_type": "strategy_specification",
                     "as_of_date": item.get("as_of_date", "2026-10-04"),
                     "format": "markdown",
@@ -289,7 +289,7 @@ def ingest_auction_forward(session: Session) -> dict[str, Any]:
                 "as_of_date": report["as_of_date"],
                 "data_end": report["as_of_date"],
                 "config_hash": "auction_context_v1_frozen_20260829",
-                "summary": "沪深300集合竞价前向模拟最新正式报告。",
+                "summary": "Latest official CSI 300 opening-auction forward simulation report.",
                 "artifact_path": str(report_path.relative_to(settings.project_root)),
                 "source_hash": source_hash,
                 "details": report,
@@ -324,7 +324,7 @@ def ingest_auction_forward(session: Session) -> dict[str, Any]:
                 "id": report_id,
                 "strategy_id": "csi300_opening_auction",
                 "run_id": run.id,
-                "title": f"集合竞价前向报告 · {report['as_of_date']}",
+                "title": f"Opening auction forward report · {report['as_of_date']}",
                 "report_type": "forward_observation",
                 "as_of_date": report["as_of_date"],
                 "format": "markdown",
@@ -375,12 +375,12 @@ def ingest_auction_forward(session: Session) -> dict[str, Any]:
             "auction-minute-backfill",
             {
                 "id": "auction-minute-backfill",
-                "display_name": "集合竞价 09:31 历史分钟补数",
+                "display_name": "Opening auction 09:31 historical minute backfill",
                 "status": "complete" if remaining == 0 else backfill.get("status", "running"),
                 "last_finished_at": datetime.fromtimestamp(
                     manifest_path.stat().st_mtime, timezone.utc
                 ),
-                "message": f"{completed}/21 完成，剩余 {remaining} 日；每日最多两次，11:30 / 12:35 补数",
+                "message": f"{completed}/21 complete,  {remaining}  dates remaining. Backfill at 11:30 and 12:35, up to twice daily.",
                 "details": {**backfill, "completed": completed, "remaining": remaining},
             },
         )
@@ -392,7 +392,7 @@ def ingest_auction_forward(session: Session) -> dict[str, Any]:
             "id": run_id, "strategy_id": "csi300_opening_auction", "run_type": "frozen_prospective",
             "status": "complete", "as_of_date": "2026-09-29", "data_start": frozen["data_start"],
             "data_end": frozen["data_end"], "config_hash": "auction_context_v1_frozen_20260829",
-            "source_hash": _hash_bytes(frozen_path.read_bytes()), "summary": "21/21 分钟标签补齐后的冻结评估；不用于事后选参。",
+            "source_hash": _hash_bytes(frozen_path.read_bytes()), "summary": "Frozen evaluation after all 21 minute-label windows were completed. Excluded from retrospective parameter selection.",
             "artifact_path": str(frozen_path.relative_to(settings.project_root)), "details": frozen,
         })
         session.flush()
@@ -400,7 +400,7 @@ def ingest_auction_forward(session: Session) -> dict[str, Any]:
         content = markdown.read_text(encoding="utf-8") if markdown.exists() else json.dumps(frozen, ensure_ascii=False, indent=2)
         _upsert(session, ResearchReport, run_id + "-report", {
             "id": run_id + "-report", "strategy_id": "csi300_opening_auction", "run_id": run_id,
-            "title": "九月集合竞价冻结完整评估", "report_type": "frozen_prospective", "as_of_date": "2026-09-29",
+            "title": "September opening auction frozen evaluation", "report_type": "frozen_prospective", "as_of_date": "2026-09-29",
             "format": "markdown", "content": content, "content_hash": _hash_bytes(content.encode()),
             "artifact_path": str(frozen_path.relative_to(settings.project_root)),
         })
@@ -412,10 +412,10 @@ def ingest_auction_forward(session: Session) -> dict[str, Any]:
             "csi300-artifact-sync",
             {
                 "id": "csi300-artifact-sync",
-                "display_name": "Darwen → Deepstock 集合竞价同步",
+                "display_name": "Darwen → Deepstock opening auction sync",
                 "status": sync.get("status", "unknown"),
                 "last_finished_at": datetime.fromisoformat(sync["completed_at_utc"]),
-                "message": "SQLite 一致性备份与增量文件同步",
+                "message": "Consistent SQLite backup and incremental file sync",
                 "details": sync,
             },
         )
@@ -469,10 +469,10 @@ def ingest_defensive_observation(session: Session) -> dict[str, Any]:
         "defensive-etf-observation",
         {
             "id": "defensive-etf-observation",
-            "display_name": "防御型 ETF 每日影子观察",
+            "display_name": "Daily Defensive ETF shadow observation",
             "status": "ok",
             "last_finished_at": datetime.fromtimestamp(plan_path.stat().st_mtime, timezone.utc),
-            "message": f"数据日期 {data_date}，影子会话 {unique_sessions}",
+            "message": f"Data date  {data_date} · Shadow sessions  {unique_sessions}",
             "details": {"data_date": data_date, "shadow_sessions": unique_sessions},
         },
     )
@@ -492,22 +492,22 @@ def ingest_defensive_bundle(session: Session, bundle: dict[str, Any]) -> dict[st
         "status": "complete", "as_of_date": snapshot["as_of_date"],
         "data_start": summary["start"], "data_end": data_date,
         "config_hash": snapshot["config_hash"], "source_hash": _hash_json(bundle),
-        "summary": f"冻结参数一致；数据截至 {data_date}，有效观察 {snapshot['shadow_sessions']} 次；继续影子观察。",
+        "summary": f"Frozen settings verified. Data through  {data_date} · Valid observations:  {snapshot['shadow_sessions']} . Continue shadow observation.",
         "artifact_path": "artifacts/defensive_node/latest.json", "finished_at": captured,
         "details": {"snapshot": snapshot, "assessment": assessment, "target_weights": plan["target_weights"],
                     "data_versions": summary.get("data_versions", []),
                     "annualization": {"value": summary["annualized_return"], "scope": "full_history", "sessions": summary.get("trading_days"),
                                       "data_start": summary.get("start"), "data_end": summary.get("end"), "short_sample": summary.get("trading_days", 252) < 252,
-                                      "source": "validated_node_daily_report", "cost_basis": "冻结防御ETF配置；成本后连续净值"}},
+                                      "source": "validated_node_daily_report", "cost_basis": "Frozen Defensive ETF setup, using continuous equity after costs"}},
     })
     session.flush()
     for name in ("total_return", "annualized_return", "sharpe_ratio", "maximum_drawdown", "total_transaction_cost", "benchmark_total_return"):
         _upsert_metric(session, run.id, name, summary[name], scope="full_history", unit="number" if name == "sharpe_ratio" else "ratio")
     for name in ("rolling_oos_sharpe", "rolling_oos_max_drawdown", "annualized_turnover", "walk_forward_windows", "negative_walk_forward_windows", "shadow_sessions", "shadow_observation_calendar_days"):
         _upsert_metric(session, run.id, name, snapshot[name], scope="governance", unit="ratio" if name == "rolling_oos_max_drawdown" else "number")
-    message = f"数据日期 {data_date}，有效影子会话 {snapshot['shadow_sessions']}，观察 {snapshot['shadow_observation_calendar_days']} 天"
+    message = f"Data date  {data_date} · Valid shadow sessions  {snapshot['shadow_sessions']} over  {snapshot['shadow_observation_calendar_days']}  days"
     _upsert(session, JobStatus, "defensive-etf-observation", {
-        "id": "defensive-etf-observation", "display_name": "防御型 ETF 每日影子观察",
+        "id": "defensive-etf-observation", "display_name": "Daily Defensive ETF shadow observation",
         "status": "ok", "last_finished_at": captured, "message": message,
         "details": {**snapshot, "assessment": assessment},
     })
@@ -518,24 +518,24 @@ def ingest_defensive_bundle(session: Session, bundle: dict[str, Any]) -> dict[st
     })
     _upsert(session, ProgressEvent, "defensive-node-observation", {
         "id": "defensive-node-observation", "strategy_id": "adaptive_defensive_etf",
-        "stage": "shadow", "title": "量化电脑最新观察", "detail": message,
+        "stage": "shadow", "title": "Latest observation on the quantitative computer", "detail": message,
         "status": "current", "source": "quant-computer", "occurred_at": captured,
     })
     failed = [key for key, passed in assessment["checks"].items() if not passed]
     content = (
-        f"# 防御型 ETF 冻结参数研究日报\n\n评估日期：{snapshot['as_of_date']}；数据截至：{data_date}。\n\n"
-        f"参数：252 日动量、200 日趋势/市场过滤、Top 2、单仓上限 20%、5 bps 成本。\n\n"
-        f"全历史区间：{summary['start']} — {data_date}，年化 {summary['annualized_return']:.2%}，"
-        f"Sharpe {summary['sharpe_ratio']:.2f}，最大回撤 {summary['maximum_drawdown']:.2%}。\n\n"
-        f"最近 252 日 Sharpe {snapshot['rolling_oos_sharpe']:.2f}，回撤 {snapshot['rolling_oos_max_drawdown']:.2%}。\n\n"
-        f"Walk-Forward：{snapshot['walk_forward_windows']} 个窗口，{snapshot['negative_walk_forward_windows']} 个负收益窗口。\n\n"
-        f"有效观察 {snapshot['shadow_sessions']} 次，{snapshot['shadow_observation_calendar_days']} 个日历日。\n\n"
-        f"未通过项目：{', '.join(failed) or '无'}。尚无订单授权。\n\n"
-        "本日报已修正此前默认回测与冻结配置不一致的问题。原历史治理决策保留；这些指标属于重新核验后的当前评估。\n"
+        f"# Defensive ETF daily report with frozen parameters\n\nEvaluation date: {snapshot['as_of_date']} · Data through: {data_date}.\n\n"
+        f"Parameters: 252-day momentum, 200-day trend and market filter, top two, 20% position cap, and 5 bps costs.\n\n"
+        f"Full history: {summary['start']} — {data_date} · Annualized return  {summary['annualized_return']:.2%}, "
+        f"Sharpe {summary['sharpe_ratio']:.2f} · Maximum drawdown  {summary['maximum_drawdown']:.2%}.\n\n"
+        f"Last 252 sessions · Sharpe  {snapshot['rolling_oos_sharpe']:.2f} · Drawdown  {snapshot['rolling_oos_max_drawdown']:.2%}.\n\n"
+        f"Walk-forward: {snapshot['walk_forward_windows']}  windows, {snapshot['negative_walk_forward_windows']}  with negative returns.\n\n"
+        f"Valid observations:  {snapshot['shadow_sessions']}  over {snapshot['shadow_observation_calendar_days']}  calendar days.\n\n"
+        f"Failed checks: {', '.join(failed) or 'None'}. Orders are disabled.\n\n"
+        "This report corrects the discrepancy between a former default backtest and the frozen settings. Prior governance decisions are retained. The metrics reflect the latest verified evaluation.\n"
     )
     _upsert(session, ResearchReport, f"{run_id}-report", {
         "id": f"{run_id}-report", "strategy_id": "adaptive_defensive_etf", "run_id": run.id,
-        "title": f"防御 ETF 冻结参数日报 · {snapshot['as_of_date']}", "report_type": "shadow_observation",
+        "title": f"Defensive ETF frozen-parameter daily report · {snapshot['as_of_date']}", "report_type": "shadow_observation",
         "as_of_date": snapshot["as_of_date"], "format": "markdown", "content": content,
         "artifact_path": "artifacts/defensive_node/latest.json", "content_hash": _hash_bytes(content.encode()),
     })
@@ -562,9 +562,9 @@ def ingest_tail_momentum(session: Session) -> dict[str, Any]:
     run_id = f"tail-{report['as_of_date']}-{source_hash[:12]}"
     blocked = report["status"] == "blocked_data"
     pilot = report.get("evidence_stage") == "short_sample_pilot_not_validated"
-    message = (f"数据阻塞：{report['reason']}" if blocked else
-               f"{report['data_start']} — {report['data_end']}，{report['sessions']}个交易日；固定主路径/10bp成本，不选择最好候选。"
-               + ("仅为短样本诊断，不代表策略已验证。" if pilot else "历史诊断，不是前瞻交易证据。"))
+    message = (f"Data blocked: {report['reason']}" if blocked else
+               f"{report['data_start']} — {report['data_end']}, {report['sessions']} sessions. Fixed primary path and 10 bp costs. Candidate selection remains preregistered."
+               + ("Short-sample diagnostic only. Strategy validation is pending." if pilot else "Historical diagnostic only. Prospective trading evidence is pending."))
     primary = None
     if not blocked:
         expected = {(p, c) for p in ("r6_next_open", "r6_next_close", "r6_r7_next_open")
@@ -602,18 +602,18 @@ def ingest_tail_momentum(session: Session) -> dict[str, Any]:
     content = markdown.read_text(encoding="utf-8")
     _upsert(session, ResearchReport, run_id + "-report", {
         "id": run_id + "-report", "strategy_id": strategy_id, "run_id": run_id,
-        "title": f"ETF尾盘动量 · {'数据阻塞' if blocked else '短样本初测' if pilot else '固定历史诊断'} · {report['as_of_date']}",
+        "title": f"ETF Afternoon Momentum · {'Data blocked' if blocked else 'Short-sample pilot' if pilot else 'Fixed historical diagnostic'} · {report['as_of_date']}",
         "report_type": "tail_momentum_research", "as_of_date": report["as_of_date"],
         "format": "markdown", "content": content, "artifact_path": str(markdown.relative_to(settings.project_root)),
         "content_hash": _hash_bytes(content.encode()),
     })
     strategy = session.get(Strategy, strategy_id)
     if strategy is not None:
-        strategy.status = "研究数据阻塞" if blocked else "短样本初测 · 待长历史" if pilot else "固定历史诊断"
+        strategy.status = "Research blocked by data" if blocked else "Short-sample pilot · Longer history pending" if pilot else "Fixed historical diagnostic"
         strategy.live_eligible = False
     _upsert(session, ProgressEvent, "tail-latest-research", {
         "id": "tail-latest-research", "strategy_id": strategy_id, "stage": "backtest",
-        "title": "独立策略最新研究", "detail": message, "status": "blocked" if blocked else "current",
+        "title": "Latest independent strategy research", "detail": message, "status": "blocked" if blocked else "current",
         "source": "tail-momentum-research", "occurred_at": captured,
     })
     _upsert(session, DataSourceStatus, "cn-etf-tail-minutes", {

@@ -150,7 +150,7 @@ def test_walk_forward_slices_continuous_ledger(monkeypatch):
 def test_provider_factors_and_dividend_economic_revisions():
     f, rejected, q, kind = clean_frame(pd.DataFrame([{"ts_code": "510300.SH", "trade_date": 20260119, "adj_factor": 1.2}]), {"market": "CN", "endpoint": "fund_adj"})
     assert kind == "adjustment_factors" and not q["blocking"]
-    event = {"ts_code": "510300.SH", "ann_date": 20260112, "record_date": 20260116, "ex_date": 20260119, "pay_date": 20260127, "div_proc": "实施", "div_cash": .123, "net_ex_date": np.nan}
+    event = {"ts_code": "510300.SH", "ann_date": 20260112, "record_date": 20260116, "ex_date": 20260119, "pay_date": 20260127, "div_proc": "\u5b9e\u65bd", "div_cash": .123, "net_ex_date": np.nan}
     df = pd.DataFrame([{**event, "base_unit": np.nan}, {**event, "base_unit": 100., "net_ex_date": 20260119.}])
     f, rejected, q, kind = clean_frame(df, {"market": "CN", "endpoint": "fund_div"})
     assert len(f) == 1 and not q["blocking"] and q["equivalent_disclosures"] == 1

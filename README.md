@@ -5,7 +5,7 @@ trading control plane.
 
 ## Research Library
 
-Strategies are independent peers, grouped into 美股 (`US`), A股 (`CN`) and
+Strategies are independent peers, grouped into US equities (`US`), A-shares (`CN`) and
 `Both`. The homepage and frozen archive support market tabs; new research is
 not automatically added to ARC. Strategy implementations are organised under
 `src/deepstock/strategies/{us,cn,both}/`; shared infrastructure and compatible
@@ -117,7 +117,7 @@ The independent `510300.SH` T+1 candidate is A-share-only, with three fixed
 paths, four cost cases and matching-window benchmarks. A real one-minute
 dataset and exchange calendar are required; missing data produces a blocked
 report, not synthetic research returns. No broker orders are part of this study.
-It is currently paused by the user and marked “需要更多数据”; the commands
+It is currently paused by the user and marked “More data required”; the commands
 below return the persisted pause without fetching data or running a backtest.
 
 ```bash

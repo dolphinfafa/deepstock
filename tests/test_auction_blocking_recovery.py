@@ -311,7 +311,7 @@ def test_parent_handles_timeout_quota_and_only_finalizes_all_ready(tmp_path, mon
             return SimpleNamespace(returncode=0)
         if outcome == 'timeout':
             raise subprocess.TimeoutExpired(command, 180)
-        status = {'status': 'ok'} if outcome == 'all_ready' else {'status': 'error', 'error': '频率超限'}
+        status = {'status': 'ok'} if outcome == 'all_ready' else {'status': 'error', 'error': '\u9891\u7387\u8d85\u9650'}
         (root / 'minute_manifest.json').write_text(json.dumps({'20260929_20260929': status}))
         (root / 'minute_fetch_report.json').write_text(json.dumps({'remaining_windows': 0 if outcome == 'all_ready' else 1,
             'attempted_dates': ['2026-09-29'], 'reservation': kwargs['env']['DEEPSTOCK_MINUTE_RESERVATION']}))

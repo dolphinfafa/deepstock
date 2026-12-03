@@ -25,7 +25,7 @@ def ingest_reclean_runs(session, root: Path):
             session.add(Metric(run_id=run_id, name=name, scope=value.get("scope", "full"), value=metric,
                                unit="ratio" if "return" in name or "drawdown" in name else "number"))
         session.add(ResearchReport(id=run_id + "-report", strategy_id=value["strategy_id"], run_id=run_id, report_type="reclean_comparison",
-                                   title="清洗版本固定回测与历史对照", as_of_date=value["as_of_date"], format="markdown",
+                                   title="Fixed backtest on cleaned data and historical comparison", as_of_date=value["as_of_date"], format="markdown",
                                    content=value["report_md"], content_hash=hashlib.sha256(value["report_md"].encode()).hexdigest()))
         count += 1
     session.commit()

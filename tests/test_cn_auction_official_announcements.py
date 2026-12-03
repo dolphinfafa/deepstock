@@ -16,15 +16,15 @@ DAY = date(2026, 10, 20)
 
 def native(source, number=1):
     if source == 'cninfo':
-        return {'secCode': '600001', 'secName': '公司', 'announcementId': str(number),
-                'announcementTitle': '<em>回购股份</em>公告',
+        return {'secCode': '600001', 'secName': '\u516c\u53f8', 'announcementId': str(number),
+                'announcementTitle': '<em>\u56de\u8d2d\u80a1\u4efd</em>\u516c\u544a',
                 'announcementTime': int(datetime(2026, 10, 20, tzinfo=SHANGHAI).timestamp() * 1000),
                 'adjunctUrl': f'finalpage/2026-10-20/{number}.PDF'}
     if source == 'sse':
-        return {'SECURITY_CODE': '600001', 'SECURITY_NAME': '公司', 'SSEDATE': DAY.isoformat(),
-                'TITLE': '回购股份公告', 'URL': f'/disclosure/{number}.pdf', 'ADDDATE': '2026-10-19 20:00:00'}
-    return {'secCode': ['000001'], 'secName': ['公司'], 'annId': str(number), 'id': f'uuid-{number}',
-            'title': '公司：回购股份公告', 'publishTime': '2026-10-20 20:00:00',
+        return {'SECURITY_CODE': '600001', 'SECURITY_NAME': '\u516c\u53f8', 'SSEDATE': DAY.isoformat(),
+                'TITLE': '\u56de\u8d2d\u80a1\u4efd\u516c\u544a', 'URL': f'/disclosure/{number}.pdf', 'ADDDATE': '2026-10-19 20:00:00'}
+    return {'secCode': ['000001'], 'secName': ['\u516c\u53f8'], 'annId': str(number), 'id': f'uuid-{number}',
+            'title': '\u516c\u53f8\uff1a\u56de\u8d2d\u80a1\u4efd\u516c\u544a', 'publishTime': '2026-10-20 20:00:00',
             'attachPath': f'/disc/{number}.pdf'}
 
 
@@ -61,7 +61,7 @@ def test_official_pages_register_clean_inputs_and_use_response_observation(tmp_p
     assert len(requests) == 2 and len(frame) == 2
     assert report['status'] == 'complete' and report['native_rows'] == 2
     assert report['clean_version'] == frame.attrs['data_version']
-    assert frame.title.tolist() == ['回购股份公告'] * 2
+    assert frame.title.tolist() == ['\u56de\u8d2d\u80a1\u4efd\u516c\u544a'] * 2
     assert frame.observed_at.tolist() == [value['observed_at'] for value in captures]
     assert all(datetime.fromisoformat(t).tzinfo for t in frame.observed_at)
     if source == 'sse':
@@ -159,7 +159,7 @@ def test_sse_schema_failure_does_not_prevent_other_sources(tmp_path):
 
 def official_row(source='cninfo', number=1, code='600001.SH'):
     return {'source': source, 'source_key': str(number), 'canonical_key': f'cninfo:{number}',
-            'ts_code': code, 'ann_date': DAY.isoformat(), 'title': '回购股份公告', 'name': '公司',
+            'ts_code': code, 'ann_date': DAY.isoformat(), 'title': '\u56de\u8d2d\u80a1\u4efd\u516c\u544a', 'name': '\u516c\u53f8',
             'url': f'https://static.cninfo.com.cn/finalpage/2026-10-20/{number}.PDF',
             'observed_at': '2026-10-20T21:00:01.123456+08:00', 'capture_version': 'a' * 64}
 

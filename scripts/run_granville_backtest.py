@@ -27,22 +27,22 @@ def period_metrics(daily, split):
 
 def render_report(publication):
     cfg = publication["config"]
-    lines = ["# 葛兰威尔均线波段：美股 / A股独立验证", "", publication["summary"], "",
-             "本研究是笔记启发的固定量化代理，不是作者未公开的三均线/关键K系统。",
-             "预先指定主展示 **trend_pullback**，全部候选与成本情景保留，不依据新结果挑选赢家。",
-             "所有历史早于登记；2021-08-23后仅为回溯诊断留出，不是真正未见的前瞻OOS。未授权Paper/实盘。", "",
-             "## 固定规则与成本", "",
-             "MA20/60/200，ATR14，收盘确认后下一交易日开盘交易；初始目标暴露80%，随行情漂移，不是每日硬上限。",
-             "普通退出最少持有3日；8%收盘风险止损和第7日收盘时间退出不受最低持有约束。退出后冷却3日。",
-             "现金利息为0；没有期末强制清仓。未平仓、待执行退出和应收分红保留在净值与账本中。", "",
-             "US：Norgate TOTALRETURN OHLC分析性小数单位，包含经济总收益，但不等同历史真实报价、股数或IBKR执行回放。",
-             "单边佣金2.5bp（最低USD1）+滑点2.5bp；压力情景滑点10bp。无原始成交量，不声称验证开盘容量。",
-             "CN：510300原始价成交、复权因子仅算指标；现金分红除息计应收、派息日收盘后可用。100股整手、T+1、ETF印花税0。",
-             "单边佣金3bp（最低CNY5）+滑点5bp；压力滑点10bp，上一交易日成交量1%容量，涨跌停开盘保守延迟。",
-             "A股买入持有基准领取分红但不自动再投资；与美股总收益单位口径存在差异，不比较两市场绝对净值。", ""]
+    lines = ["# Granville MA Swing: Independent US and A-share validation", "", publication["summary"], "",
+             "This fixed quantitative proxy is inspired by the notes. The original three-average and key-candle rules are unpublished.",
+             "Preregistered headline: **trend_pullback**. All candidates and cost cases are retained.",
+             "All history predates registration. The period after 2021-08-23 is a retrospective diagnostic holdout. Paper and live trading are disabled.", "",
+             "## Fixed rules and costs", "",
+             "MA20/60/200 and ATR14. Close confirmation precedes next-open trading. Target initial exposure is 80% and can drift with prices.",
+             "Ordinary exits require three sessions. The 8% close stop and day-seven time exit can occur sooner. Three-session cooldown after exit.",
+             "Cash earns zero interest and positions carry through period end. Open holdings, pending exits, and dividend receivables remain in equity and ledgers.", "",
+             "US: Norgate TOTALRETURN OHLC uses analytical fractional units and reflects economic total return. Real quotes, actual shares, and IBKR execution require separate validation.",
+             "Per-side commission 2.5 bp (USD 1 minimum) plus 2.5 bp slippage. Stress slippage is 10 bp. Opening capacity is unverified without raw volume.",
+             "CN: Use raw 510300 prices for fills and adjustment factors for indicators. Record cash dividends as receivable at ex-date and available after the close on payment date. Apply 100-share lots, T+1, and zero ETF stamp duty.",
+             "Per-side commission 3 bp (CNY 5 minimum) plus 5 bp slippage. Stress slippage is 10 bp. Cap trading at 1% of prior-session volume and conservatively defer fills at opening limits.",
+             "The A-share buy-and-hold benchmark receives dividends without automatic reinvestment. US total-return units use different accounting. Cross-market absolute equity is not comparable.", ""]
     for market, result in publication["market_results"].items():
-        lines += [f"## {market} · {result['symbol']}", "", f"数据与评估区间：{result['metrics']['start']} — {result['metrics']['end']}；{result['metrics']['trading_days']}交易日。", "",
-                  "|候选 / 成本|累计收益|年化|Sharpe|最大回撤|年化换手|费用金额|平均暴露|买入次数|",
+        lines += [f"## {market} · {result['symbol']}", "", f"Data and evaluation period: {result['metrics']['start']} — {result['metrics']['end']} · {result['metrics']['trading_days']} trading sessions.", "",
+                  "| Candidate / costs | Cumulative | Annualized | Sharpe | Max drawdown | Annual turnover | Expenses | Average exposure | Buys |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for case in result["cases"]:
             m = case["periods"]["full"]
@@ -52,23 +52,23 @@ def render_report(publication):
             for name, periods in benchmarks.items():
                 m = periods["full"]
                 lines.append(f"|{name} / {cost}|{m['total_return']:.2%}|{m['annualized_return']:.2%}|{m['sharpe_ratio']:.2f}|{m['maximum_drawdown']:.2%}|{m['annualized_turnover']:.2f}|{m['commission'] + m['slippage']:.2f} {result['currency']}|{m['average_exposure']:.2%}|{m['entry_fills']}|")
-        lines += ["", "### 回溯留出：所有固定候选", "", "|候选 / 成本|区间|年化|回撤|100%基准年化|80%基准年化|", "|---|---|---:|---:|---:|---:|"]
+        lines += ["", "### Retrospective holdout: All fixed candidates", "", "| Candidate / costs | Period | Annualized | Drawdown | 100% benchmark annualized | 80% benchmark annualized |", "|---|---|---:|---:|---:|---:|"]
         for case in result["cases"]:
             m = case["periods"]["retrospective_holdout"]
             benchmarks = result["benchmarks"][case["cost_case"]]
             lines.append(f"|{case['variant']} / {case['cost_case']}|{m['start']} — {m['end']}|{m['annualized_return']:.2%}|{m['maximum_drawdown']:.2%}|{benchmarks['buy_hold_100']['retrospective_holdout']['annualized_return']:.2%}|{benchmarks['buy_hold_80']['retrospective_holdout']['annualized_return']:.2%}|")
-        lines += ["", "### 固定滚动诊断（全部候选）", "", "504日历史 / 252日测试 / 252日步进；无参数训练，切片连续账户、不重置持仓；末尾不足252日仍在全历史/留出中报告。", "",
-                  "|候选 / 成本|测试区间|年化|回撤|基准年化|成本比率和|", "|---|---|---:|---:|---:|---:|"]
+        lines += ["", "### Fixed rolling diagnostics for all candidates", "", "504 historical sessions, 252 test sessions, and a 252-session step. Slice continuous equity without fitting parameters or resetting holdings. The shorter tail remains in full-history and holdout reports.", "",
+                  "| Candidate / costs | Test period | Annualized | Drawdown | Benchmark annualized | Total cost ratios |", "|---|---|---:|---:|---:|---:|"]
         for case in result["cases"]:
             for w in case["walk_forward"]:
                 lines.append(f"|{case['variant']} / {case['cost_case']}|{w['start']} — {w['end']}|{w['annualized_return']:.2%}|{w['maximum_drawdown']:.2%}|{w['benchmark']['annualized_return']:.2%}|{w['total_transaction_cost']:.2%}|")
-        lines += ["", "### 主展示诊断", "", json.dumps(result["diagnostics"], ensure_ascii=False), ""]
-    lines += ["## 数据、可复现性与下一步", "", f"配置SHA256：`{publication['config_hash']}`。",
-              f"起始源码状态：`{json.dumps(publication['code_provenance'], ensure_ascii=False)}`。源码快照及哈希随产物保存。",
-              f"固定版本输入数：{len(publication['data_versions'])}；原始响应与清洗快照均保留。没有填补未知价格，没有调用分钟接口。",
-              "下一步：审阅暴露/空仓机会成本、负窗口和滑点压力；新ETF/个股扩展须另行固定规则及样本，不能用本轮留出反选参数。",
-              "数据截至2026-09-29，尚无登记后的新市场观察；不能据此进入模拟盘。",
-              "完整净值、成交、信号和结构化指标在本运行目录，历史产物不覆盖。"]
+        lines += ["", "### Headline diagnostics", "", json.dumps(result["diagnostics"], ensure_ascii=False), ""]
+    lines += ["## Data, reproducibility, and next steps", "", f"Configuration SHA-256: `{publication['config_hash']}`.",
+              f"Initial source state: `{json.dumps(publication['code_provenance'], ensure_ascii=False)}`. Source snapshot and hash are retained with the outputs.",
+              f"Fixed input versions: {len(publication['data_versions'])}. Raw responses and cleaned snapshots are retained. Missing quotes remain unfilled. No minute endpoint was called.",
+              "Review exposure, cash opportunity cost, negative windows, and slippage stress. Preregister new ETF or equity rules and samples. Keep current holdout results out of parameter selection.",
+              "Data ends on 2026-09-29, before registration. Paper trading requires new evidence.",
+              "Complete equity, fills, signals, and structured metrics are stored in this run directory. Historical outputs are retained."]
     return "\n".join(lines) + "\n"
 
 
@@ -103,7 +103,7 @@ def run(us_path: Path, cn_dir: Path, output: Path, config_path: Path):
     publication = {"id": "granville-" + output.name, "strategy_id": cfg["strategy_id"], "status": "completed",
                    "as_of_date": datetime.now(timezone.utc).date().isoformat(), "data_start": cfg["evaluation_start"], "data_end": cfg["evaluation_end"],
                    "config": cfg, "config_hash": digest(config_path), "code_version": None, "code_provenance": code,
-                   "summary": "独立双市场ETF固定回测，三类信号与两种成本全部保留；仅回溯诊断，未授权交易。", "market_results": {},
+                   "summary": "Independent two-market ETF backtest with all three signal types and both cost models. Retrospective diagnostic only. Orders disabled.", "market_results": {},
                    "runtime": {"numpy": np.__version__, "pandas": pd.__version__}}
     for market, bars, calendar, div in [("US", us, calendar_us, None), ("CN", cn, calendar_cn, dividends)]:
         market_cfg = cfg["markets"][market]

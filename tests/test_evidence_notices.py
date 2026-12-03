@@ -1,4 +1,5 @@
 from copy import deepcopy
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -49,14 +50,21 @@ def test_notice_report_is_append_only_and_does_not_replace_performance_run(tmp_p
             session.add(ResearchRun(id="synthetic-old-real-evidence", strategy_id="granville_stock_portfolio",
                                     status="completed_with_blocks", run_type="granville_stock_us_sizing",
                                     as_of_date="2026-10-07", details=details))
+            old_text = "\u539f\u59cb\u62a5\u544a"
+            old_id = notice["id"] + "-report"
+            session.add(ResearchReport(id=old_id, strategy_id=notice["strategy_id"], report_type="data_readiness_correction",
+                                      title="Original evidence", as_of_date=notice["as_of_date"], content=old_text,
+                                      content_hash=hashlib.sha256(old_text.encode()).hexdigest()))
             session.commit()
             assert ingest_evidence_notices(session, tmp_path) == {"reports": 1}
             assert ingest_evidence_notices(session, tmp_path) == {"reports": 0}
-            report = session.get(ResearchReport, notice["id"] + "-report")
+            report = session.get(ResearchReport, notice["id"] + "-report-en")
             assert report.run_id is None
+            assert session.get(ResearchReport, old_id).content == old_text
             display = _strategy_summary(session, session.get(Strategy, "granville_stock_portfolio"))
             assert display["latest_run"]["id"] == "synthetic-old-real-evidence"
             assert display["evidence_notices"][0]["market"] == "US"
+            assert display["evidence_notices"][0]["report_id"] == report.id
             assert session.get(ResearchRun, "synthetic-old-real-evidence").details == details
             original_report = ResearchReport(id="synthetic-original-report", strategy_id="granville_stock_portfolio",
                                               run_id="synthetic-old-real-evidence", report_type="historical", title="Original",

@@ -82,7 +82,7 @@ def download(output: Path, end="2026-09-29", reuse_captured=False):
         div = pro.fund_div(ts_code="510300.SH")
     if div is None or div.empty:
         raise ValueError("Corporate-action evidence unavailable")
-    div = div.loc[div.div_proc.eq("实施")].copy()
+    div = div.loc[div.div_proc.eq("\u5b9e\u65bd")].copy()
     div["ex_date"] = pd.to_datetime(div.ex_date, format="mixed", errors="raise")
     div["pay_date"] = pd.to_datetime(div.pay_date, format="mixed", errors="raise")
     div = div.loc[div.ex_date.between(pd.Timestamp("2012-05-28"), pd.Timestamp(end))]

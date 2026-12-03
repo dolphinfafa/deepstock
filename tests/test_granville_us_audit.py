@@ -1,5 +1,6 @@
 """Synthetic accounting and coverage; fixtures are not performance evidence."""
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 
@@ -237,6 +238,11 @@ def test_report_only_immutable_idempotent_import_preserves_performance(ledger, t
                              summary="Synthetic", thesis_md="Synthetic", status="research_only", execution_status="research_only", current_version="unit", spec_path="synthetic"))
         session.add(ResearchRun(id=value["source_run_id"], strategy_id=value["strategy_id"], run_type="granville_stock_us_effective_correction", status="completed_with_blocks", source_hash="b" * 64, details={"market_results": {"US": original}}))
         session.add(ResearchReport(id="old-cn", strategy_id=value["strategy_id"], title="Synthetic CN", report_type="history", as_of_date="2026-10-06", content="unchanged", content_hash="f" * 64))
+        envelope = hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        original_content = f"Original audit\n\u805a\u5408\u53d1\u5e03\u5185\u5bb9SHA256\uff1a`{envelope}`\u3002\n"
+        session.add(ResearchReport(id=value["id"], strategy_id=value["strategy_id"], run_id=value["source_run_id"],
+                                   title="Original audit", report_type=value["report_type"], as_of_date=value["as_of_date"],
+                                   content=original_content, content_hash=hashlib.sha256(original_content.encode()).hexdigest()))
         session.commit()
         before = deepcopy(session.get(ResearchRun, value["source_run_id"]).details)
         assert ingest_granville_audit_reports(session, tmp_path) == {"reports": 1}
@@ -247,8 +253,9 @@ def test_report_only_immutable_idempotent_import_preserves_performance(ledger, t
         assert session.scalar(select(ProgressEvent)).status == "blocked"
         assert session.get(ResearchRun, value["source_run_id"]).details == before
         assert session.get(ResearchReport, "old-cn").content == "unchanged"
-        report = session.get(ResearchReport, value["id"])
-        assert report.run_id == value["source_run_id"] and "仅诊断，未做新回测" in report.content
+        assert session.get(ResearchReport, value["id"]).content == original_content
+        report = session.get(ResearchReport, value["id"] + "-en")
+        assert report.run_id == value["source_run_id"] and "Diagnostic only. No new backtest." in report.content
         value["captured_at_utc"] = "mutated provenance not visible in tables"
         write_json(path, value)
         with pytest.raises(ValueError, match="Immutable"):

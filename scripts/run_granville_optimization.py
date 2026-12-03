@@ -116,27 +116,27 @@ def run(market, data_dir, baseline_dir, output, config_path):
 
 
 def render_report(value):
-    lines = ["# 葛兰威尔多股票组合：退出、重入及成本诊断", "", value["summary"], "",
-             "只修改入场重复规则：同一股票连续成立的收盘信号区间，最多成功开仓一次。信号不成立后再次成立才重新获得资格。",
-             "未成交、仓位满或资金不足不消耗资格；保留暖期信号区间。它是信号区间代理，不代表严格辨认一次新的实际回踩。",
-             "其他均线、排名、5仓、16%新仓、80%开仓总上限、7日退出、止损、冷却、成本与数据全部不变。",
-             "主展示保留原基线，不按结果选择赢家。原24组与WBA阻塞保留，新8组全部报告。历史已被查看，不是前瞻OOS，也没有新增完整Walk-Forward窗口。", ""]
+    lines = ["# Granville Multi-Stock Portfolio: Exits, Re-entry, and Costs", "", value["summary"], "",
+             "A stock can open one position per continuous valid closing-signal episode. Eligibility resets only after the signal becomes invalid and valid again.",
+             "Failed fills, full capacity, and insufficient cash leave eligibility intact. Warm-up episodes are retained. The episode approximates the signal, and identifying an actual new pullback would require more evidence.",
+             "Moving averages, ranking, five slots, 16% target, 80% opening limit, seven-day exit, stops, cooldown, costs, and data remain fixed.",
+             "The original baseline remains the headline. Keep all 24 historical cases and WBA blocks and show all eight new cases. History was already observed and adds no complete walk-forward windows.", ""]
     for market, result in value["market_results"].items():
         opt = result["optimization"]
-        lines += [f"## {market} · {result['currency']}", "", "|入场规则 / 成本|累计|年化|回撤|年化换手|平均暴露|买入|同区间重复买入|直接成本/初始资金|",
+        lines += [f"## {market} · {result['currency']}", "", "| Entry policy / costs | Cumulative | Annualized | Drawdown | Annual turnover | Avg exposure | Buys | Same-episode repeat buys | Direct cost / initial capital |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for case in opt["cases"]:
             label = f"{case['entry_policy']} / {case['cost_case']}"
             if case["status"] != "completed":
-                lines.append(f"|{label}|阻塞：{case['blocking_reason']}|—|—|—|—|—|—|—|")
+                lines.append(f"|{label}|Blocked: {case['blocking_reason']}|—|—|—|—|—|—|—|")
                 continue
             m, d = case["periods"]["full"], case["diagnostics"]
             lines.append(f"|{label}|{m['total_return']:.2%}|{m['annualized_return']:.2%}|{m['maximum_drawdown']:.2%}|{m['annualized_turnover']:.2f}|{m['average_exposure']:.2%}|{d['buy_fills']}|{d['same_episode_repeat_buys']}|{d['cash_identity']['direct_cost_initial_capital_ratio']:.2%}|")
-        lines += ["", "### 退出归因及滑点压力分解", "", "```json", json.dumps({"cases": [{"policy": c["entry_policy"], "cost": c["cost_case"], "diagnostics": c.get("diagnostics"), "periods": c["periods"]} for c in opt["cases"]], "cost_attribution": opt["cost_attribution"]}, ensure_ascii=False, indent=2), "```", ""]
-    lines += ["## 口径与未解决问题", "", "直接成本/初始资金是实际账本金额比，不是复利收益损失。压力差按现金恒等式拆为新增直接成本与持仓路径毛损益变化；不假设压力成交路径相同，不虚构零成本重投收益。",
-              "退出原因分析只统计完整平仓，含买卖滑点和费用；没有逐股分配股息税，末期持仓不强行卖出。",
-              "原数据、月末成分代理、经济收益单位、行业/终止兑付/税务结算限制全部保留。更长历史、风险定仓和市场过滤是后续独立实验，不在本轮叠加。",
-              "当前研究不构成策略改进成功或Paper准入；没有创建观察任务或订单。"]
+        lines += ["", "### Exit attribution and slippage stress", "", "```json", json.dumps({"cases": [{"policy": c["entry_policy"], "cost": c["cost_case"], "diagnostics": c.get("diagnostics"), "periods": c["periods"]} for c in opt["cases"]], "cost_attribution": opt["cost_attribution"]}, ensure_ascii=False, indent=2), "```", ""]
+    lines += ["## Accounting and open issues", "", "Direct costs divided by initial capital use actual ledger expenses. The cash identity separates the stress difference into added direct costs and gross P&L changes from different holding paths. The analysis does not infer a zero-cost compounding path.",
+              "Exit attribution includes completed positions and both sides of commission and slippage. Dividend tax is not assigned by stock and residual holdings carry through period end.",
+              "Original data, month-end membership proxy, economic-return units, and limits on industry, terminal payouts, and tax settlement remain. Longer history, risk sizing, and market filters are separate future experiments.",
+              "The study is diagnostic. Strategy improvement and Paper admission remain unverified, and no observer tasks or orders were enabled."]
     return "\n".join(lines) + "\n"
 
 
@@ -153,7 +153,7 @@ def publish(us_path, cn_path, output, config_path):
              "data_start": cfg["evaluation_start"], "data_end": cfg["evaluation_end"],
              "as_of_date": datetime.now(timezone.utc).date().isoformat(), "market_results": results,
              "status": "completed_with_blocks" if any(c["status"] == "blocked" for r in results.values() for c in [*r["cases"], *r["optimization"]["cases"]]) else "completed",
-             "summary": "单项优化诊断：每个连续信号区间只成功买入一次；两市场基础/压力共8组，主指标仍为原基线，未按结果升级策略。",
+             "summary": "Single-change diagnostic with one successful entry per continuous episode. Eight base/stress cases across both markets. Headline remains the original baseline.",
              "source_summary_hashes": {"US": digest(us_path), "CN": digest(cn_path)},
              "data_versions": list({v["version"]: v for r in results.values() for v in r["data_versions"]}.values()),
              "input_exclusions": [v for r in results.values() for v in r["input_exclusions"]]}

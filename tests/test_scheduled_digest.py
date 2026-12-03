@@ -65,9 +65,9 @@ def test_many_runs_one_digest_including_high_frequency_success(db, config):
     assert notify(db, config, '2026-11-04T09:50:00', calls) == 1
     assert notify(db, config, '2026-11-04T09:50:30', calls) == 0
     body = calls[0][0]['final_text']
-    assert len(calls) == 1 and '120次执行、2类任务' in body
-    assert '本期新增行数：100' in body and '公告身份待核验数：99' in body
-    assert '其后有成功执行' in body and '早报' in calls[0][2]['task_label']
+    assert len(calls) == 1 and '120 runs across 2 task groups' in body
+    assert 'Rows inserted this period: 100' in body and 'Announcement identities pending verification: 99' in body
+    assert 'A later run succeeded' in body and 'Morning digest' in calls[0][2]['task_label']
     assert all(r['state'] == 'digest_sent' for r in rows(config, 'results'))
 
 
@@ -79,7 +79,7 @@ def test_empty_windows_and_exact_arrival_boundary_go_to_next_digest(db, config):
     assert notify(db, config, '2026-11-04T19:59:59', calls) == 0
     assert notify(db, config, '2026-11-04T20:00:00', calls) == 1
     assert notify(db, config, '2026-11-05T09:50:00', calls) == 0
-    assert '晚报' in calls[0][2]['task_label']
+    assert 'Evening digest' in calls[0][2]['task_label']
 
 
 def test_late_quant_upload_uses_server_arrival_and_preserves_data_date(db, config):
@@ -90,7 +90,7 @@ def test_late_quant_upload_uses_server_arrival_and_preserves_data_date(db, confi
         task_id='adx-shadow', node='quant', stats={'shadow_sessions': 8})
     assert notify(db, config, '2026-11-04T10:01:00', calls) == 0
     assert notify(db, config, '2026-11-04T20:00:00', calls) == 1
-    assert '延迟上传' in calls[0][0]['final_text']
+    assert 'late or previously pending receipts' in calls[0][0]['final_text']
     assert '2026-11-03' in calls[0][0]['final_text']
 
 
@@ -104,10 +104,10 @@ def test_snapshot_metrics_never_sum_and_noop_does_not_clear_failure(db, config):
     calls = []
     assert notify(db, config, '2026-11-04T09:50:00', calls) == 1
     body = calls[0][0]['final_text']
-    assert '已补齐日期：9' in body and '已补齐日期：18' not in body
-    assert '缺少日期：12' in body and '累计收益率：-3.00%' in body
-    assert '供应商返回调用额度不足，2次' in body
-    assert '待关注1项' in calls[0][2]['task_label']
+    assert 'Dates backfilled: 9' in body and 'Dates backfilled: 18' not in body
+    assert 'Missing dates: 12' in body and 'Cumulative return: -3.00%' in body
+    assert 'Provider quota exhausted (2 runs)' in body
+    assert '1 requiring attention' in calls[0][2]['task_label']
 
 
 def test_restart_before_contact_claim_keeps_frozen_batch(db, config):
@@ -121,7 +121,7 @@ def test_restart_before_contact_claim_keeps_frozen_batch(db, config):
     assert notify(db, config, '2026-11-04T09:50:30', calls) == 1
     assert calls[0][0]['final_text'] == batch['final_text']
     assert notify(db, config, '2026-11-04T20:00:00', calls) == 1
-    assert all('1次执行' in c[0]['final_text'] for c in calls)
+    assert all('1 run across' in c[0]['final_text'] for c in calls)
 
 
 def test_catchup_combines_missed_slots_and_unclaimed_preparation(db, config):
@@ -134,7 +134,7 @@ def test_catchup_combines_missed_slots_and_unclaimed_preparation(db, config):
     calls = []
     assert notify(db, config, '2026-11-05T10:00:00', calls) == 1
     assert notify(db, config, '2026-11-05T10:00:30', calls) == 0
-    assert '3次执行' in calls[0][0]['final_text'] and '补发汇总' in calls[0][0]['final_text']
+    assert '3 runs across' in calls[0][0]['final_text'] and 'catch-up digest' in calls[0][0]['final_text']
     assert {r['state'] for r in rows(config, 'digest_batches')} == {'superseded', 'sent'}
     assert sum(r['state'] == 'digest_sent' for r in rows(config, 'results')) == 3
 
@@ -146,7 +146,7 @@ def test_no_prepared_batch_downtime_also_sends_one_catchup(db, config):
     add(config, 2, '2026-11-04T09:00:00')
     assert notify(db, config, '2026-11-05T10:00:00', calls) == 1
     assert notify(db, config, '2026-11-05T10:01:00', calls) == 0
-    assert '2次执行' in calls[0][0]['final_text']
+    assert '2 runs across' in calls[0][0]['final_text']
 
 
 def test_smtp_ambiguity_never_retries_or_reassigns_members(db, config):
@@ -161,8 +161,8 @@ def test_smtp_ambiguity_never_retries_or_reassigns_members(db, config):
     add(config, 2, '2026-11-04T12:00:00')
     calls = []
     assert notify(db, config, '2026-11-04T20:00:00', calls) == 1
-    assert len(attempts) == 1 and '此前1封汇总的发送结果未确认' in calls[0][0]['final_text']
-    assert '1次执行' in calls[0][0]['final_text'] and 'private' not in calls[0][0]['final_text']
+    assert len(attempts) == 1 and 'Delivery remains unconfirmed for 1 earlier digest' in calls[0][0]['final_text']
+    assert '1 run across' in calls[0][0]['final_text'] and 'private' not in calls[0][0]['final_text']
 
 
 def test_process_death_after_durable_claim_never_resends(db, config):
@@ -221,7 +221,7 @@ def test_legacy_database_migrates_without_resending_history(db, config):
     q.close()
     calls = []
     assert notify(db, config, '2026-11-04T09:50:00', calls) == 1
-    assert '1次执行' in calls[0][0]['final_text']
+    assert '1 run across' in calls[0][0]['final_text']
     assert {r['state'] for r in rows(config, 'results')} == {'sent', 'suppressed_success', 'digest_sent', 'previously_claimed'}
 
 
@@ -268,8 +268,8 @@ def test_latest_measurement_does_not_carry_forward_stale_failure_flags(db, confi
     calls = []
     assert notify(db, config, '2026-11-04T09:50:00', calls) == 1
     body = calls[0][0]['final_text']
-    assert '已补齐日期：10' in body and '本轮补数无进展：是' not in body
-    assert '其后有成功执行' in body
+    assert 'Dates backfilled: 10' in body and 'No backfill progress this run: Yes' not in body
+    assert 'A later run succeeded' in body
 
 
 def test_digest_bridge_sends_without_codex_connection(config, monkeypatch):
@@ -310,8 +310,8 @@ def test_digest_smtp_content_and_original_session_reply_route(db, config, monkey
     assert notify_pending(db, config, send_contact, thread_id='thread-a', scope='digest',
                           now=at('2026-11-04T09:50:00').timestamp()) == 1
     m = capture['message']
-    assert '定时任务早报' in str(m['Subject']) and '待关注1项' in str(m['Subject'])
-    assert '具体原因待核查' in m.get_content() and '定时任务汇总如下' in m.get_content()
+    assert 'Scheduled tasks: Morning digest' in str(m['Subject']) and '1 requiring attention' in str(m['Subject'])
+    assert 'Check the logs for the cause' in m.get_content() and 'The scheduled task digest follows' in m.get_content()
     assert capture['envelope']['to_addrs'] == ['owner@example.test']
     mailbox = Mailbox({b'1': mail(reply_to=m['Message-ID']), b'2': mail(reply_to='<other@example.test>', message_id='<other-reply@example.test>')})
     assert poll_replies(db, config, mailbox) == 1 and mailbox.body_fetches == [b'1']

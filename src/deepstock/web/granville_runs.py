@@ -40,7 +40,7 @@ def ingest_granville_runs(session, root: Path):
                                    unit="number" if name in {"sharpe_ratio", "annualized_turnover"} else "ratio"))
         content = value["report_md"]
         session.add(ResearchReport(id=run_id + "-report", strategy_id=value["strategy_id"], run_id=run_id,
-                                   report_type="granville_dual_market_comparison", title="葛兰威尔：双市场固定候选完整回测报告",
+                                   report_type="granville_dual_market_comparison", title="Granville fixed-candidate backtest across both markets",
                                    as_of_date=value["as_of_date"], format="markdown", content=content,
                                    content_hash=hashlib.sha256(content.encode()).hexdigest()))
         count += 1

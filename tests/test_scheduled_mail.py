@@ -50,7 +50,7 @@ def test_restart_duplicates_activation_scope_and_ambiguous_smtp(db, config):
     calls = []
     def sender(_config, session, mid, **kwargs):
         calls.append((session, mid, kwargs))
-        if kwargs['task_label'] == '研究状态导入':
+        if kwargs['task_label'] == 'Research status import':
             raise TimeoutError('Ambiguous SMTP DATA')
     assert notify_pending(db, config, sender, thread_id='thread-a', now=NOW.timestamp()) == 1
     assert len(calls) == 2
@@ -68,7 +68,7 @@ def test_all_scope_sends_high_frequency_success_separately(db, config):
     enqueue(config.root, event(task_id='app-ingest'))
     calls=[]
     assert notify_pending(db, config, lambda *a, **kw: calls.append(kw), thread_id='thread-a', scope='all', now=NOW.timestamp()) == 1
-    assert calls == [{'task_label': '研究状态导入'}]
+    assert calls == [{'task_label': 'Research status import'}]
 
 
 @pytest.mark.parametrize('changes', [
@@ -152,7 +152,7 @@ def test_granville_task_dispatch_aggregate_receipt_and_blocked_states(tmp_path):
         }, node='quant')
         assert result.status == 'blocked' and result.reason == state
         assert result.stats == {'shadow_sessions': 3, 'coverage_failures': 1}
-        assert '葛兰威尔' in summarize(result) and 'private' not in summarize(result)
+        assert 'Granville' in summarize(result) and 'private' not in summarize(result)
 
 
 def test_scheduled_email_separate_subject_and_owner_only_smtp(monkeypatch, config):
@@ -165,10 +165,10 @@ def test_scheduled_email_separate_subject_and_owner_only_smtp(monkeypatch, confi
         def send_message(self, message, **kwargs):
             capture.update(message=message, envelope=kwargs);return {}
     monkeypatch.setattr('deepstock.session_mail.smtplib.SMTP_SSL',SMTP)
-    send_contact(config,{'thread_id':'thread-a','final_text':summarize(event())},'<deepstock-scheduled@example.test>',task_label='集合竞价日报')
+    send_contact(config,{'thread_id':'thread-a','final_text':summarize(event())},'<deepstock-scheduled@example.test>',task_label='Auction daily report')
     message=capture['message']
     assert message['From']=='deepstock <agents@example.test>'
-    assert '定时任务结果' in str(message['Subject']) and 'In-Reply-To' not in message
+    assert 'Scheduled task result' in str(message['Subject']) and 'In-Reply-To' not in message
     assert capture['envelope']['to_addrs']==['owner@example.test']
     assert '-4.56%' in message.get_content()
 

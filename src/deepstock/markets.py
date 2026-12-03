@@ -8,4 +8,4 @@ class StrategyMarket(StrEnum):
     BOTH = "Both"
 
 
-MARKET_LABELS = {StrategyMarket.US: "美股", StrategyMarket.CN: "A股", StrategyMarket.BOTH: "Both"}
+MARKET_LABELS = {StrategyMarket.US: "US equities", StrategyMarket.CN: "A-shares", StrategyMarket.BOTH: "Both"}

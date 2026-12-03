@@ -54,7 +54,7 @@ def test_large_upstream_projection_keeps_full_native_manifest_and_order():
 
 def test_batches_bound_real_json_bytes_and_count():
     import json
-    values = [{'id': str(i), 'text': '中' * 20000} for i in range(20)]
+    values = [{'id': str(i), 'text': '\u4e2d' * 20000} for i in range(20)]
     batches = list(publication_batches(values))
     assert sum(map(len, batches)) == 20 and len(batches) > 1
     assert all(len(json.dumps(b, ensure_ascii=False, separators=(',', ':')).encode()) <= MAX_BATCH_BYTES for b in batches)

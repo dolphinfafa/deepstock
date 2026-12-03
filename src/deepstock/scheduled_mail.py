@@ -13,33 +13,33 @@ import httpx
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, field_validator, model_validator
 
 TASKS = {
-    'auction-collect': '集合竞价公告采集',
-    'auction-signal': '集合竞价正式信号',
-    'auction-fill': '集合竞价入场记录',
-    'auction-settle': '集合竞价次日结算',
-    'auction-settle-counterfactual': '集合竞价反事实结算',
-    'auction-report': '集合竞价日报',
-    'auction-minute-backfill': '集合竞价历史分钟补数',
-    'app-ingest': '研究状态导入',
-    'database-backup': '数据库备份',
-    'defensive-observation': '防御型 ETF 定时观察',
-    'adx-shadow': 'ADX 完整路由前瞻对照',
-    'granville-shadow': '葛兰威尔美股影子观察',
+    'auction-collect': 'Auction announcement collection',
+    'auction-signal': 'Official auction signal',
+    'auction-fill': 'Auction entry records',
+    'auction-settle': 'Next-day auction settlement',
+    'auction-settle-counterfactual': 'Counterfactual auction settlement',
+    'auction-report': 'Auction daily report',
+    'auction-minute-backfill': 'Auction historical minute backfill',
+    'app-ingest': 'Research status import',
+    'database-backup': 'Database backup',
+    'defensive-observation': 'Scheduled Defensive ETF observation',
+    'adx-shadow': 'Full ADX routing forward comparison',
+    'granville-shadow': 'US Granville shadow observation',
 }
 HIGH_FREQUENCY = {'auction-collect', 'app-ingest'}
 STAT_LABELS = {
-    'completed_cohorts': '完成样本数', 'cumulative_return': '累计收益率',
-    'mean_daily_return': '日均收益率', 'daily_win_rate': '日胜率', 'daily_t_stat': '日收益 t 值',
-    'completed_windows': '已补齐日期', 'remaining_windows': '缺少日期',
-    'frozen_report_ready': '完整冻结报告已生成', 'pending': '待处理笔数', 'filled': '入场笔数',
-    'closed': '结算笔数', 'still_open': '未结算笔数', 'missing_price': '缺报价笔数',
-    'missed_capacity': '容量阻塞笔数', 'blocked_observations': '阻塞观察数',
-    'actionable': '可执行信号', 'health_passed': '健康检查通过',
-    'bytes': '备份字节数', 'integrity_ok': '备份完整性检查通过',
-    'rows_received': '采集行数', 'rows_inserted': '新增行数',
-    'shadow_sessions': '前瞻结算交易日', 'coverage_failures': '输入阻塞数',
-    'identity_pending': '公告身份待核验数', 'identity_recovered': '本轮恢复身份数',
-    'no_progress': '本轮补数无进展',
+    'completed_cohorts': 'Completed cohorts', 'cumulative_return': 'Cumulative return',
+    'mean_daily_return': 'Mean daily return', 'daily_win_rate': 'Daily win rate', 'daily_t_stat': 'Daily return t-statistic',
+    'completed_windows': 'Dates backfilled', 'remaining_windows': 'Missing dates',
+    'frozen_report_ready': 'Complete frozen report ready', 'pending': 'Pending entries', 'filled': 'Entries filled',
+    'closed': 'Settlements', 'still_open': 'Still open', 'missing_price': 'Missing quotes',
+    'missed_capacity': 'Blocked by capacity', 'blocked_observations': 'Blocked observations',
+    'actionable': 'Actionable signals', 'health_passed': 'Health check passed',
+    'bytes': 'Backup bytes', 'integrity_ok': 'Backup integrity verified',
+    'rows_received': 'Rows received', 'rows_inserted': 'Rows inserted',
+    'shadow_sessions': 'Settled forward sessions', 'coverage_failures': 'Input failures',
+    'identity_pending': 'Announcement identities pending verification', 'identity_recovered': 'Identities recovered this run',
+    'no_progress': 'No backfill progress this run',
 }
 TaskId = Literal['auction-collect', 'auction-signal', 'auction-fill', 'auction-settle',
                  'auction-settle-counterfactual', 'auction-report', 'auction-minute-backfill',
@@ -166,31 +166,31 @@ def publish_pending(root: Path, source, client=httpx):
 
 
 def summarize(result: TaskResult):
-    labels = {'completed': '完成', 'failed': '失败', 'blocked': '阻塞', 'skipped': '跳过'}
-    reasons = {'completed': '任务执行完成', 'process_failed': '程序执行失败',
-        'waiting_for_quota': '等待调用额度', 'waiting_for_provider_quota': '供应商额度不足',
-        'fetch_failed': '补数失败', 'finalize_failed': '完整报告生成失败',
-        'missed_decision_cutoff': '错过正式信号截止时间', 'skipped_locked': '已有任务运行，跳过',
-        'skipped_non_trading_day': '非交易日', 'already_recorded': '已有记录',
-        'nothing_pending': '没有待处理记录', 'result_unavailable': '任务结果摘要缺失或未能核对',
-        'input_blocked': '研究输入不完整', 'settlement_blocked': '事前计划结算缺报价'}
+    labels = {'completed': 'Completed', 'failed': 'Failed', 'blocked': 'Blocked', 'skipped': 'Skipped'}
+    reasons = {'completed': 'Task completed', 'process_failed': 'Task failed',
+        'waiting_for_quota': 'Waiting for quota', 'waiting_for_provider_quota': 'Provider quota exhausted',
+        'fetch_failed': 'Backfill failed', 'finalize_failed': 'Complete report generation failed',
+        'missed_decision_cutoff': 'Official signal cutoff missed', 'skipped_locked': 'Skipped because another instance is running',
+        'skipped_non_trading_day': 'Non-trading day', 'already_recorded': 'Already recorded',
+        'nothing_pending': 'No pending records', 'result_unavailable': 'Result summary is missing or could not be verified',
+        'input_blocked': 'Research inputs are incomplete', 'settlement_blocked': 'Quotes needed to settle the prospective plan are missing'}
     local = ZoneInfo('Asia/Shanghai')
-    lines = [f'任务：{TASKS[result.task_id]}', f'节点：{result.node}',
-             f'状态：{labels[result.status]}（{reasons[result.reason]}）', f'退出码：{result.exit_code}',
-             f'开始：{result.started_at.astimezone(local).isoformat()}',
-             f'结束：{result.finished_at.astimezone(local).isoformat()}']
+    lines = [f'Task: {TASKS[result.task_id]}', f'Node: {result.node}',
+             f'Status: {labels[result.status]} ({reasons[result.reason]})', f'Exit code: {result.exit_code}',
+             f'Started: {result.started_at.astimezone(local).isoformat()}',
+             f'Finished: {result.finished_at.astimezone(local).isoformat()}']
     if result.data_date:
-        lines.append(f'数据日期：{result.data_date.isoformat()}')
+        lines.append(f'Data date: {result.data_date.isoformat()}')
     for key, value in result.stats.items():
         if value is None:
             continue
         if key.endswith('return') or key == 'daily_win_rate':
             shown = f'{value:.2%}'
         elif isinstance(value, bool):
-            shown = '是' if value else '否'
+            shown = 'Yes' if value else 'No'
         else:
             shown = str(value)
-        lines.append(f'{STAT_LABELS[key]}：{shown}')
+        lines.append(f'{STAT_LABELS[key]}: {shown}')
     return '\n'.join(lines)
 
 
