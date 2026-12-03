@@ -234,13 +234,22 @@ def test_parent_records_actual_rotated_date_and_reports_no_progress(tmp_path, mo
 def test_minute_filter_audit_preserves_exact_time_and_invalid_price_gates():
     frame = pd.DataFrame([{'ts_code': f'{code:06d}.SH', 'trade_time': stamp,
                            'open': 10, 'high': 11, 'low': 9, 'close': 10, 'vol': vol, 'amount': amount}
-                          for code, stamp, vol, amount in [(1, '2026-10-21 09:31:00', 100, 1000),
-                              (2, '2026-10-21 09:32:00', 100, 1000), (3, '2026-10-21 09:31:00', 0, 1000),
-                              (4, '2026-10-21 09:31:00', 100, 2000)]])
+                          for code, stamp, vol, amount in [
+                              (1, '2026-10-21 09:31:00', 100, 1000),
+                              (2, '2026-10-21 09:32:00', 100, 1000),
+                              (3, '2026-10-21 09:31:00+08:00', 0, 1000),
+                              (4, '2026-10-21 09:31:00+08:00', 100, 2000),
+                              (5, '2026-10-21T01:31:00Z', 100, 1000),
+                              (6, '2026-10-21T09:31:00+08:00', 100, 1000),
+                              (7, '2026-10-21T09:31:00Z', 100, 1000),
+                              (8, '2026-10-20T09:31:00+08:00', 100, 1000),
+                              (9, 'invalid', 100, 1000),
+                              (10, '2026-10-21T09:31:00.001+08:00', 100, 1000),
+                          ]])
     result = normalize_tushare_stk_mins_0931(frame, DAY)
-    assert result.stock_code.tolist() == ['000001']
-    assert result.attrs['normalization_audit'] == {'received_rows': 4, 'provider_rows': 4,
-        'exact_0931_rows': 3, 'valid_activity_rows': 2, 'valid_vwap_rows': 1, 'deduplicated_rows': 1}
+    assert result.stock_code.tolist() == ['000001', '000005', '000006']
+    assert result.attrs['normalization_audit'] == {'received_rows': 10, 'provider_rows': 10,
+        'exact_0931_rows': 5, 'valid_activity_rows': 4, 'valid_vwap_rows': 3, 'deduplicated_rows': 3}
 
 
 @pytest.mark.parametrize('empty', [None, pd.DataFrame(columns=['trade_time'])])

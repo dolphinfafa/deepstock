@@ -7,6 +7,7 @@ from datetime import date
 import pandas as pd
 
 from deepstock.strategies.cn.auction.providers import get_pro
+from deepstock.strategies.cn.auction.tushare_minute import ENTRY_BAR_TIME, SHANGHAI
 
 
 ENTRY_COLUMNS = (
@@ -17,6 +18,15 @@ ENTRY_COLUMNS = (
     "entry_0931_volume",
     "entry_0931_close",
 )
+
+
+def _shanghai_timestamp(value) -> pd.Timestamp:
+    timestamp = pd.to_datetime(value, errors="coerce")
+    if pd.isna(timestamp):
+        return pd.NaT
+    if timestamp.tzinfo is None:
+        return timestamp.tz_localize(SHANGHAI)
+    return timestamp.tz_convert(SHANGHAI)
 
 
 def normalize_tushare_stk_mins_0931(
@@ -38,8 +48,8 @@ def normalize_tushare_stk_mins_0931(
         raise ValueError(f"Tushare stk_mins response missing columns: {', '.join(missing)}")
 
     out = frame.copy()
-    out["trade_time"] = pd.to_datetime(out["trade_time"], errors="coerce")
-    target = pd.Timestamp.combine(trade_date, pd.Timestamp("09:31:00").time())
+    out["trade_time"] = out["trade_time"].map(_shanghai_timestamp)
+    target = pd.Timestamp.combine(trade_date, ENTRY_BAR_TIME).tz_localize(SHANGHAI)
     out = out[out["trade_time"].eq(target)].copy()
     audit = {'received_rows': len(frame), 'provider_rows': frame.attrs.get('provider_rows', len(frame)),
              'exact_0931_rows': len(out)}

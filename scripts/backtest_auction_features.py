@@ -616,7 +616,8 @@ def _load_minute_entries(root: Path) -> pd.DataFrame:
     if not files:
         raise RuntimeError("no cached 09:31 minute entries")
     return pd.concat(
-        (read_clean_csv(path, dtype={"stock_code": str}) for path in files),
+        (read_clean_csv(path, version=manifest[path.name.removesuffix(".csv.gz")].get("entry_version"),
+                        dtype={"stock_code": str}) for path in files),
         ignore_index=True,
     )
 

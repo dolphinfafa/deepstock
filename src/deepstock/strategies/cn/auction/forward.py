@@ -1257,13 +1257,15 @@ def fill_entries(
             )
             research = research_error or _study_call(state_study.apply_shared_fills, study_root, trade_date, entries)
             status = "ok" if codes else "nothing_pending"
-            if fill_report["missing_price"] and entries.empty:
+            if fill_report["missing_price"]:
                 status = "source_unavailable"
             return _with_study({
                 "status": status,
                 "snapshot_rows": len(entries),
                 "snapshot_rows_inserted": inserted,
                 "source_report": source_report,
+                "quote_response_rows": source_report.get("response_rows", 0),
+                "quote_stable_symbols": source_report.get("observed_symbols", 0),
                 **fill_report,
             }, research)
         finally:

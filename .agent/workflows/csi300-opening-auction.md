@@ -80,6 +80,21 @@ counts; this adds no quota probe. Finalization runs only after all21windows
 pass the existing coverage gates. No-progress attempts are reported as
 `input_blocked`. Existing2/day,3700-second spacing and all trading gates remain.
 
+December3 historical recovery compares the full Shanghai timestamp at09:31.
+Naive timestamps use Shanghai time and explicit offsets are converted to it.
+Verified, registered Tushare captures can be replayed for missing historical
+windows without a provider call. Keep the original capture and previous
+attempt records, verify the fixed90% point-in-time coverage gate and pin both
+the input capture and the derived minute-entry version. Recovery advanced the
+fixed August31–September29 history from9/21to21/21 without provider requests.
+Each recovered date retained297–300 of its300 point-in-time members.
+For the December3 live
+entry check, the five retained responses only returned the previous session's
+15:00 bar for all three candidates. They yielded zero valid entry snapshots.
+Scheduled fills with missing exact quotes report `blocked/source_unavailable`
+even if some entries filled. The summary retains fill counts and distinguishes
+provider response rows from newly observed stable09:31 quotes.
+
 Authenticated October20 diagnostics returned HTTP200/code0 for both `anns_d`
 and `trade_cal`. Recent announcement failures were read timeouts and a remote
 disconnect, with no demonstrated permission denial. Thus no working Tushare

@@ -252,7 +252,8 @@ def test_cron_installer_preserves_unrelated_jobs_and_is_idempotent(tmp_path):
     assert "settle-counterfactual" in installed
 
 
-def test_fill_uses_tushare_rt_min_and_persists_snapshot(tmp_path):
+@pytest.mark.parametrize("available_symbols", [0, 1, 3])
+def test_fill_uses_tushare_rt_min_and_persists_snapshot(tmp_path, available_symbols):
     connection = open_store(tmp_path)
     result = record_signal_report(
         connection,
@@ -271,7 +272,7 @@ def test_fill_uses_tushare_rt_min_and_persists_snapshot(tmp_path):
             return pd.DataFrame([
                 {
                     "ts_code": symbol,
-                    "time": "2026-09-01 09:31:00",
+                    "time": "2026-09-01 09:31:00" if index < available_symbols else "2026-08-31 15:00:00",
                     "open": 10.0,
                     "high": 10.1,
                     "low": 9.9,
@@ -279,7 +280,7 @@ def test_fill_uses_tushare_rt_min_and_persists_snapshot(tmp_path):
                     "vol": 1_000_000,
                     "amount": 10_000_000,
                 }
-                for symbol in kwargs["ts_code"].split(",")
+                for index, symbol in enumerate(kwargs["ts_code"].split(","))
             ])
 
     fill = fill_entries(
@@ -290,19 +291,25 @@ def test_fill_uses_tushare_rt_min_and_persists_snapshot(tmp_path):
         pro=FakePro(),
         observed_at=datetime(2026, 9, 1, 9, 31, 5, tzinfo=SHANGHAI),
     )
-    assert fill["status"] == "ok"
-    assert fill["snapshot_rows"] == 3
-    assert fill["filled"] == sum(result["strategies"].values())
-    assert fill["missing_price"] == 0
+    if available_symbols == 3:
+        assert fill["status"] == "ok"
+        assert fill["filled"] == sum(result["strategies"].values())
+        assert fill["missing_price"] == 0
+    else:
+        assert fill["status"] == "source_unavailable"
+        assert fill["missing_price"] > 0
+        assert bool(fill["filled"]) == bool(available_symbols)
+    assert fill["snapshot_rows"] == fill["quote_stable_symbols"] == available_symbols
+    assert fill["quote_response_rows"] == 3
 
     connection = open_store(tmp_path)
     assert connection.execute(
         "SELECT COUNT(*) FROM entry_minute_snapshot"
-    ).fetchone()[0] == 3
+    ).fetchone()[0] == available_symbols
     sources = connection.execute(
-        "SELECT DISTINCT entry_source FROM paper_order"
+        "SELECT DISTINCT entry_source FROM paper_order WHERE status='FILLED'"
     ).fetchall()
-    assert [row[0] for row in sources] == ["tushare.rt_min"]
+    assert [row[0] for row in sources] == (["tushare.rt_min"] if available_symbols else [])
     connection.close()
 
 

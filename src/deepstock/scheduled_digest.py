@@ -24,6 +24,7 @@ REASONS = {
     'result_unavailable': 'Result summary is missing or could not be verified',
     'input_blocked': 'Research input validation failed. Check the logs for the cause.',
     'settlement_blocked': 'Quotes needed to settle the prospective plan are missing',
+    'source_unavailable': 'Exact 09:31 quotes are missing for one or more pending entries',
     'already_recorded': 'Already recorded', 'nothing_pending': 'No work needed',
     'skipped_locked': 'Another instance is running', 'skipped_non_trading_day': 'Non-trading day',
 }
@@ -43,7 +44,7 @@ LAST_FIELDS = {
     'auction-collect': ('identity_pending',),
     'auction-minute-backfill': ('completed_windows', 'remaining_windows', 'no_progress', 'frozen_report_ready'),
     'auction-signal': ('actionable', 'health_passed'),
-    'auction-fill': ('missing_price', 'missed_capacity'),
+    'auction-fill': ('missing_price', 'missed_capacity', 'quote_response_rows', 'quote_stable_symbols'),
     'auction-settle': ('still_open', 'blocked_observations'),
     'auction-settle-counterfactual': ('still_open', 'blocked_observations'),
     'auction-report': ('completed_cohorts', 'cumulative_return', 'mean_daily_return'),

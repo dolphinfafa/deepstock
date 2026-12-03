@@ -34,6 +34,7 @@ STAT_LABELS = {
     'frozen_report_ready': 'Complete frozen report ready', 'pending': 'Pending entries', 'filled': 'Entries filled',
     'closed': 'Settlements', 'still_open': 'Still open', 'missing_price': 'Missing quotes',
     'missed_capacity': 'Blocked by capacity', 'blocked_observations': 'Blocked observations',
+    'quote_response_rows': 'Latest quote response rows', 'quote_stable_symbols': 'New stable 09:31 quotes',
     'actionable': 'Actionable signals', 'health_passed': 'Health check passed',
     'bytes': 'Backup bytes', 'integrity_ok': 'Backup integrity verified',
     'rows_received': 'Rows received', 'rows_inserted': 'Rows inserted',
@@ -58,7 +59,7 @@ class TaskResult(BaseModel):
     reason: Literal['completed', 'process_failed', 'waiting_for_quota', 'waiting_for_provider_quota',
                     'fetch_failed', 'finalize_failed', 'missed_decision_cutoff', 'skipped_locked',
                     'skipped_non_trading_day', 'already_recorded', 'nothing_pending', 'result_unavailable',
-                    'input_blocked', 'settlement_blocked']
+                    'input_blocked', 'settlement_blocked', 'source_unavailable']
     data_date: date | None = None
     stats: dict[str, StrictInt | StrictFloat | StrictBool | None] = Field(default_factory=dict)
 
@@ -173,7 +174,8 @@ def summarize(result: TaskResult):
         'missed_decision_cutoff': 'Official signal cutoff missed', 'skipped_locked': 'Skipped because another instance is running',
         'skipped_non_trading_day': 'Non-trading day', 'already_recorded': 'Already recorded',
         'nothing_pending': 'No pending records', 'result_unavailable': 'Result summary is missing or could not be verified',
-        'input_blocked': 'Research inputs are incomplete', 'settlement_blocked': 'Quotes needed to settle the prospective plan are missing'}
+        'input_blocked': 'Research inputs are incomplete', 'settlement_blocked': 'Quotes needed to settle the prospective plan are missing',
+        'source_unavailable': 'Exact 09:31 quotes are missing for one or more pending entries'}
     local = ZoneInfo('Asia/Shanghai')
     lines = [f'Task: {TASKS[result.task_id]}', f'Node: {result.node}',
              f'Status: {labels[result.status]} ({reasons[result.reason]})', f'Exit code: {result.exit_code}',

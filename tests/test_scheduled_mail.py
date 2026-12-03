@@ -143,6 +143,25 @@ def test_only_last_json_summary_used_and_quota_or_cutoff_stays_blocked():
     assert receipt('auction-signal',NOW,NOW,0,{'status':'missed_decision_cutoff'}).status=='blocked'
 
 
+def test_missing_auction_quotes_are_blocked_in_marked_result_and_digest(monkeypatch, capsys):
+    from deepstock.scheduled_digest import summarize_digest
+    from deepstock.scheduled_summary import marked_payload, print_result
+
+    monkeypatch.setenv('DEEPSTOCK_SCHEDULED_SUMMARY', '1')
+    print_result({'status': 'source_unavailable', 'trade_date': '2026-10-13', 'filled': 1,
+                  'missing_price': 2, 'quote_response_rows': 3, 'quote_stable_symbols': 1,
+                  'source_report': {'errors': ['private provider detail']}})
+    payload = marked_payload(capsys.readouterr().out)
+    result = receipt('auction-fill', NOW, NOW, 0, payload)
+    assert (result.status, result.reason) == ('blocked', 'source_unavailable')
+    for summary in (summarize(result), summarize_digest(
+            [result], start=NOW.timestamp() - 3600, end=NOW.timestamp(), created=NOW.timestamp())[1]):
+        assert 'Exact 09:31 quotes are missing' in summary
+        assert 'Missing quotes: 2' in summary
+        assert 'New stable 09:31 quotes: 1' in summary
+        assert 'private provider detail' not in summary
+
+
 def test_granville_task_dispatch_aggregate_receipt_and_blocked_states(tmp_path):
     assert command('granville-shadow', [], tmp_path)[2:] == ['scripts.run_granville_shadow']
     for state in ('input_blocked', 'settlement_blocked', 'missed_decision_cutoff'):

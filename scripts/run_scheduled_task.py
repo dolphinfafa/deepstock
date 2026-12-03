@@ -59,7 +59,8 @@ def receipt(task_id, started, finished, returncode, payload, *, node='server'):
         status = 'failed'
     elif reason in ('failed', 'error'):
         status, reason = 'failed', 'process_failed'
-    elif reason in ('waiting_for_quota', 'waiting_for_provider_quota', 'missed_decision_cutoff', 'input_blocked', 'settlement_blocked'):
+    elif reason in ('waiting_for_quota', 'waiting_for_provider_quota', 'missed_decision_cutoff',
+                    'input_blocked', 'settlement_blocked', 'source_unavailable'):
         status = 'blocked'
     elif reason in ('skipped_locked', 'skipped_non_trading_day', 'already_recorded', 'nothing_pending'):
         status = 'skipped'

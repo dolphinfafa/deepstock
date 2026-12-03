@@ -77,8 +77,9 @@ minute acquisition (298valid09:31bars), historical tick and VIPopenVol on the
 quantitative node. SDK remains isolated and credentials/market rows stay local.
 Minute boundary differences and native SDK shutdown/exit failure prevent a
 production cutover; no source/schedule/strategy changes follow from this probe.
-Read qmt-vip-data-evaluation.md before further QMT work. The existing Tushare
-aware/naive minute filtering bug remains a separate repair, not a VIP fix.
+Read qmt-vip-data-evaluation.md before further QMT work. The separate Tushare
+historical filter now compares exact Shanghai timestamps after normalizing
+both naive and offset-aware responses. See csi300-opening-auction.md.
 The owner's subsequent continuation authorizes the independent read-only
 adapter and lifecycle/boundary verification. A Job-contained supervised worker
 retains immutable native evidence and registers private, explicitly non-admitted

@@ -83,11 +83,10 @@ indicative-price semantics need separate mapping. Historical quote snapshots
 are not proof of Level 2 order and trade records, unmatched quantity semantics or complete
 auction order flow.
 
-The existing Tushare normalizer separately compares timezone-aware cleaned
-timestamps against a naive09:31target. Prior saved-capture diagnosis found
-valid rows can be discarded. Buying QMT does not fix that local bug; this
-evaluation leaves it as a separate repair and preserves old labels, completion
-counts, frozen backtests and prospective signals.
+During this QMT evaluation, the Tushare history filter compared timezone-aware
+cleaned timestamps to a naive09:31target and discarded valid rows. The separate
+December3 Tushare fix normalizes timestamps to Shanghai before exact matching.
+The QMT evaluation and its historical findings retain their original scope.
 
 ## SDK lifecycle and transport limitations
 
