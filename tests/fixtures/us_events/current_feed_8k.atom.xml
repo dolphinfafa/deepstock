@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!-- SYNTHETIC TEST FIXTURE: imitates the EDGAR current-filings Atom layout. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Latest Filings - Synthetic</title>
+<updated>2026-03-10T16:31:00-04:00</updated>
+<entry>
+<title>8-K - Synthetic Alpha Corp (0001000001) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1000001/000100000126000001/0001000001-26-000001-index.htm"/>
+<summary type="html"> &lt;b&gt;Filed:&lt;/b&gt; 2026-03-10 &lt;b&gt;AccNo:&lt;/b&gt; 0001000001-26-000001 &lt;b&gt;Size:&lt;/b&gt; 300 KB</summary>
+<updated>2026-03-10T16:30:05-04:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="8-K"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001000001-26-000001</id>
+</entry>
+<entry>
+<title>8-K - Synthetic Beta Holdings (0001000002) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1000002/000100000226000007/0001000002-26-000007-index.htm"/>
+<updated>2026-03-10T16:20:00-04:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="8-K"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001000002-26-000007</id>
+</entry>
+<entry>
+<title>8-K - Synthetic Beta Finance LLC (0001000003) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1000003/000100000226000007/0001000002-26-000007-index.htm"/>
+<updated>2026-03-10T16:20:00-04:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="8-K"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001000002-26-000007</id>
+</entry>
+<entry>
+<title>8-K/A - Synthetic Alpha Corp (0001000001) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1000001/000100000126000002/0001000001-26-000002-index.htm"/>
+<updated>2026-03-10T16:40:00-04:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="8-K/A"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001000001-26-000002</id>
+</entry>
+<entry>
+<title>Malformed synthetic entry without identifiers</title>
+<updated>2026-03-10T16:41:00-04:00</updated>
+<id>urn:tag:sec.gov,2008:unknown</id>
+</entry>
+</feed>

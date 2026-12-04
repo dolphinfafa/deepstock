@@ -1,0 +1,82 @@
+{
+  "strategy_id": "us_sec_event_shadow_v1",
+  "market": "US",
+  "milestone": "m1_event_logs_only",
+  "status_note": "Milestone 1 collects SEC 8-K event logs and Nasdaq halt logs only. No prices, signals, plans or orders.",
+  "paper_authorized": false,
+  "live_authorized": false,
+  "decision": {
+    "timezone": "America/New_York",
+    "cutoff_et": "09:00",
+    "save_deadline_et": "09:25",
+    "calendar": "XNYS"
+  },
+  "horizon": {
+    "primary": "open_t_to_close_t_plus_4",
+    "entry": "official open of the entry session t",
+    "exit": "official close of session t+4 (fifth session including t)",
+    "sessions": 5
+  },
+  "benchmark": {
+    "definition": "stock total return minus beta times SPY total return over the same horizon",
+    "beta_window_sessions": 60,
+    "beta_window_end": "D-1",
+    "beta_shrinkage": {"weight_estimate": 0.67, "weight_prior": 0.33, "prior": 1.0}
+  },
+  "costs": {
+    "provisional": true,
+    "commission_bp": 2.5,
+    "commission_min_usd": 1.0,
+    "open_slippage_bp_per_side_base": 10,
+    "open_slippage_bp_per_side_stress": 25,
+    "open_slippage_bp_large_gap": 50,
+    "large_gap_abs_threshold": 0.05,
+    "exit_slippage_bp_base": 5,
+    "exit_slippage_bp_stress": 15,
+    "capacity_fraction_prior_session_volume": 0.01
+  },
+  "evaluation": {
+    "development": {"start": "2015-01-01", "end": "2024-12-31", "folds": "yearly_walk_forward", "embargo_sessions": 5},
+    "holdout": {"start": "2025-01-01", "end": "2026-12-31", "rule": "untouched until the policy hash is frozen"}
+  },
+  "event_set_v1": {
+    "trigger_items": ["2.02", "5.02", "4.02", "2.06", "1.01"],
+    "allowed_co_items": ["7.01", "9.01"],
+    "co_items_note": "7.01 and 9.01 never trigger on their own; they may accompany a trigger item.",
+    "type_priority": ["4.02", "2.06", "5.02", "2.02", "1.01"],
+    "forms": ["8-K", "8-K/A"],
+    "amendments_trigger": false,
+    "cluster_window_edgar_business_days": 3,
+    "after_hours_rule": "8-K accepted after 17:30 ET is public at 06:00 ET on the next EDGAR business day"
+  },
+  "sources": {
+    "sec": {
+      "max_requests_per_second": 5,
+      "user_agent_env": "DEEPSTOCK_SEC_USER_AGENT",
+      "live_enabled_env": "DEEPSTOCK_SEC_LIVE_ENABLED",
+      "offline_env": "DEEPSTOCK_SEC_OFFLINE",
+      "poll_interval_seconds": 60,
+      "window_et": ["05:55", "22:05"],
+      "header_retry_initial_minutes": 10,
+      "header_retry_max_hours": 6,
+      "verification": "URL formats and field names are to be verified against the first live capture"
+    },
+    "nasdaq_trade_halts": {
+      "min_poll_interval_seconds": 60,
+      "live_enabled_env": "DEEPSTOCK_NASDAQ_HALTS_LIVE_ENABLED",
+      "offline_env": "DEEPSTOCK_NASDAQ_HALTS_OFFLINE",
+      "window_et": ["03:55", "20:05"],
+      "coverage_window_et": ["04:00", "20:00"],
+      "stale_after_minutes": 5,
+      "stale_provisional": true,
+      "verified_poll_radius_minutes": 2,
+      "verification": "Feed URL and field names are to be verified against the first live capture"
+    }
+  },
+  "milestone_1": {
+    "target_consecutive_complete_sessions": 10,
+    "coverage_threshold": 0.95,
+    "coverage_threshold_provisional": true,
+    "complete_session_definition": "both collectors ran through their windows with coverage at or above the threshold and the SEC daily-index reconciliation for that date is done"
+  }
+}

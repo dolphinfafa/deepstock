@@ -1,0 +1,17 @@
+Description:           Daily Index of EDGAR Dissemination Feed by Form Type (SYNTHETIC TEST FIXTURE)
+Last Data Received:    Mar 10, 2026
+Comments:              webmaster@sec.gov
+Anonymous FTP:         ftp://ftp.sec.gov/edgar/
+ 
+ 
+ 
+ 
+Form Type   Company Name                                                  CIK         Date Filed  File Name
+---------------------------------------------------------------------------------------------------------------------------------------------
+10-Q        Synthetic Gamma Industries                                    1000004     20260310    edgar/data/1000004/0001000004-26-000003.txt
+8-K         Synthetic Alpha Corp                                          1000001     20260310    edgar/data/1000001/0001000001-26-000001.txt
+8-K         Synthetic Beta Holdings                                       1000002     20260310    edgar/data/1000002/0001000002-26-000007.txt
+8-K         Synthetic Beta Finance LLC                                    1000003     20260310    edgar/data/1000003/0001000002-26-000007.txt
+8-K         Synthetic Delta Missed By Feed Inc                            1000005     20260310    edgar/data/1000005/0001000005-26-000011.txt
+8-K/A       Synthetic Alpha Corp                                          1000001     20260310    edgar/data/1000001/0001000001-26-000002.txt
+SC 13G/A    Synthetic Epsilon Partners LP                                 1000006     20260310    edgar/data/1000006/0001000006-26-000001.txt

@@ -1,0 +1,211 @@
+# US SEC 8-K Event Shadow Pilot
+
+## Status
+
+- Strategy ID: `us_sec_event_shadow_v1` (market `US`)
+- Policy file: `config/us_sec_event_shadow_v1.json`
+- Milestone: `m1_event_logs_only`
+- Execution status: research only, no orders. `paper_authorized=false`,
+  `live_authorized=false`. IBKR is an optional later step and is not used.
+- Branch: `research/us-sec-event-shadow` (London Mac development, reviewed by
+  Codex before any merge or Windows pull).
+- Registry/catalog: not registered yet. Adding a strategy changes the fixed
+  strategy counts asserted by `tests/test_web_platform.py`, so registration is
+  deferred to the reviewed change that first publishes results.
+
+December 4 owner instruction: proceed with the US-equities research and shadow
+pilot under the original plan and add the free Nasdaq Trader trade-halt RSS
+feed. Milestone 1 collects SEC 8-K event logs and Nasdaq halt/resumption logs
+for 10 consecutive complete US sessions, with no prices, signals or orders.
+Norgate data stays on Windows. The owner must supply the SEC User-Agent contact
+before the first live SEC request.
+
+## Frozen policy (from the original plan)
+
+| Item | Value |
+| --- | --- |
+| Decision cutoff | 09:00 America/New_York; decision saved by 09:25 ET |
+| Primary horizon | Official open of entry session t to official close of t+4 |
+| Benchmark | Stock total return minus beta x SPY total return |
+| Beta | 60 sessions ending D-1, shrunk 0.67 x beta + 0.33 |
+| Commission | 2.5 bp, minimum USD 1 |
+| Open slippage | 10 bp/side base, 25 bp stress, 50 bp when abs(opening gap) > 5% |
+| Exit slippage | 5 bp base, 15 bp stress |
+| Capacity | 1% of prior-session volume |
+| Development | 2015-01-01 to 2024-12-31, yearly walk-forward folds, 5-session embargo |
+| Holdout | 2025-01-01 to 2026-12-31, untouched until the policy hash is frozen |
+| Event set v1 | Items 2.02, 5.02, 4.02, 2.06, 1.01; co-items 7.01/9.01 only |
+| Type priority | 4.02 > 2.06 > 5.02 > 2.02 > 1.01 |
+
+Costs, the coverage threshold and the stale-feed limit are provisional. Any
+change needs a new policy identifier, not an edit of v1. Milestone 1 does not
+use the horizon, benchmark or costs; they are frozen now so later evidence
+cannot select them.
+
+## Milestone 1 scope
+
+- `src/deepstock/data/sec_edgar.py`: gated SEC client, single-slot request pacer (at most 5
+  requests/second), Atom/header/daily-index parsers, XML DOCTYPE/ENTITY
+  rejection.
+- `src/deepstock/data/disclosure_store.py`: SQLite at
+  `artifacts/us_sec_events/events.sqlite3` (WAL, ignored by Git).
+- `src/deepstock/strategies/us/sec_events/`: `sessions.py` (EDGAR business
+  days, federal holidays, 17:30 rule, XNYS assignment), `taxonomy.py`,
+  `events.py` (immutable events), `collector.py` (feed/header/daily index).
+- `src/deepstock/data/nasdaq_halts.py`: halt collector and SQLite at
+  `artifacts/us_sec_events/halts.sqlite3`.
+- Scripts: `collect_sec_disclosures.py`, `collect_nasdaq_halts.py`,
+  `report_us_event_logs.py`. Each emits one bounded JSON line on stdout.
+- No prices, Norgate, signals, plans, orders, IBKR or schedule changes.
+
+## Source contracts
+
+### SEC EDGAR
+
+Live requests require all of `DEEPSTOCK_SEC_USER_AGENT` (non-empty, the
+owner-supplied contact), `DEEPSTOCK_SEC_LIVE_ENABLED=true` and not
+`DEEPSTOCK_SEC_OFFLINE=true`. Otherwise the collector records a
+`blocked_not_enabled` run and makes no request (exit code 2). Redirects are
+followed manually, at most twice, and only to HTTPS `www.sec.gov` or
+`data.sec.gov`. Timeouts are bounded (20 s read, 5 s connect).
+
+Every response, error status and transport failure is captured via
+`capture_response('SEC', endpoint, {url, http_status, observed_at, body}, 'US',
+restricted=False)` before parsing. `observed_at` is the UTC response-read time.
+
+| Channel | URL | Role |
+| --- | --- | --- |
+| Current 8-K Atom | `https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb=&owner=include&start=0&count=100&output=atom` | Latency only, not completeness |
+| Filing header | `https://www.sec.gov/Archives/edgar/data/{cik}/{accession_no_dashes}/{accession}-index-headers.html` | ACCEPTANCE-DATETIME, CONFORMED SUBMISSION TYPE, ITEM INFORMATION, FILED AS OF DATE, CONFORMED PERIOD OF REPORT, FILER CIK/name |
+| Daily form index | `https://www.sec.gov/Archives/edgar/daily-index/{YYYY}/QTR{q}/form.{YYYYMMDD}.idx` | Completeness reconciliation |
+
+The accession number is the document identity across channels. A multi-filer
+accession maps to each filer CIK. ITEM INFORMATION lines are descriptions, not
+numbers; they map to items through the Form 8-K captions. An unrecognised
+description, a missing acceptance time, form, filed date or filer marks the
+filing `unparsed`; nothing is guessed. Header HTTP failures retry with backoff
+from 10 minutes, doubling to a 6-hour cap.
+
+### Nasdaq Trader trade halts
+
+Feed `https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts`, live only with
+`DEEPSTOCK_NASDAQ_HALTS_LIVE_ENABLED=true` and not
+`DEEPSTOCK_NASDAQ_HALTS_OFFLINE=true`. At most one request per 60 seconds is
+enforced through a persisted `last_request_at`, written before the request, so
+failed requests and restarts also count. Every response, error and timeout is
+captured via `capture_response('NasdaqTrader', 'tradehalts-rss', ...)` before
+parsing.
+
+Fields: `ndaq:HaltDate`, `ndaq:HaltTime`, `ndaq:IssueSymbol`,
+`ndaq:IssueName`, `ndaq:Market`, `ndaq:ReasonCode`, `ndaq:PauseThresholdPrice`,
+`ndaq:ResumptionDate`, `ndaq:ResumptionQuoteTime`, `ndaq:ResumptionTradeTime`.
+`halt_key = symbol|halt_date|halt_time|market`. Source values are stored as
+given plus an ET-aware parse. `first_observed_at` is our read time and is never
+overwritten. A halt and its resumption are distinct records; a resumption row
+is added when resumption fields first appear and again whenever they change.
+
+Poll statuses: `ok`, `http_error`, `timeout`, `parse_error`, `stale`,
+`blocked_not_enabled`. A poll is `stale` when the feed `pubDate`/
+`lastBuildDate` is more than 5 minutes (provisional) older than the read time
+during 04:00-20:00 ET on an XNYS session. A minute in 04:00-20:00 ET is verified
+only if an `ok` poll was read within 2 minutes of it; every other minute is a
+coverage gap. "No halts" is reported only as `verified_absence` when the whole
+window is verified; otherwise the report says `missing_coverage` or
+`no_halts_in_verified_minutes_with_missing_coverage`.
+
+## Timing rules
+
+- EDGAR business day: weekday that is not a US federal holiday, with
+  Saturday-to-Friday and Sunday-to-Monday observed dates (including New Year's
+  Day observed on December 31). Ad-hoc federal closures are not modelled.
+- `sec_public_at` = acceptance time, except an 8-K or 8-K/A accepted after
+  17:30:00 ET (or on a non-EDGAR business day) is public at 06:00 ET on the next
+  EDGAR business day.
+- `availability_at = max(sec_public_at, first_observed_at)`, where
+  `first_observed_at` is the earliest feed or daily-index sighting.
+- Decision session S: the first XNYS session whose 09:00 ET cutoff is strictly
+  after availability. P is the previous XNYS session. Timing is `overnight`
+  when availability is at or after P's actual close (early closes respected),
+  otherwise `intraday` (diagnostic).
+- Bucket: `amendment_only` (8-K/A without a unique original), `recovered_late`
+  (first seen only through the daily index), `late_observed` (S from
+  availability differs from S from `sec_public_at`), else the timing.
+- NYSE holidays such as Good Friday roll forward. Columbus Day and Veterans Day
+  are NYSE sessions without EDGAR dissemination.
+- Amendments never trigger. An 8-K/A links to the single original 8-K with the
+  same filer CIK, the same period of report and an overlapping trigger item;
+  otherwise it becomes `amendment_only`.
+- Cluster: CIK + event type. An event is `cluster_first` unless a cluster for
+  that key started within the prior 3 EDGAR business days (windows anchor at the
+  cluster's first filing). The flag is evidence only.
+- `sec_event` rows are insert-only; SQLite triggers reject UPDATE and DELETE.
+
+## To verify against the first live captures
+
+- All three SEC URL formats, the Atom `id`/`title`/`category` layout, the
+  `-index-headers.html` escaping and field names, and the daily-index columns.
+- Exact ITEM INFORMATION wording for every item that appears.
+- Whether SEC returns 403/429 for the declared User-Agent at 5 requests/second.
+- The Nasdaq feed URL, the `ndaq:` namespace and field names, time formats
+  (with or without milliseconds), the meaning of `pubDate`, and whether halts
+  from earlier days remain in the feed.
+- The 5-minute stale limit and the 95% coverage threshold (both provisional).
+
+Fixtures under `tests/fixtures/us_events/` are synthetic. Historical replay
+must use retained point-in-time captures, never a later re-download.
+
+## Milestone counter
+
+`python -m scripts.report_us_event_logs --from YYYY-MM-DD --to YYYY-MM-DD`
+reports, per XNYS session: SEC events by type/bucket/channel, first-observed
+minus acceptance lag p50/p95, late_observed and recovered_late counts, header
+pending/unparsed counts, SEC feed coverage, daily-index reconciliation, halts,
+resumptions, Nasdaq polls by status, verified coverage, gaps, stale polls and
+collector errors. A finished session is `complete` when Nasdaq coverage and
+(on EDGAR business days) SEC feed coverage (06:00-22:00 ET) are both at least
+95% and the daily-index reconciliation for that date is `ok`. The current
+session is `in_progress`. The target is 10 consecutive complete sessions.
+
+## Windows runbook (proposed; not installed)
+
+Do not pull this branch on Windows until Codex has reviewed it and it has been
+merged through the normal server test, GitHub, clean fast-forward sequence.
+Then, on `DESKTOP-ORNLESD` in `D:\workspace\deepstock`:
+
+1. Confirm a clean worktree, fast-forward, and run
+   `D:\workspace\conda-envs\deepstock\python.exe -m pytest tests/test_us_sec_events.py tests/test_nasdaq_halts.py`.
+2. Add to the local `.env` only (never Git): the owner-supplied
+   `DEEPSTOCK_SEC_USER_AGENT`, then `DEEPSTOCK_SEC_LIVE_ENABLED=true` and
+   `DEEPSTOCK_NASDAQ_HALTS_LIVE_ENABLED=true` after the owner approves the
+   first live request.
+3. First live captures, run manually once each and reviewed before scheduling:
+
+   ```text
+   D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_nasdaq_halts --once
+   D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_sec_disclosures --once
+   D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_sec_disclosures --reconcile-daily-index previous
+   D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_sec_disclosures --status
+   D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_nasdaq_halts --status
+   ```
+
+   Check each retained capture against the "to verify" list and fix parsers
+   before scheduling.
+4. Proposed Task Scheduler design (separate tasks, current-user S4U like the
+   existing observers, working directory `D:\workspace\deepstock`, "do not
+   start a new instance", restart-safe through the per-collector file lock):
+
+   | Task | Action | China-time triggers (Mon-Fri) | Stop after |
+   | --- | --- | --- | --- |
+   | `Deepstock_US_Halts` | `-m scripts.collect_nasdaq_halts --loop --until-et 20:05` | 15:55 and 16:55, repeat every 30 min for 17 h | 18 h |
+   | `Deepstock_US_SEC` | `-m scripts.collect_sec_disclosures --loop --until-et 22:05` | 17:55 and 18:55, repeat every 30 min for 17 h | 18 h |
+   | `Deepstock_US_SEC_Index` | `-m scripts.collect_sec_disclosures --reconcile-daily-index previous` | 19:30 | 1 h |
+
+   The two start times cover New York daylight and standard time: whichever
+   start is outside the New York window exits with `outside_window`, and a
+   start while another instance holds the lock exits with `skipped_locked`.
+   The repeats restart a crashed loop within 30 minutes. Each loop stops itself
+   at the end of its New York window. A missed reconciliation can be rerun
+   manually with an explicit `YYYY-MM-DD`.
+5. Run `-m scripts.report_us_event_logs` daily and review the counter. The
+   scheduled-result receipt allowlist does not include these tasks yet; adding
+   them is a separate reviewed change.

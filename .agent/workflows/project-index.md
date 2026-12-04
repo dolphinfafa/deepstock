@@ -69,6 +69,11 @@ planned-and-settled sessions allow manual process/cost review only. Real-share,
 cash-dividend/action/tax and broker reconciliation remain Paper prerequisites.
 Read granville-prospective.md; do not backdate the first decision or reopen
 long-history/WBA queries merely to start this empty forward account.
+December4 owner instruction starts the independent US SEC 8-K event shadow
+pilot `us_sec_event_shadow_v1` on branch research/us-sec-event-shadow.
+Milestone1 logs SEC 8-K events and Nasdaq Trader trade halts/resumptions for10
+consecutive complete sessions: no prices, signals or orders. Live SEC requests
+wait for the owner-supplied User-Agent contact. Read us-sec-event-shadow.md.
 
 ### Think Before Act
 
@@ -356,6 +361,8 @@ milestone/         Daily work records
 | `DEEPSTOCK_IMAP_USERNAME` / `DEEPSTOCK_IMAP_PASSWORD` | Optional distinct receiving credentials | Falls back to SMTP credentials when absent |
 | `DEEPSTOCK_SESSION_EMAIL_ENABLED` / `DEEPSTOCK_SESSION_EMAIL_TO` | Explicitly authorized30-minute session reminders | Disabled by default; recipient kept in local `.env` |
 | `DEEPSTOCK_CODEX_SOCKET` | Owner-only local Codex control socket | Absolute Unix socket path; no public listener |
+| `DEEPSTOCK_SEC_USER_AGENT` | Declared SEC User-Agent contact for EDGAR requests | Owner-supplied; kept in local `.env` |
+| `DEEPSTOCK_SEC_LIVE_ENABLED` / `DEEPSTOCK_NASDAQ_HALTS_LIVE_ENABLED` | Live gates for the US event collectors | `false` until approved |
 
 After changing mail configuration, validate the encrypted SMTP/IMAP paths and
 reload the long-running dashboard process to read the new `.env`. Mail tests

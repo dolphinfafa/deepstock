@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC TEST FIXTURE: imitates the Nasdaq Trader trade-halt RSS layout. -->
+<rss version="2.0" xmlns:ndaq="http://www.nasdaqtrader.com/">
+<channel>
+<title>NASDAQTrader.com - Trade Halts (synthetic)</title>
+<link>https://www.nasdaqtrader.com/</link>
+<pubDate>__PUBDATE__</pubDate>
+<ndaq:numItems>2</ndaq:numItems>
+<item>
+<title>SYNA</title>
+<pubDate>__PUBDATE__</pubDate>
+<ndaq:HaltDate>03/10/2026</ndaq:HaltDate>
+<ndaq:HaltTime>10:15:30</ndaq:HaltTime>
+<ndaq:IssueSymbol>SYNA</ndaq:IssueSymbol>
+<ndaq:IssueName>Synthetic Alpha Corp Common Stock</ndaq:IssueName>
+<ndaq:Market>NASDAQ</ndaq:Market>
+<ndaq:ReasonCode>LUDP</ndaq:ReasonCode>
+<ndaq:PauseThresholdPrice>12.34</ndaq:PauseThresholdPrice>
+<ndaq:ResumptionDate>__RESDATE__</ndaq:ResumptionDate>
+<ndaq:ResumptionQuoteTime>__RESQUOTE__</ndaq:ResumptionQuoteTime>
+<ndaq:ResumptionTradeTime>__RESTRADE__</ndaq:ResumptionTradeTime>
+</item>
+<item>
+<title>SYNB</title>
+<pubDate>__PUBDATE__</pubDate>
+<ndaq:HaltDate>03/10/2026</ndaq:HaltDate>
+<ndaq:HaltTime>11:02:00</ndaq:HaltTime>
+<ndaq:IssueSymbol>SYNB</ndaq:IssueSymbol>
+<ndaq:IssueName>Synthetic Beta Holdings Class A</ndaq:IssueName>
+<ndaq:Market>NYSE</ndaq:Market>
+<ndaq:ReasonCode>T1</ndaq:ReasonCode>
+<ndaq:PauseThresholdPrice></ndaq:PauseThresholdPrice>
+<ndaq:ResumptionDate></ndaq:ResumptionDate>
+<ndaq:ResumptionQuoteTime></ndaq:ResumptionQuoteTime>
+<ndaq:ResumptionTradeTime></ndaq:ResumptionTradeTime>
+</item>
+</channel>
+</rss>
