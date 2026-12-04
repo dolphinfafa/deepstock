@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test tests/*.test.mjs",
     "build": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview"
   },
@@ -15,6 +16,7 @@
     "marked": "^16.2.1",
     "pinia": "^3.0.3",
     "vue": "^3.5.22",
+    "vue-i18n": "^11.4.25",
     "vue-router": "^4.6.3"
   },
   "devDependencies": {

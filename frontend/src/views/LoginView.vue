@@ -2,10 +2,14 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import LanguageSelect from '../components/LanguageSelect.vue'
+import { useDisplay } from '../i18n'
+
+const { t, errorText } = useDisplay()
 
 const username = ref('admin')
 const password = ref('admin')
-const error = ref('')
+const error = ref<unknown>(null)
 const loading = ref(false)
 const route = useRoute()
 const router = useRouter()
@@ -13,12 +17,12 @@ const auth = useAuthStore()
 
 async function submit() {
   loading.value = true
-  error.value = ''
+  error.value = null
   try {
     await auth.login(username.value, password.value)
     await router.push(typeof route.query.next === 'string' ? route.query.next : '/')
-  } catch (reason: any) {
-    error.value = reason.message || 'Sign-in failed'
+  } catch (reason) {
+    error.value = reason
   } finally {
     loading.value = false
   }
@@ -28,21 +32,22 @@ async function submit() {
 <template>
   <div class="login-page">
     <section class="login-story">
-      <div class="eyebrow">QUANTITATIVE RESEARCH CONTROL PLANE</div>
-      <h1>Save verifiable evidence<br />for every strategy.</h1>
-      <p>Research, forward observation, paper execution, and risk authorization share one audit trail.</p>
+      <div class="eyebrow">{{ t('copy.researchControl') }}</div>
+      <h1>{{ t('copy.loginHeadline') }}</h1>
+      <p>{{ t('copy.loginIntro') }}</p>
       <div class="signal-lines"><i /><i /><i /><i /><i /></div>
     </section>
     <section class="login-panel">
       <form class="login-card" @submit.prevent="submit">
         <span class="brand-mark large">DS</span>
-        <h2>Sign in to Deepstock</h2>
-        <p>Strategy research library and automated trading console</p>
-        <label>Username<input v-model="username" autocomplete="username" /></label>
-        <label>Password<input v-model="password" type="password" autocomplete="current-password" /></label>
-        <div v-if="error" class="form-error">{{ error }}</div>
-        <button class="primary-button" :disabled="loading">{{ loading ? 'Verifying…' : 'Sign in' }}</button>
-        <small>Sessions use secure HttpOnly cookies. Every write requires CSRF validation.</small>
+        <LanguageSelect />
+        <h2>{{ t('copy.loginTitle') }}</h2>
+        <p>{{ t('copy.loginSubtitle') }}</p>
+        <label>{{ t('copy.username') }}<input v-model="username" autocomplete="username" /></label>
+        <label>{{ t('copy.password') }}<input v-model="password" type="password" autocomplete="current-password" /></label>
+        <div v-if="error" class="form-error" role="alert">{{ errorText(error, true) }}</div>
+        <button class="primary-button" :disabled="loading">{{ t(loading ? 'copy.verifying' : 'copy.signIn') }}</button>
+        <small>{{ t('copy.sessionSecurity') }}</small>
       </form>
     </section>
   </div>

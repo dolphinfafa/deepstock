@@ -215,6 +215,14 @@ reports, execution center, alerts, system/data
 state, and read-only research-note review. Server-sent events prompt live UI
 refreshes.
 
+The login page and sidebar share a display-language selector for English,
+Simplified Chinese, and Traditional Chinese. A choice is saved in browser
+storage. On first visit the browser's preferred languages determine the
+locale, with English as the fallback. Vue I18n catalogs translate interface
+copy and known display labels. Research reports, source text, and raw data
+retain their original content. The interface formats dates and numbers without
+changing their underlying values or data contracts.
+
 Archived strategies are retained in the database with freeze timestamp/reason
 but excluded from the homepage and default strategy API. The authenticated
 `/frozen-strategies` page uses `/api/strategies?archived=true`. Freeze status

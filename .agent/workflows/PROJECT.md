@@ -25,9 +25,11 @@ out of scope until separately designed, reviewed, and approved.
 5. Write project-authored code comments, documentation, filenames, user-facing
    templates, and fixtures in English. Encode exact foreign-language provider
    literals with Unicode escapes when compatibility requires the original
-   runtime value. Keep original user messages, provider captures, and immutable
-   evidence on their authorized nodes. Run `python scripts/check_english_sources.py`
-   from the project environment before release.
+   runtime value. The two Chinese Vue translation catalogs contain localized
+   interface copy and are exempt from the English-only content check. Keep
+   original user messages, provider captures, and immutable evidence on their
+   authorized nodes. Run `python scripts/check_english_sources.py` from the
+   project environment before release.
 
 ## Engineering Baseline
 

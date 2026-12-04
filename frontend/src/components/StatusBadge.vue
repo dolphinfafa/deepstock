@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useDisplay } from '../i18n'
+
 defineProps<{ status: string }>()
+const { label } = useDisplay()
 
 function tone(value: string) {
   if (/\u5b8c\u6210|completed|done|ok|active|\u89c2\u5bdf|observation|current/i.test(value)) return 'positive'
@@ -9,4 +12,4 @@ function tone(value: string) {
 }
 </script>
 
-<template><span :class="['status-badge', tone(status)]">{{ status }}</span></template>
+<template><span :class="['status-badge', tone(status)]">{{ label('status', status) }}</span></template>

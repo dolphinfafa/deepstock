@@ -6,6 +6,10 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
+LOCALIZED_UI_RESOURCES = {
+    "frontend/src/locales/zh-Hans.json",
+    "frontend/src/locales/zh-Hant.json",
+}
 EAST_ASIAN_TEXT = re.compile(
     r"[\u2e80-\u2fdf\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff"
     r"\uf900-\ufaff\uff01-\uff60\U00020000-\U0002fa1f\U00030000-\U000323af]"
@@ -38,13 +42,15 @@ def main() -> int:
             failures += 1
             continue
         scanned += 1
+        if name in LOCALIZED_UI_RESOURCES:
+            continue
         for line_number, line in enumerate(text.splitlines(), 1):
             if match := EAST_ASIAN_TEXT.search(line):
                 print(f"{ascii(name)}:{line_number}: U+{ord(match[0]):04X}")
                 failures += 1
     if failures:
         return 1
-    print(f"Scanned {scanned} text files. No Han characters or East Asian punctuation found.")
+    print(f"Checked {scanned} UTF-8 text files. English-only source rules passed.")
     return 0
 
 

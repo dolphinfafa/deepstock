@@ -4,10 +4,12 @@ import { GridComponent, TooltipComponent } from 'echarts/components'
 import { init, use, type ECharts } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useDisplay } from '../i18n'
 
 use([BarChart, GridComponent, TooltipComponent, CanvasRenderer])
 
 const props = defineProps<{ metrics: Array<Record<string, any>> }>()
+const { locale, label, number } = useDisplay()
 const el = ref<HTMLElement | null>(null)
 let chart: ECharts | null = null
 
@@ -21,13 +23,13 @@ function render() {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     xAxis: {
       type: 'category',
-      data: rows.map((row) => row.name.replaceAll('_', ' ')),
+      data: rows.map((row) => label('metric', row.name)),
       axisLabel: { color: '#8394a5', rotate: 28, fontSize: 10 },
       axisLine: { lineStyle: { color: '#30404f' } },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { color: '#8394a5' },
+      axisLabel: { color: '#8394a5', formatter: (value: number) => number(value, { maximumFractionDigits: 6 }) },
       splitLine: { lineStyle: { color: '#22313e' } },
     },
     series: [{
@@ -42,7 +44,7 @@ function render() {
 
 const resize = () => chart?.resize()
 onMounted(async () => { await nextTick(); render(); window.addEventListener('resize', resize) })
-watch(() => props.metrics, render, { deep: true })
+watch([() => props.metrics, locale], render, { deep: true })
 onBeforeUnmount(() => { window.removeEventListener('resize', resize); chart?.dispose() })
 </script>
 

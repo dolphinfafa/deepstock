@@ -4,6 +4,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { eventsUrl } from '../api'
 import { useAuthStore } from '../stores/auth'
 import { useLiveStore } from '../stores/live'
+import LanguageSelect from './LanguageSelect.vue'
+import { useDisplay } from '../i18n'
+
+const { t } = useDisplay()
 
 const route = useRoute()
 const router = useRouter()
@@ -12,13 +16,13 @@ const live = useLiveStore()
 let source: EventSource | null = null
 
 const links = [
-  { to: '/', label: 'Strategy Research Library', icon: '◫' },
-  { to: '/frozen-strategies', label: 'Frozen Strategies', icon: '□' },
-  { to: '/reports', label: 'Research Reports', icon: '≡' },
-  { to: '/data', label: 'Data Center', icon: '▤' },
-  { to: '/execution', label: 'Execution Center', icon: '↗' },
-  { to: '/alerts', label: 'Alerts', icon: '!' },
-  { to: '/system', label: 'System Status', icon: '⌁' },
+  { to: '/', key: 'library', icon: '◫' },
+  { to: '/frozen-strategies', key: 'frozen-library', icon: '□' },
+  { to: '/reports', key: 'reports', icon: '≡' },
+  { to: '/data', key: 'data', icon: '▤' },
+  { to: '/execution', key: 'execution', icon: '↗' },
+  { to: '/alerts', key: 'alerts', icon: '!' },
+  { to: '/system', key: 'system', icon: '⌁' },
 ]
 
 async function logout() {
@@ -41,22 +45,24 @@ onBeforeUnmount(() => source?.close())
     <aside class="sidebar">
       <RouterLink class="brand" to="/">
         <span class="brand-mark">DS</span>
-        <span><strong>Deepstock</strong><small>RESEARCH SYSTEM</small></span>
+        <span><strong>Deepstock</strong><small>{{ t('copy.brandTag') }}</small></span>
       </RouterLink>
       <nav>
         <RouterLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
+          :aria-current="route.name === link.key ? 'page' : undefined"
           :class="{ active: link.to === '/' ? route.path === '/' : route.path.startsWith(link.to) }"
         >
-          <span class="nav-icon">{{ link.icon }}</span>{{ link.label }}
+          <span class="nav-icon">{{ link.icon }}</span>{{ t(`pages.${link.key}`) }}
         </RouterLink>
       </nav>
+      <LanguageSelect />
       <div class="sidebar-foot">
         <span :class="['connection-dot', { online: live.connected }]" />
-        {{ live.connected ? 'Live connection active' : 'Reconnecting live connection' }}
-        <button class="link-button" @click="logout">Sign out {{ auth.user?.username }}</button>
+        {{ t(live.connected ? 'copy.liveConnection' : 'copy.reconnecting') }}
+        <button class="link-button" @click="logout">{{ t('copy.signOut', { username: auth.user?.username ?? '' }) }}</button>
       </div>
     </aside>
     <main class="main-panel"><slot /></main>
