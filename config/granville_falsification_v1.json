@@ -1,0 +1,195 @@
+{
+  "strategy_id": "granville_stock_portfolio",
+  "experiment_id": "granville-us-falsification-v1-20261205",
+  "research_scope": "us_falsification_v1",
+  "market": "US",
+  "registered_at": "2026-12-05",
+  "registered_before_results": true,
+  "base_config": "config/granville_portfolio_v1.json",
+  "principal": {
+    "variant": "trend_pullback",
+    "exit_policy": "time_7",
+    "entry_policy": "signal_level",
+    "sizing_policy": "fixed_16pct"
+  },
+  "cost_cases": [
+    "base",
+    "stress"
+  ],
+  "benchmarks": [
+    "buy_hold_100",
+    "buy_hold_80"
+  ],
+  "comparison_benchmark": "buy_hold_80",
+  "statistic": {
+    "primary": "full-period annualized net return of the account NAV after the cost case's commissions and slippage: equity_end ** (252 / sessions) - 1, computed by granville.summarize",
+    "excess": "account annualized net return minus buy_hold_80 annualized net return over identical sessions and the same cost case",
+    "monte_carlo_p": "(1 + count(null >= principal)) / (N + 1); a blocked null path counts as >= principal in the pessimistic bound and < principal in the optimistic bound"
+  },
+  "h1_ranking_null": {
+    "data_dir": "artifacts/research/granville-stocks/inputs-us-effective-20261008-v1",
+    "dataset_manifest_sha256": "d7b4ce580a309b66c5e5869fdde28a35e933c407a89b951477dd7bce46f1d681",
+    "baseline_dir": "artifacts/research/granville-stocks/run-us-effective-20261008-v1",
+    "baseline_summary_sha256": "9d6ee6370dda294b05f872402e4de3ef38a800bbbf38dc130d544c7a19b8166b",
+    "evaluation_start": "2025-01-02",
+    "evaluation_end": "2026-09-29",
+    "controlled_change": "Replace the prior-close ranking key (-126-session strength, ticker) with a uniform random key; every other rule, input and cost is identical",
+    "randomization": "For seed s and session index i (position in the panel calendar), keys = numpy.random.Generator(numpy.random.PCG64(numpy.random.SeedSequence([20261205, s, i]))).random(number_of_panel_symbols); candidates are ordered by ascending key, ticker as tie-break",
+    "seeds": {
+      "first": 0,
+      "count": 300
+    },
+    "baseline_replication": "The strength ranking must reproduce the immutable base and stress daily/trade ledgers before any null path is accepted",
+    "gates": {
+      "base_p_pessimistic_max": 0.05,
+      "stress_p_pessimistic_max": 0.1,
+      "max_blocked_fraction": 0.1
+    },
+    "decision": {
+      "pass": "base pessimistic p <= 0.05 AND stress pessimistic p <= 0.10 AND blocked fraction <= 0.10",
+      "inconclusive": "blocked fraction > 0.10",
+      "fail": "otherwise; the momentum ranking is not shown to add value and selection/ranking optimization stops"
+    },
+    "reported_not_gating": [
+      "optimistic-bound p",
+      "null 5/50/95 percentiles of annualized return, Sharpe, max drawdown and turnover",
+      "2025 and 2026 sub-periods",
+      "excess versus buy_hold_80"
+    ]
+  },
+  "h2_history_windows": {
+    "audit_publication": "artifacts/research/granville-us-audits/20261012-v1/publication.json",
+    "audit_publication_sha256": "3234b05f39f742f1d4ac00445253a1722678df7b0ca8f2afff9ffc0e045aa69f",
+    "membership_dir": "artifacts/research/norgate/membership-effective-20261008-v1",
+    "membership_version": "9dfdbc3bab952ac8e8f50b620528e6ee9870efc8d0a7f165d60bf21c5e281da8",
+    "inventory_dir": "artifacts/research/norgate/stock-ohlc-native-20261008-v1",
+    "inventory_version": "34b0e6f4a55dfb8eded0dffd3bcf3784b67066a35f0a1c4a9981e3d70d719f5f",
+    "benchmark_version": "e6ac9d40bf5f727a8f204301729d6001ec42604c74d4b6d5a2ca9f5687bae777",
+    "eligibility_rule": "All 18 audit-plan windows are listed. Only windows whose audit status is coverage_checked_execution_evidence_pending run; the rest are reported as not_run_coverage_blocked. Window eligibility is fixed here, before any result.",
+    "windows": [
+      {
+        "id": "w2009",
+        "source_start": "2007-01-04",
+        "test_start": "2009-01-05",
+        "test_end": "2010-01-04"
+      },
+      {
+        "id": "w2010",
+        "source_start": "2008-01-04",
+        "test_start": "2010-01-05",
+        "test_end": "2011-01-03"
+      },
+      {
+        "id": "w2011",
+        "source_start": "2009-01-05",
+        "test_start": "2011-01-04",
+        "test_end": "2012-01-03"
+      },
+      {
+        "id": "w2012",
+        "source_start": "2010-01-05",
+        "test_start": "2012-01-04",
+        "test_end": "2013-01-04"
+      },
+      {
+        "id": "w2013",
+        "source_start": "2011-01-04",
+        "test_start": "2013-01-07",
+        "test_end": "2014-01-06"
+      },
+      {
+        "id": "w2014",
+        "source_start": "2012-01-04",
+        "test_start": "2014-01-07",
+        "test_end": "2015-01-06"
+      },
+      {
+        "id": "w2018",
+        "source_start": "2016-01-07",
+        "test_start": "2018-01-08",
+        "test_end": "2019-01-08"
+      },
+      {
+        "id": "w2019",
+        "source_start": "2017-01-06",
+        "test_start": "2019-01-09",
+        "test_end": "2020-01-08"
+      }
+    ],
+    "each_window": "Independent USD 100000 account, flat at test_start, warm-up is the audit history segment, original fixed rules and costs, positions open at test_end stay marked (no forced liquidation)",
+    "gap_policy": "Quote gaps on sessions where a security is not index-eligible stay NaN and are recorded; a held position over any unexplained gap, an eligible-session gap, or a held terminal security without verified proceeds blocks that window",
+    "start_offsets_sessions": [
+      0,
+      5,
+      10,
+      15,
+      20
+    ],
+    "primary_offset": 0,
+    "gates": {
+      "min_completed_windows": 6,
+      "mean_base_excess_min": 0.03,
+      "mean_stress_excess_min": 0.0,
+      "min_positive_base_windows": 5,
+      "max_single_window_share_of_positive_total": 0.5
+    },
+    "decision": {
+      "inconclusive": "fewer than 6 of the 8 windows complete at offset 0 in both cost cases",
+      "pass": "mean base excess > 0.03 AND mean stress excess > 0 AND at least 5 completed windows with positive base excess AND the largest single window contributes at most 50% of the summed positive base excess",
+      "fail": "otherwise"
+    },
+    "reported_not_gating": [
+      "offset 5/10/15/20 paths",
+      "buy_hold_100 excess",
+      "Sharpe and drawdown differences",
+      "break-even extra cost per side"
+    ]
+  },
+  "h3_trigger_ablation": {
+    "run_condition": "H1 pass OR H2 pass, read from the two published aggregate results; otherwise H3 is recorded as not_run_gate_closed",
+    "controlled_change": "Entry candidate = ready AND trend_environment (close > MA200 AND MA60 > MA200) instead of trend_pullback; ranking, slots, trend_exit, 8% close stop, time_7, cooldown and costs unchanged",
+    "samples": [
+      "h1 corrected 2025-2026 inputs at start offsets 0-19",
+      "every H2 window that completed, at offset 0 only, when H2 ran"
+    ],
+    "start_offsets_sessions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "pairing": "principal and ablation run on the same sample, cost case and start offset; difference = principal annualized return minus ablation annualized return",
+    "gates": {
+      "min_positive_pairs_of_20": 15
+    },
+    "decision": {
+      "pass": "2025-2026 sample: base mean paired difference > 0 AND at least 15 of 20 base pairs positive AND stress mean paired difference > 0; AND, when H2 windows completed, the mean window-level paired difference at offset 0 is > 0 in both cost cases",
+      "fail": "otherwise; the Granville trigger is not shown to add value over plain trend-filtered momentum",
+      "note": "An ablation that wins is a different strategy and needs its own registration; it is never promoted from this test"
+    }
+  },
+  "overall_decision": {
+    "continue_research": "H2 pass",
+    "retire": "H2 fail, OR H2 inconclusive AND H1 fail or inconclusive",
+    "hold_paused": "H2 inconclusive AND H1 pass; no further optimization until more verified history exists",
+    "never": "No promotion to paper or live, no parameter selection from these results, no CN work"
+  },
+  "paper_authorized": false,
+  "live_authorized": false
+}

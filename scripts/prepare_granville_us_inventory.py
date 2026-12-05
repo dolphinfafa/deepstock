@@ -84,8 +84,13 @@ def inventory_slice(folder, record, cfg, store):
     return selected, len(original) - len(selected)
 
 
-def run(member_dir, inventory_dir, inventory_version, output, config_path):
-    require_active_research("granville_stock_portfolio", ROOT)
+def run(member_dir, inventory_dir, inventory_version, output, config_path, *, research_scope=None, coverage_attestation=None):
+    """coverage_attestation is only built by the registered falsification runner.
+
+    It binds an earlier first signal close to the pinned coverage audit of the
+    same effective membership and inventory; it never relaxes any other gate.
+    """
+    require_active_research("granville_stock_portfolio", ROOT, research_scope)
     cfg = fixed_config(config_path)
     code = capture_code_provenance()
     if code["tracked_dirty"]:
@@ -102,7 +107,14 @@ def run(member_dir, inventory_dir, inventory_version, output, config_path):
     calendar = xcals.get_calendar("XNYS", start=cfg["source_start"], end=cfg["evaluation_end"]).sessions.tz_localize(None)
     start, end = pd.Timestamp(cfg["evaluation_start"]), pd.Timestamp(cfg["evaluation_end"])
     signal_start = calendar[calendar < start][-1]
-    if pd.Timestamp(captured["required_start"]) > signal_start:
+    attested = (coverage_attestation is not None and research_scope is not None
+                and coverage_attestation.get("membership_version") == member_version
+                and coverage_attestation.get("inventory_version") == inventory_version
+                and pd.Timestamp(coverage_attestation["start"]) <= pd.Timestamp(cfg["source_start"])
+                and pd.Timestamp(coverage_attestation["end"]) >= end)
+    if coverage_attestation is not None and not attested:
+        raise ValueError("Coverage attestation does not match pinned evidence or dates")
+    if pd.Timestamp(captured["required_start"]) > signal_start and not attested:
         raise ValueError("Effective membership does not verify first signal close")
     wanted = {s: spans for s, spans in mapping.items() if any(pd.Timestamp(r["start"]) <= end and pd.Timestamp(r["end"]) >= signal_start for r in spans)}
     if not wanted or set(wanted).difference(records):
@@ -149,6 +161,7 @@ def run(member_dir, inventory_dir, inventory_version, output, config_path):
                 "full_historical_list_count": len(records), "reused_verified_price_count": len(slices), "new_price_count": 0,
                 "config_hash": config_sha, "code_provenance": code, "input_versions": pins, "slice_records": slices,
                 "retrieved_at_utc": datetime.now(timezone.utc).isoformat(), "backtest_admitted": False,
+                **({"research_scope": research_scope, "coverage_attestation": coverage_attestation} if coverage_attestation else {}),
                 "policy": "Offline fixed-date slices; all effective members retained; no price fill or terminal proceeds; portfolio gate remains independent", **input_evidence()}
     write_json(output / "manifest.json", manifest)
     summary = {k: v for k, v in manifest.items() if k not in {"symbols", "terminal_securities", "input_versions", "slice_records", "data_versions", "input_exclusions"}}

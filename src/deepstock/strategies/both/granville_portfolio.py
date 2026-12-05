@@ -29,8 +29,25 @@ class StockPanel:
     terminal_events: dict = field(default_factory=dict)
 
 
-def make_panel(bars, calendar, membership, market, signal_rule, portfolio_rule, *, suspensions=None, dividends=None, terminal=None, terminal_events=None):
-    """Missing executable bars stay NaN. Stale valuation is separate state."""
+GAP_POLICIES = ("strict", "outside_eligibility_unheld_nan")
+RANDOM_RANKING_ENTROPY = 20261205
+
+
+def random_ranking_keys(seed, session_index, symbol_count):
+    """Registered falsification null: portable PCG64 key per seed and panel session."""
+    sequence = np.random.SeedSequence([RANDOM_RANKING_ENTROPY, int(seed), int(session_index)])
+    return np.random.Generator(np.random.PCG64(sequence)).random(symbol_count)
+
+
+def make_panel(bars, calendar, membership, market, signal_rule, portfolio_rule, *, suspensions=None, dividends=None, terminal=None, terminal_events=None, gap_policy="strict"):
+    """Missing executable bars stay NaN. Stale valuation is separate state.
+
+    gap_policy="outside_eligibility_unheld_nan" (US falsification windows only)
+    keeps quote gaps on sessions where a security is not index-eligible as NaN
+    and records them. Held positions over such gaps still block in the engine.
+    """
+    if gap_policy not in GAP_POLICIES or (gap_policy != "strict" and market != "US"):
+        raise PortfolioDataError("Unknown or non-US quote-gap policy")
     dates = pd.DatetimeIndex(calendar)
     if dates.empty or dates.has_duplicates or dates.tz is not None or not dates.is_monotonic_increasing:
         raise PortfolioDataError("Unique ordered session calendar required")
@@ -103,12 +120,20 @@ def make_panel(bars, calendar, membership, market, signal_rule, portfolio_rule, 
                         tradable.loc[event.trade_date, symbol] = False
     missing_count = 0
     pre_eligibility_gaps = []
+    outside_eligibility_gaps = []
     for symbol in symbols:
         observed = panels["close"][symbol].dropna().index
         terminal_date = (terminal or {}).get(symbol)
         expected_end = min(dates[-1], pd.Timestamp(terminal_date)) if terminal_date else dates[-1]
         internal = dates[(dates >= observed[0]) & (dates <= expected_end)].difference(observed)
         unsupported = set(internal).difference(suspension_dates[symbol])
+        if unsupported and gap_policy == "outside_eligibility_unheld_nan":
+            outside = {d for d in unsupported if not eligible.at[d, symbol]}
+            if outside:
+                outside_eligibility_gaps.append({"symbol": symbol, "missing_sessions": len(outside),
+                                                 "first": str(min(outside).date()), "last": str(max(outside).date()),
+                                                 "policy": "not_index_eligible_NaN_no_fill_held_gap_blocks"})
+            unsupported = unsupported.difference(outside)
         if unsupported:
             first_eligible = pd.to_datetime(membership.loc[membership.symbol.eq(symbol), "date"]).min()
             if market == "US" and max(unsupported) < first_eligible and max(unsupported) < pd.Timestamp(portfolio_rule["evaluation_start"]):
@@ -122,7 +147,7 @@ def make_panel(bars, calendar, membership, market, signal_rule, portfolio_rule, 
             else:
                 raise PortfolioDataError(f"Unexplained internal quote gaps: {symbol}: {sorted(unsupported)[0].date()}")
         missing_count += len(set(internal).intersection(suspension_dates[symbol]))
-    signal_frames = {name: pd.DataFrame(False, index=dates, columns=symbols) for name in [*VARIANTS, "ready", "trend_exit", "reversion_exit"]}
+    signal_frames = {name: pd.DataFrame(False, index=dates, columns=symbols) for name in [*VARIANTS, "ready", "trend_environment", "trend_exit", "reversion_exit"]}
     for symbol in symbols:
         frame = pd.DataFrame({name: panels[name][symbol] for name in prices})
         signals = generate_signals(frame, signal_rule)
@@ -187,6 +212,7 @@ def make_panel(bars, calendar, membership, market, signal_rule, portfolio_rule, 
                       {"symbols": len(symbols), "documented_internal_suspension_sessions": missing_count,
                        "corporate_action_audit": action_audit,
                        "pre_eligibility_incomplete_warmup": pre_eligibility_gaps,
+                       **({"gap_policy": gap_policy, "outside_eligibility_gaps": outside_eligibility_gaps} if gap_policy != "strict" else {}),
                        "rounding_only_factor_movements": rounding_moves,
                        "adjustment_accounting": "analytical_total_return_units_not_actual_broker_shares"},terminal_contracts)
 
@@ -207,7 +233,13 @@ def sizing_reference(panel, config, market, close_index):
     return (float(np.median(vol[eligible])) if eligible.any() else np.nan), int(eligible.sum())
 
 
-def run_stock_portfolio(panel, config, signal_rule, market, variant="trend_pullback", exit_policy="time_7", stress=False, *, entry_policy="signal_level", sizing_policy="fixed_16pct"):
+def run_stock_portfolio(panel, config, signal_rule, market, variant="trend_pullback", exit_policy="time_7", stress=False, *, entry_policy="signal_level", sizing_policy="fixed_16pct", ranking_seed=None, entry_signal=None):
+    """ranking_seed/entry_signal are registered US falsification controls only.
+
+    ranking_seed replaces the strength key with random_ranking_keys; entry_signal
+    "trend_environment" replaces the variant's entry trigger. Exits still follow
+    the variant. Both default to the original fixed behaviour.
+    """
     from deepstock.data.terminal_events import validate_event
     try:
         for symbol,event in panel.terminal_events.items():
@@ -220,6 +252,11 @@ def run_stock_portfolio(panel, config, signal_rule, market, variant="trend_pullb
         raise ValueError("Unknown entry episode policy")
     if sizing_policy not in {"fixed_16pct", "volatility_shrink_only"} or (sizing_policy != "fixed_16pct" and market != "US"):
         raise ValueError("Unknown sizing policy or non-US experiment")
+    if entry_signal not in (None, "trend_environment") or ((entry_signal or ranking_seed is not None) and market != "US"):
+        raise ValueError("Unknown entry signal control or non-US falsification experiment")
+    if ranking_seed is not None and (isinstance(ranking_seed, bool) or not isinstance(ranking_seed, (int, np.integer)) or ranking_seed < 0):
+        raise ValueError("Random ranking seed must be a non-negative integer")
+    entry_name = entry_signal or variant
     cfg = config["markets"][market]
     if not 0 < config["initial_position_target"] <= config["single_entry_ceiling"] <= config["gross_entry_ceiling"] <= 1 or config["max_positions"] != 5:
         raise ValueError("Invalid fixed portfolio entry caps")
@@ -227,7 +264,7 @@ def run_stock_portfolio(panel, config, signal_rule, market, variant="trend_pullb
         raise ValueError("No cash-yield/authorization changes in this fixed research")
     v, sig = panel.values, panel.signals
     n = len(panel.symbols)
-    episodes = signal_episodes(sig[variant])
+    episodes = signal_episodes(sig[entry_name])
     consumed_episode = np.full(n, -1)
     entry_episode = np.full(n, -1)
     units = np.zeros(n)
@@ -346,13 +383,17 @@ def run_stock_portfolio(panel, config, signal_rule, market, variant="trend_pullb
                 pending.pop(j)
             else:
                 delayed += 1
-        candidate = sig[variant][i - 1] & sig["ready"][i - 1] & panel.eligible[i - 1] & (units <= 1e-10)
+        candidate = sig[entry_name][i - 1] & sig["ready"][i - 1] & panel.eligible[i - 1] & (units <= 1e-10)
         candidate &= np.isfinite(v["strength"][i - 1]) & (v["average_turnover"][i - 1] >= cfg["minimum_average_turnover"])
         candidate &= i - last_exit > signal_rule["cooldown_sessions"]
         repeated = candidate & (episodes[i - 1] == consumed_episode)
         if entry_policy == "once_per_episode":
             candidate &= ~repeated
-        ranked = sorted(np.flatnonzero(candidate), key=lambda j: (-v["strength"][i - 1, j], panel.symbols[j]))
+        if ranking_seed is None:
+            ranked = sorted(np.flatnonzero(candidate), key=lambda j: (-v["strength"][i - 1, j], panel.symbols[j]))
+        else:
+            keys = random_ranking_keys(ranking_seed, i, n)
+            ranked = sorted(np.flatnonzero(candidate), key=lambda j: (keys[j], panel.symbols[j]))
         reference, reference_count = sizing_reference(panel, config, market, i - 1) if sizing_policy == "volatility_shrink_only" else (np.nan, 0)
         invalid_sizing = 0
         for j in ranked:
@@ -409,7 +450,7 @@ def run_stock_portfolio(panel, config, signal_rule, market, variant="trend_pullb
             traded += qty * v["adjusted_open"][i, j]
             entries += 1
             trades.append({"date": str(day.date()), "symbol": panel.symbols[j], "action": "BUY", "signal_date": str(dates[i - 1].date()),
-                           "reason": variant, "analytical_units": qty, "entry_raw_shares_reference": float(shares), "analytical_execution_price": execution,
+                           "reason": entry_name, "analytical_units": qty, "entry_raw_shares_reference": float(shares), "analytical_execution_price": execution,
                            "charges": charges, "slippage": cost_slip, "held_sessions": 0, "cash_after": cash})
             trades[-1]["signal_episode"] = int(entry_episode[j])
         present = np.isfinite(v["adjusted_close"][i])

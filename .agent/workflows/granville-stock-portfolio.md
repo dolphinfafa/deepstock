@@ -942,3 +942,56 @@ and coordinates native research runs with licensed inputs on Windows and
 returns permitted aggregate results. Report all cases, costs, evidence
 versions and stopping decisions. If the experiments fail their gates,
 recommend retirement rather than indefinite parameter search.
+
+### Registered falsification v1 (London Mac branch, before any result)
+
+`config/granville_falsification_v1.json` (experiment
+`granville-us-falsification-v1-20261205`, scope `us_falsification_v1`) locks
+every statistic, seed, window, offset and gate before any run;
+`granville_falsification.validate_config` rejects any drift. The registry
+authorizes only this scope; the default pause, prospective account, CN and
+execution gates are unchanged. Primary statistic: full-period annualized net
+NAV return per cost case; excess = that minus buy_hold_80 on identical sessions.
+
+H1: same corrected 2025-2026 inputs/rules/costs; only the ranking key becomes
+PCG64 `SeedSequence([20261205, seed, panel session index])` uniforms, ticker
+tie-break, seeds 0-299. Both baselines must first reproduce the immutable
+ledgers. p = (1 + null >= principal)/(N + 1); a blocked seed counts against
+the principal (pessimistic bound). Pass: base p <= 0.05, stress p <= 0.10,
+blocked <= 10% (else inconclusive). Fail ends ranking/selection research.
+
+H2: all 18 audit windows are listed; only the eight
+`coverage_checked_execution_evidence_pending` windows run (test years 2009-2014,
+2018, 2019), each a flat USD100000 account with the audit history as warm-up.
+The pinned audit publication attests coverage before the earlier first signal
+close is accepted. Unheld gaps on non-eligible sessions stay NaN and are listed
+(`outside_eligibility_unheld_nan`); eligible-session gaps, held gaps and held
+terminals without verified proceeds still block. Offsets 0/5/10/15/20 are
+reported; offset 0 decides. Pass needs at least 6 completed windows (else
+inconclusive), mean base excess > 3pp, mean stress excess > 0, at least five
+positive base windows and no window above 50% of summed positive excess.
+
+H3 runs only if H1 or H2 passed: entry `ready & trend_environment` replaces
+`trend_pullback`; everything else unchanged. 20 paired start offsets on
+2025-2026 (plus offset 0 on completed H2 windows). Pass: base mean paired
+difference > 0 with at least 15/20 positive, stress mean > 0, and positive
+window means when present. A winning ablation is a different strategy, never
+a promotion. Overall: H2 pass continues research only; H2 fail retires; H2
+inconclusive retires unless H1 passed (then hold paused).
+
+Windows commands (clean checkout of the reviewed branch; outputs under a new
+`artifacts/research/granville-falsification/<id>/`):
+`python -m scripts.run_granville_falsification h1 --data-dir
+artifacts/research/granville-stocks/inputs-us-effective-20261008-v1
+--baseline-dir artifacts/research/granville-stocks/run-us-effective-20261008-v1
+--output-dir <h1> --workers <n>`; `... h2 --audit-publication
+artifacts/research/granville-us-audits/20261012-v1/publication.json
+--membership-dir artifacts/research/norgate/membership-effective-20261008-v1
+--inventory-dir artifacts/research/norgate/stock-ohlc-native-20261008-v1
+--benchmark <SPY file pinned e6ac9d40...> --output-dir <h2>`; `... h3 --h1-result
+<h1>/result.json --h2-result <h2>/result.json --h2-output <h2> --data-dir <as h1>
+--benchmark <SPY> --output-dir <h3>`; `... decide --h1-result ... --h2-result ...
+[--h3-result ...] --output-dir <decision>`. Only each `result.json`,
+`decision.json` and `report.md` may leave Windows; prepared inputs and ledgers
+stay. Preflight: the pinned SPY version must cover 2007-01-04 to 2020-01-08,
+otherwise H2 windows report input_blocked rather than results.

@@ -38,7 +38,7 @@ def dataset_csv(data_dir, manifest, name):
     return read_clean_csv(data_dir / name)
 
 
-def load_stock_inputs(market, data_dir, cfg, rule, config_path):
+def load_stock_inputs(market, data_dir, cfg, rule, config_path, *, gap_policy="strict"):
     """Reuse registered evidence; experiments never rewrite collection identity."""
     manifest = json.loads((data_dir / "manifest.json").read_text(encoding="utf-8"))
     if manifest["market"] != market or manifest["config_hash"] != digest(config_path):
@@ -57,7 +57,8 @@ def load_stock_inputs(market, data_dir, cfg, rule, config_path):
             dividends = pd.concat([dividends, read_clean_csv(verified)], ignore_index=True)
         suspensions = pd.concat([read_clean_csv(data_dir / "suspensions" / (s + ".csv.gz")) for s in manifest["symbols"]], ignore_index=True)
     terminal = {s: v["last_quote_date"] for s, v in manifest.get("terminal_securities", {}).items()}
-    panel = make_panel(bars, calendar, membership, market, rule, cfg, dividends=dividends, suspensions=suspensions, terminal=terminal,terminal_events=load_events(data_dir,manifest))
+    panel = make_panel(bars, calendar, membership, market, rule, cfg, dividends=dividends, suspensions=suspensions, terminal=terminal,
+                       terminal_events=load_events(data_dir, manifest), gap_policy=gap_policy)
     return panel, manifest
 
 
