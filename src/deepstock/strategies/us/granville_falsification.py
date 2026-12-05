@@ -6,12 +6,15 @@ never from results. Nothing here can authorize paper or live trading.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 
 EXPERIMENT_ID = "granville-us-falsification-v1-20261205"
 SCOPE = "us_falsification_v1"
 H2_WINDOW_IDS = ["w2009", "w2010", "w2011", "w2012", "w2013", "w2014", "w2018", "w2019"]
 RUNNABLE_AUDIT_STATUS = "coverage_checked_execution_evidence_pending"
+REGISTRATION_SEMANTIC_SHA256 = "b678ce0152065acd005450948056ff0c03574548a22c032174c0809b39c297f2"
 
 
 def validate_config(cfg: dict) -> dict:
@@ -38,7 +41,8 @@ def validate_config(cfg: dict) -> dict:
         h3["gates"] == {"min_positive_pairs_of_20": 15},
         cfg["paper_authorized"] is False and cfg["live_authorized"] is False,
     ]
-    if not all(checks):
+    canonical = json.dumps(cfg, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    if not all(checks) or hashlib.sha256(canonical).hexdigest() != REGISTRATION_SEMANTIC_SHA256:
         raise ValueError("Registered falsification boundary changed; register a new experiment instead")
     return cfg
 
@@ -158,5 +162,6 @@ def window_attestation(cfg: dict, audit: dict, window: dict) -> dict:
 def listed_audit_windows(audit: dict) -> list[dict]:
     """All 18 plan windows with run eligibility, for complete reporting."""
     return [{"history_start": w["history"]["start"], "test_start": w["test"]["start"], "test_end": w["test"]["end"],
-             "audit_status": w["status"], "eligible_to_run": w["status"] == RUNNABLE_AUDIT_STATUS}
+             "audit_status": w["status"], "eligible_to_run": w["status"] == RUNNABLE_AUDIT_STATUS,
+             "run_status": "registered_window" if w["status"] == RUNNABLE_AUDIT_STATUS else "not_run_coverage_blocked"}
             for w in audit["history"]["plan"]["windows"]]

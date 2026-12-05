@@ -35,6 +35,14 @@ def test_registration_is_locked_and_scope_is_narrow():
         target[path[-1]] = value
         with pytest.raises(ValueError, match="boundary changed"):
             validate_config(changed)
+    changed = deepcopy(reg)
+    changed["h2_history_windows"]["windows"][0]["test_start"] = "2009-01-06"
+    with pytest.raises(ValueError, match="boundary changed"):
+        validate_config(changed)
+    changed = deepcopy(reg)
+    changed["h2_history_windows"]["benchmark_version"] = "0" * 64
+    with pytest.raises(ValueError, match="boundary changed"):
+        validate_config(changed)
     assert research_pause("granville_stock_portfolio", ROOT, "us_falsification_v1") is None
     assert research_pause("granville_stock_portfolio", ROOT)["status"] == "paused_research_review"
     assert research_pause("granville_stock_portfolio", ROOT, "parameter_search") is not None
@@ -219,3 +227,12 @@ def test_runner_offsets_window_configs_and_null_task():
     row = runner._h1_task((3, "stress"))
     assert row["status"] == "completed" and row["periods"]["full"]["trading_days"] == 50
     assert runner._h1_task((3, "stress")) == row
+
+
+def test_fixed_path_break_even_cost_uses_both_sides_of_turnover():
+    from scripts.run_granville_falsification import fixed_path_break_even_bps
+    daily = pd.DataFrame({"portfolio_net_return": [.10], "turnover": [.5]})
+    assert fixed_path_break_even_bps(daily, .09) == pytest.approx(100)
+    assert fixed_path_break_even_bps(daily, .11) == pytest.approx(-100)
+    daily["turnover"] = 0
+    assert fixed_path_break_even_bps(daily, .09) is None

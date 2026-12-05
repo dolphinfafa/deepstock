@@ -233,13 +233,52 @@ def prepare_window(reg, audit, window, args, output):
     return wcfg, cfg_path, rule, panel, manifest
 
 
+def fixed_path_break_even_bps(daily, benchmark_return):
+    """Signed extra per-side cost needed to match the benchmark on a fixed path.
+
+    Portfolio turnover is half traded notional divided by prior NAV. Applying
+    the cost to twice turnover estimates the incremental return drag without
+    changing trades or position sizes. This is descriptive, not a new backtest.
+    """
+    gross = 1 + daily["portfolio_net_return"].to_numpy(dtype=float)
+    traded = 2 * daily["turnover"].to_numpy(dtype=float)
+    active = traded > 0
+    if not active.any() or (gross <= 0).any() or benchmark_return <= -1:
+        return None
+    target = np.log1p(benchmark_return)
+    lower, upper = -1.0, float(np.min(gross[active] / traded[active])) * (1 - 1e-12)
+    def log_equity(rate):
+        return np.log(gross - traded * rate).sum()
+    while log_equity(lower) < target:
+        lower *= 2
+    if log_equity(upper) > target:
+        return None
+    for _ in range(60):
+        middle = (lower + upper) / 2
+        if log_equity(middle) > target:
+            lower = middle
+        else:
+            upper = middle
+    return float((lower + upper) / 2 * 10000)
+
+
 def run_case(panel, cfg, rule, bench_bars, stress, entry_signal=None):
     daily, trades, summary = run_stock_portfolio(panel, cfg, rule, "US", stress=stress, entry_signal=entry_signal)
+    expected = panel.dates[(panel.dates >= pd.Timestamp(cfg["evaluation_start"])) &
+                           (panel.dates <= pd.Timestamp(cfg["evaluation_end"]))]
+    if not daily.index.equals(expected):
+        raise ValueError("Strategy session mismatch")
     full = summarize(daily)
     bench = benchmark_metrics(bench_bars, panel.dates, cfg, stress)
     if full["trading_days"] != bench["buy_hold_80"]["trading_days"]:
         raise ValueError("Strategy/benchmark sessions differ")
+    matched = bench["buy_hold_80"]
+    sharpe_difference = (full["sharpe_ratio"] - matched["sharpe_ratio"]
+                         if full["sharpe_ratio"] is not None and matched["sharpe_ratio"] is not None else None)
     return daily, trades, {"full": full, "benchmarks": bench,
+                           "sharpe_difference_vs_buy_hold_80": sharpe_difference,
+                           "drawdown_difference_vs_buy_hold_80": full["maximum_drawdown"] - matched["maximum_drawdown"],
+                           "fixed_path_break_even_extra_cost_bps_per_side": fixed_path_break_even_bps(daily, matched["total_return"]),
                            "excess_vs_buy_hold_80": full["annualized_return"] - bench["buy_hold_80"]["annualized_return"],
                            "excess_vs_buy_hold_100": full["annualized_return"] - bench["buy_hold_100"]["annualized_return"]}
 
@@ -342,10 +381,13 @@ def run_h3(args):
     if digest(data_dir / "manifest.json") != reg["h1_ranking_null"]["dataset_manifest_sha256"]:
         raise ValueError("Corrected dataset manifest differs from registration")
     panel, _ = load_stock_inputs("US", data_dir, cfg, rule, base_path)
+    if args.benchmark_version != reg["h2_history_windows"]["benchmark_version"]:
+        raise ValueError("H3 benchmark version differs from registration")
     bench_bars = load_benchmark(args.benchmark, args.benchmark_version, panel.dates)
     pairs, rows = paired(panel, cfg, rule, bench_bars, cfg["evaluation_start"], spec["start_offsets_sessions"], reg["cost_cases"])
     window_pairs, window_rows = None, []
-    if h2["decision"] == "pass" or any(w["status"] == "completed" for w in h2["windows"]):
+    completed_windows = [w for w in h2["windows"] if w["status"] == "completed"]
+    if completed_windows:
         window_pairs = {cost: [] for cost in reg["cost_cases"]}
         spec2 = reg["h2_history_windows"]
         for window in spec2["windows"]:
@@ -355,7 +397,11 @@ def run_h3(args):
             wcfg = json.loads(cfg_path.read_text(encoding="utf-8"))
             if wcfg != window_config(cfg, window):
                 raise ValueError("H2 window configuration differs")
-            wpanel, _ = load_stock_inputs("US", args.h2_output / "inputs" / window["id"], wcfg, rule, cfg_path, gap_policy=GAP_POLICY)
+            inputs = args.h2_output / "inputs" / window["id"]
+            h2_window = next(w for w in completed_windows if w["id"] == window["id"])
+            if digest(inputs / "manifest.json") != h2_window["dataset_manifest_sha256"]:
+                raise ValueError("H2 window input manifest differs from completed result")
+            wpanel, _ = load_stock_inputs("US", inputs, wcfg, rule, cfg_path, gap_policy=GAP_POLICY)
             wbench = load_benchmark(args.benchmark, spec2["benchmark_version"], wpanel.dates)
             diffs, wrows = paired(wpanel, wcfg, rule, wbench, window["test_start"], [0], reg["cost_cases"])
             for cost in reg["cost_cases"]:
@@ -363,6 +409,8 @@ def run_h3(args):
             window_rows += [{"window": window["id"], **r} for r in wrows]
     if any(len(pairs[cost]) != 20 for cost in reg["cost_cases"]):
         decision = {"decision": "inconclusive", "reason": "blocked paired offsets on the 2025-2026 sample"}
+    elif window_pairs is not None and any(len(window_pairs[cost]) != len(completed_windows) for cost in reg["cost_cases"]):
+        decision = {"decision": "inconclusive", "reason": "blocked paired paths on completed H2 windows"}
     else:
         decision = h3_decision(reg, pairs, window_pairs)
     value.update(decision=decision["decision"], gate=decision, pairs=rows, window_pairs=window_rows,
