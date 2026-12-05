@@ -895,3 +895,23 @@ Second-stage IBKR Paper needs real-share/cash/dividend/action/tax accounting,
 account isolation, execution reconciliation and separately reviewed risk/order
 authority. This implementation does not enable broker orders. See
 granville-prospective.md for acquisition, recovery and deployment evidence.
+
+## December 5 London Mac research handoff
+
+The owner authorized a review of optimization directions using existing
+Granville Multi-Stock Portfolio evidence. A checksum-verified snapshot is
+available on London Mac at
+`artifacts/london-mac-handoff/granville-20261205-v1/`. It includes the
+corrected US aggregate baseline, ledger/history audit, original US/CN
+case metrics, v2/v3 aggregate evidence, coverage metadata, and the
+prospective report and task-status histories. The owner sends the English
+prompt in `CLAUDE_RESEARCH_PROMPT.md` to Claude. The study should rank
+controlled hypotheses and identify feasible validation designs, using the
+corrected US baseline and independent CN evidence.
+
+The Windows retained research directories were verified present. Licensed
+prices, detailed ledgers and native strategy state stay on Windows. New
+research code and pinned experiment plans can be reviewed through Git;
+Codex coordinates authorized Windows execution and returns permitted
+aggregate evidence. The existing historical execution pause remains in
+effect while this research-direction review is conducted.
