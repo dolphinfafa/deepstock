@@ -419,3 +419,42 @@ that shortfall. Technical failures remain explicit. If depth passes, the
 remaining Stage A validation and replay must be implemented and reviewed
 under the unchanged locked specification before additional acquisition.
 The baseline stays active until the owner has seen the E1 decision.
+
+### December 6 E1 Stage A completed, replay input blocked
+
+The native five-stock depth request returned 747 common sessions
+(2023-11-01 through 2026-11-30), with 733 valid shared 09:31 bars. The
+three frozen overlap samples contained 898 matched pairs. All 898 QMT
+09:30 auction prices and volumes agreed with retained Tushare within
+CNY 0.01 and one lot. The Tushare archive starts on 2025-01-16, so the
+registered source rule selects QMT auction data for the proposed replay.
+
+All 20 fixed-seed full-membership minute samples met the coverage gate
+(minimum 99%); 99.8498% of structurally valid bars had VWAP within OHLC.
+The first and last sampled dates reproduced exactly in fresh data homes.
+Use native left-closed, right-open boundaries for the QMT minute label.
+A request with 300 instruments was repeatedly confirmed. The 366-symbol
+historical union requires rolling 300-or-fewer member batches from
+strictly prior snapshots. Twelve bounded Tushare index_weight requests
+filled the missing months, giving 36 monthly snapshots. No stk_mins
+quota was consumed.
+
+Replay admission remains blocked by the frozen auction turnover-rate
+feature. QMT minute rows do not supply historical circulating shares.
+In 36,166 verified 2026 overlap rows the Tushare rate is reproduced by
+auction shares divided by the retained float-share field in ten-thousands
+of shares, converted to percentage points. Prior daily market cap divided
+by close matched only 48.32% of 36,164 comparisons within 1% relative plus
+0.00005 percentage points. The retained turnover-rate history covers at
+most 233 of 368 primary sessions, below the 300-session replay minimum.
+This is a bound on currently verified input coverage. The ranking and
+policy gates have not been measured. Do not change the frozen feature
+set, mix auction sources, or treat operational blockage as a measured
+strategy return. A further minimal test, if separately scoped, is to
+verify QMT Capital history coverage, as-of announcement timing and exact
+circulating-share semantics against the retained overlap. The E1 decision
+is pending and the baseline schedule stays active.
+
+Checksum-verified Stage A reports and replay-input assessment are saved
+under `artifacts/research/csi300-auction-falsification/20261206-e1-aggregate/`
+and in the London Mac auction handoff's `e1-20261206-results/` subdirectory.
