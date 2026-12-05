@@ -213,3 +213,80 @@ def test_halt_script_blocked_and_loop(tmp_path, capsys):
     clock.value = et(2026, 4, 3, 10, 0)  # Good Friday: not an XNYS session
     assert script.main(["--loop", "--root", str(tmp_path)], http=http, now=clock, env=ENABLED, capture=Capture()) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "outside_window" and len(seen) == 8
+
+
+# --- review fixes: atomicity and structure validation ---------------------
+
+def test_crash_between_poll_row_and_halt_rows_leaves_neither(tmp_path, monkeypatch):
+    clock = Clock(et(2026, 3, 10, 10, 20))
+    poller, connection, seen = collector(tmp_path, clock, lambda r: httpx.Response(200, text=feed(clock())))
+    original = halts.HaltCollector._store_items
+
+    def store_then_crash(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        raise RuntimeError("simulated crash before commit")
+
+    monkeypatch.setattr(halts.HaltCollector, "_store_items", store_then_crash)
+    with pytest.raises(RuntimeError):
+        poller.poll()
+    connection.close()
+    monkeypatch.undo()
+    restarted, reopened, _ = collector(tmp_path, clock, lambda r: httpx.Response(200, text=feed(clock())))
+    for table in ("halt_poll", "halt_record", "halt_resumption"):
+        assert reopened.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+    assert reopened.execute("SELECT COUNT(*) FROM halt_gate").fetchone()[0] == 1  # the request still counts
+    assert restarted.poll()["status"] == "rate_limited"
+    clock.advance(seconds=60)
+    result = restarted.poll()
+    assert result["status"] == "ok" and result["new_halts"] == 2
+    ok_without_rows = reopened.execute(
+        "SELECT COUNT(*) FROM halt_poll p WHERE p.status = 'ok' AND p.item_count > 0 AND NOT EXISTS "
+        "(SELECT 1 FROM halt_record r WHERE r.last_poll_id = p.poll_id)").fetchone()[0]
+    rows_without_poll = reopened.execute(
+        "SELECT COUNT(*) FROM halt_record r WHERE NOT EXISTS (SELECT 1 FROM halt_poll p WHERE p.poll_id = r.first_poll_id)"
+    ).fetchone()[0]
+    assert ok_without_rows == 0 and rows_without_poll == 0
+    first = reopened.execute("SELECT first_observed_at_utc FROM halt_record WHERE symbol = 'SYNA'").fetchone()[0]
+    assert first == clock().isoformat(timespec="microseconds")
+
+
+def _fixture_feed(name: str, pub: datetime) -> str:
+    text = (FIXTURES / name).read_text(encoding="utf-8")
+    return text.replace("__PUBDATE__", format_datetime(pub.astimezone(timezone.utc), usegmt=True))
+
+
+@pytest.mark.parametrize("name", ["maintenance_page.xml", "tradehalts_no_namespace.xml"])
+def test_well_formed_non_feed_200_is_invalid_structure(tmp_path, name):
+    clock = Clock(et(2026, 3, 10, 10, 0))
+    poller, connection, _ = collector(tmp_path, clock, lambda r: httpx.Response(200, text=_fixture_feed(name, clock())))
+    assert poller.poll()["status"] == "invalid_structure"
+    assert connection.execute("SELECT status FROM halt_poll").fetchone()[0] == "invalid_structure"
+    with pytest.raises(halts.StructureError):
+        halts.parse_halt_feed(_fixture_feed(name, clock()))
+
+
+def _poll_whole_day(tmp_path, name):
+    clock = Clock(et(2026, 3, 10, 3, 59))
+    poller, connection, _ = collector(tmp_path, clock, lambda r: httpx.Response(200, text=_fixture_feed(name, clock())))
+    while clock() <= et(2026, 3, 10, 20, 1):
+        poller.poll()
+        clock.advance(seconds=60)
+    return connection
+
+
+def test_empty_valid_feed_counts_as_verified_absence(tmp_path):
+    from scripts import report_us_event_logs as report
+    parsed = halts.parse_halt_feed(_fixture_feed("tradehalts_empty.xml", et(2026, 3, 10, 10, 0)))
+    assert parsed["items"] == [] and parsed["unparsed"] == 0
+    connection = _poll_whole_day(tmp_path, "tradehalts_empty.xml")
+    section = report.halt_section(connection, date(2026, 3, 10))
+    assert section["polls"] == {"ok": 963} and section["coverage"] == 1.0
+    assert section["absence_claim"] == "verified_absence"
+
+
+def test_maintenance_responses_are_missing_coverage_not_absence(tmp_path):
+    from scripts import report_us_event_logs as report
+    connection = _poll_whole_day(tmp_path, "maintenance_page.xml")
+    section = report.halt_section(connection, date(2026, 3, 10))
+    assert section["polls"] == {"invalid_structure": 963} and section["coverage"] == 0.0
+    assert section["absence_claim"] == "missing_coverage"

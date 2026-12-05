@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!-- SYNTHETIC TEST FIXTURE: a valid EDGAR-style Atom feed with zero entries. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Latest Filings - Synthetic</title>
+<updated>2026-03-10T16:31:00-04:00</updated>
+</feed>

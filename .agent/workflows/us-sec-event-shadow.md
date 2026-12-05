@@ -86,6 +86,15 @@ description, a missing acceptance time, form, filed date or filer marks the
 filing `unparsed`; nothing is guessed. Header HTTP failures retry with backoff
 from 10 minutes, doubling to a 6-hour cap.
 
+An HTTP 200 counts as a successful poll only when its structure matches. The
+current feed must be an Atom-namespace `feed` root with `title` and `updated`;
+each entry needs `id`, `title`, `link href`, `updated`, `category term`, an
+accession and a CIK, otherwise it is counted unparsed and the poll is
+`parse_error`. A well-formed non-Atom 200 (for example a maintenance page) is
+`invalid_structure`, a coverage gap. A valid feed with zero entries is `ok`.
+The daily index needs its column header line and dashed separator; otherwise
+the reconciliation is `invalid_structure`, not done.
+
 ### Nasdaq Trader trade halts
 
 Feed `https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts`, live only with
@@ -104,8 +113,14 @@ given plus an ET-aware parse. `first_observed_at` is our read time and is never
 overwritten. A halt and its resumption are distinct records; a resumption row
 is added when resumption fields first appear and again whenever they change.
 
-Poll statuses: `ok`, `http_error`, `timeout`, `parse_error`, `stale`,
-`blocked_not_enabled`. A poll is `stale` when the feed `pubDate`/
+Poll statuses: `ok`, `http_error`, `timeout`, `parse_error`,
+`invalid_structure`, `stale`, `blocked_not_enabled`. A 200 response is `ok`
+only if it is `<rss><channel>` with a channel title and declares the `ndaq`
+namespace as `http://www.nasdaqtrader.com/` (to verify). Items need namespaced
+HaltDate, HaltTime and IssueSymbol, otherwise the poll is `parse_error`. A
+well-formed maintenance page or an RSS channel without the namespace is
+`invalid_structure`. A valid channel with zero items is `ok`, so a fully covered
+window of such polls is a verified absence of halts. A poll is `stale` when the feed `pubDate`/
 `lastBuildDate` is more than 5 minutes (provisional) older than the read time
 during 04:00-20:00 ET on an XNYS session. A minute in 04:00-20:00 ET is verified
 only if an `ok` poll was read within 2 minutes of it; every other minute is a
@@ -121,8 +136,14 @@ window is verified; otherwise the report says `missing_coverage` or
 - `sec_public_at` = acceptance time, except an 8-K or 8-K/A accepted after
   17:30:00 ET (or on a non-EDGAR business day) is public at 06:00 ET on the next
   EDGAR business day.
-- `availability_at = max(sec_public_at, first_observed_at)`, where
-  `first_observed_at` is the earliest feed or daily-index sighting.
+- Discovery time (`sec_event.first_observed_at_utc`) is the earliest feed or
+  daily-index sighting and is never overwritten. Details time
+  (`details_available_at_utc`) is the read time of the first header that
+  parsed completely (form, items, acceptance time); it is set once.
+- `availability_at = max(sec_public_at, discovery, details_available_at)`.
+  A filing discovered at 08:59 ET whose header arrives at 09:01 ET belongs to
+  the next decision session, and is `late_observed` if `sec_public_at` alone
+  would have assigned the earlier session.
 - Decision session S: the first XNYS session whose 09:00 ET cutoff is strictly
   after availability. P is the previous XNYS session. Timing is `overnight`
   when availability is at or after P's actual close (early closes respected),
@@ -139,6 +160,22 @@ window is verified; otherwise the report says `missing_coverage` or
   that key started within the prior 3 EDGAR business days (windows anchor at the
   cluster's first filing). The flag is evidence only.
 - `sec_event` rows are insert-only; SQLite triggers reject UPDATE and DELETE.
+
+## Atomicity and restart recovery
+
+- Header completion (filing row, parties, header observation, details time)
+  and event insertion commit in one SQLite transaction; any exception rolls the
+  whole step back and the filing stays `pending_header` for the next cycle.
+- Feed sightings and their `sec_feed_poll` row commit together, as do
+  daily-index sightings and their reconciliation row.
+- Every SEC cycle and reconciliation first runs `recover_missing_events`, which
+  derives events for complete filings that lack them (for example a database
+  written by an interrupted older writer). It reuses stored discovery and
+  details times and never duplicates a row.
+- A Nasdaq poll row and its halt/resumption rows commit in one transaction. The
+  persisted request time is committed before the request, so a crash still
+  counts toward the 60-second limit and leaves a coverage gap, never an `ok`
+  poll without rows or rows without a poll.
 
 ## To verify against the first live captures
 
@@ -157,8 +194,8 @@ must use retained point-in-time captures, never a later re-download.
 ## Milestone counter
 
 `python -m scripts.report_us_event_logs --from YYYY-MM-DD --to YYYY-MM-DD`
-reports, per XNYS session: SEC events by type/bucket/channel, first-observed
-minus acceptance lag p50/p95, late_observed and recovered_late counts, header
+reports, per XNYS session: SEC events by type/bucket/channel, discovery
+minus acceptance and details minus discovery lags (p50/p95), late_observed and recovered_late counts, header
 pending/unparsed counts, SEC feed coverage, daily-index reconciliation, halts,
 resumptions, Nasdaq polls by status, verified coverage, gaps, stale polls and
 collector errors. A finished session is `complete` when Nasdaq coverage and

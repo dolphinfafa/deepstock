@@ -50,6 +50,13 @@ class UnsafeXml(ValueError):
     pass
 
 
+class StructureError(ValueError):
+    """Well-formed XML that is not the expected feed (for example a maintenance page)."""
+
+
+ATOM_NS = "http://www.w3.org/2005/Atom"
+
+
 def sec_gate(env=None) -> tuple[bool, str]:
     env = os.environ if env is None else env
     if str(env.get("DEEPSTOCK_SEC_OFFLINE", "")).strip().lower() == "true":
@@ -220,36 +227,39 @@ def parse_current_feed(text: str) -> dict:
 
     Returns ``{"entries": [...], "unparsed": n}``. Each entry has accession,
     form, cik, company, updated and link. Raises UnsafeXml/ParseError for a
-    document that is not safe, well-formed XML.
+    document that is not safe, well-formed XML, and StructureError when the
+    root is not an Atom ``feed`` with ``title`` and ``updated``. A valid feed
+    with zero entries is a genuine empty result. An entry without id, title,
+    link href, updated and category term, or without an accession and CIK, is
+    counted as unparsed.
     """
     root = safe_xml(text)
+    if root.tag != f"{{{ATOM_NS}}}feed":
+        raise StructureError(f"Expected Atom feed root, found {root.tag[:80]}")
+    if root.find(f"{{{ATOM_NS}}}title") is None or root.find(f"{{{ATOM_NS}}}updated") is None:
+        raise StructureError("Atom feed lacks title or updated")
     entries, unparsed = [], 0
-    for entry in root.iter():
-        if _local(entry.tag) != "entry":
-            continue
-        ident = _child_text(entry, "id") or ""
-        title = _child_text(entry, "title") or ""
-        link = ""
-        form = None
-        for child in entry:
-            name = _local(child.tag)
-            if name == "link":
-                link = child.attrib.get("href", "")
-            elif name == "category":
-                form = child.attrib.get("term") or form
+    for entry in root.findall(f"{{{ATOM_NS}}}entry"):
+        ident = (entry.findtext(f"{{{ATOM_NS}}}id") or "").strip()
+        title = (entry.findtext(f"{{{ATOM_NS}}}title") or "").strip()
+        updated = (entry.findtext(f"{{{ATOM_NS}}}updated") or "").strip()
+        link_node = entry.find(f"{{{ATOM_NS}}}link")
+        category = entry.find(f"{{{ATOM_NS}}}category")
+        link = link_node.attrib.get("href", "") if link_node is not None else ""
+        form = (category.attrib.get("term") or "").strip() if category is not None else ""
         match = ACCESSION.search(ident) or ACCESSION.search(link)
         title_match = re.match(r"^\s*(\S+)\s+-\s+(.*?)\s+\((\d{1,10})\)", title)
         cik_match = re.search(r"/edgar/data/(\d{1,10})/", link)
         cik = title_match[3] if title_match else cik_match[1] if cik_match else None
-        if not match or not cik:
+        if not (ident and title and updated and link and form and match and cik):
             unparsed += 1
             continue
         entries.append({
             "accession": match[1],
-            "form": (form or (title_match[1] if title_match else None) or "").strip() or None,
+            "form": form,
             "cik": int(cik),
             "company": title_match[2].strip() if title_match else None,
-            "updated": _child_text(entry, "updated"),
+            "updated": updated,
             "link": link,
         })
     return {"entries": entries, "unparsed": unparsed}
@@ -409,12 +419,15 @@ def parse_daily_form_index(text: str) -> dict:
     """Parse a fixed-width ``form.YYYYMMDD.idx`` daily index.
 
     Returns rows (form, company, cik, date_filed, accession), the number of
-    unparsed data lines and whether the column separator was found.
+    unparsed data lines, and whether the column header line (Form Type ...
+    File Name) and the dashed separator under it were found.
     """
     lines = str(text or "").splitlines()
     start = next((i for i, line in enumerate(lines) if line.strip() and set(line.strip()) == {"-"}), None)
     if start is None:
-        return {"rows": [], "unparsed": 0, "separator_found": False}
+        return {"rows": [], "unparsed": 0, "separator_found": False, "header_found": False}
+    columns = lines[start - 1] if start > 0 else ""
+    header_found = all(name in columns for name in ("Form Type", "Company Name", "CIK", "Date Filed", "File Name"))
     rows, unparsed = [], 0
     for line in lines[start + 1:]:
         if not line.strip():
@@ -432,4 +445,4 @@ def parse_daily_form_index(text: str) -> dict:
             "date_filed": f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:]}",
             "accession": accession[1],
         })
-    return {"rows": rows, "unparsed": unparsed, "separator_found": True}
+    return {"rows": rows, "unparsed": unparsed, "separator_found": True, "header_found": header_found}

@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
@@ -33,11 +34,14 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from .sec_edgar import UnsafeXml, safe_xml
+from .sec_edgar import StructureError, UnsafeXml, safe_xml
 from .store import ROOT
 
 FEED_URL = "https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts"
 FEED_HOST = "www.nasdaqtrader.com"
+# Namespace URI of the ndaq: fields; to verify against the first live capture.
+NDAQ_NS = "http://www.nasdaqtrader.com/"
+REQUIRED_ITEM_FIELDS = ("HaltDate", "HaltTime", "IssueSymbol")
 NEW_YORK = ZoneInfo("America/New_York")
 MIN_INTERVAL = timedelta(seconds=60)
 STALE_AFTER = timedelta(minutes=5)
@@ -59,7 +63,8 @@ CREATE TABLE IF NOT EXISTS halt_poll (
     requested_at_utc TEXT,
     observed_at_utc TEXT NOT NULL,
     http_status INTEGER,
-    status TEXT NOT NULL CHECK (status IN ('ok', 'http_error', 'timeout', 'parse_error', 'stale', 'blocked_not_enabled')),
+    status TEXT NOT NULL CHECK (status IN ('ok', 'http_error', 'timeout', 'parse_error', 'invalid_structure', 'stale',
+                                         'blocked_not_enabled')),
     item_count INTEGER NOT NULL DEFAULT 0,
     unparsed_items INTEGER NOT NULL DEFAULT 0,
     feed_pub_date TEXT,
@@ -165,30 +170,39 @@ def _local(tag: str) -> str:
 
 
 def parse_halt_feed(text: str) -> dict:
-    """Parse the trade-halt RSS. Raises UnsafeXml/ParseError for unsafe or malformed XML."""
+    """Parse the trade-halt RSS.
+
+    Raises UnsafeXml/ParseError for unsafe or malformed XML and StructureError
+    unless the document is ``<rss><channel>`` with a channel title and the
+    ``ndaq`` namespace declared as NDAQ_NS. A valid channel with zero items is a
+    genuine empty feed. An item without namespaced HaltDate, HaltTime and
+    IssueSymbol, or with an unparseable halt time, is counted as unparsed.
+    """
     root = safe_xml(text)
-    channel = next((node for node in root.iter() if _local(node.tag) == "channel"), None)
+    if root.tag != "rss":
+        raise StructureError(f"Expected rss root, found {root.tag[:80]}")
+    channel = root.find("channel")
+    if channel is None or channel.find("title") is None:
+        raise StructureError("RSS document lacks channel or channel title")
+    declared = set(re.findall(r"""xmlns:ndaq\s*=\s*["']([^"']*)["']""", text))
+    if declared != {NDAQ_NS}:
+        raise StructureError("RSS document does not declare the expected ndaq namespace")
     pub = None
-    if channel is not None:
-        for child in channel:
-            if _local(child.tag) in ("lastBuildDate", "pubDate") and (child.text or "").strip():
-                try:
-                    stamp = parsedate_to_datetime(child.text.strip())
-                except (TypeError, ValueError):
-                    stamp = None
-                if stamp is not None and stamp.tzinfo is not None and (pub is None or stamp > pub):
-                    pub = stamp
-    items, unparsed = [], 0
-    for item in root.iter():
-        if _local(item.tag) != "item":
+    for name in ("lastBuildDate", "pubDate"):
+        value = (channel.findtext(name) or "").strip()
+        if not value:
             continue
-        values = {name: None for name in FIELDS}
-        for child in item:
-            name = _local(child.tag)
-            if name in values:
-                values[name] = (child.text or "").strip() or None
+        try:
+            stamp = parsedate_to_datetime(value)
+        except (TypeError, ValueError):
+            stamp = None
+        if stamp is not None and stamp.tzinfo is not None and (pub is None or stamp > pub):
+            pub = stamp
+    items, unparsed = [], 0
+    for item in channel.findall("item"):
+        values = {name: ((item.findtext(f"{{{NDAQ_NS}}}{name}") or "").strip() or None) for name in FIELDS}
         halt_at = _parse_source_time(values["HaltDate"], values["HaltTime"])
-        if not values["IssueSymbol"] or not values["HaltDate"] or not values["HaltTime"] or halt_at is None:
+        if any(not values[name] for name in REQUIRED_ITEM_FIELDS) or halt_at is None:
             unparsed += 1
             continue
         resumption_day = values["ResumptionDate"] or None
@@ -250,13 +264,14 @@ class HaltCollector:
         return now
 
     def _insert_poll(self, run_id, requested, observed, status, http_status=None, item_count=0, unparsed=0,
-                     feed_pub=None, sha=None, version=None, error=None) -> int:
+                     feed_pub=None, sha=None, version=None, error=None, commit=True) -> int:
         cursor = self.connection.execute(
             "INSERT INTO halt_poll (run_id, requested_at_utc, observed_at_utc, http_status, status, item_count, "
             "unparsed_items, feed_pub_date, content_sha256, capture_version, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (run_id, requested and _utc(requested), _utc(observed), http_status, status, item_count, unparsed,
              feed_pub and feed_pub.isoformat(), sha, version, error and error[:500]))
-        self.connection.commit()
+        if commit:
+            self.connection.commit()
         return cursor.lastrowid
 
     def poll(self, run_id: str | None = None) -> dict:
@@ -293,6 +308,10 @@ class HaltCollector:
             return {"status": "http_error", "poll_id": poll_id, "requested": True, "capture_version": version}
         try:
             parsed = parse_halt_feed(body)
+        except StructureError as error:
+            poll_id = self._insert_poll(run_id, requested, observed, "invalid_structure", 200, sha=sha,
+                                        version=version, error=str(error))
+            return {"status": "invalid_structure", "poll_id": poll_id, "requested": True, "capture_version": version}
         except (UnsafeXml, ParseError) as error:
             poll_id = self._insert_poll(run_id, requested, observed, "parse_error", 200, sha=sha, version=version,
                                         error=str(error))
@@ -303,47 +322,54 @@ class HaltCollector:
             status, error = "parse_error", f"{parsed['unparsed']} unparsed items"
         elif is_stale(parsed["feed_pub_date"], observed):
             status, error = "stale", "Feed publication time older than the staleness limit"
-        poll_id = self._insert_poll(run_id, requested, observed, status, 200, len(parsed["items"]), parsed["unparsed"],
-                                    parsed["feed_pub_date"], sha, version, error)
-        counts = self._store_items(parsed["items"], observed, poll_id)
+        try:
+            # The poll row and its halt/resumption rows commit in one transaction:
+            # a crash leaves neither an ok poll without rows nor rows without a poll.
+            poll_id = self._insert_poll(run_id, requested, observed, status, 200, len(parsed["items"]),
+                                        parsed["unparsed"], parsed["feed_pub_date"], sha, version, error, commit=False)
+            counts = self._store_items(parsed["items"], observed, poll_id)
+            self.connection.commit()
+        except BaseException:
+            self.connection.rollback()
+            raise
         return {"status": status, "poll_id": poll_id, "requested": True, "capture_version": version,
                 "items": len(parsed["items"]), **counts}
 
     def _store_items(self, items: list[dict], observed: datetime, poll_id: int) -> dict:
         new_halts = new_resumptions = 0
         stamp = _utc(observed)
-        with self.connection:
-            for item in items:
-                cursor = self.connection.execute(
-                    "INSERT OR IGNORE INTO halt_record (halt_key, symbol, issue_name, market, reason_code, "
-                    "halt_date_source, halt_time_source, halt_at_source_et, pause_threshold_price, "
-                    "first_observed_at_utc, last_observed_at_utc, first_poll_id, last_poll_id) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (item["halt_key"], item["IssueSymbol"], item["IssueName"], item["Market"], item["ReasonCode"],
-                     item["HaltDate"], item["HaltTime"], item["halt_at_et"], item["PauseThresholdPrice"],
-                     stamp, stamp, poll_id, poll_id))
-                if cursor.rowcount == 1:
-                    new_halts += 1
-                else:
-                    self.connection.execute(
-                        "UPDATE halt_record SET last_observed_at_utc = MAX(last_observed_at_utc, ?), last_poll_id = ? "
-                        "WHERE halt_key = ?", (stamp, poll_id, item["halt_key"]))
-                fields = (item["ResumptionDate"], item["ResumptionQuoteTime"], item["ResumptionTradeTime"])
-                if not any(fields):
-                    continue
-                latest = self.connection.execute(
-                    "SELECT resumption_date_source, resumption_quote_time_source, resumption_trade_time_source "
-                    "FROM halt_resumption WHERE halt_key = ? ORDER BY resumption_id DESC LIMIT 1",
-                    (item["halt_key"],)).fetchone()
-                if latest is not None and tuple(latest) == fields:
-                    continue
+        # Runs inside the caller's transaction; the caller commits.
+        for item in items:
+            cursor = self.connection.execute(
+                "INSERT OR IGNORE INTO halt_record (halt_key, symbol, issue_name, market, reason_code, "
+                "halt_date_source, halt_time_source, halt_at_source_et, pause_threshold_price, "
+                "first_observed_at_utc, last_observed_at_utc, first_poll_id, last_poll_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (item["halt_key"], item["IssueSymbol"], item["IssueName"], item["Market"], item["ReasonCode"],
+                 item["HaltDate"], item["HaltTime"], item["halt_at_et"], item["PauseThresholdPrice"],
+                 stamp, stamp, poll_id, poll_id))
+            if cursor.rowcount == 1:
+                new_halts += 1
+            else:
                 self.connection.execute(
-                    "INSERT INTO halt_resumption (halt_key, resumption_date_source, resumption_quote_time_source, "
-                    "resumption_trade_time_source, resumption_quote_at_source_et, resumption_trade_at_source_et, "
-                    "first_observed_at_utc, poll_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (item["halt_key"], *fields, item["resumption_quote_at_et"], item["resumption_trade_at_et"],
-                     stamp, poll_id))
-                new_resumptions += 1
+                    "UPDATE halt_record SET last_observed_at_utc = MAX(last_observed_at_utc, ?), last_poll_id = ? "
+                    "WHERE halt_key = ?", (stamp, poll_id, item["halt_key"]))
+            fields = (item["ResumptionDate"], item["ResumptionQuoteTime"], item["ResumptionTradeTime"])
+            if not any(fields):
+                continue
+            latest = self.connection.execute(
+                "SELECT resumption_date_source, resumption_quote_time_source, resumption_trade_time_source "
+                "FROM halt_resumption WHERE halt_key = ? ORDER BY resumption_id DESC LIMIT 1",
+                (item["halt_key"],)).fetchone()
+            if latest is not None and tuple(latest) == fields:
+                continue
+            self.connection.execute(
+                "INSERT INTO halt_resumption (halt_key, resumption_date_source, resumption_quote_time_source, "
+                "resumption_trade_time_source, resumption_quote_at_source_et, resumption_trade_at_source_et, "
+                "first_observed_at_utc, poll_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (item["halt_key"], *fields, item["resumption_quote_at_et"], item["resumption_trade_at_et"],
+                 stamp, poll_id))
+            new_resumptions += 1
         return {"new_halts": new_halts, "new_resumptions": new_resumptions}
 
 

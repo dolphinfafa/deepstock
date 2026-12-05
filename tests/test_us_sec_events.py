@@ -494,3 +494,151 @@ def test_report_counts_consecutive_complete_sessions(tmp_path):
     assert by_day["2026-10-20"]["status"] == "in_progress"
     assert result["consecutive_complete_sessions"] == 12  # 10-02 .. 10-19
     assert result["target_met"] and by_day["2026-10-05"]["halts"]["absence_claim"] == "verified_absence"
+
+
+# --- review fixes: details timestamp, atomicity, structure ----------------
+
+def test_details_after_cutoff_assign_next_session_and_keep_discovery(tmp_path):
+    from deepstock.strategies.us.sec_events.events import apply_header
+    connection = store.open_disclosure_store(tmp_path)
+    accession, cik = "0004000001-26-000001", 4000001
+    discovered = et(2026, 3, 10, 8, 59)
+    store.ensure_filing(connection, accession, "8-K", discovered)
+    store.record_party(connection, accession, cik, "Synthetic", "filer", "feed")
+    store.observe(connection, "feed", accession, discovered, "a" * 64)
+    connection.commit()
+    parsed = sec_edgar.parse_filing_header(header(accession, "20260310085830", filers=((cik, "Synthetic"),)))
+    details = et(2026, 3, 10, 9, 1)
+    response = sec_edgar.SecResponse("https://www.sec.gov/x", 200, details, "", "b" * 64)
+    assert apply_header(connection, accession, parsed, response, details) == "complete"
+    event = dict(connection.execute("SELECT * FROM sec_event WHERE accession = ?", (accession,)).fetchone())
+    assert event["first_observed_at_utc"] == store.utc_text(discovered)
+    assert event["details_available_at_utc"] == store.utc_text(details)
+    assert event["availability_at_utc"] == store.utc_text(details)
+    assert (event["public_session_date"], event["session_date"], event["bucket"]) == ("2026-03-10", "2026-03-11", "late_observed")
+    # A later identical header read never moves details or discovery.
+    later = sec_edgar.SecResponse("https://www.sec.gov/x", 200, et(2026, 3, 10, 9, 30), "", "c" * 64)
+    apply_header(connection, accession, parsed, later, et(2026, 3, 10, 9, 30))
+    filing = connection.execute("SELECT details_available_at_utc FROM sec_filing WHERE accession = ?", (accession,)).fetchone()
+    assert filing[0] == store.utc_text(details)
+    assert connection.execute("SELECT COUNT(*) FROM sec_event").fetchone()[0] == 1
+    # Before the cutoff the same filing would have belonged to 2026-03-10.
+    assert sessions.assign_session(et(2026, 3, 10, 8, 59, 59))[0] == date(2026, 3, 10)
+
+
+def _event_snapshot(connection):
+    return sorted(tuple(row) for row in connection.execute(
+        "SELECT accession, cik, first_observed_at_utc, details_available_at_utc, session_date, bucket FROM sec_event"))
+
+
+def test_crash_between_filing_completion_and_event_insert_rolls_back_then_completes(tmp_path, monkeypatch):
+    from deepstock.strategies.us.sec_events import events
+    clock = Clock(et(2026, 3, 10, 16, 31))
+    client, _ = make_client(feed_routes(), clock)
+    connection = store.open_disclosure_store(tmp_path)
+
+    def crash(*args, **kwargs):
+        raise RuntimeError("simulated crash after filing update")
+
+    monkeypatch.setattr(events, "_insert_event", crash)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        collector.run_cycle(client, connection, now=clock)
+    connection.close()
+    monkeypatch.undo()
+
+    reopened = store.open_disclosure_store(tmp_path)
+    assert tuple(reopened.execute("SELECT status, details_available_at_utc FROM sec_filing WHERE accession = ?",
+                                  (ALPHA,)).fetchone()) == ("pending_header", None)
+    assert reopened.execute("SELECT COUNT(*) FROM sec_observation WHERE channel = 'header'").fetchone()[0] == 0
+    assert reopened.execute("SELECT COUNT(*) FROM sec_event").fetchone()[0] == 0
+    assert reopened.execute("SELECT COUNT(*) FROM sec_feed_poll").fetchone()[0] == 1  # feed commit survived
+    clock.advance(minutes=1)
+    summary = collector.run_cycle(client, reopened, now=clock)
+    assert summary["headers"]["complete"] == 3
+    snapshot = _event_snapshot(reopened)
+    assert len(snapshot) == 3 and len({row[:2] for row in snapshot}) == 3
+    alpha = next(row for row in snapshot if row[0] == ALPHA)
+    assert alpha[2] == store.utc_text(et(2026, 3, 10, 16, 31)) and alpha[3] == store.utc_text(et(2026, 3, 10, 16, 32))
+
+
+def test_complete_filing_without_events_is_recovered_on_restart_without_duplicates(tmp_path, monkeypatch):
+    from deepstock.strategies.us.sec_events import events
+    clock = Clock(et(2026, 3, 10, 16, 31))
+    client, _ = make_client(feed_routes(), clock)
+    connection = store.open_disclosure_store(tmp_path)
+    # Simulate the state an interrupted older writer could leave: filings complete, events missing.
+    monkeypatch.setattr(events, "_assign_events", lambda *args, **kwargs: 0)
+    collector.run_cycle(client, connection, now=clock)
+    monkeypatch.undo()
+    assert connection.execute("SELECT COUNT(*) FROM sec_filing WHERE status = 'complete'").fetchone()[0] == 3
+    assert connection.execute("SELECT COUNT(*) FROM sec_event").fetchone()[0] == 0
+    connection.close()
+
+    reopened = store.open_disclosure_store(tmp_path)
+    clock.advance(minutes=10)
+    summary = collector.run_cycle(client, reopened, now=clock)
+    assert summary["recovered_events"] == 3  # Alpha and both Beta filers; the 8-K/A links to Alpha
+    snapshot = _event_snapshot(reopened)
+    alpha = next(row for row in snapshot if row[0] == ALPHA)
+    assert alpha[2] == store.utc_text(et(2026, 3, 10, 16, 31)) and alpha[3] == store.utc_text(et(2026, 3, 10, 16, 31))
+    assert reopened.execute("SELECT original_accession FROM sec_amendment_link WHERE accession = ?",
+                            (ALPHA_A,)).fetchone()[0] == ALPHA
+    assert events.recover_missing_events(reopened, clock()) == 0
+    assert _event_snapshot(reopened) == snapshot
+
+
+def test_crash_during_feed_ingest_leaves_neither_sightings_nor_poll(tmp_path, monkeypatch):
+    clock = Clock(et(2026, 3, 10, 16, 31))
+    client, _ = make_client(feed_routes(), clock)
+    connection = store.open_disclosure_store(tmp_path)
+    original = collector.ingest_feed
+
+    def ingest_then_crash(*args, **kwargs):
+        original(*args, **kwargs)
+        raise RuntimeError("simulated crash before poll row")
+
+    monkeypatch.setattr(collector, "ingest_feed", ingest_then_crash)
+    with pytest.raises(RuntimeError):
+        collector.run_cycle(client, connection, now=clock)
+    connection.close()
+    reopened = store.open_disclosure_store(tmp_path)
+    for table in ("sec_feed_poll", "sec_observation", "sec_filing", "sec_filing_party"):
+        assert reopened.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("fixture", ["maintenance_page.xml", "current_feed_wrong_namespace.xml"])
+def test_well_formed_non_atom_200_is_invalid_structure_and_a_coverage_gap(tmp_path, fixture):
+    from deepstock.data.nasdaq_halts import coverage
+    from datetime import time as clock_time
+    clock = Clock(et(2026, 3, 10, 12, 0))
+    body = (FIXTURES / fixture).read_text(encoding="utf-8")
+    client, _ = make_client({sec_edgar.CURRENT_FEED_URL: (200, body)}, clock)
+    connection = store.open_disclosure_store(tmp_path)
+    summary = collector.run_cycle(client, connection, now=clock)
+    assert summary["feed"]["status"] == "invalid_structure" and summary["status"] == "error"
+    assert connection.execute("SELECT status FROM sec_feed_poll").fetchone()[0] == "invalid_structure"
+    window = coverage(connection, date(2026, 3, 10), (clock_time(11, 59), clock_time(12, 1)), table="sec_feed_poll")
+    assert window["verified_minutes"] == 0
+
+
+def test_genuinely_empty_atom_feed_is_ok_and_verified(tmp_path):
+    from deepstock.data.nasdaq_halts import coverage
+    from datetime import time as clock_time
+    clock = Clock(et(2026, 3, 10, 12, 0))
+    body = (FIXTURES / "current_feed_empty.atom.xml").read_text(encoding="utf-8")
+    client, _ = make_client({sec_edgar.CURRENT_FEED_URL: (200, body)}, clock)
+    connection = store.open_disclosure_store(tmp_path)
+    summary = collector.run_cycle(client, connection, now=clock)
+    assert summary["feed"] == {"status": "ok", "entries": 0, "new_accessions": 0} and summary["status"] == "ok"
+    window = coverage(connection, date(2026, 3, 10), (clock_time(11, 59), clock_time(12, 1)), table="sec_feed_poll")
+    assert window["verified_minutes"] == window["minutes"] == 2
+
+
+def test_daily_index_without_column_header_is_invalid_structure(tmp_path):
+    clock = Clock(et(2026, 3, 11, 7, 0))
+    body = "Maintenance notice\n" + "-" * 40 + "\nService unavailable\n"
+    client, _ = make_client({sec_edgar.daily_index_url(date(2026, 3, 10)): (200, body)}, clock)
+    connection = store.open_disclosure_store(tmp_path)
+    result = collector.reconcile_daily_index(client, connection, date(2026, 3, 10), now=clock)
+    assert result["status"] == "invalid_structure" and result["rows"] == 0
+    assert sec_edgar.parse_daily_form_index(body)["header_found"] is False

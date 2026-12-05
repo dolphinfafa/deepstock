@@ -3,7 +3,10 @@
 The store is append-oriented evidence:
 
 * ``sec_observation.first_observed_at_utc`` is never overwritten; later
-  sightings only advance ``last_observed_at_utc``.
+  sightings only advance ``last_observed_at_utc``. The earliest feed or
+  daily-index sighting is the filing's discovery time.
+* ``sec_filing.details_available_at_utc`` is the read time of the first
+  complete header (form, items, acceptance) and is set only once.
 * ``sec_event`` rows are insert-only. A trigger to block UPDATE and DELETE
   keeps assigned sessions and buckets immutable.
 * Every row references the provider capture version it came from.
@@ -34,6 +37,7 @@ CREATE TABLE IF NOT EXISTS sec_filing (
     acceptance_raw TEXT,
     acceptance_at_utc TEXT,
     sec_public_at_utc TEXT,
+    details_available_at_utc TEXT,
     items_json TEXT,
     event_type TEXT,
     header_capture_version TEXT,
@@ -67,6 +71,7 @@ CREATE TABLE IF NOT EXISTS sec_event (
     sec_public_at_utc TEXT NOT NULL,
     first_observed_at_utc TEXT NOT NULL,
     first_channel TEXT NOT NULL,
+    details_available_at_utc TEXT NOT NULL,
     availability_at_utc TEXT NOT NULL,
     session_date TEXT NOT NULL,
     public_session_date TEXT NOT NULL,
@@ -93,7 +98,7 @@ CREATE TABLE IF NOT EXISTS sec_feed_poll (
     run_id TEXT,
     observed_at_utc TEXT NOT NULL,
     http_status INTEGER,
-    status TEXT NOT NULL CHECK (status IN ('ok', 'http_error', 'timeout', 'parse_error')),
+    status TEXT NOT NULL CHECK (status IN ('ok', 'http_error', 'timeout', 'parse_error', 'invalid_structure')),
     entries INTEGER NOT NULL DEFAULT 0,
     new_accessions INTEGER NOT NULL DEFAULT 0,
     unparsed_entries INTEGER NOT NULL DEFAULT 0,
@@ -105,7 +110,7 @@ CREATE TABLE IF NOT EXISTS sec_daily_index_run (
     run_id TEXT NOT NULL,
     observed_at_utc TEXT,
     http_status INTEGER,
-    status TEXT NOT NULL CHECK (status IN ('ok', 'partial', 'not_found', 'error')),
+    status TEXT NOT NULL CHECK (status IN ('ok', 'partial', 'not_found', 'invalid_structure', 'error')),
     rows INTEGER NOT NULL DEFAULT 0,
     eight_k_accessions INTEGER NOT NULL DEFAULT 0,
     new_accessions INTEGER NOT NULL DEFAULT 0,

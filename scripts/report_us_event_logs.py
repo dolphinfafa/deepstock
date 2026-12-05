@@ -54,12 +54,12 @@ def sec_section(connection: sqlite3.Connection, session: date) -> dict:
     key = session.isoformat()
     prior = sessions.previous_session(session)
     window = (_utc(sessions.decision_cutoff(prior)), _utc(sessions.decision_cutoff(session)))
-    lags = [
-        (datetime.fromisoformat(row[0]) - datetime.fromisoformat(row[1])).total_seconds()
-        for row in connection.execute(
-            "SELECT e.first_observed_at_utc, f.acceptance_at_utc FROM sec_event e JOIN sec_filing f "
-            "ON f.accession = e.accession WHERE e.session_date = ? AND e.first_channel = 'feed'", (key,))
-    ]
+    rows = connection.execute(
+        "SELECT e.first_observed_at_utc, e.details_available_at_utc, f.acceptance_at_utc FROM sec_event e "
+        "JOIN sec_filing f ON f.accession = e.accession WHERE e.session_date = ? AND e.first_channel = 'feed'",
+        (key,)).fetchall()
+    lags = [(datetime.fromisoformat(r[0]) - datetime.fromisoformat(r[2])).total_seconds() for r in rows]
+    details_lags = [(datetime.fromisoformat(r[1]) - datetime.fromisoformat(r[0])).total_seconds() for r in rows]
     discovered = (
         "SELECT f.status, COUNT(*) FROM sec_filing f WHERE (SELECT MIN(o.first_observed_at_utc) FROM sec_observation o "
         "WHERE o.accession = f.accession AND o.channel != 'header') > ? AND "
@@ -76,7 +76,9 @@ def sec_section(connection: sqlite3.Connection, session: date) -> dict:
         "cluster_first": connection.execute("SELECT COUNT(*) FROM sec_event WHERE session_date = ? AND cluster_first = 1", (key,)).fetchone()[0],
         "late_observed": connection.execute("SELECT COUNT(*) FROM sec_event WHERE session_date = ? AND bucket = 'late_observed'", (key,)).fetchone()[0],
         "recovered_late": connection.execute("SELECT COUNT(*) FROM sec_event WHERE session_date = ? AND bucket = 'recovered_late'", (key,)).fetchone()[0],
-        "first_observed_minus_acceptance_seconds": {"count": len(lags), "p50": _percentile(lags, 0.5), "p95": _percentile(lags, 0.95)},
+        "discovery_minus_acceptance_seconds": {"count": len(lags), "p50": _percentile(lags, 0.5), "p95": _percentile(lags, 0.95)},
+        "details_minus_discovery_seconds": {"count": len(details_lags), "p50": _percentile(details_lags, 0.5),
+                                            "p95": _percentile(details_lags, 0.95)},
         "headers_pending": statuses.get("pending_header", 0),
         "headers_unparsed": statuses.get("unparsed", 0),
     }

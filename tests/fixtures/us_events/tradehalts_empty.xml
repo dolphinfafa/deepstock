@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC TEST FIXTURE: a valid trade-halt RSS channel with zero items. -->
+<rss version="2.0" xmlns:ndaq="http://www.nasdaqtrader.com/">
+<channel>
+<title>NASDAQTrader.com - Trade Halts (synthetic)</title>
+<link>https://www.nasdaqtrader.com/</link>
+<pubDate>__PUBDATE__</pubDate>
+<ndaq:numItems>0</ndaq:numItems>
+</channel>
+</rss>

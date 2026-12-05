@@ -10,12 +10,12 @@ from deepstock.data.disclosure_store import (
     due_headers, finish_run, schedule_retry, start_run, utc_text,
 )
 from deepstock.data.sec_edgar import (
-    SecClient, SecGateClosed, SecRequestFailed, UnsafeXml, parse_current_feed, parse_daily_form_index,
+    SecClient, SecGateClosed, SecRequestFailed, StructureError, UnsafeXml, parse_current_feed, parse_daily_form_index,
     parse_filing_header,
 )
 
 from . import sessions
-from .events import apply_header, ingest_daily_index, ingest_feed
+from .events import apply_header, ingest_daily_index, ingest_feed, recover_missing_events
 
 SEC_WINDOW = (time(5, 55), time(22, 5))
 MAX_HEADERS_PER_CYCLE = 120
@@ -85,6 +85,7 @@ def run_cycle(client: SecClient, connection, *, now: Callable[[], datetime] = _u
     if not enabled:
         return blocked_summary(connection, "sec", reason, now)
     run = run or _Run(connection, "sec", now)
+    recovered = recover_missing_events(connection, now())
     start_requests = client.requests
     feed = {"status": "ok", "entries": 0, "new_accessions": 0}
     try:
@@ -102,31 +103,38 @@ def run_cycle(client: SecClient, connection, *, now: Callable[[], datetime] = _u
     else:
         run.versions.append(response.capture_version)
         poll = {"status": "ok", "entries": 0, "new": 0, "unparsed": 0, "error": None}
-        if response.http_status != 200:
-            poll.update(status="http_error", error=f"HTTP {response.http_status}")
-        else:
-            try:
-                parsed = parse_current_feed(response.body)
-            except (UnsafeXml, ParseError) as error:
-                poll.update(status="parse_error", error=str(error)[:500])
+        try:
+            # Sightings and the poll row commit together: a crash leaves neither.
+            if response.http_status != 200:
+                poll.update(status="http_error", error=f"HTTP {response.http_status}")
             else:
-                new = ingest_feed(connection, parsed, response)
-                poll.update(entries=len(parsed["entries"]), new=len(new), unparsed=parsed["unparsed"])
-                if parsed["unparsed"]:
-                    poll.update(status="parse_error", error=f"{parsed['unparsed']} unparsed entries")
-                run.new_rows += len(new)
-        connection.execute(
-            "INSERT INTO sec_feed_poll (run_id, observed_at_utc, http_status, status, entries, new_accessions, "
-            "unparsed_entries, capture_version, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (run.run_id, utc_text(response.observed_at), response.http_status, poll["status"], poll["entries"],
-             poll["new"], poll["unparsed"], response.capture_version, poll["error"]))
-        connection.commit()
+                try:
+                    parsed = parse_current_feed(response.body)
+                except StructureError as error:
+                    poll.update(status="invalid_structure", error=str(error)[:500])
+                except (UnsafeXml, ParseError) as error:
+                    poll.update(status="parse_error", error=str(error)[:500])
+                else:
+                    new = ingest_feed(connection, parsed, response)
+                    poll.update(entries=len(parsed["entries"]), new=len(new), unparsed=parsed["unparsed"])
+                    if parsed["unparsed"]:
+                        poll.update(status="parse_error", error=f"{parsed['unparsed']} unparsed entries")
+            connection.execute(
+                "INSERT INTO sec_feed_poll (run_id, observed_at_utc, http_status, status, entries, new_accessions, "
+                "unparsed_entries, capture_version, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (run.run_id, utc_text(response.observed_at), response.http_status, poll["status"], poll["entries"],
+                 poll["new"], poll["unparsed"], response.capture_version, poll["error"]))
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+        run.new_rows += poll["new"]
         feed = {"status": poll["status"], "entries": poll["entries"], "new_accessions": poll["new"]}
         if poll["error"]:
             run.errors.append(poll["error"])
     headers = _fetch_headers(client, connection, run, now, max_headers)
     summary = {"collector": "sec", "run_id": run.run_id, "feed": feed, "headers": headers,
-               "requests": client.requests - start_requests}
+               "recovered_events": recovered, "requests": client.requests - start_requests}
     if own_run:
         status = "ok" if not run.errors else ("partial" if feed.get("status") in ("ok", "parse_error") else "error")
         finish_run(connection, run.run_id, now(), status, requests=summary["requests"], new_rows=run.new_rows,
@@ -177,6 +185,7 @@ def reconcile_daily_index(client: SecClient, connection, day: date, *, now: Call
     if not enabled:
         return blocked_summary(connection, "sec_daily_index", reason, now)
     run = _Run(connection, "sec_daily_index", now)
+    recovered = recover_missing_events(connection, now())
     start_requests = client.requests
     result = {"index_date": day.isoformat(), "status": "ok", "rows": 0, "eight_k_accessions": 0,
               "new_accessions": 0, "missing_from_feed": 0, "unparsed_lines": 0}
@@ -184,38 +193,45 @@ def reconcile_daily_index(client: SecClient, connection, day: date, *, now: Call
     try:
         response = client.daily_form_index(day)
     except SecRequestFailed as failure:
+        response = None
         result["status"], error, version, observed = "error", str(failure), failure.capture_version, failure.observed_at
-    else:
-        observed, http_status, version = response.observed_at, response.http_status, response.capture_version
-        if response.http_status == 404:
-            result["status"], error = "not_found", "HTTP 404"
-        elif response.http_status != 200:
-            result["status"], error = "error", f"HTTP {response.http_status}"
-        else:
-            parsed = parse_daily_form_index(response.body)
-            if not parsed["separator_found"]:
-                result["status"], error = "error", "Daily index layout not recognised"
-            else:
-                result.update(ingest_daily_index(connection, parsed, response))
-                result["rows"], result["unparsed_lines"] = len(parsed["rows"]), parsed["unparsed"]
-                if parsed["unparsed"]:
-                    result["status"], error = "partial", f"{parsed['unparsed']} unparsed lines"
     if version:
         run.versions.append(version)
-    connection.execute(
-        "INSERT INTO sec_daily_index_run (index_date, run_id, observed_at_utc, http_status, status, rows, "
-        "eight_k_accessions, new_accessions, missing_from_feed, unparsed_lines, capture_version, error) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (day.isoformat(), run.run_id, observed and utc_text(observed), http_status, result["status"], result["rows"],
-         result["eight_k_accessions"], result["new_accessions"], result["missing_from_feed"],
-         result["unparsed_lines"], version, error))
-    connection.commit()
+    try:
+        # Daily-index sightings and the reconciliation row commit together.
+        if response is not None:
+            observed, http_status, version = response.observed_at, response.http_status, response.capture_version
+            run.versions.append(version)
+            if response.http_status == 404:
+                result["status"], error = "not_found", "HTTP 404"
+            elif response.http_status != 200:
+                result["status"], error = "error", f"HTTP {response.http_status}"
+            else:
+                parsed = parse_daily_form_index(response.body)
+                if not parsed["separator_found"] or not parsed["header_found"]:
+                    result["status"], error = "invalid_structure", "Daily index layout not recognised"
+                else:
+                    result.update(ingest_daily_index(connection, parsed, response))
+                    result["rows"], result["unparsed_lines"] = len(parsed["rows"]), parsed["unparsed"]
+                    if parsed["unparsed"]:
+                        result["status"], error = "partial", f"{parsed['unparsed']} unparsed lines"
+        connection.execute(
+            "INSERT INTO sec_daily_index_run (index_date, run_id, observed_at_utc, http_status, status, rows, "
+            "eight_k_accessions, new_accessions, missing_from_feed, unparsed_lines, capture_version, error) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (day.isoformat(), run.run_id, observed and utc_text(observed), http_status, result["status"],
+             result["rows"], result["eight_k_accessions"], result["new_accessions"], result["missing_from_feed"],
+             result["unparsed_lines"], version, error))
+        connection.commit()
+    except BaseException:
+        connection.rollback()
+        raise
     result["headers"] = _fetch_headers(client, connection, run, now, max_headers)
     result["requests"] = client.requests - start_requests
     run_status = {"ok": "ok", "partial": "partial"}.get(result["status"], "error")
     finish_run(connection, run.run_id, now(), run_status, requests=result["requests"],
                new_rows=result["new_accessions"], error=error, versions=run.versions)
-    result.update(collector="sec_daily_index", run_id=run.run_id)
+    result.update(collector="sec_daily_index", run_id=run.run_id, recovered_events=recovered)
     return result
 
 
