@@ -189,9 +189,14 @@ def test_header_parsing_complete_multi_filer_amendment_and_unparsed():
     assert "accession mismatch" in mismatch["reasons"]
 
 
-def test_daily_index_parsing():
-    parsed = sec_edgar.parse_daily_form_index((FIXTURES / "form.20260310.idx").read_text(encoding="utf-8"))
-    assert parsed["separator_found"] and parsed["unparsed"] == 0 and len(parsed["rows"]) == 7
+@pytest.mark.parametrize("wrapped_header", [False, True])
+def test_daily_index_parsing(wrapped_header):
+    body = (FIXTURES / "form.20260310.idx").read_text(encoding="utf-8")
+    if wrapped_header:
+        body = body.replace("Date Filed", "\n      Date Filed", 1)
+    parsed = sec_edgar.parse_daily_form_index(body)
+    assert parsed["header_found"] and parsed["separator_found"]
+    assert parsed["unparsed"] == 0 and len(parsed["rows"]) == 7
     forms = {(row["form"], row["accession"], row["cik"]) for row in parsed["rows"]}
     assert ("8-K/A", ALPHA_A, 1000001) in forms and ("SC 13G/A", "0001000006-26-000001", 1000006) in forms
     assert sum(row["accession"] == BETA for row in parsed["rows"]) == 2

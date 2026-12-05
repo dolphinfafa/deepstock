@@ -182,16 +182,22 @@ window is verified; otherwise the report says `missing_coverage` or
   counts toward the 60-second limit and leaves a coverage gap, never an `ok`
   poll without rows or rows without a poll.
 
-## To verify against the first live captures
+## Live-response verification
 
-- All three SEC URL formats, the Atom `id`/`title`/`category` layout, the
-  `-index-headers.html` escaping and field names, and the daily-index columns.
-- Exact ITEM INFORMATION wording for every item that appears.
-- Whether SEC returns 403/429 for the declared User-Agent at 5 requests/second.
-- The Nasdaq feed URL, the `ndaq:` namespace and field names, time formats
-  (with or without milliseconds), the meaning of `pubDate`, and whether halts
-  from earlier days remain in the feed.
-- The 5-minute stale limit and the 95% coverage threshold (both provisional).
+The December 4 New York evening smoke check on Windows used a separate
+evidence root and process-local gates. The SEC Atom, three filing headers,
+and December 3 daily form index returned HTTP 200. The Atom had 100 entries
+and all three headers parsed. The live index wrapped the official column
+heading across two adjacent lines. The parser accepts that layout and the
+existing single-line layout while requiring the expected ordered columns.
+
+The Nasdaq source returned HTTP 200 with the expected namespace URI
+`http://www.nasdaqtrader.com/` and valid halt and resumption fields. The feed
+can carry older halts as well as records from the current date. In-session
+publication cadence, the provisional 5-minute stale limit, both sources'
+95% coverage threshold, and unobserved filing item variants still require
+evidence from normal collection windows. A single smoke check does not count
+toward the 10-session milestone. Live response bodies stay on Windows.
 
 Fixtures under `tests/fixtures/us_events/` are synthetic. Historical replay
 must use retained point-in-time captures, never a later re-download.
@@ -231,8 +237,8 @@ fast-forward the reviewed GitHub `main` after server validation.
    D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_nasdaq_halts --status
    ```
 
-   Check each retained capture against the "to verify" list and fix parsers
-   before scheduling.
+   Check each retained capture against the source contracts and verify any
+   parser changes against the retained response before scheduling.
 4. Proposed Task Scheduler design (separate tasks, current-user S4U like the
    existing observers, working directory `D:\workspace\deepstock`, "do not
    start a new instance", restart-safe through the per-collector file lock):

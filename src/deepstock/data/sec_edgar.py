@@ -413,21 +413,24 @@ def parse_filing_header(text: str, accession: str | None = None) -> dict:
 _INDEX_ROW = re.compile(
     r"^(?P<form>\S+(?: \S+)*?)\s{2,}(?P<company>.+?)\s{2,}(?P<cik>\d{1,10})\s+(?P<date>\d{8})\s+"
     r"(?P<file>edgar/data/\S+?\.txt)\s*$")
+_INDEX_HEADER = "Form Type Company Name CIK Date Filed File Name".split()
 
 
 def parse_daily_form_index(text: str) -> dict:
     """Parse a fixed-width ``form.YYYYMMDD.idx`` daily index.
 
     Returns rows (form, company, cik, date_filed, accession), the number of
-    unparsed data lines, and whether the column header line (Form Type ...
-    File Name) and the dashed separator under it were found.
+    unparsed data lines, and whether the column header and dashed separator
+    were found. EDGAR may wrap the header across two adjacent lines.
     """
     lines = str(text or "").splitlines()
     start = next((i for i, line in enumerate(lines) if line.strip() and set(line.strip()) == {"-"}), None)
     if start is None:
         return {"rows": [], "unparsed": 0, "separator_found": False, "header_found": False}
-    columns = lines[start - 1] if start > 0 else ""
-    header_found = all(name in columns for name in ("Form Type", "Company Name", "CIK", "Date Filed", "File Name"))
+    header_found = any(
+        " ".join(lines[max(0, start - width):start]).split() == _INDEX_HEADER
+        for width in (1, 2)
+    )
     rows, unparsed = [], 0
     for line in lines[start + 1:]:
         if not line.strip():
