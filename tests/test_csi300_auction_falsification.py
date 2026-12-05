@@ -40,3 +40,19 @@ def test_auction_overlap_uses_exact_label_and_one_lot_rounding():
     assert compare_day(frame, reference, day) == {
         "reference_rows": 2, "matched_rows": 2, "price_matches": 1, "volume_matches": 1,
     }
+
+
+def test_stage_a_coverage_counts_exact_vwap_valid_members():
+    from scripts.check_csi300_e1_minute_quality import minute_quality
+
+    day = "2026-09-23"
+    stamp = pd.Timestamp(day + " 09:31", tz="Asia/Shanghai").value // 1_000_000
+    frame = pd.DataFrame([
+        dict(symbol="600519.SH", time=stamp, open=10., high=11., low=9., close=10., volume=100., amount=100000.),
+        dict(symbol="000001.SZ", time=stamp, open=10., high=11., low=9., close=10., volume=100., amount=130000.),
+        dict(symbol="601318.SH", time=stamp + 60000, open=10., high=11., low=9., close=10., volume=100., amount=100000.),
+    ])
+    assert minute_quality(frame, day, frame.symbol) == {
+        "expected_members": 3, "structurally_valid_0931": 2,
+        "exact_0931_coverage": 1 / 3, "vwap_in_range": 1,
+    }
