@@ -159,3 +159,30 @@ The root-level `run_cn_etf_tail_momentum.py` and
 `download_cn_etf_tail_minutes.py` remain compatibility entry points. Missing or
 invalid market input produces `blocked_data`, empty performance cases and a
 readable report. Unit-test fixtures are never published as market results.
+
+## December 5 London Mac research review
+
+The owner requested an independent recommendation on whether and how to
+continue this strategy. A verified research handoff is available at
+`artifacts/london-mac-handoff/etf-afternoon-momentum-20261205-v1/` on
+London Mac. It contains the approved strategy specification, an English
+summary of the original note, prior entitlement failures, the ETF-specific
+easy-tdx quality audit, QMT VIP evaluation and the permitted supporting
+Tushare reference snapshots. The owner sends the included English
+`CLAUDE_RESEARCH_PROMPT.md` to Claude.
+
+The Tushare daily and calendar versions cover 3,487 sessions from
+2012-05-28 to 2026-09-29; the dividend version has 14 records. All three
+registered snapshots are non-restricted and their clean hashes were
+verified before local copying to the owner's Mac. The older easy-tdx
+minute sample is restricted diagnostic evidence: 1,600 rows from
+2026-09-21 to 2026-09-30, including 1,200 rows across the latest five
+complete sessions. Timestamp semantics and independent minute accuracy
+remain unverified. No ETF-specific minute access or historical depth has
+been established for the newer QMT VIP subscription.
+
+Ask for a bounded feasibility/admission plan using existing subscriptions,
+followed by a falsification design if justified. No new acquisition,
+market backtest, optimization or user-authorized resumption is implied
+by the research-direction review. All unqualified market rows remain
+on their original nodes.
