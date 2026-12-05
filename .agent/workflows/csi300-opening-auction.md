@@ -376,3 +376,28 @@ The verified owner email asks for separate scheduled completion mail. Managed
 commands now use the receipt wrapper described in `scheduled-task-mail.md`;
 the original timing fields and original underlying commands/arguments remain.
 Receipt reporting never retries the original provider call or strategy task.
+
+## December 5 London Mac research-direction review
+
+The owner requested an independent decision on continued optimization,
+targeted data-source improvement, or stopping the strategy. The evidence
+handoff at
+`artifacts/london-mac-handoff/csi300-opening-auction-20261205-v1/`
+contains the finalized frozen historical reports, original and A/B/C
+forward cohort aggregates, daily signal health and execution coverage,
+historical minute recovery, announcement/source/task status, QMT VIP
+quality evidence, and four registered non-restricted clean daily and
+reference snapshots. All file hashes were verified on London Mac. The
+owner sends the English `CLAUDE_RESEARCH_PROMPT.md`.
+
+The latest original report is through December 4: 56 completed baseline
+cohorts, +2.222% cohort-compounded return, +0.0417% mean and t-statistic
+0.439. The saved signal ledger has 57 dates, 35 health-passed and 26
+actionable. The separate A/B/C study has 27 common completed forward
+dates, with negative C-minus-A and C-minus-B increments at both cost
+cases. The finalized September historical minute coverage is 21/21.
+Live exact-09:31 arrival and fill realism remain distinct unresolved
+issues. The review must assess the cost of additional data relative to
+a specific falsifiable hypothesis and the value of already purchased
+QMT access. The request authorizes a review and plan, without new
+acquisition, experiments, source routing, scheduling, orders or purchases.
