@@ -71,6 +71,11 @@ def task_xml(name, root, python, sid, now):
 
 def verify(actual, expected):
     """Check all explicitly configured settings, allowing scheduler defaults."""
+    defaults = {
+        "Triggers/CalendarTrigger/Repetition/StopAtDurationEnd": "false",
+        "Triggers/CalendarTrigger/Enabled": "true",
+        "Principals/Principal/RunLevel": "LeastPrivilege",
+    }
     for path in (
         "Triggers/CalendarTrigger/Repetition/Interval",
         "Triggers/CalendarTrigger/Repetition/Duration",
@@ -82,13 +87,14 @@ def verify(actual, expected):
         "Actions/Exec/Arguments", "Actions/Exec/WorkingDirectory",
     ):
         xpath = "/".join("t:" + part for part in path.split("/"))
-        if actual.findtext(xpath, namespaces=NSMAP) != expected.findtext(xpath, namespaces=NSMAP):
+        if actual.findtext(xpath, default=defaults.get(path), namespaces=NSMAP) != expected.findtext(xpath, namespaces=NSMAP):
             raise ValueError(f"Registered task differs at {path}")
     for path in ("Triggers", "Actions", "Principals"):
         if len(actual.find("t:" + path, NSMAP)) != 1:
             raise ValueError(f"Unexpected additional {path}")
+    settings_defaults = {f"{{{NS}}}{name}": "true" for name in ("AllowStartOnDemand", "Enabled")}
     for element in expected.find("t:Settings", NSMAP):
-        if actual.findtext(f"t:Settings/{element.tag}", default=None, namespaces=NSMAP) != element.text:
+        if actual.findtext(f"t:Settings/{element.tag}", default=settings_defaults.get(element.tag), namespaces=NSMAP) != element.text:
             raise ValueError(f"Registered task differs at {element.tag}")
     path = "t:Triggers/t:CalendarTrigger/"
     days = {child.tag for child in actual.find(path + "t:ScheduleByWeek/t:DaysOfWeek", NSMAP)}
@@ -103,7 +109,7 @@ def verify(actual, expected):
 
 
 def native(*args):
-    result = subprocess.run(["schtasks.exe", *args], capture_output=True)
+    result = subprocess.run(["schtasks.exe", *args], capture_output=True, stdin=subprocess.DEVNULL)
     if result.returncode:
         raise RuntimeError(result.stderr.decode(locale.getpreferredencoding(False), errors="replace"))
     return result.stdout
