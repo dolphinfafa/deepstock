@@ -189,7 +189,7 @@ def supervise(command: list[str], root: Path, run: Path, *, timeout: float) -> d
     return outcome
 
 
-def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=(), watch_seconds=0, timeout=180) -> tuple[Path, dict]:
+def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=(), watch_seconds=0, timeout=180, history_start: date | None = None) -> tuple[Path, dict]:
     import re
     if os.name != "nt":
         raise DataQualityError("Native QMT capture runs only on the quantitative Windows node")
@@ -199,6 +199,9 @@ def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=()
         raise DataQualityError("Tick sample must be a distinct subset of at most 30 symbols")
     if not 0 <= watch_seconds <= 60 or not 15 <= timeout <= 300:
         raise DataQualityError("Invalid bounded watch/deadline")
+    if history_start is not None and (len(symbols) > 5 or tick_symbols or watch_seconds
+                                      or not 1 <= (trade_date - history_start).days <= 1200):
+        raise DataQualityError("Historical depth capture requires 1-5 symbols, a bounded date range and no tick/watch requests")
     runtime = root / "artifacts/qmt-vip"
     sdk = runtime / ("sdk-" + SDK_VERSION)
     wheel = runtime / ("xtquant-" + SDK_VERSION + "-py3-none-any.whl")
@@ -216,6 +219,8 @@ def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=()
                    "root": str(root.resolve()), "symbols": symbols, "tick_symbols": list(tick_symbols),
                    "date": trade_date.isoformat(), "watch_seconds": watch_seconds, "nonce": uuid.uuid4().hex,
                    "code_commit": head}
+        if history_start is not None:
+            request["history_start"] = history_start.isoformat()
         write_json(run / "request.json", request)
         result = supervise([sys.executable, "-m", "deepstock.data.qmt_worker", str((run / "request.json").resolve())], root, run, timeout=timeout)
         with socket.socket() as check:

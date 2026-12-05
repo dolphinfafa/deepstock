@@ -214,6 +214,7 @@
     },
     {
       "id": "csi300_opening_auction",
+      "authorized_research_scopes": ["csi300_auction_falsification_v1"],
       "display_name": "CSI 300 Opening Auction",
       "code": "AUC",
       "market": "CN",

@@ -1,0 +1,56 @@
+{
+  "experiment_id": "csi300_auction_falsification_v1",
+  "registered_before_results": true,
+  "market": "CN",
+  "baseline_commit": "cdec295",
+  "policy": "auction_context_v1_frozen_20260829",
+  "spec_sha256": "fac8100822b7a2ec42b6c0c33834189b398aaaadc81d723669b48215c8b45dfd",
+  "spec_text": "# CSI 300 opening auction: E1 QMT falsification test (locked spec v1)\n\nApproved by Jay on 2026-12-05 (\"One QMT test, then decide\"). Research only.\nNo broker connection, no orders, no new paid data, no production source\nswitch. Code baseline: `codex/main` cdec295. Frozen policy under test:\n`auction_context_v1_frozen_20260829`, imported unchanged (never copied or\nedited). Temporary registry scope: `csi300_auction_falsification_v1`.\n\n## Step 0: stop the A/B/C study (approved)\n\n`python -m scripts.auction_state_study disable` on the node that owns its\nledger. Existing study holdings settle; no new study signals. Leave the\nbaseline forward job unchanged until the E1 decision. Report the command\noutput and the activation file hash afterwards.\n\n## Step 1: lock before any data pull\n\nCommit `config/csi300_auction_falsification_v1.json` containing everything in\nthis spec (periods, gates, costs, seeds, null definitions, source rule) plus\nthe runner `scripts/run_csi300_auction_falsification.py` with subcommands\n`stage-a | pull | replay | decide`. Record the config SHA256 and commit in\nevery output. No gate, period, cost or null may change after the pull.\n\n## Step 2 (Stage A): QMT entitlement and quality check\n\nUses the existing supervised `deepstock.data.qmt` worker (single login,\n127.0.0.1 listener, Job Object, receipts). No xttrader.\n\n1. Depth: for 5 fixed large caps (600519.SH, 601318.SH, 000001.SZ,\n   000333.SZ, 600036.SH) request 1m bars from 2023-11-01; record the earliest\n   returned date per code.\n2. Instrument limit: confirm how many distinct codes can be fetched within\n   the VIP limit (about 300 per the vendor doc). The PIT union since 2023-12\n   is above 300; document a compliant rolling-download plan or the shortfall.\n3. 20 random historical dates (fixed seed 20261205, drawn from the available\n   range) for that date's full PIT membership:\n   - exact 09:31 coverage of PIT members at least 90% per date;\n   - boundary: declare the native convention ([09:30,09:31) vs\n     (09:30,09:31]) and use it for ALL dates; no mixing with Tushare labels;\n   - units: volume lots x 100 documented; amount in CNY;\n   - VWAP = amount / volume inside [low, high] for at least 99% of bars;\n   - re-download 2 dates in a fresh data-home; hashes or values identical.\n4. Auction source rule (decide in Stage A from coverage only, never from\n   returns): if retained/available Tushare `stk_auction` history covers\n   2024-01-02 onward at 95% PIT coverage, use it (matches the frozen policy).\n   Otherwise use the QMT 09:30 opening-auction row for the whole period, after\n   it agrees with Tushare `stk_auction` on 2026 overlap dates: price equal to\n   0.01 CNY for at least 99% and volume within lot rounding for at least 95%.\n   One auction source for the whole replay; no switching mid-sample.\n\nStage A gate: at least 500 sessions from the QMT start with all checks\npassing. If it fails, `decide` writes `retire` (data shortfall counts as\nfailure, as with Granville).\n\n## Step 3: pull and replay\n\nInputs (pinned versions in the report):\n- QMT 1m bars 09:30-09:32 for PIT members, from the earliest date to\n  2026-11-30, unadjusted, `fill_data=False`.\n- Tushare `index_weight` monthly CSI 300 snapshots 2023-12 to 2026-11\n  (about 12 extra small calls for 2023-12..2024-11; existing local snapshots\n  start 2024-12-31). Tushare daily bars, `adj_factor`, suspensions and limits\n  as already used by the frozen code. No `stk_mins` quota is used.\n\nExecution model (as frozen): entry = 09:31 VWAP (QMT convention above),\nexit = next trading-day close adjusted by adj_factor(D+1)/adj_factor(D);\nno fill if the stock is at the up limit during 09:30-09:31; limit-down exit\ncarried to next valid close; 100-share lots; capacity 5% of the 09:31-minute\nnotional; Top 5, max 2 per industry; 50% daily budget of fixed paper capital.\nCosts: 20 bp round trip base, 30 bp and 50 bp stress.\n\nPoint in time: daily features from the previous session or earlier; auction\nfeatures only from the 09:25 result; training uses only labels with\n`target_next_date < prediction_date` (assert, never bypass); daily refits use\nonly realized labels; PIT membership from the latest snapshot before D.\n\nPeriods:\n- Warm-up: QMT start to 2024-06-28 (training and health history only).\n- Primary test window: 2024-07-01 to 2025-12-31 (09:31 labels never examined).\n- Descriptive only (development period, not gated): 2026-01-05 to 2026-11-30.\n\nArms:\n- P (policy): the production ensemble with its health gate and dynamic\n  thresholds, cash when not actionable. This is what would trade.\n- R (ranking): the context model's top-5 every eligible day (the fallback\n  ranking), measuring signal quality regardless of the gate.\n- Nulls, on the same days with the same eligible set (valid 09:31 entry,\n  fillable, capacity, industry cap) and the same pick count and weights:\n  N1 random picks, 1,000 seeds (seed list 1..1000); N2 equal-weight eligible\n  universe; N3 simple rank on auction gap (auction price / previous close).\n\n## Gates (primary window, all required to pass)\n\n- G0 sample: at least 300 evaluable sessions; P active on at least 60 days.\n- G1 ranking: R mean per trade after 20 bp > 0, and R minus N1 above the\n  N1 95th percentile (one-sided p < 0.05).\n- G2 policy: P mean cohort return after 20 bp > 0 with daily t >= 2.0, and\n  P above the 95th percentile of the exposure-matched N1 distribution.\n- G3 cost: P mean after 30 bp > 0.\n- G4 stability: P mean after 20 bp > 0 separately in 2024-07..2024-12 and in\n  2025.\n- Also report (not gated): N2, N3, 50 bp, missed fills, capacity misses,\n  limit-down carries, coverage by date, 2026 descriptive results.\n\nDecision: pass = all gates pass -> report to Jay; nothing is promoted\nautomatically. Anything else, including a Stage A or G0 shortfall ->\n`retire`: disable csi300_opening_auction signal/fill/settle/backfill jobs\n(and the study) after Jay sees the result; keep data and reports read-only.\n\nE2 (Level 2 proxy from QMT 1-year tick) is only considered if R gross minus\nN1 is positive but G1-G3 fail on cost, and it needs a separate approval.\n\n## Outputs (aggregate only)\n\nStage A JSON; replay JSON with per-arm means, t, null percentiles, per-year\nsplits, cost cases, coverage, data versions, config hash, commit; `decide`\nJSON with the gate table and decision. No provider rows or ledgers leave\nWindows.\n",
+  "depth": {
+    "symbols": [
+      "600519.SH",
+      "601318.SH",
+      "000001.SZ",
+      "000333.SZ",
+      "600036.SH"
+    ],
+    "start": "2023-11-01",
+    "end": "2026-11-30",
+    "minimum_sessions": 500,
+    "timeout_seconds": 300
+  },
+  "stage_a": {
+    "coverage_dates": 20,
+    "seed": 20261205,
+    "minimum_member_coverage": 0.9,
+    "minimum_vwap_valid_fraction": 0.99,
+    "repeat_dates": 2,
+    "auction_minimum_coverage": 0.95,
+    "auction_price_match": 0.99,
+    "auction_volume_match": 0.95
+  },
+  "periods": {
+    "primary_start": "2024-07-01",
+    "primary_end": "2025-12-31",
+    "descriptive_start": "2026-01-05",
+    "descriptive_end": "2026-11-30"
+  },
+  "costs_bps": [
+    20,
+    30,
+    50
+  ],
+  "random_seeds": {
+    "first": 1,
+    "last": 1000
+  },
+  "gates": {
+    "minimum_evaluable_sessions": 300,
+    "minimum_active_days": 60,
+    "random_p_max_exclusive": 0.05,
+    "policy_daily_t_min": 2.0,
+    "required_all": true
+  },
+  "paper_authorized": false,
+  "live_authorized": false
+}

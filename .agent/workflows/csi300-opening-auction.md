@@ -401,3 +401,21 @@ issues. The review must assess the cost of additional data relative to
 a specific falsifiable hypothesis and the value of already purchased
 QMT access. The request authorizes a review and plan, without new
 acquisition, experiments, source routing, scheduling, orders or purchases.
+
+## December 6 E1 QMT falsification registration
+
+The Mac E1 locked specification is preserved verbatim in
+`config/csi300_auction_falsification_v1.json` with its source hash and a
+semantic hash checked before native acquisition. The owner selected the
+single QMT test and its predeclared retirement conditions. On December 6
+the A/B/C activation was disabled, keeping existing study settlement and
+the frozen baseline operation. The depth admission phase uses the existing
+supervised QMT worker with a bounded full-history request for the five
+registered stocks, no new membership or stock-minute Tushare calls.
+Count actual common returned session dates; exact first-minute quality is
+reported separately. Fewer than 500 common returned sessions fails the
+locked depth gate. Only a complete successful provider capture establishes
+that shortfall. Technical failures remain explicit. If depth passes, the
+remaining Stage A validation and replay must be implemented and reviewed
+under the unchanged locked specification before additional acquisition.
+The baseline stays active until the owner has seen the E1 decision.

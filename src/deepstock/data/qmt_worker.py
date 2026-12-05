@@ -73,9 +73,12 @@ def main():
             return {"requested_stocks": len(codes), "metadata_stocks": len(result) if isinstance(result, dict) else None,
                     "finished": progress[-1].get("finished") if progress else None}
 
-        operation("minute_download", lambda: download(stocks, "1m", day + "093000", day + "093200"))
+        start_day = request.get("history_start", request["date"]).replace("-", "")
+        start_time = start_day + "093000"
+        end_time = day + ("150000" if "history_start" in request else "093200")
+        operation("minute_download", lambda: download(stocks, "1m", start_time, end_time))
         def read_minutes():
-            data = xd.get_market_data_ex([], stocks, "1m", day + "093000", day + "093200", -1, "none", False)
+            data = xd.get_market_data_ex([], stocks, "1m", start_time, end_time, -1, "none", False)
             frames = []
             for symbol, frame in data.items():
                 saved = frame.copy()
