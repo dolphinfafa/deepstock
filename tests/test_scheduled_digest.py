@@ -284,6 +284,7 @@ def test_digest_bridge_sends_without_codex_connection(config, monkeypatch):
     monkeypatch.setattr(bridge.ContactConfig, 'load', lambda: config)
     monkeypatch.setattr(bridge.signal, 'signal', lambda *_: None)
     monkeypatch.setattr(bridge, 'receive_replies', lambda *_: {})
+    monkeypatch.setattr(bridge, 'check_norgate', lambda: 'Norgate connectivity: Connected.')
     monkeypatch.setattr(bridge, 'notify_pending', lambda *a, **kw: actual_notify(
         *a, **kw, now=at('2026-11-04T09:50:00').timestamp()))
     monkeypatch.setattr('sys.argv', ['bridge', '--once'])
@@ -292,6 +293,7 @@ def test_digest_bridge_sends_without_codex_connection(config, monkeypatch):
     assert bridge.main() == 1  # Session connection deferred; digest still sent.
     status = json.loads((config.root/'artifacts/session-contact/private/status.json').read_text())
     assert status['scheduled_sent'] == 1 and calls[0][0][1]['scheduled_digest'] is True
+    assert 'Norgate connectivity: Connected.' in calls[0][0][1]['final_text']
 
 
 def test_digest_smtp_content_and_original_session_reply_route(db, config, monkeypatch):
@@ -316,3 +318,62 @@ def test_digest_smtp_content_and_original_session_reply_route(db, config, monkey
     mailbox = Mailbox({b'1': mail(reply_to=m['Message-ID']), b'2': mail(reply_to='<other@example.test>', message_id='<other-reply@example.test>')})
     assert poll_replies(db, config, mailbox) == 1 and mailbox.body_fetches == [b'1']
     assert db.execute('SELECT thread_id FROM replies').fetchone()[0] == 'thread-a'
+
+
+def test_norgate_probe_only_for_new_nonempty_digest(db, config):
+    add(config, 1)
+    checks, calls = [], []
+
+    def health_probe():
+        checks.append(True)
+        # Receipt writers can commit during the live network probe.
+        add(config, 2, '2026-11-04T09:50:01')
+        return 'Norgate connectivity: Connected.'
+
+    def send(_config, session, mid, **kwargs):
+        calls.append(session['final_text'])
+
+    def poll(when):
+        return notify_pending(db, config, send, thread_id='thread-a', scope='digest',
+                              now=at(when).timestamp(), health_probe=health_probe)
+
+    assert poll('2026-11-04T09:49:59') == 0
+    assert not checks
+    assert poll('2026-11-04T09:50:00') == 1
+    assert poll('2026-11-04T09:50:30') == 0
+    assert len(checks) == 1 and calls[0].startswith('Norgate connectivity: Connected.')
+    assert '1 run across' in calls[0]
+
+
+def test_norgate_probe_failure_does_not_block_delivery(db, config):
+    add(config, 1)
+    calls = []
+
+    def health_probe():
+        raise TimeoutError('private SSH diagnostics')
+
+    assert notify_pending(
+        db, config, lambda _config, session, *_args, **_kwargs: calls.append(session['final_text']),
+        thread_id='thread-a', scope='digest', now=at('2026-11-04T09:50:00').timestamp(),
+        health_probe=health_probe,
+    ) == 1
+    assert 'Norgate connectivity: Not verified' in calls[0]
+    assert 'private SSH diagnostics' not in calls[0]
+
+
+def test_prepared_digest_health_remains_frozen(db, config):
+    add(config, 1)
+    now = at('2026-11-04T09:50:00').timestamp()
+    with outbox(config.root) as q:
+        batch = digest._prepare(q, db, config, 'thread-a', now,
+                                probe_text='Norgate connectivity: Unavailable.')
+    q.close()
+    calls = []
+
+    def unexpected_probe():
+        pytest.fail('A frozen prepared batch must not be re-probed')
+
+    assert notify_pending(db, config, lambda _c, session, *_a, **_kw: calls.append(session['final_text']),
+                          thread_id='thread-a', scope='digest', now=now+30,
+                          health_probe=unexpected_probe) == 1
+    assert calls == [batch['final_text']]

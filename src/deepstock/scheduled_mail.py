@@ -196,13 +196,13 @@ def summarize(result: TaskResult):
     return '\n'.join(lines)
 
 
-def notify_pending(db, config, sender, *, thread_id: str, scope='results', now=None):
+def notify_pending(db, config, sender, *, thread_id: str, scope='results', now=None, health_probe=None):
     """Claim in contact state before SMTP; crashes/ambiguous sends never replay."""
     from email.utils import make_msgid
     from deepstock.session_mail import contact_text, search_token
     if scope == 'digest':
         from deepstock.scheduled_digest import notify_digest
-        return notify_digest(db, config, sender, thread_id=thread_id, now=now)
+        return notify_digest(db, config, sender, thread_id=thread_id, now=now, health_probe=health_probe)
     if scope not in ('results', 'all'):
         raise ValueError('Invalid scheduled email scope')
     now = datetime.now(timezone.utc).timestamp() if now is None else now

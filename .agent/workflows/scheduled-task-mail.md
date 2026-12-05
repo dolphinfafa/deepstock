@@ -54,6 +54,29 @@ is pending with no per-run email and no missing arrival metadata.
 The first actual20:00SMTP delivery is pending its natural boundary; local
 preview and hermetic SMTP/reply tests do not claim that live acceptance.
 
+## December 5 Norgate connectivity check
+
+The owner requested a fresh Norgate check before each morning and evening
+scheduled-task digest. The existing mail bridge probes the quantitative
+computer through the documented FRPS SSH route using the server-local
+`DEEPSTOCK_NORGATE_PROBE_SSH_IDENTITY` configuration. It requests recent
+unpadded SPY daily bars from the Norgate SDK, compares the latest returned
+date with the latest completed XNYS session, and reports the check time in
+Beijing time, connectivity, and data dates if available. The worker runs
+in an isolated child with a 25-second limit. The enclosing SSH operation has
+a 50-second limit. Missing output, SDK failure or timeout, remote command
+failure and stale quotes have distinct result text.
+
+Only a new nonempty digest invokes the check. The bridge releases the
+SQLite write transaction before the probe, then freezes the result with
+the selected receipts in the normal durable preparation. Prepared batch
+recovery preserves its saved body; a catch-up batch gets a fresh check.
+A failed check still allows the digest to be sent. The existing 09:50/20:00
+times, empty-window behavior, claim/ambiguity handling and reply routing
+remain in force. The probe sends only status and dates, with no prices,
+credentials or raw error output in the email; it creates no strategy plan,
+order, separate notification or new timer.
+
 ## Historical October13 behavior and deployment record
 
 The verified October13 owner reply to the08:28 result email explicitly

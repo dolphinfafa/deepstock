@@ -1,4 +1,4 @@
-"""Twice-daily, durable scheduled-result digests; no model or provider calls."""
+"""Twice-daily, durable scheduled-result digests with bounded health checks."""
 from __future__ import annotations
 
 from collections import Counter, defaultdict
@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from deepstock.scheduled_mail import STAT_LABELS, TASKS, TaskResult, outbox
 
 LOCAL = ZoneInfo('Asia/Shanghai')
+_PROBE_REQUIRED = object()
 SLOTS = (time(9, 50), time(20))
 STATUS = {'completed': 'Completed', 'failed': 'Failed', 'blocked': 'Blocked', 'skipped': 'Skipped'}
 REASONS = {
@@ -186,7 +187,7 @@ def summarize_digest(events, *, start, end, created, unconfirmed=0):
     return label, '\n'.join(lines)
 
 
-def _prepare(queue, contact, config, thread_id, now):
+def _prepare(queue, contact, config, thread_id, now, *, require_probe=False, probe_text=None):
     """Freeze one catch-up batch atomically before any SMTP or contact claim."""
     cutoff = latest_slot(now)
     with queue:
@@ -224,8 +225,15 @@ def _prepare(queue, contact, config, thread_id, now):
         queue.execute("UPDATE digest_settings SET value=? WHERE key='closed_until'", (cutoff,))
         if not events:
             return None
+        if require_probe and probe_text is None:
+            # Release the SQLite writer lock before the network probe. Retry
+            # preparation under the same delivery lock with the finished result.
+            queue.rollback()
+            return _PROBE_REQUIRED
         unconfirmed = queue.execute("SELECT COUNT(*) FROM digest_batches WHERE state='failed_or_ambiguous'").fetchone()[0]
         label, text = summarize_digest(events, start=start, end=cutoff, created=now, unconfirmed=unconfirmed)
+        if probe_text is not None:
+            text = probe_text + '\n\n' + text
         batch_id = uuid4().hex
         mid = make_msgid(idstring='deepstock-digest', domain=config.mailbox.split('@')[-1])
         queue.execute('INSERT INTO digest_batches VALUES (?,?,?,?,?,?,?,?,?)',
@@ -242,11 +250,17 @@ def _finish(queue, batch_id, state):
             (SELECT event_id FROM digest_members WHERE batch_id=?)''', ('digest_' + state, batch_id))
 
 
-def _notify_locked(contact, config, sender, *, thread_id, now):
+def _notify_locked(contact, config, sender, *, thread_id, now, health_probe=None):
     from deepstock.session_mail import contact_text, search_token
     queue = outbox(config.root)
     try:
-        batch = _prepare(queue, contact, config, thread_id, now)
+        batch = _prepare(queue, contact, config, thread_id, now, require_probe=health_probe is not None)
+        if batch is _PROBE_REQUIRED:
+            try:
+                probe_text = health_probe()
+            except Exception:
+                probe_text = 'Norgate connectivity: Not verified — health check failed.'
+            batch = _prepare(queue, contact, config, thread_id, now, probe_text=probe_text)
         if batch is None:
             return 0
         session = {'thread_id': batch['thread_id'], 'final_text': batch['final_text'], 'scheduled_digest': True}
@@ -280,9 +294,9 @@ def _notify_locked(contact, config, sender, *, thread_id, now):
         queue.close()
 
 
-def notify_digest(contact, config, sender, *, thread_id, now=None):
+def notify_digest(contact, config, sender, *, thread_id, now=None, health_probe=None):
     now = datetime.now(timezone.utc).timestamp() if now is None else now
     with _delivery_lock(config.root) as acquired:
         if not acquired:
             return 0
-        return _notify_locked(contact, config, sender, thread_id=thread_id, now=now)
+        return _notify_locked(contact, config, sender, thread_id=thread_id, now=now, health_probe=health_probe)

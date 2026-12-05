@@ -12,6 +12,7 @@ from deepstock.codex_session_client import CodexClient
 from deepstock.session_mail import ContactConfig, receive_replies, send_contact, state_store, synchronize, tick
 from deepstock.scheduled_mail import notify_pending
 from deepstock import mail_seen
+from deepstock.norgate_health import check_norgate
 
 
 def main():
@@ -42,7 +43,7 @@ def main():
                 if not thread_id.strip():
                     raise ValueError('Scheduled email needs an originating session')
                 scheduled_sent = notify_pending(db, config, send_contact, thread_id=thread_id,
-                    scope=os.getenv('DEEPSTOCK_SCHEDULED_EMAIL_SCOPE', 'results'))
+                    scope=os.getenv('DEEPSTOCK_SCHEDULED_EMAIL_SCOPE', 'results'), health_probe=check_norgate)
             except Exception as error:
                 scheduled_error = type(error).__name__
         # Connect to Codex only after the durable receiving queue is updated.

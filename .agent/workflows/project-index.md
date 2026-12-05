@@ -183,7 +183,9 @@ included and no extra exception emails. Read `scheduled-task-mail.md` for
 arrival-based batching, durable claim/ambiguity and reply routing. Legacy
 `results`/`all` modes remain available; task times/parameters/quotas stay fixed.
 Only aggregate receipts
-cross nodes. The provider missed real reply headers and tagged subject searches;
+cross nodes. December5 owner also requests a fresh Norgate connectivity
+and quote-date check at each new morning/evening digest; the existing bridge
+uses a bounded read-only Windows probe. See scheduled-task-mail.md. The provider missed real reply headers and tagged subject searches;
 local UID scanning now replaces that discovery mechanism. Preserve the two previously
 adopted replies' deduplication records. Live new-turn validation must use a new
 actual reply, never replay an already handled task.
