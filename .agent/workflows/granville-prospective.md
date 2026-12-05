@@ -109,3 +109,11 @@ intents/held-account valuation use the existing atomic recovery rules. Retrying
 the saved day leaves plan/settlement hashes and capture count unchanged. Server
 summary and the normal completion receipt agree. NDU must remain running;
 headless startup/logout/reboot and the next daily trigger are not certified.
+
+## December 5 research retirement
+
+The registered US falsification decision is retire. The Granville
+prospective task is disabled and its authorized research scope removed.
+Keep all existing plans, analytical accounts and settlements archived
+without inventing fills or liquidations. Any new Granville research
+requires a new explicit owner decision. Other observation tasks continue.

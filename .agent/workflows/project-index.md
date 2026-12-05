@@ -73,7 +73,11 @@ December5 owner authorizes the London Mac US Granville falsification
 research sequence (300 random ranking controls, specified untested years,
 conditional plain trend filter comparison). See the latest
 granville-stock-portfolio.md section for the bounded scope and stopping
-rules. The underlying research pause still applies outside this scope.
+rules. The completed December5 tests produced the frozen retire decision.
+US Granville research and prospective observation are retired, both scoped
+authorizations are removed, and CN research remains paused. Existing
+reports and native ledgers remain available. See the latest portfolio
+workflow section.
 Registered criteria: config/granville_falsification_v1.json (scope
 us_falsification_v1); runner scripts.run_granville_falsification h1|h2|h3|decide.
 December4 owner instruction starts the independent US SEC 8-K event shadow

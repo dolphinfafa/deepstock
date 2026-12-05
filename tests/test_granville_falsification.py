@@ -43,7 +43,7 @@ def test_registration_is_locked_and_scope_is_narrow():
     changed["h2_history_windows"]["benchmark_version"] = "0" * 64
     with pytest.raises(ValueError, match="boundary changed"):
         validate_config(changed)
-    assert research_pause("granville_stock_portfolio", ROOT, "us_falsification_v1") is None
+    assert research_pause("granville_stock_portfolio", ROOT, "us_falsification_v1")["status"] == "paused_research_review"
     assert research_pause("granville_stock_portfolio", ROOT)["status"] == "paused_research_review"
     assert research_pause("granville_stock_portfolio", ROOT, "parameter_search") is not None
 

@@ -54,7 +54,8 @@ def test_granville_pause_is_persisted_without_pausing_peer_strategies():
     assert entry["research_status"] == paused["status"]
     assert entry["pause_reason"] == paused["reason"]
     assert entry["execution_status"] == "research_only_no_orders"
-    assert research_pause("granville_stock_portfolio", ROOT, "us_prospective_shadow_v1") is None
+    assert research_pause("granville_stock_portfolio", ROOT, "us_prospective_shadow_v1") == paused
+    assert research_pause("granville_stock_portfolio", ROOT, "us_falsification_v1") == paused
     assert research_pause("granville_stock_portfolio", ROOT, "parameter_search") == paused
 
 

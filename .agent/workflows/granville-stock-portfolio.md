@@ -995,3 +995,59 @@ artifacts/research/granville-us-audits/20261012-v1/publication.json
 `decision.json` and `report.md` may leave Windows; prepared inputs and ledgers
 stay. Preflight: the pinned SPY version must cover 2007-01-04 to 2020-01-08,
 otherwise H2 windows report input_blocked rather than results.
+
+## December 5 registered falsification decision and US retirement
+
+The checksum-verified Windows run used reviewed commit `1c98451`, with the
+Mac registration from `f7d2b38` unchanged. Both corrected original ledgers
+replicated before H1. The pinned SPY input covers 1993-01-29 to 2026-09-29 and
+all 3,276 required sessions in 2007-2020. The original dataset, baseline
+summary and coverage audit matched their preregistered hashes.
+
+H1 executed all 600 seed/cost paths. Each cost completed 186 of 300 seeds;
+114 per cost (38%) lacked verified held terminal proceeds. The pessimistic
+Monte Carlo p-values were 0.441860 base and 0.504983 stress, with optimistic
+bounds 0.063123 and 0.126246. The registered 10% blocked-path cap therefore
+gives inconclusive. Even the optimistic bounds exceed the preregistered
+0.05 and 0.10 limits.
+
+H2 prepared all eight specified historical windows with no constituent-file
+preparation failures. The annualized excess versus same-cost 80% SPY at
+primary offset zero was:
+
+| Window | Base excess | Stress excess | Outcome |
+| --- | ---: | ---: | --- |
+| 2009 | -9.09 pp | -13.47 pp | Completed |
+| 2010 | — | — | Held PTV terminal proceeds unavailable |
+| 2011 | -23.78 pp | -27.31 pp | Completed |
+| 2012 | -3.69 pp | -8.90 pp | Completed |
+| 2013 | -10.05 pp | -15.21 pp | Completed |
+| 2014 | +4.99 pp | -0.17 pp | Completed |
+| 2018 | — | — | Held ANDV terminal proceeds unavailable |
+| 2019 | — | — | Held TSS terminal proceeds unavailable |
+
+Five of eight completed rather than the required six, so H2 is
+inconclusive under the frozen gate. The descriptive mean among completed
+windows is -8.32 pp base and -13.01 pp stress, with one positive base window
+and no positive stress windows. All 80 offset/cost paths are recorded
+(50 complete, 30 blocked). H3 is `not_run_gate_closed` because neither
+preceding gate passed. The frozen joint decision is `retire`, independently
+recalculated from the returned result files. This is a research admission
+decision under the specified incomplete evidence, not a claim that the
+three blocked windows had negative returns.
+
+Retire the US Granville research line, including its prospective
+observation task. Remove both temporary US research authorizations from
+the registry and catalogue while retaining historical reports, shadow
+state and the default CN research pause. The shared observation installer
+excludes the retired task from default recovery and refuses an explicit
+Granville installation while its scope is paused. No further research,
+data repair specific to Granville, paper/live execution or account reset.
+
+Aggregate results are archived on the server under
+`artifacts/research/granville-falsification/20261205-reviewed-f7d2b38/` and
+on London Mac under
+`artifacts/london-mac-handoff/granville-falsification-20261205-results/`.
+All five files were transferred and checksum-verified; native licensed
+inputs and per-trade ledgers remain Windows-local. Decision SHA-256:
+`485e725afdf523eb73a4aba8cc967f255649bd1dc5a2baea35baf6dee88f47e0`.

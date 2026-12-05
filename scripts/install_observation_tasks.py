@@ -16,6 +16,7 @@ import uuid
 import xml.etree.ElementTree as ET
 
 from deepstock.web.config import settings
+from deepstock.research_control import research_pause
 
 NS = 'http://schemas.microsoft.com/windows/2004/02/mit/task'
 NAMES = {'Deepstock_Defensive_ETF_Observation': '07:30', 'Deepstock_ADX_Shadow': '07:45',
@@ -147,7 +148,13 @@ def run_probe(folder, sid, *, timeout=110):
             native(['schtasks.exe', '/Delete', '/TN', task, '/F'])
 
 
-def install(names=tuple(NAMES), *, probe_only=False):
+def install(names=None, *, probe_only=False):
+    granville = 'Deepstock_Granville_Shadow'
+    paused = research_pause('granville_stock_portfolio', settings.project_root, 'us_prospective_shadow_v1')
+    if names is None:
+        names = tuple(name for name in NAMES if name != granville or paused is None)
+    elif granville in names and paused is not None:
+        raise ValueError('Granville prospective observation is paused')
     if os.name != 'nt' or not PYTHON.is_file():
         raise ValueError('Dedicated quantitative Windows interpreter required')
     identity = current_identity()
@@ -192,7 +199,7 @@ def main():
     parser.add_argument('--task', choices=NAMES, action='append')
     parser.add_argument('--probe-only', action='store_true')
     args = parser.parse_args()
-    install(tuple(args.task) if args.task else tuple(NAMES), probe_only=args.probe_only)
+    install(tuple(args.task) if args.task else None, probe_only=args.probe_only)
 
 
 if __name__ == '__main__':

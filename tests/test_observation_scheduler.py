@@ -56,6 +56,7 @@ def prepare_install(tmp_path, monkeypatch):
     monkeypatch.setattr(installer, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(installer, 'settings', SimpleNamespace(project_root=tmp_path))
     monkeypatch.setattr(installer, 'current_identity', lambda: IDENTITY)
+    monkeypatch.setattr(installer, 'research_pause', lambda *_: None)
     class Clock(datetime):
         @classmethod
         def now(cls):
@@ -159,3 +160,22 @@ def test_sdk_exit_zero_is_failed_probe_not_success(tmp_path, monkeypatch):
     assert result['status'] == 'failed' and result['failed_check'] == 'norgate'
     assert result['reason'] == 'dependency_exited_without_completing_probe'
     assert result['checks']['identity'] == result['checks']['local_files'] == 'passed'
+
+
+def test_retired_granville_cannot_be_reinstalled(tmp_path, monkeypatch):
+    prepare_install(tmp_path, monkeypatch)
+    monkeypatch.setattr(installer, 'research_pause', lambda *_: {'status': 'paused_research_review'})
+    calls = []
+
+    def native(args):
+        calls.append(args)
+        return prior_xml(args[args.index('/TN') + 1])
+
+    monkeypatch.setattr(installer, 'native', native)
+    monkeypatch.setattr(installer, 'run_probe', lambda *_: None)
+    with pytest.raises(ValueError, match='Granville prospective observation is paused'):
+        installer.install(('Deepstock_Granville_Shadow',))
+    assert not calls
+    installer.install(probe_only=True)
+    assert all('Deepstock_Granville_Shadow' not in args for args in calls)
+    assert len(calls) == 2

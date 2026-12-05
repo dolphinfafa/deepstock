@@ -236,6 +236,7 @@ def test_bundle_rejects_private_rows_infinities_orders_and_early_promotion(tmp_p
 
 def test_late_empty_runner_skips_acquisition_and_publication_retry_skips_research(tmp_path, monkeypatch):
     from scripts import run_granville_shadow as cli
+    monkeypatch.setattr(cli, 'require_active_research', lambda *_: None)
     monkeypatch.setattr(cli, 'capture_code_provenance', lambda: {'tracked_dirty': False, 'source_sha256': 'b' * 64})
     monkeypatch.setattr(cli, 'require_timing', lambda *_: (_ for _ in ()).throw(ValueError('late')))
     monkeypatch.setattr(cli, 'capture', lambda *_: pytest.fail('No late empty capture'))
@@ -251,6 +252,7 @@ def test_late_empty_runner_skips_acquisition_and_publication_retry_skips_researc
 
 def test_preflight_does_not_create_plans_or_fills(inputs, tmp_path, monkeypatch):
     from scripts import run_granville_shadow as cli
+    monkeypatch.setattr(cli, 'require_active_research', lambda *_: None)
     dates, bars, eligible = inputs
     monkeypatch.setattr(cli, 'capture_code_provenance', lambda: {'tracked_dirty': False, 'source_sha256': 'b' * 64})
     monkeypatch.setattr(cli, 'capture', lambda *_: (dates, bars, eligible, 'a' * 64, 0))

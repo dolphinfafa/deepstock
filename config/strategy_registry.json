@@ -57,8 +57,8 @@
       "strategy_id": "granville_stock_portfolio",
       "market": "Both",
       "research_status": "paused_research_review",
-      "authorized_research_scopes": ["us_prospective_shadow_v1", "us_falsification_v1"],
-      "pause_reason": "The 2026-10-13 continuation resumed only fixed-rule US shadow observation (us_prospective_shadow_v1). Historical backtests, tuning, long-history gap work, repeat WBA evidence gathering, and new A-share research remain paused. Existing reports are retained. Paper and live orders remain disabled.",
+      "authorized_research_scopes": [],
+      "pause_reason": "The registered 2026-12-05 US falsification tests concluded retire: H1 and H2 were inconclusive and H3 was gate-closed. The US research line and prospective observation are retired. CN historical research remains paused. Existing evidence is retained, and paper and live orders remain disabled.",
       "display_name": "Granville Multi-Stock Portfolio",
       "execution_status": "research_only_no_orders",
       "specification": ".agent/workflows/granville-stock-portfolio.md"
