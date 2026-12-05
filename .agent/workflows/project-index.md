@@ -69,6 +69,11 @@ planned-and-settled sessions allow manual process/cost review only. Real-share,
 cash-dividend/action/tax and broker reconciliation remain Paper prerequisites.
 Read granville-prospective.md; do not backdate the first decision or reopen
 long-history/WBA queries merely to start this empty forward account.
+December5 owner authorizes the London Mac US Granville falsification
+research sequence (300 random ranking controls, specified untested years,
+conditional plain trend filter comparison). See the latest
+granville-stock-portfolio.md section for the bounded scope and stopping
+rules. The underlying research pause still applies outside this scope.
 December4 owner instruction starts the independent US SEC 8-K event shadow
 pilot `us_sec_event_shadow_v1`. Milestone1 logs SEC 8-K events and Nasdaq
 Trader halts and resumptions for10 consecutive complete sessions. December5

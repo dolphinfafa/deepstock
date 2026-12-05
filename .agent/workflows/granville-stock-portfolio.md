@@ -915,3 +915,30 @@ research code and pinned experiment plans can be reviewed through Git;
 Codex coordinates authorized Windows execution and returns permitted
 aggregate evidence. The existing historical execution pause remains in
 effect while this research-direction review is conducted.
+
+## December 5 owner-authorized US falsification research
+
+After reviewing the London Mac recommendation, the owner authorized the
+three proposed experiments as a bounded US-only research sequence. Norgate
+connectivity was independently verified at 22:09 Beijing time, with a
+December 4 SPY daily bar matching the latest completed XNYS session.
+
+Begin with the fixed Granville signal and the corrected short-history
+baseline, comparing the original momentum ranking against 300 seeded
+random ranking runs. Specify the primary cost-adjusted statistic, exact
+randomization and top-5-percent rejection gate before any new result.
+Honor the proposed stopping rule. The next experiment, if warranted,
+evaluates 2009-2014, 2018 and 2019 using independently verified historical
+membership, prices and terminal accounting. The final experiment is a
+controlled substitution of a plain trend filter for the Granville trigger,
+conditional on the preceding evidence gate. Missing inputs or invalid
+coverage stay explicit; no retrospective order or fabricated settlement.
+
+London Mac develops on a separate branch from the latest main. Register
+only the reviewed, narrowly scoped falsification research authorization
+in the implementation; the default historical pause, prospective account,
+CN work and execution authorization remain independent. Codex reviews
+and coordinates native research runs with licensed inputs on Windows and
+returns permitted aggregate results. Report all cases, costs, evidence
+versions and stopping decisions. If the experiments fail their gates,
+recommend retirement rather than indefinite parameter search.
