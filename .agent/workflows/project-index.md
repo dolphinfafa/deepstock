@@ -74,7 +74,9 @@ pilot `us_sec_event_shadow_v1`. Milestone1 logs SEC 8-K events and Nasdaq
 Trader halts and resumptions for10 consecutive complete sessions. December5
 owner authorized merging the reviewed London Mac branch to `main`, placing
 the SEC contact in the Windows-local `.env`, and offline release verification.
-Both live gates remain disabled for this release. Read us-sec-event-shadow.md.
+After offline and live-source smoke verification, the owner authorized the
+three scheduled collectors and persistent live gates on the quantitative
+computer. Read us-sec-event-shadow.md.
 
 ### Think Before Act
 

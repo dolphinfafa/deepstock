@@ -647,3 +647,44 @@ def test_daily_index_without_column_header_is_invalid_structure(tmp_path):
     result = collector.reconcile_daily_index(client, connection, date(2026, 3, 10), now=clock)
     assert result["status"] == "invalid_structure" and result["rows"] == 0
     assert sec_edgar.parse_daily_form_index(body)["header_found"] is False
+
+
+@pytest.mark.parametrize("instant", [et(2026, 3, 11, 6, 30), et(2026, 3, 14, 5, 30),
+                                    et(2026, 3, 11, 5, 24), et(2026, 3, 11, 5, 51)])
+def test_scheduled_index_outside_window(tmp_path, instant):
+    from scripts.collect_sec_disclosures import scheduled_index
+
+    clock = Clock(instant)
+    client, seen = make_client({}, clock)
+    with store.open_disclosure_store(tmp_path) as connection:
+        assert scheduled_index(client, connection, clock)["status"] == "outside_window"
+    assert not seen
+
+
+def test_scheduled_index_retries_then_skips_completed_index(tmp_path):
+    from scripts.collect_sec_disclosures import scheduled_index
+
+    clock = Clock(et(2026, 3, 11, 5, 25))
+    url = sec_edgar.daily_index_url(date(2026, 3, 10))
+    routes = {url: (503, "")}
+    client, seen = make_client(routes, clock)
+    with store.open_disclosure_store(tmp_path) as connection:
+        assert scheduled_index(client, connection, clock)["status"] == "error"
+        clock.advance(minutes=5)
+        routes[url] = (200, (FIXTURES / "form.20260310.idx").read_text(encoding="utf-8"))
+        result = scheduled_index(client, connection, clock)
+        assert result["status"] == "ok" and result["requests"] == 1
+        clock.advance(minutes=5)
+        assert scheduled_index(client, connection, clock)["status"] == "already_recorded"
+    assert seen == [url, url]
+
+
+def test_scheduled_index_disabled_and_previous_weekday(tmp_path):
+    from scripts.collect_sec_disclosures import previous_edgar_day, scheduled_index
+
+    clock = Clock(et(2026, 3, 16, 5, 25))
+    client, seen = make_client({}, clock, env={})
+    with store.open_disclosure_store(tmp_path) as connection:
+        assert scheduled_index(client, connection, clock)["status"] == "blocked_not_enabled"
+    assert previous_edgar_day(clock()) == date(2026, 3, 13)
+    assert not seen

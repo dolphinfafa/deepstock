@@ -20,7 +20,8 @@ for 10 consecutive complete US sessions, with no prices, signals or orders.
 Norgate data stays on Windows. On December 5 the owner supplied the SEC
 User-Agent contact and authorized release and offline verification. Keep the
 contact value in the quantitative computer's local `.env`. The two live gates
-stay disabled during release verification. The owner also authorized emailing
+stayed disabled during release verification. The owner subsequently authorized
+scheduled live collection on December 5. The owner also authorized emailing
 important SEC correspondence attributable to this pilot to the owner's
 configured address. Handle only pilot correspondence through the existing
 shared-mailbox boundaries.
@@ -61,7 +62,8 @@ cannot select them.
   `artifacts/us_sec_events/halts.sqlite3`.
 - Scripts: `collect_sec_disclosures.py`, `collect_nasdaq_halts.py`,
   `report_us_event_logs.py`. Each emits one bounded JSON line on stdout.
-- No prices, Norgate, signals, plans, orders, IBKR or schedule changes.
+- No prices, Norgate, signals, plans, orders or IBKR. Three Windows tasks
+  maintain the collection windows.
 
 ## Source contracts
 
@@ -239,22 +241,30 @@ fast-forward the reviewed GitHub `main` after server validation.
 
    Check each retained capture against the source contracts and verify any
    parser changes against the retained response before scheduling.
-4. Proposed Task Scheduler design (separate tasks, current-user S4U like the
+4. Run `python -m scripts.install_us_event_tasks` with the persistent live
+   gates disabled. Verify the three registered tasks, then enable both gates.
+   Task Scheduler design (separate tasks, current-user S4U like the
    existing observers, working directory `D:\workspace\deepstock`, "do not
    start a new instance", restart-safe through the per-collector file lock):
 
    | Task | Action | China-time triggers (Mon-Fri) | Stop after |
    | --- | --- | --- | --- |
-   | `Deepstock_US_Halts` | `-m scripts.collect_nasdaq_halts --loop --until-et 20:05` | 15:55 and 16:55, repeat every 30 min for 17 h | 18 h |
-   | `Deepstock_US_SEC` | `-m scripts.collect_sec_disclosures --loop --until-et 22:05` | 17:55 and 18:55, repeat every 30 min for 17 h | 18 h |
-   | `Deepstock_US_SEC_Index` | `-m scripts.collect_sec_disclosures --reconcile-daily-index previous` | 19:30 | 1 h |
+   | `Deepstock_US_Halts` | `-m scripts.collect_nasdaq_halts --loop --until-et 20:05` | 15:55, repeat every 30 min for 18 h | 18 h |
+   | `Deepstock_US_SEC` | `-m scripts.collect_sec_disclosures --loop --until-et 22:05` | 17:55, repeat every 30 min for 18 h | 18 h |
+   | `Deepstock_US_SEC_Index` | `-m scripts.collect_sec_disclosures --scheduled-index` | 17:25, repeat every 5 min for 90 min | 3 min |
 
-   The two start times cover New York daylight and standard time: whichever
-   start is outside the New York window exits with `outside_window`, and a
-   start while another instance holds the lock exits with `skipped_locked`.
-   The repeats restart a crashed loop within 30 minutes. Each loop stops itself
-   at the end of its New York window. A missed reconciliation can be rerun
-   manually with an explicit `YYYY-MM-DD`.
+   The repeating weekday triggers cover both New York daylight and standard
+   time. The collectors exit with `outside_window` before their respective
+   New York windows. Task Scheduler ignores a new instance while a loop is
+   running. The repeats restart a crashed loop within 30 minutes. Each loop
+   stops itself at the end of its New York window. The index task runs only
+   from 05:25 through 05:50 ET on EDGAR business days, retrying incomplete
+   reconciliations and skipping dates already recorded as successful. Header
+   requests are deferred to the main SEC loop so the shared SEC lock is free
+   before 05:55 ET. A missed reconciliation can be rerun manually with an
+   explicit `YYYY-MM-DD`. Scheduler console logs are local under
+   `artifacts/us_sec_events/scheduler/`. The first prospective session is
+   December 7, 2026. Isolated smoke evidence is excluded.
 5. Run `-m scripts.report_us_event_logs` daily and review the counter. The
    scheduled-result receipt allowlist does not include these tasks yet; adding
    them is a separate reviewed change.

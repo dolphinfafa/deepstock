@@ -16,7 +16,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time as clock, timedelta, timezone
 from pathlib import Path
 
 from deepstock.data.disclosure_store import DEFAULT_ROOT, open_disclosure_store
@@ -24,7 +24,9 @@ from deepstock.data.sec_edgar import SecClient
 from deepstock.strategies.us.sec_events import collector, sessions
 
 MAX_OUTPUT_BYTES = 16 * 1024
-EXIT_CODES = {"ok": 0, "partial": 0, "outside_window": 0, "skipped_locked": 0, "blocked_not_enabled": 2}
+EXIT_CODES = {"ok": 0, "partial": 0, "outside_window": 0, "skipped_locked": 0,
+              "already_recorded": 0, "blocked_not_enabled": 2}
+INDEX_WINDOW = (clock(5, 25), clock(5, 51))
 
 
 def emit(payload: dict) -> None:
@@ -49,6 +51,24 @@ def previous_edgar_day(now: datetime) -> date:
     return day
 
 
+def scheduled_index(client: SecClient, connection, now) -> dict:
+    enabled, reason = client.enabled()
+    if not enabled:
+        return collector.blocked_summary(connection, "sec_daily_index", reason, now)
+    current = now()
+    local = current.astimezone(sessions.NEW_YORK)
+    if not sessions.is_edgar_business_day(local.date()) or not INDEX_WINDOW[0] <= local.time() < INDEX_WINDOW[1]:
+        return {"collector": "sec_daily_index", "status": "outside_window", "requests": 0}
+    day = previous_edgar_day(current)
+    if connection.execute("SELECT 1 FROM sec_daily_index_run WHERE index_date = ? AND status = 'ok'",
+                          (day.isoformat(),)).fetchone():
+        return {"collector": "sec_daily_index", "status": "already_recorded",
+                "index_date": day.isoformat(), "requests": 0}
+    # Leave pending headers to the normal SEC loop. This keeps the previous
+    # index task short and releases the shared lock before 05:55 ET.
+    return collector.reconcile_daily_index(client, connection, day, now=now, max_headers=0)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -56,6 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--loop", action="store_true")
     mode.add_argument("--reconcile-daily-index", type=reconcile_day, metavar="YYYY-MM-DD|previous",
                       help="Daily form index date, or 'previous' for the prior EDGAR business day (New York)")
+    mode.add_argument("--scheduled-index", action="store_true", help="Reconcile the previous index once in the pre-collector window")
     mode.add_argument("--status", action="store_true")
     parser.add_argument("--until-et", type=parse_until, default=parse_until("22:05"))
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
@@ -84,6 +105,8 @@ def main(argv=None, *, client: SecClient | None = None, now=None, sleep=time.sle
             elif args.loop:
                 result = collector.run_loop(client, connection, until_et=args.until_et, now=now, sleep=sleep,
                                             max_cycles=max_cycles)
+            elif args.scheduled_index:
+                result = scheduled_index(client, connection, now)
             else:
                 day = args.reconcile_daily_index
                 day = previous_edgar_day(now()) if day == "previous" else day
