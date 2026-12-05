@@ -7,8 +7,8 @@
 - Milestone: `m1_event_logs_only`
 - Execution status: research only, no orders. `paper_authorized=false`,
   `live_authorized=false`. IBKR is an optional later step and is not used.
-- Branch: `research/us-sec-event-shadow` (London Mac development, reviewed by
-  Codex before any merge or Windows pull).
+- Development branch: `research/us-sec-event-shadow` on London Mac.
+  Milestone 1 release uses the reviewed commits `35ff92b` and `f160b16` on `main`.
 - Registry/catalog: not registered yet. Adding a strategy changes the fixed
   strategy counts asserted by `tests/test_web_platform.py`, so registration is
   deferred to the reviewed change that first publishes results.
@@ -17,8 +17,13 @@ December 4 owner instruction: proceed with the US-equities research and shadow
 pilot under the original plan and add the free Nasdaq Trader trade-halt RSS
 feed. Milestone 1 collects SEC 8-K event logs and Nasdaq halt/resumption logs
 for 10 consecutive complete US sessions, with no prices, signals or orders.
-Norgate data stays on Windows. The owner must supply the SEC User-Agent contact
-before the first live SEC request.
+Norgate data stays on Windows. On December 5 the owner supplied the SEC
+User-Agent contact and authorized release and offline verification. Keep the
+contact value in the quantitative computer's local `.env`. The two live gates
+stay disabled during release verification. The owner also authorized emailing
+important SEC correspondence attributable to this pilot to the owner's
+configured address. Handle only pilot correspondence through the existing
+shared-mailbox boundaries.
 
 ## Frozen policy (from the original plan)
 
@@ -203,19 +208,20 @@ collector errors. A finished session is `complete` when Nasdaq coverage and
 95% and the daily-index reconciliation for that date is `ok`. The current
 session is `in_progress`. The target is 10 consecutive complete sessions.
 
-## Windows runbook (proposed; not installed)
+## Windows release verification and collection runbook
 
-Do not pull this branch on Windows until Codex has reviewed it and it has been
-merged through the normal server test, GitHub, clean fast-forward sequence.
-Then, on `DESKTOP-ORNLESD` in `D:\workspace\deepstock`:
+On `DESKTOP-ORNLESD` in `D:\workspace\deepstock`, confirm a clean worktree and
+fast-forward the reviewed GitHub `main` after server validation.
 
-1. Confirm a clean worktree, fast-forward, and run
-   `D:\workspace\conda-envs\deepstock\python.exe -m pytest tests/test_us_sec_events.py tests/test_nasdaq_halts.py`.
-2. Add to the local `.env` only (never Git): the owner-supplied
-   `DEEPSTOCK_SEC_USER_AGENT`, then `DEEPSTOCK_SEC_LIVE_ENABLED=true` and
-   `DEEPSTOCK_NASDAQ_HALTS_LIVE_ENABLED=true` after the owner approves the
-   first live request.
-3. First live captures, run manually once each and reviewed before scheduling:
+1. Run `D:\workspace\conda-envs\deepstock\python.exe -m pytest tests/test_us_sec_events.py tests/test_nasdaq_halts.py`.
+2. Store the owner-supplied `DEEPSTOCK_SEC_USER_AGENT` in the local `.env` and
+   keep `DEEPSTOCK_SEC_LIVE_ENABLED=false` and
+   `DEEPSTOCK_NASDAQ_HALTS_LIVE_ENABLED=false`. Run each collector with `--once`
+   and an isolated `--root`. Require exit code 2, `blocked_not_enabled` and zero
+   provider requests for both. Verify the status and coverage report against
+   that same temporary root.
+3. At the first live check, enable the two local switches and start with a
+   fresh pilot evidence root. Run the following manual checks before scheduling:
 
    ```text
    D:\workspace\conda-envs\deepstock\python.exe -m scripts.collect_nasdaq_halts --once

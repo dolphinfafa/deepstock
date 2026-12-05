@@ -70,10 +70,11 @@ cash-dividend/action/tax and broker reconciliation remain Paper prerequisites.
 Read granville-prospective.md; do not backdate the first decision or reopen
 long-history/WBA queries merely to start this empty forward account.
 December4 owner instruction starts the independent US SEC 8-K event shadow
-pilot `us_sec_event_shadow_v1` on branch research/us-sec-event-shadow.
-Milestone1 logs SEC 8-K events and Nasdaq Trader trade halts/resumptions for10
-consecutive complete sessions: no prices, signals or orders. Live SEC requests
-wait for the owner-supplied User-Agent contact. Read us-sec-event-shadow.md.
+pilot `us_sec_event_shadow_v1`. Milestone1 logs SEC 8-K events and Nasdaq
+Trader halts and resumptions for10 consecutive complete sessions. December5
+owner authorized merging the reviewed London Mac branch to `main`, placing
+the SEC contact in the Windows-local `.env`, and offline release verification.
+Both live gates remain disabled for this release. Read us-sec-event-shadow.md.
 
 ### Think Before Act
 
