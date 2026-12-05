@@ -26,3 +26,17 @@ def test_locked_registration():
     cfg = registration()
     assert cfg["depth"]["minimum_sessions"] == 500
     assert cfg["random_seeds"] == {"first": 1, "last": 1000}
+
+
+def test_auction_overlap_uses_exact_label_and_one_lot_rounding():
+    from scripts.compare_csi300_e1_auction import compare_day
+
+    day = "2026-09-23"
+    time = pd.Timestamp(day + " 09:30", tz="Asia/Shanghai").value // 1_000_000
+    reference = pd.DataFrame({"symbol": ["600519.SH", "000001.SZ"], "price": [10., 12.], "vol": [10101., 10000.]})
+    frame = pd.DataFrame({"symbol": ["600519.SH", "000001.SZ", "600519.SH"],
+                          "time": [time, time, time + 60000],
+                          "close": [10.01, 12.02, 10.], "volume": [100., 101., 101.]})
+    assert compare_day(frame, reference, day) == {
+        "reference_rows": 2, "matched_rows": 2, "price_matches": 1, "volume_matches": 1,
+    }
