@@ -458,3 +458,16 @@ is pending and the baseline schedule stays active.
 Checksum-verified Stage A reports and replay-input assessment are saved
 under `artifacts/research/csi300-auction-falsification/20261206-e1-aggregate/`
 and in the London Mac auction handoff's `e1-20261206-results/` subdirectory.
+
+### December 6 owner-authorized final input compatibility check
+
+The owner authorizes one bounded, read-only QMT Capital attempt, contingent
+on the offline volume-ratio gate. The addendum is locked before results in
+`config/csi300_auction_e1_input_addendum_v1.json`. The volume ratio must
+match at least 99% of the 36,166 retained overlap rows within 1% relative
+error. Failure retires the strategy without a Capital request. On passing,
+check all 366 historical members, strictly prior announcement dates,
+fresh-home reproducibility and 99% circulating-share equivalence within
+0.5% relative error. The unchanged frozen model must also pass rank,
+top-five and trade/cash decision equivalence before viewing return results.
+Any failed check retires under the registered data admission rule.

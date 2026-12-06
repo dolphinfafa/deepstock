@@ -1,0 +1,29 @@
+{
+  "experiment_id": "csi300_auction_falsification_v1",
+  "registered_before_results": true,
+  "volume_ratio": {
+    "reference_rows": 36166,
+    "formula": "100 * auction_volume_shares / mean(previous five daily share volumes)",
+    "relative_error_max": 0.01,
+    "minimum_match_fraction": 0.99,
+    "reference": "retained 2026 overlap used for the frozen turnover-rate diagnostic",
+    "failure": "retire without QMT Capital calls"
+  },
+  "capital": {
+    "attempts": 1,
+    "constituents": 366,
+    "overlap_rows": 36166,
+    "strict_prior_announcement_date": true,
+    "minimum_announcement_date_fraction": 0.99,
+    "fresh_repeat_identical": true,
+    "relative_error_max": 0.005,
+    "minimum_match_fraction": 0.99,
+    "median_rank_correlation_min": 0.995,
+    "mean_top_five_overlap_min": 4.5,
+    "trade_cash_match_fraction_min": 0.95,
+    "failure": "retire",
+    "success": "run the original E1 replay and gates"
+  },
+  "paper_authorized": false,
+  "live_authorized": false
+}
