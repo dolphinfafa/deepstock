@@ -56,3 +56,52 @@ def test_stage_a_coverage_counts_exact_vwap_valid_members():
         "expected_members": 3, "structurally_valid_0931": 2,
         "exact_0931_coverage": 1 / 3, "vwap_in_range": 1,
     }
+
+
+def test_capital_strict_prior_announcement_and_relative_tolerance():
+    from scripts.check_csi300_e1_capital import compare_capital
+
+    def stamp(day):
+        return pd.Timestamp(day, tz="Asia/Shanghai").value // 1_000_000
+
+    def record(ann, effective, shares):
+        return {"m_anntime": stamp(ann) if ann else None,
+                "m_timetag": stamp(effective), "circulating_capital": shares}
+
+    rows = [record("2026-01-01", "2026-01-01", 1005),
+            record("2026-01-03", "2026-01-02", 2000),
+            record("2026-01-02", "2026-01-04", 3000),
+            record(None, "2026-01-02", 4000)]
+    data = {"600519.SH": rows}
+    reference = {"symbols": ["600519.SH"], "reference": [
+        {"symbol": "600519.SH", "signal_date": "2026-01-03", "circulating_shares": 1000},
+        {"symbol": "600519.SH", "signal_date": "2026-01-01", "circulating_shares": 1000}]}
+    rules = {"relative_error_max": 0.005, "minimum_announcement_date_fraction": 0.99,
+             "minimum_match_fraction": 0.99}
+    result = compare_capital(data, {"600519.SH": list(reversed(rows))}, reference, rules)
+    assert result["matched_rows"] == 1
+    assert result["missing_prior_record"] == 1
+    assert result["announcement_date_fraction"] == 0.75
+    assert result["fresh_repeat_identical"]
+    assert not result["gates"]["announcement_date_fraction"]
+    assert not result["gates"]["circulating_shares_equivalence"]
+    result = compare_capital(data, {"600519.SH": rows[:-1]}, reference, rules)
+    assert not result["fresh_repeat_identical"]
+
+
+def test_capital_rejects_conflicting_latest_records_and_empty_constituents():
+    from scripts.check_csi300_e1_capital import compare_capital
+
+    stamp = pd.Timestamp("2026-01-01", tz="Asia/Shanghai").value // 1_000_000
+    row = {"m_anntime": stamp, "m_timetag": stamp, "circulating_capital": 1000}
+    data = {"600519.SH": [row, dict(row, circulating_capital=1001)], "000001.SZ": []}
+    reference = {"symbols": list(data), "reference": [
+        {"symbol": symbol, "signal_date": "2026-01-02", "circulating_shares": 1000}
+        for symbol in data]}
+    rules = {"relative_error_max": 0.005, "minimum_announcement_date_fraction": 0.99,
+             "minimum_match_fraction": 0.99}
+    result = compare_capital(data, data, reference, rules)
+    assert result["matched_rows"] == 0
+    assert result["ambiguous_prior_record"] == 1
+    assert result["missing_prior_record"] == 1
+    assert not result["gates"]["all_constituents_returned"]

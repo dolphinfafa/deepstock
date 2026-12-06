@@ -140,6 +140,9 @@ def verify_receipt(run: Path, request_hash: str) -> dict:
             required.add("quotes.json")
         if not required.issubset(names):
             raise DataQualityError("QMT receipt omits requested capture outputs")
+    elif request.get("schema") == "qmt-capital-v1":
+        if not {"capital.json", "capital-download.json"}.issubset(names):
+            raise DataQualityError("QMT receipt omits Capital evidence")
     return receipt
 
 
@@ -189,12 +192,15 @@ def supervise(command: list[str], root: Path, run: Path, *, timeout: float) -> d
     return outcome
 
 
-def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=(), watch_seconds=0, timeout=180, history_start: date | None = None) -> tuple[Path, dict]:
+def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=(), watch_seconds=0, timeout=180, history_start: date | None = None, capital: bool = False) -> tuple[Path, dict]:
     import re
     if os.name != "nt":
         raise DataQualityError("Native QMT capture runs only on the quantitative Windows node")
-    if not 1 <= len(symbols) <= 300 or len(set(symbols)) != len(symbols) or any(not re.fullmatch(r"\d{6}\.(SH|SZ)", s) for s in symbols):
+    maximum_symbols = 366 if capital else 300
+    if not 1 <= len(symbols) <= maximum_symbols or len(set(symbols)) != len(symbols) or any(not re.fullmatch(r"\d{6}\.(SH|SZ)", s) for s in symbols):
         raise DataQualityError("Require 1–300 distinct SH/SZ symbols")
+    if capital and (len(symbols) != 366 or history_start is not None or tick_symbols or watch_seconds):
+        raise DataQualityError("Capital probe requires exactly the frozen 366-symbol universe and no other data")
     if len(tick_symbols) > 30 or len(set(tick_symbols)) != len(tick_symbols) or not set(tick_symbols).issubset(symbols):
         raise DataQualityError("Tick sample must be a distinct subset of at most 30 symbols")
     if not 0 <= watch_seconds <= 60 or not 15 <= timeout <= 300:
@@ -215,7 +221,7 @@ def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=()
             check.bind(("127.0.0.1", PORT))
         run = runtime / ("capture-" + uuid.uuid4().hex)
         run.mkdir()
-        request = {"schema": "qmt-readonly-v1", "sdk_version": SDK_VERSION, "sdk_root": str(sdk.resolve()),
+        request = {"schema": "qmt-capital-v1" if capital else "qmt-readonly-v1", "sdk_version": SDK_VERSION, "sdk_root": str(sdk.resolve()),
                    "root": str(root.resolve()), "symbols": symbols, "tick_symbols": list(tick_symbols),
                    "date": trade_date.isoformat(), "watch_seconds": watch_seconds, "nonce": uuid.uuid4().hex,
                    "code_commit": head}

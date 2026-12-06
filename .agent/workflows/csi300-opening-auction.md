@@ -471,3 +471,18 @@ fresh-home reproducibility and 99% circulating-share equivalence within
 0.5% relative error. The unchanged frozen model must also pass rank,
 top-five and trade/cash decision equivalence before viewing return results.
 Any failed check retires under the registered data admission rule.
+
+The offline gate passed on all 36,166 overlap rows: 36,060 matched
+within 1% (99.706907%). The aggregate evidence SHA-256 is
+`0d8dd859a1a545b11e87978fd47f2fda6ba587aad0af564e9f1adf3c94bb1ce4`.
+The private reference contains the exact 366-symbol universe and all
+36,166 implied share values. Keep it on the authorized server and native
+Windows node only. The native runner is
+`python -m scripts.check_csi300_e1_capital --volume-ratio <verified-report> --reference <private-reference> --output-dir artifacts/research/csi300-auction-falsification/20261206-e1-capital`.
+It validates the pinned hashes and creates the fixed attempt directory
+before launching the first capture. Preserve that directory even if a
+capture is interrupted. The fresh repeat uses a distinct native cache.
+Use raw Capital records because the SDK's public financial wrapper fills
+missing announcement dates with report dates. No Capital request was made
+as of the December 6 connectivity check; the FRPS jump reached a refused
+target port 20008. The data gates and frozen decision comparison remain pending.
