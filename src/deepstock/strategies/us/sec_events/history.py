@@ -38,6 +38,7 @@ EVENT_FORMS = ("8-K", "8-K/A")
 TEXT_FORMS = ("10-K", "10-K/A", "10-Q", "10-Q/A")
 ACCEPTANCE_MODES = ("utc", "eastern_labelled_utc")
 MIN_LAG_MINUTES = 30
+MIN_LIVE_SESSIONS = 10
 CLUSTER_WINDOW_DAYS = 3
 
 
@@ -61,7 +62,8 @@ def parse_submission_columns(columns: dict, cik: int, forms=EVENT_FORMS + TEXT_F
     if len(lengths) != 1:
         raise ValueError("Submissions columns have unequal lengths")
     rows = []
-    for i in range(lengths.pop()):
+    total = lengths.pop()
+    for i in range(total):
         form = str(columns["form"][i] or "").strip()
         if form.upper() not in forms:
             continue
@@ -79,6 +81,11 @@ def parse_submission_columns(columns: dict, cik: int, forms=EVENT_FORMS + TEXT_F
     return rows
 
 
+def column_count(columns: dict) -> int:
+    """Number of filings in a column-array block, all forms included (for page completeness)."""
+    return len(columns.get("accessionNumber") or [])
+
+
 def parse_submissions(document: dict) -> dict:
     """Company metadata, filing rows from ``recent`` and the names of extra pages."""
     cik = int(document["cik"])
@@ -92,6 +99,7 @@ def parse_submissions(document: dict) -> dict:
         "former_names": list(document.get("formerNames") or []),
         "rows": parse_submission_columns(filings.get("recent") or {}, cik) if filings.get("recent") else [],
         "pages": [page["name"] for page in filings.get("files") or []],
+        "page_counts": {page["name"]: int(page.get("filingCount", -1)) for page in filings.get("files") or []},
     }
 
 
@@ -211,43 +219,85 @@ def history_events(filings: pd.DataFrame, *, lag_minutes: int, acceptance_mode: 
     return events, audit
 
 
-def lag_from_live(connection: sqlite3.Connection, *, floor_minutes: int = MIN_LAG_MINUTES) -> dict:
-    """Calibrate the historical lag from live pilot details-minus-acceptance delays.
+def lag_from_live(connection: sqlite3.Connection, complete_sessions, *, floor_minutes: int = MIN_LAG_MINUTES,
+                  min_sessions: int = MIN_LIVE_SESSIONS) -> dict:
+    """Calibrate the historical lag from live pilot delays on complete pilot sessions only.
 
-    Uses complete 8-K filings accepted on an EDGAR business day at or before
-    17:30 ET (after-hours filings are governed by the 06:00 rule instead).
-    ``lag_minutes = max(floor, ceil(p99))``.
+    ``complete_sessions`` are the sessions the pilot report marks ``complete``
+    (feed coverage, halt coverage and daily-index reconciliation all met).
+    Fewer than ``min_sessions`` of them means the lag is not calibrated and
+    no historical event may be admitted. Uses complete 8-K filings accepted on
+    an EDGAR business day at or before 17:30 ET whose decision session is
+    complete; ``lag_minutes = max(floor, ceil(p99))`` of
+    max(discovery, details) - acceptance.
     """
+    complete = sorted({pd.Timestamp(d).date() for d in complete_sessions})
+    base = {"complete_sessions": len(complete), "required_sessions": min_sessions,
+            "first_session": complete[0].isoformat() if complete else None,
+            "last_session": complete[-1].isoformat() if complete else None}
+    if len(complete) < min_sessions:
+        return {**base, "n": 0, "lag_minutes": None, "status": "insufficient_complete_sessions"}
+    wanted = {d.isoformat() for d in complete}
     rows = connection.execute(
         "SELECT f.acceptance_at_utc, f.form, MIN(e.first_observed_at_utc) AS discovered, "
-        "f.details_available_at_utc FROM sec_filing f JOIN sec_event e ON e.accession = f.accession "
+        "f.details_available_at_utc, MIN(e.session_date) FROM sec_filing f JOIN sec_event e ON e.accession = f.accession "
         "WHERE f.status = 'complete' AND f.acceptance_at_utc IS NOT NULL GROUP BY f.accession").fetchall()
     delays = []
-    for accepted_text, form, discovered_text, details_text in rows:
+    for accepted_text, form, discovered_text, details_text, session in rows:
+        if session not in wanted:
+            continue
         accepted = parse_utc(accepted_text)
         if sessions.sec_public_at(accepted, form) != accepted:
             continue
         ready = max(parse_utc(discovered_text), parse_utc(details_text))
         delays.append((ready - accepted).total_seconds() / 60.0)
     if not delays:
-        return {"n": 0, "lag_minutes": None, "status": "no_live_evidence"}
+        return {**base, "n": 0, "lag_minutes": None, "status": "no_live_evidence"}
     series = pd.Series(delays)
     p99 = float(series.quantile(0.99))
-    return {"n": int(len(series)), "p50": float(series.quantile(0.5)), "p95": float(series.quantile(0.95)),
+    return {**base, "n": int(len(series)), "p50": float(series.quantile(0.5)), "p95": float(series.quantile(0.95)),
             "p99": p99, "max": float(series.max()),
             "lag_minutes": max(floor_minutes, int(math.ceil(p99))), "status": "calibrated"}
 
 
-def compare_live(connection: sqlite3.Connection, events: pd.DataFrame, filings: pd.DataFrame,
-                 acceptance_mode: str) -> dict:
-    """Every live complete 8-K (per filer CIK) must appear in the archive build with equal items and acceptance."""
+def membership_window(frame: pd.DataFrame, source_start, source_end) -> tuple[pd.DataFrame, dict]:
+    """Split events by whether the membership capture covers their decision session.
+
+    Sessions after the capture's end (or before its start) have unknown
+    membership; they are excluded and counted, never treated as non-members.
+    """
+    start, end = pd.Timestamp(source_start), pd.Timestamp(source_end)
+    inside = (frame["session"] >= start) & (frame["session"] <= end)
+    outside = frame[~inside]
+    return frame[inside].copy(), {
+        "membership_source_start": start.date().isoformat(), "membership_source_end": end.date().isoformat(),
+        "excluded_membership_unknown": int(len(outside)),
+        "excluded_after_end": int((outside["session"] > end).sum()) if len(outside) else 0}
+
+
+def compare_live(connection: sqlite3.Connection, filings: pd.DataFrame, acceptance_mode: str,
+                 fetched_at: dict[int, datetime]) -> dict:
+    """Live complete 8-Ks of in-scope CIKs must appear in the archive with equal items and acceptance.
+
+    In scope: filer CIKs whose submissions were fetched, and filings accepted
+    before that CIK's archive fetch time (``fetched_at``). Other live filings
+    are counted, not compared.
+    """
     by_key = {(r["accession"], int(r["cik"])): r for r in filings.to_dict("records")}
     live = connection.execute(
-        "SELECT f.accession, p.cik, f.items_json, f.acceptance_at_utc, f.form FROM sec_filing f "
+        "SELECT f.accession, p.cik, f.items_json, f.acceptance_at_utc FROM sec_filing f "
         "JOIN sec_filing_party p ON p.accession = f.accession AND p.role = 'filer' "
         "WHERE f.status = 'complete' AND UPPER(f.form) IN ('8-K', '8-K/A')").fetchall()
-    report = {"live_rows": len(live), "missing": [], "item_mismatch": [], "acceptance_mismatch": []}
-    for accession, cik, items_json, accepted_text, _ in live:
+    report = {"live_rows": len(live), "compared": 0, "out_of_scope_cik": 0, "after_archive_fetch": 0,
+              "missing": [], "item_mismatch": [], "acceptance_mismatch": []}
+    for accession, cik, items_json, accepted_text in live:
+        if int(cik) not in fetched_at:
+            report["out_of_scope_cik"] += 1
+            continue
+        if parse_utc(accepted_text) >= fetched_at[int(cik)]:
+            report["after_archive_fetch"] += 1
+            continue
+        report["compared"] += 1
         row = by_key.get((accession, int(cik)))
         if row is None:
             report["missing"].append(accession)
@@ -255,10 +305,10 @@ def compare_live(connection: sqlite3.Connection, events: pd.DataFrame, filings: 
         known, _ = parse_items(row["items_raw"])
         if sorted(known) != sorted(json.loads(items_json or "[]")):
             report["item_mismatch"].append(accession)
-        archive = bulk_acceptance_to_utc(row["acceptance_bulk"], acceptance_mode)
-        if archive != parse_utc(accepted_text):
+        if bulk_acceptance_to_utc(row["acceptance_bulk"], acceptance_mode) != parse_utc(accepted_text):
             report["acceptance_mismatch"].append(accession)
-    report["passes"] = report["live_rows"] > 0 and not any(report[k] for k in ("missing", "item_mismatch", "acceptance_mismatch"))
+    report["passes"] = report["compared"] > 0 and not any(
+        report[k] for k in ("missing", "item_mismatch", "acceptance_mismatch"))
     for key in ("missing", "item_mismatch", "acceptance_mismatch"):
         report[key + "_count"] = len(report[key])
         report[key] = report[key][:50]

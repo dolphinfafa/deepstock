@@ -3,6 +3,12 @@
 Every evaluated variant is one row. Rows cannot be edited: each row stores the
 SHA-256 of the previous row, and ``verify`` recomputes the chain. The total
 trial count feeds the deflated Sharpe ratio.
+
+One-shot holdout: a hypothesis's development ends with exactly one
+``freeze`` row naming the frozen variant and the policy file's SHA-256. The
+single ``holdout`` row must follow it with the same variant and hash. After
+the freeze no development row is accepted for that hypothesis, and after the
+holdout nothing but ``post_cutoff`` validation rows is accepted.
 """
 from __future__ import annotations
 
@@ -12,6 +18,8 @@ import json
 from pathlib import Path
 
 REQUIRED = ("hypothesis", "variant", "stage", "policy_id", "data_versions", "code_commit", "result")
+STAGES = ("stage1", "secondary", "ai", "freeze", "holdout", "post_cutoff")
+DEVELOPMENT_STAGES = ("stage1", "secondary", "ai")
 GENESIS = "0" * 64
 
 
@@ -63,7 +71,10 @@ def append(path: Path, record: dict, *, budgets: dict[str, int], amendments: dic
     hypothesis = record["hypothesis"]
     if hypothesis not in budgets:
         raise LedgerError(f"Hypothesis {hypothesis} is not preregistered")
+    if record["stage"] not in STAGES:
+        raise LedgerError(f"Unknown stage {record['stage']!r}")
     rows = verify(path)
+    _check_holdout_rules(rows, record)
     used = variants_used(rows, hypothesis)
     if record["variant"] not in used and len(used) >= budgets[hypothesis]:
         amendment = (amendments or {}).get(record.get("amendment_id", ""))
@@ -78,6 +89,27 @@ def append(path: Path, record: dict, *, budgets: dict[str, int], amendments: dic
     with open(path, "a", encoding="utf-8") as handle:
         handle.write(_canonical(body) + "\n")
     return body
+
+
+def _check_holdout_rules(rows: list[dict], record: dict) -> None:
+    mine = [r for r in rows if r["hypothesis"] == record["hypothesis"]]
+    freezes = [r for r in mine if r["stage"] == "freeze"]
+    holdouts = [r for r in mine if r["stage"] == "holdout"]
+    stage = record["stage"]
+    if holdouts and stage != "post_cutoff":
+        raise LedgerError(f"Holdout already run for {record['hypothesis']}; only post_cutoff rows may follow")
+    if freezes and stage in DEVELOPMENT_STAGES + ("freeze",):
+        raise LedgerError(f"{record['hypothesis']} is frozen; development rows and re-freezing are refused")
+    if stage in ("freeze", "holdout") and not str(record.get("policy_sha256", "")).strip():
+        raise LedgerError(f"{stage} rows need policy_sha256")
+    if stage == "freeze" and record["variant"] not in variants_used(rows, record["hypothesis"]):
+        raise LedgerError("Only a variant evaluated in development can be frozen")
+    if stage == "holdout":
+        if not freezes:
+            raise LedgerError(f"Holdout for {record['hypothesis']} needs a prior freeze row")
+        frozen = freezes[0]
+        if record["variant"] != frozen["variant"] or record["policy_sha256"] != frozen["policy_sha256"]:
+            raise LedgerError("Holdout must use the frozen variant and policy hash")
 
 
 def trial_count(path: Path) -> int:

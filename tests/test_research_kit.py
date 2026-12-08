@@ -5,6 +5,7 @@ The synthetic recovery and false-positive tests are the M1 acceptance checks
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import math
 
@@ -208,7 +209,7 @@ def test_ledger_chain_budget_and_tamper_detection(tmp_path):
     base = {"stage": "stage1", "policy_id": "p", "data_versions": ["v"], "code_commit": "c", "result": {"t": 1}}
     ledger.append(path, {**base, "hypothesis": "H1", "variant": "a"}, budgets={"H1": 2})
     ledger.append(path, {**base, "hypothesis": "H1", "variant": "b"}, budgets={"H1": 2})
-    ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "holdout"}, budgets={"H1": 2})
+    ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "secondary"}, budgets={"H1": 2})
     with pytest.raises(ledger.LedgerError, match="budget"):
         ledger.append(path, {**base, "hypothesis": "H1", "variant": "c"}, budgets={"H1": 2})
     ledger.append(path, {**base, "hypothesis": "H1", "variant": "c", "amendment_id": "A1"}, budgets={"H1": 2},
@@ -266,10 +267,77 @@ def test_calendar_time_alpha_on_injected_drift():
     for record in events.to_dict("records"):
         inject(panel, record["symbol"], record["session"], 0.01)
     out = event_study(events, panel).query("status == 'ok'").assign(direction=1)
-    port = calendar_time.portfolio_returns(out, panel)
+    rf = pd.Series(0.0, index=dates)
+    book = calendar_time.simulate_book(out, panel, rf, slot_weight=0.02, costs=CostPolicy())
     spy = panel["SPY"]["adjusted_close"].pct_change().rename("Mkt-RF").to_frame().assign(RF=0.0)
-    result = calendar_time.factor_alpha(port["ret"], spy)
+    result = calendar_time.factor_alpha(book["ret"], spy)
     assert result["alpha_daily"] > 0 and result["alpha_t"] > 2
+
+
+def _flat_panel(prices_by_symbol, dates):
+    panel = {}
+    for symbol, (opens, closes) in prices_by_symbol.items():
+        frame = pd.DataFrame({"date": dates, "open": opens, "close": closes, "adjusted_open": opens,
+                              "adjusted_close": closes, "volume": 1e6})
+        panel[symbol] = prepare_prices(frame)
+    return panel
+
+
+def test_book_accounting_costs_cash_days_and_exit_at_close():
+    dates = pd.bdate_range("2020-01-06", periods=6)
+    panel = _flat_panel({"SPY": ([100] * 6, [100] * 6),
+                         "A": ([10, 10, 10, 11, 11, 11], [10, 10, 11, 11, 12, 12])}, dates)
+    rf = pd.Series(0.0001, index=dates)
+    positions = pd.DataFrame([{"symbol": "A", "session": dates[1], "exit_session": dates[4], "direction": 1,
+                               "large_gap": False, "truncated": False},
+                              {"symbol": "SPY", "session": dates[0], "exit_session": dates[0], "direction": 1,
+                               "large_gap": False, "truncated": False}])
+    costs = CostPolicy()
+    book = calendar_time.simulate_book(positions, panel, rf, slot_weight=0.5, costs=costs)
+    assert list(book.index) == list(dates[:5])  # span from first entry to last exit, cash days included
+    # Day 0: SPY round trip at 100 -> 100 pays entry 12.5 bp + exit 7.5 bp on 0.5 notional, cash earns rf.
+    nav0 = 1.0 * 1.0001 - 0.5 * 0.00125 - 0.5 * 0.00075
+    assert book["nav"].iloc[0] == pytest.approx(nav0)
+    # Day 1: A bought at the open (10) with half of NAV, marked at 10.
+    notional = 0.5 * nav0
+    cash1 = nav0 * 1.0001 - notional * (1 + 0.00125)
+    assert book["nav"].iloc[1] == pytest.approx(cash1 + notional)
+    # Day 4: A sold at the official close (12), paying exit costs.
+    cash4 = cash1 * 1.0001 ** 3 + notional * 1.2 * (1 - 0.00075)
+    assert book["nav"].iloc[4] == pytest.approx(cash4)
+    assert book["positions"].iloc[4] == 0 and book["invested"].iloc[2] > 0
+
+
+def test_book_short_borrow_capacity_and_terminal_stress():
+    dates = pd.bdate_range("2020-01-06", periods=4)
+    panel = _flat_panel({"SPY": ([100] * 4, [100] * 4), "B": ([20] * 4, [20, 18, 18, 18]),
+                         "C": ([50] * 4, [50] * 4)}, dates)
+    rf = pd.Series(0.0, index=dates)
+    short = pd.DataFrame([{"symbol": "B", "session": dates[0], "exit_session": dates[1], "direction": -1,
+                           "large_gap": False, "truncated": False}])
+    whole = calendar_time.simulate_book(short, panel, rf, slot_weight=1.0, costs=CostPolicy())
+    assert whole.attrs["skipped"] == 1  # a 100% slot cannot also pay its entry cost: never levered
+    book = calendar_time.simulate_book(short, panel, rf, slot_weight=0.5, costs=CostPolicy())
+    borrow = 50 / 10_000 / 252
+    expected = 1 + 0.5 * (-0.00125 - 2 * borrow + 0.1 - 0.9 * 0.00075)
+    assert book["nav"].iloc[-1] == pytest.approx(expected)
+    crowded = pd.DataFrame([{"symbol": s, "session": dates[0], "exit_session": dates[2], "direction": 1,
+                             "large_gap": False, "truncated": False} for s in ("B", "C")])
+    full = calendar_time.simulate_book(crowded, panel, rf, slot_weight=0.9, costs=CostPolicy())
+    assert full.attrs["skipped"] == 1  # no leverage: the second position does not fit
+    truncated = crowded.iloc[[1]].assign(truncated=True)
+    base = calendar_time.simulate_book(truncated, panel, rf, slot_weight=0.5, costs=CostPolicy(), tier="base")
+    stress = calendar_time.simulate_book(truncated, panel, rf, slot_weight=0.5, costs=CostPolicy(), tier="stress")
+    assert stress["nav"].iloc[-1] < base["nav"].iloc[-1] - 0.5 * 0.29
+
+
+def test_book_requires_risk_free_for_every_session():
+    dates = pd.bdate_range("2020-01-06", periods=3)
+    panel = _flat_panel({"SPY": ([100] * 3, [100] * 3)}, dates)
+    positions = pd.DataFrame([{"symbol": "SPY", "session": dates[0], "exit_session": dates[2], "direction": 1,
+                               "large_gap": False, "truncated": False}])
+    with pytest.raises(ValueError, match="Risk-free"):
+        calendar_time.simulate_book(positions, panel, pd.Series(0.0, index=dates[:2]), slot_weight=0.5, costs=CostPolicy())
 
 
 # ---------- factors and lexicon ----------
@@ -301,3 +369,100 @@ def test_lexicon_respects_as_of_year():
     result = lexicon.tone("Gain gain, loss and newbad.", lex, 2016)
     assert result["positive"] == 2 and result["negative"] == 1
     assert result["net_tone"] == pytest.approx(1 / 3)
+
+
+def test_ledger_one_shot_holdout(tmp_path):
+    path = tmp_path / "trials.jsonl"
+    budgets = {"H1": 4, "H2": 4}
+    base = {"policy_id": "p", "data_versions": ["v"], "code_commit": "c", "result": {"t": 3.1}}
+    ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "stage1"}, budgets=budgets)
+    ledger.append(path, {**base, "hypothesis": "H1", "variant": "b", "stage": "stage1"}, budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="prior freeze"):
+        ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "holdout", "policy_sha256": "x"},
+                      budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="policy_sha256"):
+        ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "freeze"}, budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="evaluated in development"):
+        ledger.append(path, {**base, "hypothesis": "H1", "variant": "z", "stage": "freeze", "policy_sha256": "x"},
+                      budgets=budgets)
+    ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "freeze", "policy_sha256": "x"},
+                  budgets=budgets)
+    for stage in ("stage1", "secondary", "ai", "freeze"):
+        with pytest.raises(ledger.LedgerError, match="frozen"):
+            ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": stage, "policy_sha256": "x"},
+                          budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="frozen variant"):
+        ledger.append(path, {**base, "hypothesis": "H1", "variant": "b", "stage": "holdout", "policy_sha256": "x"},
+                      budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="frozen variant"):
+        ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "holdout", "policy_sha256": "y"},
+                      budgets=budgets)
+    ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "holdout", "policy_sha256": "x"},
+                  budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="Holdout already run"):
+        ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "holdout", "policy_sha256": "x"},
+                      budgets=budgets)
+    ledger.append(path, {**base, "hypothesis": "H1", "variant": "a", "stage": "post_cutoff"}, budgets=budgets)
+    ledger.append(path, {**base, "hypothesis": "H2", "variant": "a", "stage": "stage1"}, budgets=budgets)
+    with pytest.raises(ledger.LedgerError, match="Unknown stage"):
+        ledger.append(path, {**base, "hypothesis": "H2", "variant": "a", "stage": "replay"}, budgets=budgets)
+    assert len(ledger.verify(path)) == 6
+
+
+# ---------- SEC fair access ----------
+
+class _Resp:
+    def __init__(self, status):
+        self.http_status, self.capture_version, self.observed_at, self.body = status, "cap", None, ""
+
+
+class _SecStub:
+    def __init__(self, statuses):
+        self.statuses, self.requests = list(statuses), 0
+
+    def enabled(self):
+        return True, "ok"
+
+    def get(self, endpoint, url):
+        self.requests += 1
+        return _Resp(self.statuses.pop(0))
+
+
+def _fair(tmp_path, statuses, clock=None):
+    from deepstock.strategies.us.sec_events.fair_access import FairAccessClient
+    sleeps = []
+    now = clock or (lambda: datetime(2026, 12, 8, 15, 0, tzinfo=timezone.utc))
+    return FairAccessClient(_SecStub(statuses), tmp_path / "cool.json", sleep=sleeps.append, now=now), sleeps
+
+
+def test_fair_access_403_stops_and_cools_down(tmp_path):
+    from deepstock.strategies.us.sec_events.fair_access import SecAccessStopped
+    client, sleeps = _fair(tmp_path, [403, 200])
+    with pytest.raises(SecAccessStopped, match="403"):
+        client.get("daily-form-index", "https://www.sec.gov/x")
+    assert client.client.requests == 1 and sleeps == []
+    with pytest.raises(SecAccessStopped, match="cool-down"):
+        client.get("daily-form-index", "https://www.sec.gov/x")
+    assert client.client.requests == 1  # no request inside the cool-down
+    later, _ = _fair(tmp_path, [200], clock=lambda: datetime(2026, 12, 8, 15, 16, tzinfo=timezone.utc))
+    assert later.get("x", "https://www.sec.gov/x").http_status == 200
+
+
+def test_fair_access_429_backs_off_then_stops(tmp_path):
+    from deepstock.strategies.us.sec_events.fair_access import SecAccessStopped
+    client, sleeps = _fair(tmp_path, [429, 503, 200])
+    assert client.get("x", "https://www.sec.gov/x").http_status == 200 and sleeps == [60, 120]
+    client, sleeps = _fair(tmp_path / "b", [429] * 5)
+    with pytest.raises(SecAccessStopped, match="429"):
+        client.get("x", "https://www.sec.gov/x")
+    assert sleeps == [60, 120, 240, 480] and (tmp_path / "b" / "cool.json").exists()
+
+
+def test_fair_access_server_error_fails_item_only(tmp_path):
+    from deepstock.data.sec_edgar import SecRequestFailed
+    client, sleeps = _fair(tmp_path, [500] * 5)
+    with pytest.raises(SecRequestFailed):
+        client.get("x", "https://www.sec.gov/x")
+    assert not (tmp_path / "cool.json").exists() and client.get is not None
+    ok, _ = _fair(tmp_path, [404])
+    assert ok.get("x", "https://www.sec.gov/x").http_status == 404

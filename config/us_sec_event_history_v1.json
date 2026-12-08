@@ -99,13 +99,15 @@
   "availability": {
     "rule": "hist_available_at = max(sec_public_at, acceptance + lag); decision session = first XNYS session whose 09:00 ET cutoff is strictly after hist_available_at",
     "lag_minutes_floor": 30,
-    "lag_calibration": "lag = max(floor, ceil(p99 of live pilot max(discovery, details) - acceptance)) over at least the first 10 complete pilot sessions; filings accepted after 17:30 ET use the 06:00 ET next-business-day rule",
+    "lag_calibration": "lag = max(floor, ceil(p99 of live pilot max(discovery, details) - acceptance)) over filings whose decision session is one of at least 10 sessions the pilot report marks complete; no historical event is admitted before that; an explicit --lag-minutes may only raise the lag; filings accepted after 17:30 ET use the 06:00 ET next-business-day rule",
     "sensitivity_lags": [
       "120_minutes",
       "next_session_only"
     ],
-    "acceptance_source": "data.sec.gov submissions acceptanceDateTime, accepted only after header calibration (calibrate_acceptance) matches 100% of a 500-filing random sample",
-    "items_source": "data.sec.gov submissions items, cross-checked against the same header sample"
+    "acceptance_source": "data.sec.gov submissions acceptanceDateTime, accepted only after header calibration (calibrate_acceptance) matches all 500 filings of a fixed-seed random sample with no header failures",
+    "items_source": "data.sec.gov submissions items, cross-checked against the same header sample",
+    "min_complete_live_sessions": 10,
+    "calibration_sample": 500
   },
   "universe": {
     "index": "S&P 500",
@@ -124,10 +126,17 @@
       "ticker+name",
       "ticker",
       "name",
+      "sequential",
       "override"
     ],
-    "acceptance_member_session_share": 0.98,
-    "fallback_if_below_0_95_after_one_week": "restrict to matched firms and report the bias"
+    "ticker_evidence": "SEC current tickers only, only for Norgate symbols still quoted and CIKs that filed within 400 days; never for delisted symbols",
+    "name_evidence": "dated names from the daily index and dated SEC former names, overlapping the symbol's quote life",
+    "windows": "CIK filing span inside the symbol's quote life plus 7 days; sequential CIKs split at the next CIK's evidence start",
+    "review_flags": [
+      "no_filing_in_window",
+      "cik_outlives_symbol"
+    ],
+    "acceptance_member_session_share": 0.98
   },
   "market_symbol": "SPY",
   "factor_sources": {
@@ -299,5 +308,39 @@
     "holdout_fail": "retire that signal; no re-tuning",
     "ai_leakage": "memorisation not removable by blinding: discard pre-cutoff AI return results"
   },
-  "trial_ledger": "artifacts/research/us_sec_event_history/trial-ledger.jsonl"
+  "trial_ledger": "artifacts/research/us_sec_event_history/trial-ledger.jsonl",
+  "data_completeness": {
+    "daily_index": "every EDGAR business day in the requested range has an ok index; HTTP 404 is accepted only on a listed closure date; any failure leaves the stage incomplete and blocks later stages",
+    "listed_closures": {
+      "2018-12-05": "National day of mourning (President G. H. W. Bush); accepted only if SEC returns 404",
+      "2025-01-09": "National day of mourning (President Carter); accepted only if SEC returns 404"
+    },
+    "submissions": "every candidate CIK fetched, including every extra page, and each page's filing count equals its declared filingCount",
+    "membership": "events are admitted only for decision sessions inside the membership capture's source range; later sessions are excluded as membership_unknown until a fresh capture exists",
+    "crosswalk": "matched mapping windows must cover at least 98% of S&P 500 member-sessions within the membership range"
+  },
+  "sec_fair_access": {
+    "rate_per_second": 2,
+    "http_403": "stop the stage and pause all history requests for 15 minutes",
+    "http_429_503": "retry after 60/120/240/480 s, then pause 10 minutes and stop",
+    "other_5xx": "same retries, then fail that item"
+  },
+  "calendar_time_book": {
+    "capital": "cash-funded, starts at 1.0, cash earns the French RF",
+    "slot_weight": "fixed fraction of prior NAV per position; skipped when cash is short",
+    "execution": "entry at official open, exit at official close of the exit session or the last traded close if delisted",
+    "costs": "tier entry and exit costs; short borrow; stress adds a 30% adverse terminal haircut for delisted positions",
+    "cash_days": "kept in the return series"
+  },
+  "trial_ledger_rules": {
+    "stages": [
+      "stage1",
+      "secondary",
+      "ai",
+      "freeze",
+      "holdout",
+      "post_cutoff"
+    ],
+    "one_shot_holdout": "one freeze row (variant + policy_sha256) then exactly one holdout row with the same variant and hash; no development or re-freeze after freeze; only post_cutoff rows after holdout"
+  }
 }

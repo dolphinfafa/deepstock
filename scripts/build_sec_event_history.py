@@ -1,21 +1,26 @@
 """Build the point-in-time historical 8-K event set (policy us_sec_event_history_v1).
 
 Runs on the Windows quantitative computer, which holds the SEC contact and the
-Norgate data. Stages run in order and each writes under ``--root``
-(default ``artifacts/research/us_sec_event_history``); finished files are
-skipped on rerun. Live SEC access uses the existing gated ``SecClient``
-(capture before parse) at 2 requests/second, so it stays well inside SEC's
-fair-access limit even while the live pilot collector runs.
+Norgate data. Stages run in order and write under ``--root`` (default
+``artifacts/research/us_sec_event_history``). Each stage writes a manifest
+whose ``complete`` flag is true only when nothing is missing; every later
+stage refuses to run on an incomplete input. Reruns fetch only what is
+missing.
 
     python -m scripts.build_sec_event_history index --start 2014-01-02 --end 2026-12-07
     python -m scripts.build_sec_event_history crosswalk --security-master <csv> --membership-capture <dir>
     python -m scripts.build_sec_event_history submissions
     python -m scripts.build_sec_event_history crosswalk ...   (second pass adds SEC tickers/former names)
-    python -m scripts.build_sec_event_history calibrate --sample 500
-    python -m scripts.build_sec_event_history events --live-root artifacts/us_sec_events
+    python -m scripts.build_sec_event_history calibrate
     python -m scripts.build_sec_event_history check-live --live-root artifacts/us_sec_events
+    python -m scripts.build_sec_event_history events --live-root artifacts/us_sec_events --membership-capture <dir>
 
-No stage writes to the live pilot database, and none produces signals or orders.
+SEC access goes through the gated, capturing ``SecClient`` at 2 requests per
+second inside ``FairAccessClient``: HTTP 403 stops the stage and pauses all
+history requests for 15 minutes; HTTP 429/503 back off and then pause. No
+stage writes to the live pilot database, and none produces signals or orders.
+Exit codes: 0 done, 2 SEC gate closed, 3 stopped by SEC fair access,
+4 refused because an input is incomplete.
 """
 from __future__ import annotations
 
@@ -23,7 +28,6 @@ import argparse
 from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
-import random
 import sqlite3
 import sys
 
@@ -34,12 +38,18 @@ from deepstock.data.sec_edgar import SecClient, SecGateClosed, SecRequestFailed,
 from deepstock.data.store import ROOT
 from deepstock.research import pit
 from deepstock.strategies.us.sec_events import crosswalk, history, sessions
+from deepstock.strategies.us.sec_events.fair_access import FairAccessClient, SecAccessStopped
 
 DEFAULT_OUT = ROOT / "artifacts/research/us_sec_event_history"
 POLICY = ROOT / "config/us_sec_event_history_v1.json"
 OVERRIDES = ROOT / "config/us_sec_event_history_crosswalk_overrides.json"
 HISTORY_RATE = 2.0
 INDEX_FORMS = set(history.EVENT_FORMS) | set(history.TEXT_FORMS)
+DEV_START = date(2015, 1, 1)
+
+
+class IncompleteInput(RuntimeError):
+    """A required earlier stage is missing or incomplete."""
 
 
 def emit(payload: dict) -> None:
@@ -53,30 +63,63 @@ def write_json(path: Path, value) -> None:
     tmp.replace(path)
 
 
-def make_client() -> SecClient:
-    return SecClient(limiter=TokenBucket(HISTORY_RATE))
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def policy() -> dict:
+    return read_json(POLICY)
+
+
+def require_complete(path: Path, what: str) -> dict:
+    if not path.exists():
+        raise IncompleteInput(f"{what} has not run ({path.name} missing)")
+    manifest = read_json(path)
+    if not manifest.get("complete"):
+        raise IncompleteInput(f"{what} is incomplete: {manifest.get('incomplete_reasons')}")
+    return manifest
+
+
+def make_client(root: Path) -> FairAccessClient:
+    return FairAccessClient(SecClient(limiter=TokenBucket(HISTORY_RATE)), root / "sec-cooldown.json")
 
 
 # ---------- stage: daily index ----------
 
-def stage_index(root: Path, start: date, end: date, client: SecClient) -> dict:
-    counts = {"days": 0, "fetched": 0, "skipped": 0, "not_found": 0, "failed": 0, "rows": 0}
+def stage_index(root: Path, start: date, end: date, client) -> dict:
+    closures = set(policy()["data_completeness"]["listed_closures"])
+    counts = {"days": 0, "fetched": 0, "skipped": 0, "not_found_closure": 0, "failed": 0, "rows": 0}
+    gaps: list[str] = []
+    stopped = None
     day = start
     while day <= end:
         if sessions.is_edgar_business_day(day):
             counts["days"] += 1
             path = root / "index" / f"{day:%Y}" / f"form.{day:%Y%m%d}.json"
-            if path.exists():
+            if path.exists() and read_json(path)["status"] in ("ok", "not_found_closure"):
                 counts["skipped"] += 1
+            elif stopped is None:
+                try:
+                    outcome = _fetch_index_day(client, day, path, counts, closures)
+                except SecAccessStopped as error:
+                    stopped, outcome = str(error), "failed"
+                counts[outcome] += 1
+                if outcome == "failed":
+                    gaps.append(day.isoformat())
             else:
-                counts[_fetch_index_day(client, day, path, counts)] += 1
+                gaps.append(day.isoformat())
         day += timedelta(days=1)
-    write_json(root / "index-manifest.json", {**counts, "start": start, "end": end,
-                                              "completed_at_utc": datetime.now(timezone.utc)})
-    return counts
+    reasons = ([f"{len(gaps)} business days without an ok index"] if gaps else []) + ([stopped] if stopped else [])
+    manifest = {**counts, "start": start, "end": end, "missing_days": gaps[:100], "missing_count": len(gaps),
+                "stopped": stopped, "complete": not reasons, "incomplete_reasons": reasons,
+                "written_at_utc": datetime.now(timezone.utc)}
+    write_json(root / "index-manifest.json", manifest)
+    if stopped:
+        raise SecAccessStopped(stopped, datetime.now(timezone.utc))
+    return manifest
 
 
-def _fetch_index_day(client: SecClient, day: date, path: Path, counts: dict) -> str:
+def _fetch_index_day(client, day: date, path: Path, counts: dict, closures: set[str]) -> str:
     try:
         response = client.daily_form_index(day)
     except SecRequestFailed as error:
@@ -84,172 +127,272 @@ def _fetch_index_day(client: SecClient, day: date, path: Path, counts: dict) -> 
         return "failed"
     record = {"day": day, "http_status": response.http_status, "capture_version": response.capture_version,
               "observed_at": response.observed_at}
-    if response.http_status == 404:
-        write_json(path, {**record, "status": "not_found", "rows": []})
-        return "not_found"
+    if response.http_status == 404 and day.isoformat() in closures:
+        write_json(path, {**record, "status": "not_found_closure", "rows": []})
+        return "not_found_closure"
     if response.http_status != 200:
+        emit({"stage": "index", "day": day, "status": "failed", "http_status": response.http_status})
         return "failed"
     parsed = parse_daily_form_index(response.body)
-    if not (parsed["separator_found"] and parsed["header_found"]):
-        emit({"stage": "index", "day": day, "status": "invalid_structure"})
+    if not (parsed["separator_found"] and parsed["header_found"]) or parsed["unparsed"]:
+        emit({"stage": "index", "day": day, "status": "invalid_structure", "unparsed": parsed["unparsed"]})
         return "failed"
     rows = [r for r in parsed["rows"] if r["form"].upper() in INDEX_FORMS]
     counts["rows"] += len(rows)
-    write_json(path, {**record, "status": "ok", "unparsed": parsed["unparsed"], "rows": rows})
+    write_json(path, {**record, "status": "ok", "rows": rows})
     return "fetched"
 
 
 def load_index_rows(root: Path) -> pd.DataFrame:
+    require_complete(root / "index-manifest.json", "Daily-index stage")
     rows = []
     for path in sorted((root / "index").glob("*/form.*.json")):
-        rows.extend(json.loads(path.read_text(encoding="utf-8"))["rows"])
-    if not rows:
-        raise SystemExit("No daily-index rows; run the index stage first")
+        rows.extend(read_json(path)["rows"])
     return pd.DataFrame(rows)
 
 
-# ---------- stage: crosswalk ----------
+# ---------- membership ----------
 
 def load_membership(capture: Path) -> tuple[dict, dict]:
     from scripts.download_norgate_membership import load_capture
     mapping, manifest, version = load_capture(capture, evidence_only=True)
-    return mapping, {"membership_capture_version": version, "source_start": manifest.get("source_start"),
-                     "source_end": manifest.get("source_end"), "status": manifest.get("status")}
+    meta = {"membership_capture_version": version, "source_start": manifest.get("source_start"),
+            "source_end": manifest.get("source_end"), "status": manifest.get("status"),
+            "failures": len(manifest.get("failures") or [])}
+    if meta["failures"] or not meta["source_start"] or not meta["source_end"]:
+        raise IncompleteInput(f"Membership capture incomplete: {meta}")
+    if pd.Timestamp(meta["source_start"]).date() > DEV_START:
+        raise IncompleteInput(f"Membership capture starts {meta['source_start']}, after the development start")
+    return mapping, meta
 
 
-def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path) -> dict:
+# ---------- stage: crosswalk ----------
+
+def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path, as_of: date) -> dict:
     index_rows = load_index_rows(root)
-    meta = {int(p.stem): json.loads(p.read_text(encoding="utf-8"))
-            for p in (root / "submissions").glob("*.json")} if (root / "submissions").exists() else {}
-    evidence = crosswalk.evidence_from_index(index_rows[index_rows["form"].str.upper().isin(history.EVENT_FORMS)], meta)
+    meta = {int(p.stem): read_json(p) for p in (root / "submissions").glob("*.json")} \
+        if (root / "submissions").exists() else {}
+    evidence = crosswalk.evidence_from_index(index_rows, meta)
     securities = pd.read_csv(security_master)
-    overrides = json.loads(OVERRIDES.read_text(encoding="utf-8"))["overrides"] if OVERRIDES.exists() else {}
-    table = crosswalk.build_crosswalk(securities, evidence, overrides)
+    overrides = read_json(OVERRIDES)["overrides"] if OVERRIDES.exists() else {}
+    table = crosswalk.build_crosswalk(securities, evidence, as_of=as_of, overrides=overrides)
     membership, membership_meta = load_membership(membership_capture)
-    days = sessions.sessions_between(date(2015, 1, 1), min(date.today(), date(2026, 12, 31)))
-    report = crosswalk.coverage(table, membership, days)
+    end = min(pd.Timestamp(membership_meta["source_end"]).date(), as_of)
+    report = crosswalk.coverage(table, membership, sessions.sessions_between(DEV_START, end))
     table.to_csv(root / "crosswalk.csv", index=False)
+    threshold = policy()["crosswalk"]["acceptance_member_session_share"]
+    reasons = [] if report["share"] >= threshold else [f"member-session coverage {report['share']:.4f} < {threshold}"]
     summary = {"symbols": int(len(table)), "by_status": table["status"].value_counts().to_dict(),
-               "by_method": table["method"].value_counts().to_dict(), "coverage": report,
+               "by_method": table["method"].value_counts().to_dict(),
+               "review_flags": table["warnings"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
+               "shared_cik_overlaps": int(table["shared_cik_overlap"].sum()), "coverage": report,
                "submissions_meta_ciks": len(meta), "overrides": len(overrides), **membership_meta,
-               "passes_0_98": bool(report["share"] >= 0.98)}
+               "coverage_through": end, "complete": not reasons and bool(meta), "incomplete_reasons":
+               reasons + ([] if meta else ["first pass without submissions metadata; rerun after the submissions stage"])}
     write_json(root / "crosswalk-report.json", summary)
     return summary
 
 
 # ---------- stage: submissions ----------
 
-def stage_submissions(root: Path, client: SecClient) -> dict:
+def stage_submissions(root: Path, client) -> dict:
+    if not (root / "crosswalk.csv").exists():
+        raise IncompleteInput("Run the crosswalk stage first")
     table = pd.read_csv(root / "crosswalk.csv")
     ciks = set(table["cik"].dropna().astype(int))
     for candidates in table["candidates"].dropna().astype(str):
         ciks.update(int(c) for c in candidates.split(",") if c)
     counts = {"ciks": len(ciks), "fetched": 0, "skipped": 0, "failed": 0, "rows": 0}
+    failed: list[int] = []
+    stopped = None
     for cik in sorted(ciks):
         path = root / "submissions" / f"{cik}.json"
         if path.exists():
             counts["skipped"] += 1
             continue
+        if stopped:
+            failed.append(cik)
+            continue
         try:
-            response = client.get("submissions", history.submissions_url(cik))
-            if response.http_status != 200:
-                raise SecRequestFailed(f"HTTP {response.http_status}")
-            parsed = history.parse_submissions(json.loads(response.body))
-            versions = [response.capture_version]
-            for page in parsed["pages"]:
-                extra = client.get("submissions-page", history.submissions_page_url(page))
-                if extra.http_status != 200:
-                    raise SecRequestFailed(f"HTTP {extra.http_status} for {page}")
-                parsed["rows"].extend(history.parse_submission_columns(json.loads(extra.body), cik))
-                versions.append(extra.capture_version)
+            parsed = _fetch_submissions(client, cik)
+        except SecAccessStopped as error:
+            stopped = str(error)
+            failed.append(cik)
+            continue
         except (SecRequestFailed, ValueError, KeyError) as error:
-            counts["failed"] += 1
+            failed.append(cik)
             emit({"stage": "submissions", "cik": cik, "status": "failed", "error": str(error)[:200]})
             continue
-        parsed["capture_versions"] = versions
         counts["rows"] += len(parsed["rows"])
         write_json(path, parsed)
         counts["fetched"] += 1
-    write_json(root / "submissions-manifest.json", {**counts, "completed_at_utc": datetime.now(timezone.utc)})
-    return counts
+    counts["failed"] = len(failed)
+    reasons = ([f"{len(failed)} CIKs not fetched"] if failed else []) + ([stopped] if stopped else [])
+    manifest = {**counts, "failed_ciks": failed[:100], "stopped": stopped, "complete": not reasons,
+                "incomplete_reasons": reasons, "written_at_utc": datetime.now(timezone.utc)}
+    write_json(root / "submissions-manifest.json", manifest)
+    if stopped:
+        raise SecAccessStopped(stopped, datetime.now(timezone.utc))
+    return manifest
+
+
+def _fetch_submissions(client, cik: int) -> dict:
+    response = client.get("submissions", history.submissions_url(cik))
+    if response.http_status != 200:
+        raise SecRequestFailed(f"HTTP {response.http_status}")
+    parsed = history.parse_submissions(json.loads(response.body))
+    versions = [response.capture_version]
+    for page in parsed["pages"]:
+        extra = client.get("submissions-page", history.submissions_page_url(page))
+        if extra.http_status != 200:
+            raise SecRequestFailed(f"HTTP {extra.http_status} for {page}")
+        columns = json.loads(extra.body)
+        declared = parsed["page_counts"].get(page, -1)
+        if history.column_count(columns) != declared:
+            raise ValueError(f"{page} has {history.column_count(columns)} filings, declared {declared}")
+        parsed["rows"].extend(history.parse_submission_columns(columns, cik))
+        versions.append(extra.capture_version)
+    parsed["capture_versions"] = versions
+    parsed["fetched_at_utc"] = datetime.now(timezone.utc).isoformat()
+    return parsed
 
 
 def load_filings(root: Path) -> pd.DataFrame:
+    require_complete(root / "submissions-manifest.json", "Submissions stage")
     rows = []
     for path in sorted((root / "submissions").glob("*.json")):
-        rows.extend(json.loads(path.read_text(encoding="utf-8"))["rows"])
+        rows.extend(read_json(path)["rows"])
     return pd.DataFrame(rows)
 
 
 # ---------- stage: calibrate ----------
 
-def stage_calibrate(root: Path, client: SecClient, sample: int, seed: int) -> dict:
+def stage_calibrate(root: Path, client, seed: int) -> dict:
+    sample = int(policy()["availability"]["calibration_sample"])
     filings = load_filings(root)
-    pool = filings[filings["form"].isin(history.EVENT_FORMS) & (filings["filing_date"] >= "2015-01-01")]
-    picks = pool.sample(n=min(sample, len(pool)), random_state=seed)
-    pairs, failures = [], []
+    pool = filings[filings["form"].isin(history.EVENT_FORMS) & (filings["filing_date"] >= DEV_START.isoformat())]
+    if len(pool) < sample:
+        raise IncompleteInput(f"Only {len(pool)} 8-K filings available for a {sample}-filing calibration")
+    picks = pool.sample(n=sample, random_state=seed)
+    cache_path = root / "calibration-pairs.json"
+    cache = {p["accession"] + "|" + str(p["cik"]): p for p in (read_json(cache_path) if cache_path.exists() else [])}
+    failures, stopped = [], None
     for record in picks.to_dict("records"):
+        key = record["accession"] + "|" + str(record["cik"])
+        if key in cache:
+            continue
+        if stopped:
+            failures.append({"accession": record["accession"], "error": "not attempted after SEC stop"})
+            continue
         try:
             response = client.filing_header(record["cik"], record["accession"])
+            if response.http_status != 200:
+                raise SecRequestFailed(f"HTTP {response.http_status}")
             parsed = parse_filing_header(response.body, record["accession"])
             if parsed["status"] != "complete":
                 raise ValueError("; ".join(parsed["reasons"]))
+        except SecAccessStopped as error:
+            stopped = str(error)
+            failures.append({"accession": record["accession"], "error": stopped})
+            continue
         except (SecRequestFailed, ValueError) as error:
             failures.append({"accession": record["accession"], "error": str(error)[:200]})
             continue
         known, _ = history.parse_items(record["items_raw"])
-        pairs.append({"accession": record["accession"], "acceptance_bulk": record["acceptance_bulk"],
-                      "acceptance_raw": parsed["acceptance_raw"], "items_bulk": known, "items_header": parsed["items"],
-                      "header_capture_version": response.capture_version})
-    result = history.calibrate_acceptance(pairs) if pairs else {"accepted": False, "pairs": 0}
+        cache[key] = {"accession": record["accession"], "cik": int(record["cik"]),
+                      "acceptance_bulk": record["acceptance_bulk"], "acceptance_raw": parsed["acceptance_raw"],
+                      "items_bulk": known, "items_header": parsed["items"],
+                      "header_capture_version": response.capture_version}
+    write_json(cache_path, list(cache.values()))
+    wanted = {r["accession"] + "|" + str(r["cik"]) for r in picks.to_dict("records")}
+    pairs = [cache[k] for k in wanted if k in cache]
+    result = history.calibrate_acceptance(pairs) if pairs else {"accepted": False, "pairs": 0, "mode": None}
+    reasons = []
+    if len(pairs) != sample:
+        reasons.append(f"{len(pairs)} of {sample} sample filings verified")
+    if not result.get("accepted"):
+        reasons.append("acceptance encoding or item lists did not match every pair")
     result.update(sample=sample, seed=seed, header_failures=failures[:50], header_failure_count=len(failures),
-                  accepted=bool(result.get("accepted")) and not failures)
+                  accepted=not reasons, complete=not reasons, incomplete_reasons=reasons + ([stopped] if stopped else []))
     write_json(root / "calibration.json", result)
-    write_json(root / "calibration-pairs.json", pairs)
+    if stopped:
+        raise SecAccessStopped(stopped, datetime.now(timezone.utc))
     return {k: v for k, v in result.items() if k not in ("acceptance_mismatches", "header_failures")}
+
+
+def require_calibration(root: Path) -> dict:
+    calibration = require_complete(root / "calibration.json", "Acceptance calibration")
+    if calibration.get("pairs") != policy()["availability"]["calibration_sample"] or not calibration.get("mode"):
+        raise IncompleteInput("Calibration does not cover the full preregistered sample")
+    return calibration
+
+
+# ---------- live lag ----------
+
+def live_lag(live_root: Path, today: date) -> dict:
+    from scripts.report_us_event_logs import build_report
+    report = build_report(Path(live_root), date(2026, 12, 7), today, today)
+    complete = [d["session"] for d in report["sessions"] if d["status"] == "complete"]
+    floor = policy()["availability"]["lag_minutes_floor"]
+    minimum = policy()["availability"]["min_complete_live_sessions"]
+    with sqlite3.connect(Path(live_root) / "events.sqlite3") as connection:
+        return history.lag_from_live(connection, complete, floor_minutes=floor, min_sessions=minimum)
 
 
 # ---------- stage: events ----------
 
-def stage_events(root: Path, live_root: Path | None, lag_override: int | None, membership_capture: Path) -> dict:
-    calibration = json.loads((root / "calibration.json").read_text(encoding="utf-8"))
-    if not calibration.get("accepted"):
-        raise SystemExit("Acceptance calibration not accepted; events cannot be built")
-    policy = json.loads(POLICY.read_text(encoding="utf-8"))
-    floor = policy["availability"]["lag_minutes_floor"]
-    live = None
-    if live_root is not None:
-        with sqlite3.connect(Path(live_root) / "events.sqlite3") as connection:
-            live = history.lag_from_live(connection, floor_minutes=floor)
-    lag = max(floor, (live or {}).get("lag_minutes") or floor, lag_override or floor)
+def stage_events(root: Path, live_root: Path, lag_override: int | None, membership_capture: Path, today: date) -> dict:
+    require_complete(root / "index-manifest.json", "Daily-index stage")
+    cross = require_complete(root / "crosswalk-report.json", "Crosswalk")
+    calibration = require_calibration(root)
+    require_complete(root / "live-check.json", "Live-versus-archive check")
+    live = live_lag(live_root, today)
+    if live["status"] != "calibrated":
+        raise IncompleteInput(f"Live lag not calibrated: {live['status']} "
+                              f"({live['complete_sessions']} of {live['required_sessions']} complete sessions)")
+    lag = live["lag_minutes"]
+    if lag_override is not None:
+        if lag_override < lag:
+            raise IncompleteInput(f"--lag-minutes {lag_override} is below the calibrated {lag}; it may only raise the lag")
+        lag = lag_override
     events, audit = history.history_events(load_filings(root), lag_minutes=lag, acceptance_mode=calibration["mode"])
-    table = pd.read_csv(root / "crosswalk.csv")
     membership, membership_meta = load_membership(membership_capture)
+    if membership_meta["membership_capture_version"] != cross["membership_capture_version"]:
+        raise IncompleteInput("Crosswalk was built from a different membership capture")
+    events, window = history.membership_window(events, membership_meta["source_start"], membership_meta["source_end"])
+    table = crosswalk.read_crosswalk(root / "crosswalk.csv")
     mapped = [crosswalk.symbol_for_event(int(c), s, table, membership) for c, s in zip(events["cik"], events["session"])]
     events["symbol"] = [m[0] for m in mapped]
     events["symbol_rule"] = [m[1] for m in mapped]
     members = events[events["symbol"].notna()].copy()
     pit.assert_available_before(members, "hist_available_at", "decision_cutoff")
     pit.assert_members(members, membership)
-    members.to_csv(root / f"events-lag{lag}.csv.gz", index=False)
-    summary = {**audit, "lag_minutes": lag, "live_lag": live, "member_events": int(len(members)),
+    name = f"events-lag{lag}.csv.gz"
+    members.to_csv(root / name, index=False)
+    summary = {**audit, **window, "lag_minutes": lag, "live_lag": live, "member_events": int(len(members)),
                "dropped_not_member_or_unmapped": int(len(events) - len(members)),
                "by_type": members["event_type"].value_counts().to_dict(),
                "by_year": members["session"].dt.year.value_counts().sort_index().to_dict(),
-               "multi_class": int((members["symbol_rule"] == "multi_class").sum()), **membership_meta}
+               "multi_class": int((members["symbol_rule"] == "multi_class").sum()),
+               "calibration_mode": calibration["mode"], **membership_meta, "file": name}
     write_json(root / f"events-lag{lag}-audit.json", summary)
     return summary
 
 
 def stage_check_live(root: Path, live_root: Path) -> dict:
-    calibration = json.loads((root / "calibration.json").read_text(encoding="utf-8"))
+    calibration = require_calibration(root)
+    filings = load_filings(root)
+    fetched_at = {int(read_json(p)["cik"]): datetime.fromisoformat(read_json(p)["fetched_at_utc"])
+                  for p in (root / "submissions").glob("*.json")}
     with sqlite3.connect(Path(live_root) / "events.sqlite3") as connection:
-        report = history.compare_live(connection, pd.DataFrame(), load_filings(root), calibration["mode"])
+        report = history.compare_live(connection, filings, calibration["mode"], fetched_at)
+    report["complete"] = bool(report["passes"])
+    report["incomplete_reasons"] = [] if report["passes"] else ["live filings missing or different in the archive build"]
     write_json(root / "live-check.json", report)
     return report
 
 
-def main(argv=None, client: SecClient | None = None) -> int:
+def main(argv=None, client=None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("stage", choices=["index", "crosswalk", "submissions", "calibrate", "events", "check-live"])
     parser.add_argument("--root", type=Path, default=DEFAULT_OUT)
@@ -259,11 +402,11 @@ def main(argv=None, client: SecClient | None = None) -> int:
     parser.add_argument("--membership-capture", type=Path)
     parser.add_argument("--live-root", type=Path)
     parser.add_argument("--lag-minutes", type=int)
-    parser.add_argument("--sample", type=int, default=500)
     parser.add_argument("--seed", type=int, default=20261208)
     args = parser.parse_args(argv)
     args.root.mkdir(parents=True, exist_ok=True)
-    client = client or make_client()
+    today = today or datetime.now(sessions.NEW_YORK).date()
+    client = client or make_client(args.root)
     try:
         if args.stage == "index":
             if args.end is None:
@@ -272,15 +415,15 @@ def main(argv=None, client: SecClient | None = None) -> int:
         elif args.stage == "crosswalk":
             if not (args.security_master and args.membership_capture):
                 parser.error("--security-master and --membership-capture are required")
-            result = stage_crosswalk(args.root, args.security_master, args.membership_capture)
+            result = stage_crosswalk(args.root, args.security_master, args.membership_capture, today)
         elif args.stage == "submissions":
             result = stage_submissions(args.root, client)
         elif args.stage == "calibrate":
-            result = stage_calibrate(args.root, client, args.sample, args.seed)
+            result = stage_calibrate(args.root, client, args.seed)
         elif args.stage == "events":
-            if not args.membership_capture:
-                parser.error("--membership-capture is required")
-            result = stage_events(args.root, args.live_root, args.lag_minutes, args.membership_capture)
+            if not (args.membership_capture and args.live_root):
+                parser.error("--membership-capture and --live-root are required")
+            result = stage_events(args.root, args.live_root, args.lag_minutes, args.membership_capture, today)
         else:
             if not args.live_root:
                 parser.error("--live-root is required")
@@ -288,8 +431,15 @@ def main(argv=None, client: SecClient | None = None) -> int:
     except SecGateClosed as error:
         emit({"stage": args.stage, "status": "blocked_not_enabled", "reason": str(error)})
         return 2
-    emit({"stage": args.stage, "status": "done", "result": result})
-    return 0
+    except SecAccessStopped as error:
+        emit({"stage": args.stage, "status": "stopped_sec_fair_access", "reason": str(error)})
+        return 3
+    except IncompleteInput as error:
+        emit({"stage": args.stage, "status": "refused_incomplete_input", "reason": str(error)})
+        return 4
+    status = "done" if result.get("complete", True) else "incomplete"
+    emit({"stage": args.stage, "status": status, "result": result})
+    return 0 if status == "done" else 4
 
 
 if __name__ == "__main__":
