@@ -1,0 +1,159 @@
+# US SEC Event History Study (`us_sec_event_history_v1`)
+
+## Status
+
+- Policy: `config/us_sec_event_history_v1.json` (market `US`). Research
+  evidence only: no signals, plans, paper or live orders.
+  `paper_authorized=false`, `live_authorized=false`.
+- Plan: `docs/research/us-sec-event-research-plan-20261208.md`, approved by
+  the owner on 2026-12-08 with the decisions below.
+- Relation to the live pilot: the history study reuses the pilot's frozen v1
+  horizon, benchmark, costs, development/holdout split, event set, session
+  rules and taxonomy. It never writes to the pilot database. The pilot's rule
+  "historical replay must use retained point-in-time captures" still governs
+  the pilot; this separate policy id carries the archive rule.
+- Registry/catalog: not registered. Registration waits for the first
+  published results, as for the pilot.
+
+## Owner decisions (2026-12-08)
+
+1. Use the historical SEC EDGAR archive with a conservative publication delay
+   and strict point-in-time controls.
+2. Limit the initial study to historical S&P 500 constituents.
+3. Initial AI analysis budget: USD 100.
+4. Use the free Kenneth French factors and the Loughran-McDonald dictionary.
+5. Prioritise filings published after the AI model's training cutoff for
+   independent validation; anonymisation cannot fully remove leakage.
+6. Week 6 and week 11 stopping rules unchanged.
+
+Still open: whether deployability is judged on long-only/avoid versions
+(proposed), the target metric, and the capital used for capacity checks.
+
+## Preregistration
+
+The hypotheses H1-H7, variant budgets (at most 4 each), Stage 1 and holdout
+pass rules, multiple-testing control (Holm across the primary family at 0.05
+with t >= 3; Benjamini-Hochberg q = 0.10 for secondary and AI variants;
+deflated Sharpe from the ledger trial count), nulls, costs and stop rules are
+frozen in the policy file. The commit that adds this document and the policy
+is the preregistration: no event return was computed before it.
+Policy file SHA-256 at preregistration (commit `8388880`):
+`79d4210b2bdead8df836dbd0df00dfe288af23960c324c5490c1426d628fb457`.
+
+Amendment A0 (2026-12-08, owner review of `8388880`, before any data was
+downloaded or any return computed): adds data-completeness, live-lag,
+crosswalk, SEC fair-access, calendar-time book and one-shot ledger rules.
+Hypotheses, the USD 100 AI budget and the week 6 and week 11 stop rules are
+unchanged. Policy file SHA-256 after A0:
+`ff933886d3606454c32e914ac73bb1cb4276dc2e35e0bb81c9cc08fbd8f623f2`.
+Any change needs a written amendment before the affected data are seen and a
+new ledger amendment id; editing v1 in place is not allowed.
+
+## Research kit (`src/deepstock/research/`)
+
+| Module | Purpose |
+| --- | --- |
+| `eventstudy.py` | Open(t)-to-close(t+hold-1) TR returns, shrunk 60-session beta ending t-1, v1 cost tiers (base about 20 bp, stress about 45 bp, large gap 50 bp entry), short borrow, explicit statuses (`unpriceable_entry`, `beta_insufficient`, `horizon_incomplete`, `no_price_history`), delisting truncation with adverse 30% terminal stress |
+| `stats.py` | Cluster-robust means (by decision session), OLS with Newey-West or clustered errors, Holm, Benjamini-Hochberg, deflated Sharpe, minimum detectable effect, fold sign share, top-1% trim test |
+| `nulls.py` | Pseudo-event dates (±250 sessions, ±10-session guard around same-family events) and size-matched random firms |
+| `calendar_time.py` | Equal-weight calendar-time portfolios of open positions and factor alpha |
+| `gates.py` | Stage 1 criteria, Holm family gate, one-shot holdout gate |
+| `ledger.py` | Append-only hash-chained trial ledger with per-hypothesis variant budgets |
+| `pit.py` | Leakage guards: availability before cutoff, outcome prices not before entry, PIT membership |
+| `factors.py` | Kenneth French daily factor parser (decimals) |
+| `lexicon.py` | Loughran-McDonald categories as of the event year, tone |
+
+Validation (`tests/test_research_kit.py`): recovery of an injected 0.5%
+effect on about 2,000 synthetic events, false-positive rate near 5%, Holm/BH
+reference values, ledger tamper and budget refusal, leakage guards failing on
+a deliberately leaked fixture. Reproducing the recorded Granville null p and
+SPY mean-reversion result needs the Windows ledgers and is a separate check.
+
+## Historical data build (Windows)
+
+All stages use the gated `SecClient` at 2 requests/second with the existing
+SEC contact; responses are captured before parsing. Output root
+`artifacts/research/us_sec_event_history/` (ignored by Git).
+
+```text
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.export_norgate_security_master --membership-capture <S&P 500 effective capture> --output artifacts\research\us_sec_event_history\security-master.csv
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history index --start 2014-01-02 --end 2026-12-07
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history crosswalk --security-master artifacts\research\us_sec_event_history\security-master.csv --membership-capture <capture>
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history submissions
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history crosswalk --security-master ... --membership-capture <capture>
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history calibrate
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history check-live --live-root artifacts\us_sec_events
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history events --live-root artifacts\us_sec_events --membership-capture <capture>
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.fetch_french_factors
+```
+
+Rules enforced by the code (exit codes: 0 done, 2 SEC gate closed, 3 stopped
+by SEC fair access, 4 refused or incomplete):
+
+- Every stage writes a manifest with `complete` and `incomplete_reasons`;
+  later stages refuse incomplete inputs. `index` is complete only when every
+  EDGAR business day in the range has an ok index with no unparsed lines; a
+  404 is accepted only on a listed federal closure. `submissions` is
+  complete only when every candidate CIK and every extra page was fetched and
+  each page's filing count equals its declared `filingCount`. Reruns fetch
+  only what is missing.
+- `calibrate` uses the fixed 500-filing sample from the policy (fixed seed).
+  It is accepted only when all 500 headers were fetched and exactly one
+  acceptance encoding and every item list match; verified pairs are kept so
+  a stopped run resumes.
+- `crosswalk`: SEC's current tickers are used only for Norgate symbols that
+  are still quoted and CIKs still filing, so a reused ticker cannot attach a
+  delisted company to today's issuer. Delisted symbols need dated name
+  evidence (daily-index names or dated SEC former names) overlapping their
+  quote life. Each mapping has a validity window (CIK filing span inside the
+  quote life); CIKs that follow each other get split windows; overlapping
+  candidates stay ambiguous; `no_filing_in_window` and
+  `cik_outlives_symbol` put a row in `review`. Complete only after the
+  submissions pass and with at least 98% of S&P 500 member-sessions mapped
+  through the membership capture's end. The registered effective S&P 500
+  membership capture must have required coverage starting no later than the
+  first development session (2015-01-02). Refresh the older 2024-required
+  capture before building the historical dataset.
+- `check-live` compares every live pilot 8-K of a fetched CIK, accepted
+  before that CIK's archive fetch, for equal items and acceptance time.
+- `events` requires all of the above plus a live lag calibrated on at least
+  10 sessions that the pilot report marks complete. `--lag-minutes` may only
+  raise the calibrated lag. Sessions outside the membership capture's range
+  are excluded as `membership_unknown` (the current effective capture ends
+  2026-09-29, so later sessions wait for a fresh capture). PIT guards run
+  before the file is written.
+- SEC fair access (`fair_access.py`): 2 requests/second; HTTP 403 stops the
+  stage and pauses all history requests for 15 minutes; 429/503 retry after
+  60/120/240/480 s, then pause 10 minutes and stop; other 5xx fail that
+  item after the same retries.
+
+Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
+starting at 1.0 with cash earning the French RF, a fixed slot per position
+(skipped when cash is short, never levered), entry at the official open and
+exit at the official close of the exit session (last traded close for
+delisted names), tier entry/exit costs, short borrow, a 30% adverse terminal
+haircut under stress, and cash days kept in the return series.
+
+The trial ledger enforces the one-shot holdout: one `freeze` row (variant
+and policy SHA-256) ends development for a hypothesis; exactly one `holdout`
+row with the same variant and hash may follow; afterwards only
+`post_cutoff` rows are accepted.
+
+Run the history download outside the live SEC window where possible; the
+2 requests/second pacer plus the pilot's 5 stays under SEC's 10/second limit
+in any case.
+
+## AI evaluation
+
+Budget USD 100, stop at the cap. Pinned model id, temperature 0, JSON schema,
+immutable outputs keyed by prompt hash and logged in the trial ledger.
+Primary independent validation uses filings accepted after the pinned
+model's published training cutoff; blinded development folds are secondary.
+Leakage probes (re-identification, outcome recall) run before any return test.
+
+## Milestones and gates
+
+M0 preregistration and inventory, M1 research kit, M2 PIT dataset, M3 8-K
+kill tests (week 6 gate), M4 AI extraction, M5 earnings/text hypotheses
+(week 11 gate), M6 policy freeze and one-shot holdout, M7 shadow v2 design
+only if a signal survives. Details and acceptance criteria are in the plan.
