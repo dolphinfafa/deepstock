@@ -92,8 +92,10 @@ by SEC fair access, 4 refused or incomplete):
 
 - Every stage writes a manifest with `complete` and `incomplete_reasons`;
   later stages refuse incomplete inputs. `index` is complete only when every
-  EDGAR business day in the range has an ok index with no unparsed lines; a
-  404 is accepted only on a listed federal closure. `submissions` is
+  EDGAR business day in the range has an ok index with no unparsed lines.
+  Select the form or company index actually listed by the official SEC
+  quarterly directory. Missing files or HTTP 404 are accepted only on a
+  listed federal closure. `submissions` is
   complete only when every candidate CIK and every extra page was fetched and
   each page's filing count equals its declared `filingCount`. Reruns fetch
   only what is missing.
@@ -132,9 +134,12 @@ membership capture at `artifacts/research/us_sec_event_history/membership-effect
 its exported `security-master.csv`. The approved French factors were pinned
 under `artifacts/research/factors/french-20261208T150701Z` and currently end
 2026-09-30. The older membership capture is superseded for this study.
-The December 7 live daily index returned XML AccessDenied six times. The
-archive acquisition is pending resolution of the live source failure; the
-ten-complete-session lag gate remains enforced.
+The December 7 live daily form index returned XML AccessDenied because it
+was absent from the official directory. The published company index had
+4,166 parseable rows; overlap against the December 4 form index matched
+all 3,637 filing identities. The index reader now selects an existing
+official file before requesting it. The ten-complete-session lag gate
+remains enforced.
 
 Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
 starting at 1.0 with cash earning the French RF, a fixed slot per position

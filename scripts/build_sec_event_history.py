@@ -33,7 +33,7 @@ import sys
 
 import pandas as pd
 
-from deepstock.data.sec_edgar import SecClient, SecGateClosed, SecRequestFailed, TokenBucket, parse_daily_form_index, \
+from deepstock.data.sec_edgar import SecClient, SecGateClosed, SecIndexUnavailable, SecRequestFailed, TokenBucket, parse_daily_form_index, \
     parse_filing_header
 from deepstock.data.store import ROOT
 from deepstock.research import pit
@@ -123,6 +123,14 @@ def stage_index(root: Path, start: date, end: date, client) -> dict:
 def _fetch_index_day(client, day: date, path: Path, counts: dict, closures: set[str]) -> str:
     try:
         response = client.daily_form_index(day)
+    except SecIndexUnavailable as error:
+        if day.isoformat() in closures:
+            write_json(path, {"day": day, "status": "not_found_closure", "rows": [],
+                              "capture_version": error.capture_version, "observed_at": error.observed_at,
+                              "reason": str(error)})
+            return "not_found_closure"
+        emit({"stage": "index", "day": day, "status": "failed", "error": str(error)})
+        return "failed"
     except SecRequestFailed as error:
         emit({"stage": "index", "day": day, "status": "failed", "error": str(error)})
         return "failed"

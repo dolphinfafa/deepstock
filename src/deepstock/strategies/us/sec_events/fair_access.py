@@ -23,7 +23,7 @@ from pathlib import Path
 import time
 from typing import Callable
 
-from deepstock.data.sec_edgar import SecClient, SecRequestFailed, daily_index_url, header_url
+from deepstock.data.sec_edgar import SecClient, SecRequestFailed, fetch_daily_index, header_url
 
 FORBIDDEN_COOLDOWN = timedelta(minutes=15)
 THROTTLE_COOLDOWN = timedelta(minutes=10)
@@ -48,6 +48,7 @@ class FairAccessClient:
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.backoff = tuple(backoff)
         self.stats = {"requests": 0, "throttled": 0, "server_errors": 0, "forbidden": 0}
+        self._index_directories = {}
 
     def enabled(self):
         return self.client.enabled()
@@ -91,7 +92,7 @@ class FairAccessClient:
             return response
 
     def daily_form_index(self, day):
-        return self.get("daily-form-index", daily_index_url(day))
+        return fetch_daily_index(self.get, day, self._index_directories)
 
     def filing_header(self, cik, accession):
         return self.get("filing-index-headers", header_url(cik, accession))

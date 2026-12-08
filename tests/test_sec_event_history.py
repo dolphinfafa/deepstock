@@ -365,6 +365,22 @@ def test_listed_closure_404_is_accepted(tmp_path):
     assert build.main(["index", "--root", str(tmp_path), "--start", "2018-12-05", "--end", "2018-12-05"], client=client) == 0
 
 
+def test_unlisted_index_is_only_accepted_on_registered_closure(tmp_path):
+    from deepstock.data.sec_edgar import SecIndexUnavailable
+    from scripts import build_sec_event_history as build
+
+    class MissingIndex:
+        def daily_form_index(self, day):
+            raise SecIndexUnavailable("Unlisted index", "directory-capture")
+
+    client = MissingIndex()
+    counts = {"rows": 0}
+    path = tmp_path / "index.json"
+    assert build._fetch_index_day(client, date(2018, 12, 5), path, counts, {"2018-12-05"}) == "not_found_closure"
+    assert json.loads(path.read_text())["capture_version"] == "directory-capture"
+    assert build._fetch_index_day(client, date(2026, 12, 7), tmp_path / "missing.json", counts, set()) == "failed"
+
+
 def test_sec_403_stops_index_stage_with_exit_3(tmp_path):
     from scripts import build_sec_event_history as build
     client = ScriptedClient(stop_on=date(2026, 3, 9))

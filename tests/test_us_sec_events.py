@@ -92,6 +92,49 @@ def feed_routes():
                                                                    items=("2.02", "9.01")))}
 
 
+def index_listing(*names):
+    return (200, json.dumps({"directory": {"item": [{"name": name} for name in names]}}))
+
+
+def company_index_body():
+    original = (FIXTURES / "form.20260310.idx").read_text(encoding="utf-8")
+    rows = sec_edgar.parse_daily_form_index(original)["rows"]
+    lines = ["Company Name                                                  Form Type   CIK",
+             "      Date Filed  File Name", "-" * 145]
+    for row in rows:
+        lines.append(f"{row['company']:<62}{row['form']:<17}{row['cik']:<12}"
+                     f"{row['date_filed'].replace('-', '')}    edgar/data/{row['cik']}/{row['accession']}.txt")
+    return "\n".join(lines)
+
+
+def test_index_directory_selects_published_company_index_and_parses_same_rows():
+    day = date(2026, 3, 10)
+    clock = Clock(et(2026, 3, 11, 7, 0))
+    directory = sec_edgar.daily_index_directory_url(day)
+    company = sec_edgar.daily_index_url(day, "company")
+    client, seen = make_client({directory: index_listing("company.20260310.idx"),
+                                company: (200, company_index_body())}, clock)
+    response = client.daily_form_index(day)
+    expected = sec_edgar.parse_daily_form_index((FIXTURES / "form.20260310.idx").read_text())
+    assert sec_edgar.parse_daily_form_index(response.body) == expected
+    assert seen == [directory, company]
+
+
+def test_index_directory_never_tries_unlisted_or_denied_files():
+    day = date(2026, 3, 10)
+    clock = Clock(et(2026, 3, 11, 7, 0))
+    directory = sec_edgar.daily_index_directory_url(day)
+    form = sec_edgar.daily_index_url(day)
+    client, seen = make_client({directory: index_listing("form.20260310.idx", "company.20260310.idx"),
+                                form: (403, "AccessDenied")}, clock)
+    assert client.daily_form_index(day).http_status == 403
+    assert seen == [directory, form]
+    client, seen = make_client({directory: index_listing("company.20260309.idx")}, clock)
+    with pytest.raises(sec_edgar.SecIndexUnavailable):
+        client.daily_form_index(day)
+    assert seen == [directory]
+
+
 # --- calendars and timing -------------------------------------------------
 
 def test_federal_holidays_apply_observed_date_rules():
@@ -334,6 +377,7 @@ def run_feed_and_reconcile(tmp_path):
     clock.advance(minutes=1)
     second = collector.run_cycle(client, connection, now=clock)
     clock.value = et(2026, 3, 11, 7, 0)
+    routes[sec_edgar.daily_index_directory_url(date(2026, 3, 10))] = index_listing("form.20260310.idx")
     routes[sec_edgar.daily_index_url(date(2026, 3, 10))] = (200, (FIXTURES / "form.20260310.idx").read_text(encoding="utf-8"))
     routes[sec_edgar.header_url(1000005, DELTA)] = (200, header(DELTA, "20260310170000", items=("5.02",),
                                                               filers=((1000005, "Synthetic Delta"),)))
@@ -642,7 +686,8 @@ def test_genuinely_empty_atom_feed_is_ok_and_verified(tmp_path):
 def test_daily_index_without_column_header_is_invalid_structure(tmp_path):
     clock = Clock(et(2026, 3, 11, 7, 0))
     body = "Maintenance notice\n" + "-" * 40 + "\nService unavailable\n"
-    client, _ = make_client({sec_edgar.daily_index_url(date(2026, 3, 10)): (200, body)}, clock)
+    client, _ = make_client({sec_edgar.daily_index_directory_url(date(2026, 3, 10)): index_listing("form.20260310.idx"),
+                             sec_edgar.daily_index_url(date(2026, 3, 10)): (200, body)}, clock)
     connection = store.open_disclosure_store(tmp_path)
     result = collector.reconcile_daily_index(client, connection, date(2026, 3, 10), now=clock)
     assert result["status"] == "invalid_structure" and result["rows"] == 0
@@ -666,7 +711,8 @@ def test_scheduled_index_retries_then_skips_completed_index(tmp_path):
 
     clock = Clock(et(2026, 3, 11, 5, 25))
     url = sec_edgar.daily_index_url(date(2026, 3, 10))
-    routes = {url: (503, "")}
+    directory = sec_edgar.daily_index_directory_url(date(2026, 3, 10))
+    routes = {directory: index_listing("form.20260310.idx"), url: (503, "")}
     client, seen = make_client(routes, clock)
     with store.open_disclosure_store(tmp_path) as connection:
         assert scheduled_index(client, connection, clock)["status"] == "error"
@@ -676,7 +722,7 @@ def test_scheduled_index_retries_then_skips_completed_index(tmp_path):
         assert result["status"] == "ok" and result["requests"] == 1
         clock.advance(minutes=5)
         assert scheduled_index(client, connection, clock)["status"] == "already_recorded"
-    assert seen == [url, url]
+    assert seen == [directory, url, url]
 
 
 def test_scheduled_index_disabled_and_previous_weekday(tmp_path):

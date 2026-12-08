@@ -13,6 +13,7 @@ an unrecognised shape is reported as unparsed.
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import threading
@@ -29,7 +30,7 @@ SEC_HOSTS = frozenset({"www.sec.gov", "data.sec.gov"})
 CURRENT_FEED_URL = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb="
                     "&owner=include&start=0&count=100&output=atom")
 HEADER_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession_plain}/{accession}-index-headers.html"
-DAILY_INDEX_URL = "https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{quarter}/form.{stamp}.idx"
+DAILY_INDEX_DIRECTORY = "https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{quarter}/"
 ACCESSION = re.compile(r"(\d{10}-\d{2}-\d{6})")
 MAX_REDIRECTS = 2
 MAX_BODY_BYTES = 20 * 1024 * 1024
@@ -44,6 +45,10 @@ class SecRequestFailed(RuntimeError):
         super().__init__(message)
         self.capture_version = capture_version
         self.observed_at = observed_at
+
+
+class SecIndexUnavailable(SecRequestFailed):
+    """The official directory does not list an index for the requested date."""
 
 
 class UnsafeXml(ValueError):
@@ -131,6 +136,7 @@ class SecClient:
         self.http = http
         self.timeout = timeout
         self.requests = 0
+        self._index_directories: dict[str, tuple[set[str], SecResponse]] = {}
 
     def enabled(self) -> tuple[bool, str]:
         return sec_gate(self.env)
@@ -190,7 +196,7 @@ class SecClient:
         return self.get("filing-index-headers", header_url(cik, accession))
 
     def daily_form_index(self, day: date) -> SecResponse:
-        return self.get("daily-form-index", daily_index_url(day))
+        return fetch_daily_index(self.get, day, self._index_directories)
 
 
 def header_url(cik: int | str, accession: str) -> str:
@@ -199,8 +205,37 @@ def header_url(cik: int | str, accession: str) -> str:
     return HEADER_URL.format(cik=int(str(cik)), accession_plain=accession.replace("-", ""), accession=accession)
 
 
-def daily_index_url(day: date) -> str:
-    return DAILY_INDEX_URL.format(year=day.year, quarter=(day.month - 1) // 3 + 1, stamp=day.strftime("%Y%m%d"))
+def daily_index_directory_url(day: date) -> str:
+    return DAILY_INDEX_DIRECTORY.format(year=day.year, quarter=(day.month - 1) // 3 + 1) + "index.json"
+
+
+def daily_index_url(day: date, kind: str = "form") -> str:
+    if kind not in ("form", "company"):
+        raise ValueError("Unknown daily index format")
+    return urljoin(daily_index_directory_url(day), f"{kind}.{day:%Y%m%d}.idx")
+
+
+def fetch_daily_index(get, day: date, directories: dict) -> SecResponse:
+    """Select an official listed index before requesting a file."""
+    directory_url = daily_index_directory_url(day)
+    if directory_url not in directories:
+        response = get("daily-index-directory", directory_url)
+        if response.http_status != 200:
+            raise SecRequestFailed(f"Daily index directory HTTP {response.http_status}",
+                                   response.capture_version, response.observed_at)
+        try:
+            items = json.loads(response.body)["directory"]["item"]
+            if not isinstance(items, list) or any(not isinstance(x.get("name"), str) for x in items):
+                raise ValueError("Invalid directory listing")
+            names = {x["name"] for x in items}
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            raise SecRequestFailed("Invalid daily index directory", response.capture_version, response.observed_at) from error
+        directories[directory_url] = names, response
+    names, response = directories[directory_url]
+    for kind in ("form", "company"):
+        if f"{kind}.{day:%Y%m%d}.idx" in names:
+            return get(f"daily-{kind}-index", daily_index_url(day, kind))
+    raise SecIndexUnavailable(f"No form or company index listed for {day}", response.capture_version, response.observed_at)
 
 
 def safe_xml(text: str) -> ElementTree.Element:
@@ -414,10 +449,14 @@ _INDEX_ROW = re.compile(
     r"^(?P<form>\S+(?: \S+)*?)\s{2,}(?P<company>.+?)\s{2,}(?P<cik>\d{1,10})\s+(?P<date>\d{8})\s+"
     r"(?P<file>edgar/data/\S+?\.txt)\s*$")
 _INDEX_HEADER = "Form Type Company Name CIK Date Filed File Name".split()
+_COMPANY_INDEX_HEADER = "Company Name Form Type CIK Date Filed File Name".split()
+_COMPANY_INDEX_ROW = re.compile(
+    r"^(?P<company>.{62})(?P<form>.+?)\s{2,}(?P<cik>\d{1,10})\s+(?P<date>\d{8})\s+"
+    r"(?P<file>edgar/data/\S+?\.txt)\s*$")
 
 
 def parse_daily_form_index(text: str) -> dict:
-    """Parse a fixed-width ``form.YYYYMMDD.idx`` daily index.
+    """Parse either official fixed-width form or company daily index.
 
     Returns rows (form, company, cik, date_filed, accession), the number of
     unparsed data lines, and whether the column header and dashed separator
@@ -427,15 +466,15 @@ def parse_daily_form_index(text: str) -> dict:
     start = next((i for i, line in enumerate(lines) if line.strip() and set(line.strip()) == {"-"}), None)
     if start is None:
         return {"rows": [], "unparsed": 0, "separator_found": False, "header_found": False}
-    header_found = any(
-        " ".join(lines[max(0, start - width):start]).split() == _INDEX_HEADER
-        for width in (1, 2)
-    )
+    headers = [" ".join(lines[max(0, start - width):start]).split() for width in (1, 2)]
+    company_format = _COMPANY_INDEX_HEADER in headers
+    header_found = company_format or _INDEX_HEADER in headers
+    row_pattern = _COMPANY_INDEX_ROW if company_format else _INDEX_ROW
     rows, unparsed = [], 0
     for line in lines[start + 1:]:
         if not line.strip():
             continue
-        match = _INDEX_ROW.match(line.rstrip())
+        match = row_pattern.match(line.rstrip())
         accession = ACCESSION.search(match["file"]) if match else None
         if not match or not accession:
             unparsed += 1

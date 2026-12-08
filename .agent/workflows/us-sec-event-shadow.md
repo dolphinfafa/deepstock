@@ -84,7 +84,7 @@ restricted=False)` before parsing. `observed_at` is the UTC response-read time.
 | --- | --- | --- |
 | Current 8-K Atom | `https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb=&owner=include&start=0&count=100&output=atom` | Latency only, not completeness |
 | Filing header | `https://www.sec.gov/Archives/edgar/data/{cik}/{accession_no_dashes}/{accession}-index-headers.html` | ACCEPTANCE-DATETIME, CONFORMED SUBMISSION TYPE, ITEM INFORMATION, FILED AS OF DATE, CONFORMED PERIOD OF REPORT, FILER CIK/name |
-| Daily form index | `https://www.sec.gov/Archives/edgar/daily-index/{YYYY}/QTR{q}/form.{YYYYMMDD}.idx` | Completeness reconciliation |
+| Daily index | `https://www.sec.gov/Archives/edgar/daily-index/{YYYY}/QTR{q}/index.json` and its listed `form.{YYYYMMDD}.idx` or `company.{YYYYMMDD}.idx` | Completeness reconciliation |
 
 The accession number is the document identity across channels. A multi-filer
 accession maps to each filer CIK. ITEM INFORMATION lines are descriptions, not
@@ -101,6 +101,14 @@ accession and a CIK, otherwise it is counted unparsed and the poll is
 `invalid_structure`, a coverage gap. A valid feed with zero entries is `ok`.
 The daily index needs its column header line and dashed separator; otherwise
 the reconciliation is `invalid_structure`, not done.
+Both official index orderings are supported. Check the quarterly directory
+before requesting the named file, prefer the listed form index, and use
+the listed company index when the form index is absent. A missing listing
+is an unresolved index gap. Never switch to another file after a request
+returns HTTP 403. The December 7, 2026 form index was absent from the
+official directory; the listed company index returned 4,166 parseable
+records. On December 4 the two index variants matched all 3,637 filing
+identities, forms, CIKs and filing dates with no discrepancies.
 
 ### Nasdaq Trader trade halts
 
