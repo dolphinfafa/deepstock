@@ -119,13 +119,22 @@ by SEC fair access, 4 refused or incomplete):
 - `events` requires all of the above plus a live lag calibrated on at least
   10 sessions that the pilot report marks complete. `--lag-minutes` may only
   raise the calibrated lag. Sessions outside the membership capture's range
-  are excluded as `membership_unknown` (the current effective capture ends
-  2026-09-29, so later sessions wait for a fresh capture). PIT guards run
-  before the file is written.
+  are excluded as `membership_unknown` until a fresh capture exists. PIT
+  guards run before the file is written.
 - SEC fair access (`fair_access.py`): 2 requests/second; HTTP 403 stops the
   stage and pauses all history requests for 15 minutes; 429/503 retry after
   60/120/240/480 s, then pause 10 minutes and stop; other 5xx fail that
   item after the same retries.
+
+Native release `eeaef3b` passed 110 focused tests. Use the verified Windows
+membership capture at `artifacts/research/us_sec_event_history/membership-effective-20261208-v1`
+(2014-01-02 through 2026-12-07, 1,307 symbols, zero missing sessions) and
+its exported `security-master.csv`. The approved French factors were pinned
+under `artifacts/research/factors/french-20261208T150701Z` and currently end
+2026-09-30. The older membership capture is superseded for this study.
+The December 7 live daily index returned XML AccessDenied six times. The
+archive acquisition is pending resolution of the live source failure; the
+ten-complete-session lag gate remains enforced.
 
 Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
 starting at 1.0 with cash earning the French RF, a fixed slot per position
