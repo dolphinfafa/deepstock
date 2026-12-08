@@ -88,6 +88,10 @@ the SEC contact in the Windows-local `.env`, and offline release verification.
 After offline and live-source smoke verification, the owner authorized the
 three scheduled collectors and persistent live gates on the quantitative
 computer. Read us-sec-event-shadow.md.
+December8 owner approves the separate historical study
+`us_sec_event_history_v1` (EDGAR archive with conservative lag, PIT S&P500,
+AI budget USD100, French factors and Loughran-McDonald allowed). Evidence only;
+the pilot and its replay rule are unchanged. Read us-sec-event-history.md.
 
 ### Think Before Act
 

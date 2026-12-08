@@ -1,0 +1,303 @@
+{
+  "policy_id": "us_sec_event_history_v1",
+  "market": "US",
+  "status_note": "Historical research policy. Evidence only: no signals, plans, paper or live orders. The live pilot us_sec_event_shadow_v1 and its retained-capture replay rule are unchanged.",
+  "paper_authorized": false,
+  "live_authorized": false,
+  "owner_decisions": {
+    "date": "2026-12-08",
+    "plan": "docs/research/us-sec-event-research-plan-20261208.md",
+    "archive": "Use the historical SEC EDGAR archive with a conservative publication delay and strict point-in-time controls.",
+    "universe": "Limit the initial study to historical S&P 500 constituents.",
+    "ai_budget": "Initial AI analysis budget USD 100.",
+    "academic_sources": "Use the free Kenneth French factors and the Loughran-McDonald financial dictionary.",
+    "ai_validation": "Prioritise filings published after the AI model's training cutoff for independent validation; anonymisation cannot fully remove historical knowledge leakage.",
+    "stop_rules": "Week 6 and week 11 stopping rules unchanged."
+  },
+  "inherits_frozen_from": "us_sec_event_shadow_v1",
+  "decision": {
+    "timezone": "America/New_York",
+    "cutoff_et": "09:00",
+    "save_deadline_et": "09:25",
+    "calendar": "XNYS"
+  },
+  "horizon": {
+    "primary": "open_t_to_close_t_plus_4",
+    "entry": "official open of the entry session t",
+    "exit": "official close of session t+4 (fifth session including t)",
+    "sessions": 5
+  },
+  "benchmark": {
+    "definition": "stock total return minus beta times SPY total return over the same horizon",
+    "beta_window_sessions": 60,
+    "beta_window_end": "D-1",
+    "beta_shrinkage": {
+      "weight_estimate": 0.67,
+      "weight_prior": 0.33,
+      "prior": 1.0
+    }
+  },
+  "costs": {
+    "provisional": true,
+    "commission_bp": 2.5,
+    "commission_min_usd": 1.0,
+    "open_slippage_bp_per_side_base": 10,
+    "open_slippage_bp_per_side_stress": 25,
+    "open_slippage_bp_large_gap": 50,
+    "large_gap_abs_threshold": 0.05,
+    "exit_slippage_bp_base": 5,
+    "exit_slippage_bp_stress": 15,
+    "capacity_fraction_prior_session_volume": 0.01
+  },
+  "evaluation": {
+    "development": {
+      "start": "2015-01-01",
+      "end": "2024-12-31",
+      "folds": "yearly_walk_forward",
+      "embargo_sessions": 5
+    },
+    "holdout": {
+      "start": "2025-01-01",
+      "end": "2026-12-31",
+      "rule": "untouched until the policy hash is frozen",
+      "event_window_end_rule": "last decision session whose full horizon closes on or before the last available Norgate bar; recorded before unblinding",
+      "runs": 1
+    },
+    "ai_post_cutoff": {
+      "rule": "filings accepted after the published training cutoff of the pinned model, through the end of the phase",
+      "role": "primary independent validation for AI-derived signals; sign check, not a t>=3 test"
+    }
+  },
+  "event_set_v1": {
+    "trigger_items": [
+      "2.02",
+      "5.02",
+      "4.02",
+      "2.06",
+      "1.01"
+    ],
+    "allowed_co_items": [
+      "7.01",
+      "9.01"
+    ],
+    "co_items_note": "7.01 and 9.01 never trigger on their own; they may accompany a trigger item.",
+    "type_priority": [
+      "4.02",
+      "2.06",
+      "5.02",
+      "2.02",
+      "1.01"
+    ],
+    "forms": [
+      "8-K",
+      "8-K/A"
+    ],
+    "amendments_trigger": false,
+    "cluster_window_edgar_business_days": 3,
+    "after_hours_rule": "8-K accepted after 17:30 ET is public at 06:00 ET on the next EDGAR business day"
+  },
+  "availability": {
+    "rule": "hist_available_at = max(sec_public_at, acceptance + lag); decision session = first XNYS session whose 09:00 ET cutoff is strictly after hist_available_at",
+    "lag_minutes_floor": 30,
+    "lag_calibration": "lag = max(floor, ceil(p99 of live pilot max(discovery, details) - acceptance)) over at least the first 10 complete pilot sessions; filings accepted after 17:30 ET use the 06:00 ET next-business-day rule",
+    "sensitivity_lags": [
+      "120_minutes",
+      "next_session_only"
+    ],
+    "acceptance_source": "data.sec.gov submissions acceptanceDateTime, accepted only after header calibration (calibrate_acceptance) matches 100% of a 500-filing random sample",
+    "items_source": "data.sec.gov submissions items, cross-checked against the same header sample"
+  },
+  "universe": {
+    "index": "S&P 500",
+    "norgate_watchlist": "S&P 500 Current & Past",
+    "membership_contract": "norgate-effective-membership-v1",
+    "membership_on": "decision session",
+    "delisted_included": true,
+    "terminal_rule": {
+      "base": "last traded close, or verified cash proceeds where terminal_events evidence exists",
+      "stress_haircut_adverse": 0.3,
+      "report_both_if_affected_share_above": 0.02
+    }
+  },
+  "crosswalk": {
+    "methods": [
+      "ticker+name",
+      "ticker",
+      "name",
+      "override"
+    ],
+    "acceptance_member_session_share": 0.98,
+    "fallback_if_below_0_95_after_one_week": "restrict to matched firms and report the bias"
+  },
+  "market_symbol": "SPY",
+  "factor_sources": {
+    "kenneth_french": [
+      "F-F_Research_Data_5_Factors_2x3_daily",
+      "F-F_Momentum_Factor_daily"
+    ],
+    "pinning": "SHA-256 of each downloaded archive recorded in every study"
+  },
+  "lexicon": {
+    "source": "Loughran-McDonald Master Dictionary (CSV supplied locally by the owner)",
+    "as_of_year": "event year",
+    "pinning": "SHA-256 recorded"
+  },
+  "statistics": {
+    "standard_errors": "clustered by decision session; Newey-West for calendar-time regressions",
+    "primary_family": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7"
+    ],
+    "primary_control": {
+      "method": "holm",
+      "alpha": 0.05,
+      "absolute_t_hurdle": 3.0
+    },
+    "secondary_control": {
+      "method": "benjamini_hochberg",
+      "q": 0.1
+    },
+    "strategy_level": "deflated Sharpe > 0 (probability > 0.95) with the ledger trial count",
+    "nulls": {
+      "pseudo_event": {
+        "radius_sessions": 250,
+        "guard_sessions": 10,
+        "draws": 1000
+      },
+      "random_firm": "same session, same size decile, PIT member"
+    }
+  },
+  "stage1_pass": {
+    "net_base_mean_positive": true,
+    "gross_over_base_round_trip_multiple": 2.0,
+    "t_min": 3.0,
+    "null_percentile": 0.95,
+    "fold_sign_share_min": 0.7,
+    "net_stress_positive": true,
+    "calendar_time_alpha_t_min": 2.0,
+    "top_share_trim": 0.01
+  },
+  "holdout_pass": {
+    "same_sign": true,
+    "net_base_positive": true,
+    "inside_dev_ci95": true,
+    "second_holdout": false
+  },
+  "hypotheses": {
+    "H1": {
+      "event": "8-K Item 4.02 non-reliance",
+      "direction": -1,
+      "primary_horizon": "open_t_to_close_t_plus_4",
+      "max_variants": 4,
+      "variants_planned": [
+        "v1_horizon",
+        "t_plus_19",
+        "cluster_first_only",
+        "size_tercile"
+      ]
+    },
+    "H2": {
+      "event": "8-K Item 5.02 CEO/CFO departure, abrupt per rule baseline",
+      "direction": -1,
+      "primary_horizon": "open_t_to_close_t_plus_4",
+      "max_variants": 4,
+      "variants_planned": [
+        "v1_horizon",
+        "t_plus_19",
+        "ceo_only",
+        "cluster_first_only"
+      ]
+    },
+    "H3": {
+      "event": "8-K Item 2.02 earnings-announcement return (EAR) decile drift",
+      "direction": "top decile +1, bottom decile -1",
+      "primary_horizon": "open_t_to_close_t_plus_4 after the EAR window",
+      "max_variants": 4,
+      "variants_planned": [
+        "v1_horizon",
+        "t_plus_59",
+        "long_only_top",
+        "avoid_bottom"
+      ]
+    },
+    "H4": {
+      "event": "8-K Item 2.02 release text guidance and tone",
+      "direction": "raise/positive +1, cut/negative -1",
+      "primary_horizon": "open_t_to_close_t_plus_4",
+      "max_variants": 4,
+      "variants_planned": [
+        "lm_tone",
+        "guidance_regex",
+        "tone_controlled_for_ear",
+        "t_plus_19"
+      ]
+    },
+    "H5": {
+      "event": "8-K Item 2.06 material impairment",
+      "direction": -1,
+      "primary_horizon": "open_t_to_close_t_plus_4",
+      "max_variants": 4,
+      "variants_planned": [
+        "v1_horizon",
+        "t_plus_19",
+        "size_vs_market_cap",
+        "cluster_first_only"
+      ]
+    },
+    "H6": {
+      "event": "10-Q/10-K text change vs prior filing",
+      "direction": "low similarity -1",
+      "primary_horizon": "monthly rebalance, calendar-time long-short",
+      "max_variants": 4,
+      "variants_planned": [
+        "risk_factors_cosine",
+        "mdna_cosine",
+        "full_jaccard",
+        "long_only_avoid"
+      ]
+    },
+    "H7": {
+      "event": "Form 4 clustered open-market insider purchases (optional)",
+      "direction": 1,
+      "primary_horizon": "open_t_to_close_t_plus_19",
+      "max_variants": 4,
+      "variants_planned": [
+        "v1_horizon",
+        "t_plus_19",
+        "dollar_weighted",
+        "ceo_cfo_only"
+      ]
+    }
+  },
+  "diagnostic_only": {
+    "8-K Item 1.01": "too heterogeneous for a signed prior; never counts toward a pass"
+  },
+  "ai": {
+    "budget_usd": 100,
+    "budget_rule": "stop and report when spend reaches the cap",
+    "evaluation_priority": "post-training-cutoff filings first; blinded development folds are secondary evidence",
+    "model": "pinned model id recorded per run; temperature 0; JSON schema output; immutable outputs keyed by prompt hash",
+    "blinding": "company, ticker, CIK, people, addresses and absolute dates replaced; numbers kept; no prices in prompts",
+    "leakage_probes": [
+      "re_identification",
+      "outcome_recall"
+    ],
+    "adoption": {
+      "trading_input": "passes Stage 1 on blinded development AND same sign with >= half the development effect after the cutoff",
+      "extraction_tool": "F1 >= rule baseline + 10 points at acceptable cost"
+    }
+  },
+  "stop_rules": {
+    "per_hypothesis": "5 working days per kill test; over budget means retired; one pre-data amendment allowed and logged",
+    "week_6": "no 8-K item hypothesis passes Stage 1: stop the 8-K price-reaction line",
+    "week_11": "no Stage 1 pass across H1-H6: retire the US event family for this cycle",
+    "holdout_fail": "retire that signal; no re-tuning",
+    "ai_leakage": "memorisation not removable by blinding: discard pre-cutoff AI return results"
+  },
+  "trial_ledger": "artifacts/research/us_sec_event_history/trial-ledger.jsonl"
+}

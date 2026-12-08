@@ -1,0 +1,265 @@
+"""Historical 8-K events from the EDGAR archive under policy ``us_sec_event_history_v1``.
+
+Owner decision 2026-12-08: the historical study may use EDGAR archive data
+with a conservative publication lag and strict point-in-time controls. The
+live pilot's retained-capture rule is unchanged; this module never writes to
+the live pilot database and only reads it for lag calibration and checks.
+
+Rules:
+
+* Acceptance time is immutable. The submissions JSON is a later snapshot, so
+  its acceptance encoding and item lists must first be calibrated against
+  filing headers (``calibrate_acceptance``); unknown encodings are refused.
+* ``hist_available_at = max(sec_public_at, acceptance + lag)``. The decision
+  session, 17:30 ET rule and timing come from ``sessions`` exactly as live.
+* Amendments never trigger. Unknown item numbers make a filing ``unparsed``.
+* Clusters (CIK + event type, 3 EDGAR business days, anchored at the first
+  filing) use the same definition as the live pilot.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+import math
+import re
+import sqlite3
+
+import pandas as pd
+
+from deepstock.data.disclosure_store import parse_utc
+from deepstock.data.sec_edgar import ACCESSION, ITEM_TITLES
+from deepstock.strategies.us.sec_events import sessions
+from deepstock.strategies.us.sec_events.taxonomy import classify_items, trigger_items
+
+SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
+SUBMISSIONS_PAGE_URL = "https://data.sec.gov/submissions/{name}"
+SUBMISSIONS_PAGE = re.compile(r"CIK\d{10}-submissions-\d{3}\.json")
+EVENT_FORMS = ("8-K", "8-K/A")
+TEXT_FORMS = ("10-K", "10-K/A", "10-Q", "10-Q/A")
+ACCEPTANCE_MODES = ("utc", "eastern_labelled_utc")
+MIN_LAG_MINUTES = 30
+CLUSTER_WINDOW_DAYS = 3
+
+
+def submissions_url(cik: int) -> str:
+    return SUBMISSIONS_URL.format(cik=int(cik))
+
+
+def submissions_page_url(name: str) -> str:
+    if not SUBMISSIONS_PAGE.fullmatch(name):
+        raise ValueError(f"Unexpected submissions page name {name!r}")
+    return SUBMISSIONS_PAGE_URL.format(name=name)
+
+
+def parse_submission_columns(columns: dict, cik: int, forms=EVENT_FORMS + TEXT_FORMS) -> list[dict]:
+    """Rows from the column-array layout used by ``filings.recent`` and the extra pages."""
+    required = ("accessionNumber", "filingDate", "acceptanceDateTime", "form", "items")
+    missing = [k for k in required if k not in columns]
+    if missing:
+        raise ValueError(f"Submissions columns lack {missing}")
+    lengths = {len(columns[k]) for k in required}
+    if len(lengths) != 1:
+        raise ValueError("Submissions columns have unequal lengths")
+    rows = []
+    for i in range(lengths.pop()):
+        form = str(columns["form"][i] or "").strip()
+        if form.upper() not in forms:
+            continue
+        accession = str(columns["accessionNumber"][i])
+        if not ACCESSION.fullmatch(accession):
+            raise ValueError(f"Invalid accession {accession!r}")
+        rows.append({
+            "cik": int(cik), "accession": accession, "form": form.upper(),
+            "filing_date": columns["filingDate"][i],
+            "report_date": (columns.get("reportDate") or [None] * (i + 1))[i] or None,
+            "acceptance_bulk": columns["acceptanceDateTime"][i],
+            "items_raw": columns["items"][i] or "",
+            "primary_document": (columns.get("primaryDocument") or [None] * (i + 1))[i] or None,
+        })
+    return rows
+
+
+def parse_submissions(document: dict) -> dict:
+    """Company metadata, filing rows from ``recent`` and the names of extra pages."""
+    cik = int(document["cik"])
+    filings = document.get("filings") or {}
+    return {
+        "cik": cik,
+        "name": document.get("name"),
+        "tickers": list(document.get("tickers") or []),
+        "exchanges": list(document.get("exchanges") or []),
+        "sic": document.get("sic") or None,
+        "former_names": list(document.get("formerNames") or []),
+        "rows": parse_submission_columns(filings.get("recent") or {}, cik) if filings.get("recent") else [],
+        "pages": [page["name"] for page in filings.get("files") or []],
+    }
+
+
+def parse_items(raw: str) -> tuple[list[str], list[str]]:
+    """Split ``'2.02,9.01'`` into known item numbers and unknown tokens."""
+    known, unknown = [], []
+    for token in [t.strip() for t in str(raw or "").split(",") if t.strip()]:
+        (known if token in ITEM_TITLES else unknown).append(token)
+    return known, unknown
+
+
+def bulk_acceptance_to_utc(value: str, mode: str) -> datetime:
+    """Interpret a submissions ``acceptanceDateTime`` under a calibrated encoding."""
+    text = str(value or "").strip()
+    match = re.fullmatch(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?Z?", text)
+    if not match:
+        raise ValueError(f"Unrecognised acceptanceDateTime {value!r}")
+    naive = datetime.strptime(match[1], "%Y-%m-%dT%H:%M:%S")
+    if mode == "utc":
+        return naive.replace(tzinfo=timezone.utc)
+    if mode == "eastern_labelled_utc":
+        return naive.replace(tzinfo=sessions.NEW_YORK).astimezone(timezone.utc)
+    raise ValueError(f"Unknown acceptance mode {mode!r}")
+
+
+def calibrate_acceptance(pairs: list[dict]) -> dict:
+    """Choose the bulk acceptance encoding that matches header ACCEPTANCE-DATETIME exactly.
+
+    ``pairs`` items: ``{accession, acceptance_bulk, acceptance_raw, items_bulk, items_header}``.
+    The mode is accepted only if it matches 100% of pairs and the other mode
+    does not; item lists must also match for every pair.
+    """
+    if not pairs:
+        raise ValueError("Calibration needs header pairs")
+    matches = {mode: 0 for mode in ACCEPTANCE_MODES}
+    mismatches: dict[str, list[str]] = {mode: [] for mode in ACCEPTANCE_MODES}
+    item_mismatches = []
+    for pair in pairs:
+        header = sessions.parse_acceptance(pair["acceptance_raw"])
+        for mode in ACCEPTANCE_MODES:
+            if bulk_acceptance_to_utc(pair["acceptance_bulk"], mode) == header:
+                matches[mode] += 1
+            else:
+                mismatches[mode].append(pair["accession"])
+        if sorted(pair["items_bulk"]) != sorted(pair["items_header"]):
+            item_mismatches.append(pair["accession"])
+    full = [mode for mode, n in matches.items() if n == len(pairs)]
+    mode = full[0] if len(full) == 1 else None
+    return {"pairs": len(pairs), "matches": matches, "mode": mode,
+            "items_match_all": not item_mismatches, "item_mismatches": item_mismatches[:50],
+            "acceptance_mismatches": {m: v[:50] for m, v in mismatches.items()},
+            "accepted": bool(mode and not item_mismatches)}
+
+
+def _cluster_flags(frame: pd.DataFrame) -> list[bool]:
+    flags = []
+    anchors: dict[tuple, object] = {}
+    for record in frame.to_dict("records"):
+        key = (record["cik"], record["event_type"])
+        day = record["sec_public_at"].astimezone(sessions.NEW_YORK).date()
+        anchor = anchors.get(key)
+        if anchor is not None and sessions.edgar_business_days_between(anchor, day) <= CLUSTER_WINDOW_DAYS:
+            flags.append(False)
+        else:
+            anchors[key] = day
+            flags.append(True)
+    return flags
+
+
+def history_events(filings: pd.DataFrame, *, lag_minutes: int, acceptance_mode: str) -> tuple[pd.DataFrame, dict]:
+    """Derive v1-taxonomy events from archive 8-K rows. Returns (events, audit)."""
+    if lag_minutes < MIN_LAG_MINUTES:
+        raise ValueError(f"Lag must be at least {MIN_LAG_MINUTES} minutes")
+    if acceptance_mode not in ACCEPTANCE_MODES:
+        raise ValueError("Calibrated acceptance mode required")
+    audit = {"rows": int(len(filings)), "amendments": 0, "unparsed": 0, "non_event": 0, "events": 0,
+             "duplicate_rows": 0, "lag_minutes": int(lag_minutes), "acceptance_mode": acceptance_mode}
+    frame = filings[filings["form"].isin(EVENT_FORMS)].copy()
+    before = len(frame)
+    frame = frame.drop_duplicates(["accession", "cik"])
+    audit["duplicate_rows"] = before - len(frame)
+    records = []
+    lag = timedelta(minutes=int(lag_minutes))
+    for record in frame.to_dict("records"):
+        if record["form"].endswith("/A"):
+            audit["amendments"] += 1
+            continue
+        known, unknown = parse_items(record["items_raw"])
+        if unknown or not known:
+            audit["unparsed"] += 1
+            continue
+        event_type = classify_items(known)
+        if event_type is None:
+            audit["non_event"] += 1
+            continue
+        accepted = bulk_acceptance_to_utc(record["acceptance_bulk"], acceptance_mode)
+        public = sessions.sec_public_at(accepted, record["form"])
+        available = max(public, accepted + lag)
+        session, prior, timing = sessions.assign_session(available)
+        public_session, _, _ = sessions.assign_session(public)
+        records.append({
+            "accession": record["accession"], "cik": int(record["cik"]), "form": record["form"],
+            "event_type": event_type, "items": ",".join(trigger_items(known)), "all_items": ",".join(known),
+            "acceptance_at": accepted, "sec_public_at": public, "hist_available_at": available,
+            "session": pd.Timestamp(session), "prior_session": pd.Timestamp(prior),
+            "public_session": pd.Timestamp(public_session), "timing": timing,
+            "lag_moved_session": session != public_session,
+            "decision_cutoff": sessions.decision_cutoff(session),
+            "filing_date": record["filing_date"], "report_date": record.get("report_date"),
+            "primary_document": record.get("primary_document"),
+        })
+    events = pd.DataFrame(records)
+    if len(events):
+        events = events.sort_values(["sec_public_at", "accession", "cik"]).reset_index(drop=True)
+        events["cluster_first"] = _cluster_flags(events)
+    audit["events"] = int(len(events))
+    return events, audit
+
+
+def lag_from_live(connection: sqlite3.Connection, *, floor_minutes: int = MIN_LAG_MINUTES) -> dict:
+    """Calibrate the historical lag from live pilot details-minus-acceptance delays.
+
+    Uses complete 8-K filings accepted on an EDGAR business day at or before
+    17:30 ET (after-hours filings are governed by the 06:00 rule instead).
+    ``lag_minutes = max(floor, ceil(p99))``.
+    """
+    rows = connection.execute(
+        "SELECT f.acceptance_at_utc, f.form, MIN(e.first_observed_at_utc) AS discovered, "
+        "f.details_available_at_utc FROM sec_filing f JOIN sec_event e ON e.accession = f.accession "
+        "WHERE f.status = 'complete' AND f.acceptance_at_utc IS NOT NULL GROUP BY f.accession").fetchall()
+    delays = []
+    for accepted_text, form, discovered_text, details_text in rows:
+        accepted = parse_utc(accepted_text)
+        if sessions.sec_public_at(accepted, form) != accepted:
+            continue
+        ready = max(parse_utc(discovered_text), parse_utc(details_text))
+        delays.append((ready - accepted).total_seconds() / 60.0)
+    if not delays:
+        return {"n": 0, "lag_minutes": None, "status": "no_live_evidence"}
+    series = pd.Series(delays)
+    p99 = float(series.quantile(0.99))
+    return {"n": int(len(series)), "p50": float(series.quantile(0.5)), "p95": float(series.quantile(0.95)),
+            "p99": p99, "max": float(series.max()),
+            "lag_minutes": max(floor_minutes, int(math.ceil(p99))), "status": "calibrated"}
+
+
+def compare_live(connection: sqlite3.Connection, events: pd.DataFrame, filings: pd.DataFrame,
+                 acceptance_mode: str) -> dict:
+    """Every live complete 8-K (per filer CIK) must appear in the archive build with equal items and acceptance."""
+    by_key = {(r["accession"], int(r["cik"])): r for r in filings.to_dict("records")}
+    live = connection.execute(
+        "SELECT f.accession, p.cik, f.items_json, f.acceptance_at_utc, f.form FROM sec_filing f "
+        "JOIN sec_filing_party p ON p.accession = f.accession AND p.role = 'filer' "
+        "WHERE f.status = 'complete' AND UPPER(f.form) IN ('8-K', '8-K/A')").fetchall()
+    report = {"live_rows": len(live), "missing": [], "item_mismatch": [], "acceptance_mismatch": []}
+    for accession, cik, items_json, accepted_text, _ in live:
+        row = by_key.get((accession, int(cik)))
+        if row is None:
+            report["missing"].append(accession)
+            continue
+        known, _ = parse_items(row["items_raw"])
+        if sorted(known) != sorted(json.loads(items_json or "[]")):
+            report["item_mismatch"].append(accession)
+        archive = bulk_acceptance_to_utc(row["acceptance_bulk"], acceptance_mode)
+        if archive != parse_utc(accepted_text):
+            report["acceptance_mismatch"].append(accession)
+    report["passes"] = report["live_rows"] > 0 and not any(report[k] for k in ("missing", "item_mismatch", "acceptance_mismatch"))
+    for key in ("missing", "item_mismatch", "acceptance_mismatch"):
+        report[key + "_count"] = len(report[key])
+        report[key] = report[key][:50]
+    return report
