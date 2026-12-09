@@ -178,12 +178,14 @@ def quarterly_rows(body: str, year: int, quarter: int, dates: set[str]) -> dict[
         company, form, filed, filename = remainder.rsplit("|", 3)
         parsed = date.fromisoformat(filed)
         accession = ACCESSION.fullmatch(filename.rsplit("/", 1)[-1].removesuffix(".txt"))
-        if not (identity.isascii() and identity.isdigit() and company and form and accession
+        if not (identity.isascii() and identity.isdigit() and form and accession
                 and filename.startswith("edgar/data/") and filename.endswith(".txt")):
             raise ValueError("Invalid quarterly master filing row")
         if parsed.year == year and (parsed.month - 1) // 3 + 1 == quarter:
             quarter_count += 1
             if filed in records and form.upper() in INDEX_FORMS:
+                if not company.strip():
+                    raise ValueError("Missing company name in an in-scope quarterly filing")
                 records[filed].append({"form": form, "company": company, "cik": int(identity),
                                        "date_filed": filed, "accession": accession[1]})
     if not quarter_count:

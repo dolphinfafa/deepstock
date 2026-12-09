@@ -387,7 +387,8 @@ def test_registered_unlisted_day_can_use_exact_quarterly_rows(tmp_path):
 
     master = ("CIK|Company Name|Form Type|Date Filed|Filename\n---\n"
               "1|Example Co|8-K|2016-03-31|edgar/data/1/0000000001-16-000001.txt\n"
-              "1|Example Co|8-K|2016-03-30|edgar/data/1/0000000001-16-000002.txt\n")
+              "1|Example Co|8-K|2016-03-30|edgar/data/1/0000000001-16-000002.txt\n"
+              "2||485BPOS|2016-02-26|edgar/data/2/0000000002-16-000003.txt\n")
 
     class UnlistedDay:
         def daily_form_index(self, requested):
@@ -406,6 +407,9 @@ def test_registered_unlisted_day_can_use_exact_quarterly_rows(tmp_path):
     assert data["source_kind"] == "quarterly_master" and data["daily_listing_capture_version"] == "daily-directory"
     assert [row["accession"] for row in data["rows"]] == ["0000000001-16-000001"]
     assert build._fetch_index_day(UnlistedDay(), date(2016, 3, 29), path, counts, set(), archive) == "failed"
+    invalid = master.replace("Example Co|8-K|2016-03-31", "|8-K|2016-03-31")
+    with pytest.raises(ValueError, match="Missing company name in an in-scope quarterly filing"):
+        build.quarterly_rows(invalid, 2016, 1, {"2016-03-31"})
 
 
 def test_sec_403_stops_index_stage_with_exit_3(tmp_path):
