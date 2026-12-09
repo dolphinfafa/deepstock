@@ -338,6 +338,8 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
         for cik, window in mapped.items():
             ev = evidence[cik]
             warnings, notes = [], []
+            if cik in confirmed_delisting:
+                methods[cik].add("delisting")
             if not ev.filed_between(*window):
                 warnings.append("no_filing_in_window")
             if delisted and (ev.last_filing - life[1]).days > OUTLIVES_DAYS:
@@ -373,23 +375,19 @@ def _flag_shared_ciks(table: pd.DataFrame) -> pd.DataFrame:
     return table
 
 
-def _covers(rows: pd.DataFrame, day: date) -> bool:
-    return bool(((rows["valid_from"] <= day) & (rows["valid_to"] >= day)).any())
-
-
 def coverage(crosswalk: pd.DataFrame, membership: dict[str, list[dict]], sessions: list) -> dict:
     """Share of index member-sessions covered by a matched mapping window (M2 target >= 98%)."""
     matched = crosswalk[crosswalk["status"] == "matched"]
-    groups = {s: g for s, g in matched.groupby("symbol")}
+    groups = {symbol: list(zip(rows["valid_from"], rows["valid_to"])) for symbol, rows in matched.groupby("symbol")}
     total = hit = 0
     unmapped: dict[str, int] = {}
     for symbol, intervals in membership.items():
-        rows = groups.get(symbol)
+        windows = groups.get(symbol, ())
         for day in sessions:
             if not is_member(intervals, day):
                 continue
             total += 1
-            if rows is not None and _covers(rows, day):
+            if any(start <= day <= end for start, end in windows):
                 hit += 1
             else:
                 unmapped[symbol] = unmapped.get(symbol, 0) + 1
@@ -420,7 +418,7 @@ def gap_diagnostics(table: pd.DataFrame, securities: pd.DataFrame, evidence: dic
         tokens = set(norm.split())
         pool = set().union(*(by_token.get(t, set()) for t in tokens)) if tokens else set()
         scored = sorted(((len(tokens & set(n.split())) / len(tokens | set(n.split())), cik, n) for cik, n in pool),
-                        key=lambda x: (-x[0], x[1]))[:nearest]
+                        key=lambda x: (-x[0], x[1], x[2]))[:nearest]
         hints = []
         for score, cik, n in scored:
             ev = evidence[cik]

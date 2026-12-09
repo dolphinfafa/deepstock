@@ -213,8 +213,11 @@ still-listed symbol with an active filer, a last window that runs to the
 quote life's end. Each crosswalk run also writes `crosswalk-gaps.csv` (the
 200 largest unmapped gaps with the nearest SEC names) and
 `crosswalk-a3-review.csv` (every `name_loose` or `delisting` mapping) for
-review. Order: `tickers`, `crosswalk`, `submissions --refresh-delisting`,
-`crosswalk`. Remaining gaps close only through reviewed overrides.
+review. Back up the old crosswalk and report before running `tickers`,
+`crosswalk`, `submissions --refresh-delisting`, then `crosswalk` again.
+A preliminary report is incomplete until the current candidate CIKs all
+have refreshed submissions and the A3 ticker capture is verified.
+Remaining gaps close only through reviewed overrides.
 
 Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
 starting at 1.0 with cash earning the French RF, a fixed slot per position

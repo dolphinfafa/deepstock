@@ -314,6 +314,9 @@ def load_sec_tickers(root: Path) -> tuple[dict[int, set[str]], str | None]:
     if not path.exists():
         return {}, None
     record = read_json(path)
+    if (not record.get("complete") or record.get("source_url") != TICKER_FILE_URL
+            or record.get("amendment_sha256") != digest(CROSSWALK_AMENDMENT) or not record.get("capture_version")):
+        raise IncompleteInput("SEC ticker file capture is missing valid A3 provenance")
     out: dict[int, set[str]] = {}
     for row in record["rows"]:
         out.setdefault(int(row["cik"]), set()).add(row["ticker"])
@@ -344,30 +347,45 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
     loose.to_csv(root / "crosswalk-a3-review.csv", index=False)
     threshold = policy()["crosswalk"]["acceptance_member_session_share"]
     reasons = [] if report["share"] >= threshold else [f"member-session coverage {report['share']:.4f} < {threshold}"]
+    candidates = candidate_ciks(table)
+    metadata_pending = candidates.difference(cik for cik, row in meta.items() if "delisting_filings" in row)
+    submissions_manifest = root / "submissions-manifest.json"
+    submissions_complete = submissions_manifest.is_file() and read_json(submissions_manifest).get("complete")
+    if not tickers_version:
+        reasons.append("A3 SEC ticker capture required")
+    if not candidates:
+        reasons.append("No candidate CIKs in the crosswalk")
+    if metadata_pending or not submissions_complete:
+        reasons.append(f"A3 submissions refresh required ({len(metadata_pending)} candidate CIKs lack delisting metadata)")
     summary = {"symbols": int(len(table)), "by_status": table["status"].value_counts().to_dict(),
                "by_method": table["method"].value_counts().to_dict(),
                "review_flags": table["warnings"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
                "shared_cik_overlaps": int(table["shared_cik_overlap"].sum()), "coverage": report,
                "submissions_meta_ciks": len(meta), "overrides": len(overrides), **membership_meta,
                "submissions_with_delisting_records": sum("delisting_filings" in m for m in meta.values()),
+               "candidate_ciks": len(candidates), "pending_delisting_ciks": len(metadata_pending),
                "sec_ticker_file_capture_version": tickers_version, "sec_ticker_file_ciks": len(sec_tickers),
                "crosswalk_amendment_sha256": digest(CROSSWALK_AMENDMENT), "a3_review_rows": int(len(loose)),
                "notes": table["notes"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
-               "coverage_through": end, "complete": not reasons and bool(meta), "incomplete_reasons":
-               reasons + ([] if meta else ["first pass without submissions metadata; rerun after the submissions stage"])}
+               "coverage_through": end, "complete": not reasons, "incomplete_reasons": reasons}
     write_json(root / "crosswalk-report.json", summary)
     return summary
 
 
 # ---------- stage: submissions ----------
 
+def candidate_ciks(table: pd.DataFrame) -> set[int]:
+    ciks = set(table["cik"].dropna().astype(int))
+    for candidates in table["candidates"].dropna().astype(str):
+        ciks.update(int(cik) for cik in candidates.split(",") if cik.strip())
+    return ciks
+
+
 def stage_submissions(root: Path, client, refresh_delisting: bool = False) -> dict:
     if not (root / "crosswalk.csv").exists():
         raise IncompleteInput("Run the crosswalk stage first")
-    table = pd.read_csv(root / "crosswalk.csv")
-    ciks = set(table["cik"].dropna().astype(int))
-    for candidates in table["candidates"].dropna().astype(str):
-        ciks.update(int(c) for c in candidates.split(",") if c)
+    table = pd.read_csv(root / "crosswalk.csv", dtype={"candidates": "string"})
+    ciks = candidate_ciks(table)
     if not ciks:
         raise IncompleteInput("No candidate CIKs in the initial crosswalk")
     counts = {"ciks": len(ciks), "fetched": 0, "skipped": 0, "refreshed": 0, "failed": 0, "rows": 0}

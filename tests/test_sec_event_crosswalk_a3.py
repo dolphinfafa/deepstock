@@ -95,6 +95,7 @@ def test_delisting_record_clears_cik_outlives_symbol_and_ends_at_last_quote():
     table, _ = _build(index, securities, meta={40: _delisting_meta("2016-02-19")})
     row = table.iloc[0]
     assert row["status"] == "matched" and row["warnings"] == "" and row["valid_to"] == date(2016, 3, 1)
+    assert "delisting" in row["method"]
     assert "outlives_symbol_delisting_record" in row["notes"]
     no_record, _ = _build(index, securities, meta={40: _delisting_meta()})
     assert no_record.iloc[0]["status"] == "review" and "cik_outlives_symbol" in no_record.iloc[0]["warnings"]
@@ -157,7 +158,7 @@ def test_ticker_stage_validates_and_records_capture(tmp_path):
 def test_submissions_refresh_delisting_only_on_request(tmp_path):
     from scripts import build_sec_event_history as build
     (tmp_path / "submissions").mkdir()
-    (tmp_path / "crosswalk.csv").write_text("cik,candidates\n,99\n", encoding="utf-8")
+    (tmp_path / "crosswalk.csv").write_text("cik,candidates\n,99\n,\n", encoding="utf-8")
     old = {"cik": 99, "rows": [], "former_names": [], "tickers": []}
     (tmp_path / "submissions" / "99.json").write_text(json.dumps(old), encoding="utf-8")
     document = {"cik": "0000000099", "name": "Example", "tickers": [], "formerNames": [],
@@ -196,7 +197,9 @@ def test_crosswalk_stage_uses_ticker_file_and_writes_review_sheets(tmp_path, mon
     (tmp_path / "submissions").mkdir()
     (tmp_path / "submissions" / "7.json").write_text(json.dumps(_delisting_meta()), encoding="utf-8")
     (tmp_path / "sec-company-tickers.json").write_text(json.dumps(
-        {"capture_version": "cap-t", "rows": [{"cik": 7, "ticker": "MCO"}]}), encoding="utf-8")
+        {"capture_version": "cap-t", "source_url": build.TICKER_FILE_URL, "complete": True,
+         "amendment_sha256": build.digest(build.CROSSWALK_AMENDMENT),
+         "rows": [{"cik": 7, "ticker": "MCO"}]}), encoding="utf-8")
     master = tmp_path / "security-master.csv"
     pd.DataFrame([_security("MCO", "Moody's Corp Common", "2000-01-03", None),
                   _security("NOPE-201601", "Nope Holdings Inc", "2000-01-03", "2016-01-15")]).to_csv(master, index=False)
@@ -205,6 +208,9 @@ def test_crosswalk_stage_uses_ticker_file_and_writes_review_sheets(tmp_path, mon
     assert summary["sec_ticker_file_capture_version"] == "cap-t" and summary["crosswalk_amendment_sha256"]
     assert summary["coverage"]["largest_unmapped"][0][0] == "NOPE-201601" and "unmapped_counts" not in summary["coverage"]
     assert summary["coverage"]["share"] > 0.97 and summary["submissions_with_delisting_records"] == 1
+    assert not summary["complete"] and any("A3 submissions refresh required" in reason for reason in summary["incomplete_reasons"])
+    (tmp_path / "submissions-manifest.json").write_text('{"complete": true}', encoding="utf-8")
+    assert build.stage_crosswalk(tmp_path, master, tmp_path, AS_OF)["complete"]
     gaps = pd.read_csv(tmp_path / "crosswalk-gaps.csv")
     assert list(gaps["symbol"]) == ["NOPE-201601"] and gaps.iloc[0]["statuses"] == "unmatched"
     review = pd.read_csv(tmp_path / "crosswalk-a3-review.csv")
