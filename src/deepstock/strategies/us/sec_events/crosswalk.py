@@ -39,6 +39,7 @@ SUFFIXES = {"INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "LTD"
 STATE_TAG = re.compile(r"/[A-Z]{2,3}/?|\\[A-Z]{2,3}\\?")
 DELISTED_SUFFIX = re.compile(r"-\d{6}$")
 SHARE_CLASS = re.compile(r"\b(CLASS|CL|SERIES|SER)\s+[A-Z]\b|\bCOMMON STOCK\b|\bCOMMON SHARES\b|\bORDINARY SHARES\b")
+NORGATE_COMMON_SUFFIX = re.compile(r"\s+common\s*$", re.IGNORECASE)
 CURRENT_GRACE_DAYS = 10
 ACTIVE_FILER_DAYS = 400
 OUTLIVES_DAYS = 400
@@ -193,7 +194,7 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
                 if window:
                     windows[cik] = window
                     methods.setdefault(cik, set()).add("ticker")
-        name = normalise_name(record.get("security_name"))
+        name = normalise_name(NORGATE_COMMON_SUFFIX.sub("", str(record.get("security_name") or "")))
         for cik in by_name.get(name, ()) if name else ():
             window = _intersect(life, evidence[cik].names[name])
             if window:

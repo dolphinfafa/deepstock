@@ -302,6 +302,8 @@ def stage_submissions(root: Path, client) -> dict:
     ciks = set(table["cik"].dropna().astype(int))
     for candidates in table["candidates"].dropna().astype(str):
         ciks.update(int(c) for c in candidates.split(",") if c)
+    if not ciks:
+        raise IncompleteInput("No candidate CIKs in the initial crosswalk")
     counts = {"ciks": len(ciks), "fetched": 0, "skipped": 0, "failed": 0, "rows": 0}
     failed: list[int] = []
     stopped = None

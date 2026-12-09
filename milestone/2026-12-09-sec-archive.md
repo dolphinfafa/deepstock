@@ -44,3 +44,8 @@
   Open lifetimes use the membership capture's as-of bound for matching.
   A missing terminal date in a delisted ticker or malformed value stays in
   review. December 7 and 8 are complete in the live pilot.
+- The Windows index files confirm 2,318 in-scope filing rows recovered
+  across the ten missing daily indexes. Initial mapping found that 1,305
+  Norgate display names end in the share-type label `Common`. Strip that
+  terminal label from Norgate names only. The submissions stage now
+  refuses an empty candidate CIK list. The 98% mapping threshold remains.
