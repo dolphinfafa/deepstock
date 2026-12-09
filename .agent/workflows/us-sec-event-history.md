@@ -46,6 +46,17 @@ crosswalk, SEC fair-access, calendar-time book and one-shot ledger rules.
 Hypotheses, the USD 100 AI budget and the week 6 and week 11 stop rules are
 unchanged. Policy file SHA-256 after A0:
 `ff933886d3606454c32e914ac73bb1cb4276dc2e35e0bb81c9cc08fbd8f623f2`.
+Amendment A1 (2026-12-09, before any historical event, filing text or return
+was computed): adds the `m3` section that pins the week-6 kill-test
+definitions: per-hypothesis selection on trigger items (a multi-item filing
+can count for several hypotheses, one event per symbol and decision
+session), the H2 rule baseline (`sec_events/rules.py`), the H3 EAR window and
+embargoed expanding decile breakpoints, the documents stage, a 5% calendar
+book slot, the short-side cost hurdle, and Holm over the full H1-H7 family
+with untested members at p = 1. Hypotheses, variant budgets, the USD 100 AI
+budget and the week 6 and week 11 stop rules are unchanged. Policy file
+SHA-256 after A1:
+`0e138cb88093633837b0240ddb4530eb6b3c6b577ffb829c23ece5a7449c424e`.
 Any change needs a written amendment before the affected data are seen and a
 new ledger amendment id; editing v1 in place is not allowed.
 
@@ -83,9 +94,41 @@ D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history 
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history crosswalk --security-master ... --membership-capture <capture>
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history calibrate
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history check-live --live-root artifacts\us_sec_events
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history documents
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.download_norgate_stock_ohlc_inventory --membership-dir <capture> --output-dir artifacts\research\us_sec_event_history\stock-inventory-20261207
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.export_norgate_benchmarks --start 2013-01-02 --end 2026-12-07 --output-dir artifacts\research\us_sec_event_history\benchmarks-20261207
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history events --live-root artifacts\us_sec_events --membership-capture <capture>
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.fetch_french_factors
 ```
+
+`documents` fetches the primary document of each original 8-K with Item
+4.02, 5.02 or 2.06 accepted from 2014-10-01 (about 2 hours at 2 requests per
+second for the S&P 500 set), stores the text as filed, and is resumable; H2
+is not run while its manifest is incomplete. Everything up to and including
+the price and benchmark exports can run now; `events` waits for 10 complete
+live pilot sessions (earliest 2026-12-21).
+
+## M3 week-6 kill tests (Windows)
+
+```text
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.run_sec_event_study --events artifacts\research\us_sec_event_history\events-lag<N>.csv.gz --prices artifacts\research\us_sec_event_history\stock-inventory-20261207 --benchmarks artifacts\research\us_sec_event_history\benchmarks-20261207 --factors artifacts\research\factors\french-20261208T150701Z\factors_daily.csv
+```
+
+`scripts/run_sec_event_study.py` with `sec_events/study.py` evaluates the
+primary variant `v1_horizon` of H1 (Item 4.02, short), H2 (Item 5.02 abrupt
+CEO/CFO departure per the rule baseline, short), H3 (Item 2.02 EAR top/bottom
+decile, entry two sessions after the decision session) and H5 (Item 2.06,
+short) on development-window events only; any later row aborts the run. Each
+evaluation applies the Stage 1 criteria with 1,000 pseudo-event draws and the
+calendar-time book's six-factor alpha (French Mkt-RF, SMB, HML, RMW, CMA,
+MOM), appends one `stage1` row to the trial ledger (policy hash, input
+hashes, clean code commit; uncommitted code is refused), and writes
+`report.json`, `report.md` and per-event CSVs under
+`artifacts/research/us_sec_event_history/m3-<UTC stamp>/`. A repeat run under
+the same policy hash needs `--rerun-reason`, which is recorded. The week-6
+decision applies Holm across H1-H7 (untested members count as p = 1); it is
+written only when all four hypotheses have a complete Stage 1 evaluation
+(exit 5 otherwise). Expect 2 to 3 hours, mostly the H3 pseudo-event null.
 
 Rules enforced by the code (exit codes: 0 done, 2 SEC gate closed, 3 stopped
 by SEC fair access, 4 refused or incomplete):

@@ -13,6 +13,7 @@ missing.
     python -m scripts.build_sec_event_history crosswalk ...   (second pass adds SEC tickers/former names)
     python -m scripts.build_sec_event_history calibrate
     python -m scripts.build_sec_event_history check-live --live-root artifacts/us_sec_events
+    python -m scripts.build_sec_event_history documents      (8-K text for the H1/H2/H5 rule baselines)
     python -m scripts.build_sec_event_history events --live-root artifacts/us_sec_events --membership-capture <dir>
 
 SEC access goes through the gated, capturing ``SecClient`` at 2 requests per
@@ -25,6 +26,8 @@ Exit codes: 0 done, 2 SEC gate closed, 3 stopped by SEC fair access,
 from __future__ import annotations
 
 import argparse
+import gzip
+import re
 from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -395,6 +398,78 @@ def stage_events(root: Path, live_root: Path, lag_override: int | None, membersh
     return summary
 
 
+# ---------- stage: documents ----------
+
+DOCUMENT_ITEMS = {"4.02", "5.02", "2.06"}
+DOCUMENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(?:htm|html|txt)")
+
+
+def document_url(cik: int, accession: str, name: str) -> str:
+    if not DOCUMENT_NAME.fullmatch(str(name or "")):
+        raise ValueError(f"Unexpected primary document name {name!r}")
+    return f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}/{name}"
+
+
+def document_targets(filings: pd.DataFrame, items=DOCUMENT_ITEMS) -> pd.DataFrame:
+    """Original 8-Ks carrying a text-rule item (4.02, 5.02, 2.06), one row per accession."""
+    frame = filings[(filings["form"] == "8-K") & (filings["filing_date"] >= "2014-10-01")].copy()
+    frame["known"] = frame["items_raw"].map(lambda raw: set(history.parse_items(raw)[0]))
+    frame = frame[frame["known"].map(lambda known: bool(known & set(items)))]
+    return frame.sort_values(["accession", "cik"]).drop_duplicates("accession")
+
+
+def stage_documents(root: Path, client) -> dict:
+    """Primary 8-K documents (as filed) for the text rule baselines; resumable, completeness-checked."""
+    from deepstock.strategies.us.sec_events.rules import html_to_text
+    targets = document_targets(load_filings(root))
+    counts = {"targets": int(len(targets)), "fetched": 0, "skipped": 0, "failed": 0}
+    failed, stopped = [], None
+    for record in targets.to_dict("records"):
+        path = root / "documents" / record["accession"][:10] / f"{record['accession']}.json.gz"
+        if path.exists():
+            counts["skipped"] += 1
+            continue
+        if stopped:
+            failed.append(record["accession"])
+            continue
+        try:
+            url = document_url(record["cik"], record["accession"], record.get("primary_document"))
+            response = client.get("filing-primary-document", url)
+            if response.http_status != 200:
+                raise SecRequestFailed(f"HTTP {response.http_status}")
+        except SecAccessStopped as error:
+            stopped = str(error)
+            failed.append(record["accession"])
+            continue
+        except (SecRequestFailed, ValueError) as error:
+            failed.append(record["accession"])
+            emit({"stage": "documents", "accession": record["accession"], "status": "failed", "error": str(error)[:200]})
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"accession": record["accession"], "cik": int(record["cik"]), "url": url,
+                   "capture_version": response.capture_version, "observed_at": response.observed_at,
+                   "items": sorted(record["known"]), "text": html_to_text(response.body)}
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(gzip.compress(json.dumps(payload, default=str).encode("utf-8"), mtime=0))
+        tmp.replace(path)
+        counts["fetched"] += 1
+    counts["failed"] = len(failed)
+    reasons = ([f"{len(failed)} documents not fetched"] if failed else []) + ([stopped] if stopped else [])
+    manifest = {**counts, "failed_accessions": failed[:100], "stopped": stopped, "complete": not reasons,
+                "incomplete_reasons": reasons, "written_at_utc": datetime.now(timezone.utc)}
+    write_json(root / "documents-manifest.json", manifest)
+    if stopped:
+        raise SecAccessStopped(stopped, datetime.now(timezone.utc))
+    return manifest
+
+
+def load_document_text(root: Path, accession: str) -> str | None:
+    path = root / "documents" / accession[:10] / f"{accession}.json.gz"
+    if not path.exists():
+        return None
+    return json.loads(gzip.decompress(path.read_bytes()))["text"]
+
+
 def stage_check_live(root: Path, live_root: Path) -> dict:
     calibration = require_calibration(root)
     filings = load_filings(root)
@@ -410,7 +485,7 @@ def stage_check_live(root: Path, live_root: Path) -> dict:
 
 def main(argv=None, client=None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("stage", choices=["index", "crosswalk", "submissions", "calibrate", "events", "check-live"])
+    parser.add_argument("stage", choices=["index", "crosswalk", "submissions", "calibrate", "events", "check-live", "documents"])
     parser.add_argument("--root", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--start", type=date.fromisoformat, default=date(2014, 1, 2))
     parser.add_argument("--end", type=date.fromisoformat)
@@ -440,6 +515,8 @@ def main(argv=None, client=None, today: date | None = None) -> int:
             if not (args.membership_capture and args.live_root):
                 parser.error("--membership-capture and --live-root are required")
             result = stage_events(args.root, args.live_root, args.lag_minutes, args.membership_capture, today)
+        elif args.stage == "documents":
+            result = stage_documents(args.root, client)
         else:
             if not args.live_root:
                 parser.error("--live-root is required")
