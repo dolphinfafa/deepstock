@@ -190,7 +190,7 @@ def test_h3_breakpoints_use_only_embargoed_earlier_events():
     panel, symbols, dates = synthetic_panel(n_symbols=30, n_days=600, seed=7)
     events = _h3_events(symbols, dates, np.random.default_rng(3))
     config = _config()
-    full, info = study.select_h3(events, panel, config.beta)
+    full, info = study.select_h3(events, panel, config.beta, config)
     assert info["insufficient_history"] > 0 and len(full) > 20
     cutoff = full["session"].iloc[len(full) // 2]
     # perturb every event decided after the cutoff: earlier selections must not change
@@ -198,7 +198,7 @@ def test_h3_breakpoints_use_only_embargoed_earlier_events():
     shuffled = events.copy()
     shuffled.loc[later, "symbol"] = shuffled.loc[later, "symbol"].sample(frac=1, random_state=1).to_numpy()
     shuffled = shuffled.drop_duplicates(["symbol", "session"])
-    again, _ = study.select_h3(shuffled, panel, config.beta)
+    again, _ = study.select_h3(shuffled, panel, config.beta, config)
     early = lambda f: f[f["entry_pos"] <= panel["SPY"].index.get_loc(cutoff)][["accession", "leg"]].reset_index(drop=True)
     pd.testing.assert_frame_equal(early(full), early(again))
     assert set(full["leg"]) == {"top", "bottom"}
@@ -210,7 +210,9 @@ def test_h2_counts_missing_text_and_never_guesses():
                            "session": pd.to_datetime(["2020-03-02"] * 3), "items": ["5.02"] * 3})
     texts = {"a": rules.html_to_text(ABRUPT), "b": PLANNED}
     selected, info = study.select_h2(events, texts.get)
-    assert list(selected["accession"]) == ["a"] and info == {"candidates": 3, "missing_text": 1, "selected": 1}
+    assert list(selected["accession"]) == ["a"]
+    assert info == {"candidates": 3, "missing_text": 1, "missing_item_502_section": 0,
+                    "missing_item_502_accessions": [], "selected": 1}
 
 
 def test_week6_decision_pads_family_conservatively():
@@ -319,3 +321,105 @@ def test_benchmark_export_layout_and_failures(tmp_path):
     assert manifest["spy_ok"] and not manifest["complete"] and manifest["failures"][0]["symbol"] == "XLC"
     spy = pd.read_csv(tmp_path / "b" / "prices" / "SPY.csv.gz")
     assert {"open", "close", "adjusted_open", "adjusted_close"} <= set(spy.columns)
+
+
+# ---------- owner review of 0b9d3c6: regression tests ----------
+
+OTHER_ITEM_ONLY = ("Item 7.01 Regulation FD Disclosure. The press release states that the Chief Executive Officer "
+                   "resigned effective immediately and an interim CEO was named. Item 9.01 Exhibits.")
+HEADING_LIST_ONLY = ("This report covers Item 5.02 Item 9.01. Item 8.01 Other Events. The Chief Financial Officer "
+                     "was terminated for cause, effective immediately. Item 9.01 Exhibits.")
+DIRECTOR_THEN_OTHER = ("Item 5.02 Departure of Directors. On May 1, 2020, Mr. Smith resigned from the Board of Directors "
+                       "for personal reasons. Item 8.01 Other Events. Our Chief Executive Officer resigned, effective "
+                       "immediately; an interim CEO was appointed. Item 9.01 Exhibits.")
+
+
+def test_departure_rule_never_reads_outside_item_502():
+    for text in (OTHER_ITEM_ONLY, HEADING_LIST_ONLY, ""):
+        result = rules.departure_rule(text)
+        assert result["section_found"] is False and result["abrupt"] is None and result["section_chars"] == 0
+    inside = rules.departure_rule(DIRECTOR_THEN_OTHER)
+    assert inside["section_found"] is True and inside["abrupt"] is False and inside["roles"] == ""
+    events = pd.DataFrame({"accession": ["o", "h", "d", "a"], "symbol": ["W", "X", "Y", "Z"],
+                           "session": pd.to_datetime(["2020-05-04"] * 4), "items": ["5.02,7.01"] * 4})
+    texts = {"o": OTHER_ITEM_ONLY, "h": HEADING_LIST_ONLY, "d": DIRECTOR_THEN_OTHER, "a": rules.html_to_text(ABRUPT)}
+    selected, info = study.select_h2(events, texts.get)
+    assert list(selected["accession"]) == ["a"]
+    assert info["missing_item_502_section"] == 2 and info["missing_item_502_accessions"] == ["o", "h"]
+
+
+def shifted_panel(start, n_days, n_symbols=30, seed=3):
+    panel, symbols, _ = synthetic_panel(n_symbols=n_symbols, n_days=n_days, seed=seed)
+    dates = pd.bdate_range(start, periods=n_days)
+    for key, frame in panel.items():
+        frame = frame.copy()
+        frame.index = pd.DatetimeIndex(dates, name="date")
+        panel[key] = frame
+    return panel, symbols, dates
+
+
+def test_december_2024_entry_never_uses_a_2025_exit():
+    config = _config(draws=10)
+    panel, symbols, dates = shifted_panel("2023-06-01", 450)
+    assert dates[-1] > pd.Timestamp("2025-01-31")
+    windowed = study.window_prices(panel, config)
+    assert all(frame.index.max() <= config.dev_end for frame in windowed.values())
+    entries = study.admissible_entries(windowed["SPY"].index, config)
+    last = windowed["SPY"].index[windowed["SPY"].index <= config.dev_end]
+    assert entries[-1] == last[-config.hold] and last[-1] == pd.Timestamp("2024-12-31")
+    late = pd.DataFrame({"accession": ["late"], "symbol": [symbols[0]], "session": [pd.Timestamp("2024-12-30")],
+                         "direction": [-1]})
+    kept, dropped = study.restrict_to_window(late, windowed["SPY"].index, config)
+    assert kept.empty and dropped == 1
+    # even if a late entry slipped through, windowed prices make it unpriceable rather than reading 2025
+    raw = study.run_study(late, windowed, config)
+    assert raw["status"].iloc[0] == "horizon_incomplete"
+    fake = pd.DataFrame({"session": [pd.Timestamp("2024-12-30")], "status": ["ok"], "exit_session": ["2025-01-03"]})
+    with pytest.raises(ValueError):
+        study.assert_inside_window(fake, config)
+    # full evaluation: events through year end, factors through 2025; every trade exits by 2024-12-31
+    rng = np.random.default_rng(2)
+    rows = [{"accession": f"x{i}", "symbol": symbols[int(rng.integers(len(symbols)))],
+             "session": dates[int(rng.integers(80, len(dates)))], "items": "4.02"} for i in range(400)]
+    events = study.development_events(pd.DataFrame(rows).drop_duplicates(["symbol", "session"]), config)
+    selected = study.select_simple(events, "H1")
+    assert (selected["session"] > pd.Timestamp("2024-12-24")).any()
+    factors = pd.DataFrame({c: rng.normal(0, 0.005, len(dates)) for c in study.FACTOR_COLUMNS}, index=dates).assign(RF=0.0001)
+    evaluation = study.evaluate("H1", selected, events, panel, factors, config)
+    assert evaluation["dropped_outside_window"] >= 1
+    assert evaluation["calendar_time"]["n_days"] <= int((dates <= config.dev_end).sum())
+
+
+def test_placebo_trades_stay_inside_the_window():
+    config = _config(draws=30)
+    panel, symbols, dates = shifted_panel("2023-06-01", 450)
+    windowed = study.window_prices(panel, config)
+    allowed = study.admissible_entries(windowed["SPY"].index, config)
+    events = pd.DataFrame({"accession": [f"p{i}" for i in range(40)], "symbol": symbols[:40] if len(symbols) >= 40 else
+                           [symbols[i % len(symbols)] for i in range(40)],
+                           "session": [allowed[-1 - (i % 3)] for i in range(40)], "direction": -1})
+    events = events.drop_duplicates(["symbol", "session"])
+    from deepstock.research import nulls
+    for seed in range(5):
+        draw = nulls.pseudo_event_sessions(events, allowed, {}, np.random.default_rng(seed))
+        assert draw["session"].max() <= allowed[-1] and draw["session"].min() >= config.dev_start
+    null = study.pseudo_null(events, events, windowed, config)  # assert_inside_window runs on every draw
+    assert null["draws"] > 0
+
+
+def test_h3_reaction_window_entry_and_exit_inside_window():
+    config = _config()
+    panel, symbols, dates = shifted_panel("2014-06-02", 2800, n_symbols=20, seed=4)
+    windowed = study.window_prices(panel, config)
+    sessions = windowed["SPY"].index
+    first = sessions[sessions >= config.dev_start][0]
+    rows = [
+        # overnight on the first session: EAR would start on 2014-12-31 -> outside
+        {"accession": "early", "symbol": symbols[0], "session": first, "prior_session": sessions[sessions.get_loc(first) - 1],
+         "timing": "overnight", "items": "2.02"},
+        # decided 2024-12-24: entry 2024-12-26, exit after the window -> outside
+        {"accession": "late", "symbol": symbols[1], "session": pd.Timestamp("2024-12-24"),
+         "prior_session": pd.Timestamp("2024-12-23"), "timing": "intraday", "items": "2.02"},
+    ]
+    _, info = study.select_h3(pd.DataFrame(rows), windowed, config.beta, config)
+    assert info["outside_window"] == 2 and info["with_ear"] == 0

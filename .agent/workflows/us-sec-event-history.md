@@ -53,10 +53,14 @@ can count for several hypotheses, one event per symbol and decision
 session), the H2 rule baseline (`sec_events/rules.py`), the H3 EAR window and
 embargoed expanding decile breakpoints, the documents stage, a 5% calendar
 book slot, the short-side cost hurdle, and Holm over the full H1-H7 family
-with untested members at p = 1. Hypotheses, variant budgets, the USD 100 AI
+with untested members at p = 1. After the owner review of `0b9d3c6` (still
+before any data) A1 also confines every real and placebo trade, and H3's
+reaction window, to the development window (prices are cut at 2024-12-31),
+and limits the H2 rule to the Item 5.02 section, reporting an absent or
+unparseable section as missing evidence. Hypotheses, variant budgets, the USD 100 AI
 budget and the week 6 and week 11 stop rules are unchanged. Policy file
 SHA-256 after A1:
-`0e138cb88093633837b0240ddb4530eb6b3c6b577ffb829c23ece5a7449c424e`.
+`892c8a8db9a4dc9cfd688293bf5d5831375bffba8b025dbfaaf40f90f3c2c106`.
 Any change needs a written amendment before the affected data are seen and a
 new ledger amendment id; editing v1 in place is not allowed.
 

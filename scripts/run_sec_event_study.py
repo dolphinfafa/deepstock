@@ -134,6 +134,7 @@ def run(args, code_commit: str | None = None) -> dict:
     dev = study.development_events(events, config)
     study.assert_development_only(dev, config)
     prices, missing_symbols = load_prices(args.prices, args.benchmarks, dev["symbol"].dropna().unique())
+    prices = study.window_prices(prices, config)  # no bar after the development window is ever read
     factors = load_factors(args.factors)
     documents = documents_state(history_root)
     data_versions = {
@@ -162,7 +163,9 @@ def run(args, code_commit: str | None = None) -> dict:
                 continue
             selected, selection[hypothesis] = study.select_h2(family, lambda acc: load_document_text(history_root, acc))
         else:
-            selected, selection[hypothesis] = study.select_h3(family, prices, config.beta)
+            selected, selection[hypothesis] = study.select_h3(family, prices, config.beta, config)
+        selected, dropped = study.restrict_to_window(selected, prices["SPY"].index, config)
+        selection[hypothesis]["dropped_outside_window"] = dropped
         if len(selected) < 30:
             skipped[hypothesis] = f"only {len(selected)} selected events (minimum 30)"
             continue
@@ -215,6 +218,10 @@ def markdown(report: dict) -> str:
                      f"{'pass' if passed else 'fail'} |")
     for name, reason in report["skipped"].items():
         lines.append(f"| {name} | skipped: {reason} | | | | | | | | |")
+    lines += ["", "Selection:", ""]
+    for name, info in report["selection"].items():
+        shown = {k: v for k, v in info.items() if not k.endswith("_accessions")}
+        lines.append(f"- {name}: " + ", ".join(f"{k} {v}" for k, v in shown.items()))
     lines += ["", "Failed checks:", ""]
     for name, ev in report["evaluations"].items():
         failed = [k for k, v in ev["stage1"]["checks"].items() if v is not True]

@@ -17,6 +17,13 @@ Primary variants (``v1_horizon``) as preregistered:
   breakpoints use only earlier events whose EAR window ended at least
   ``EMBARGO`` sessions before (expanding window, at least ``MIN_HISTORY``).
 * H5: every 8-K Item 2.06 event, short.
+
+Window discipline (owner review of ``0b9d3c6``): the whole evaluation stays
+inside the development window. Prices are cut at the window's last session
+(``window_prices``), every trade (real or placebo) must enter on or after the
+first session and exit, after ``hold`` sessions, on or before the last one
+(``admissible_entries``), and H3's reaction window must start inside the
+window. Only the pre-entry beta estimate may read earlier sessions.
 """
 from __future__ import annotations
 
@@ -97,6 +104,36 @@ def assert_development_only(frame: pd.DataFrame, config: StudyConfig, column: st
         raise ValueError(f"{len(late)} rows fall after the development window; the holdout stays untouched")
 
 
+def window_prices(prices: dict[str, pd.DataFrame], config: StudyConfig) -> dict[str, pd.DataFrame]:
+    """Every price frame cut at the development window's end, so no later bar can be read."""
+    return {symbol: frame.loc[: config.dev_end] for symbol, frame in prices.items()}
+
+
+def admissible_entries(sessions: pd.DatetimeIndex, config: StudyConfig) -> pd.DatetimeIndex:
+    """Entry sessions whose full holding period lies inside the development window."""
+    inside = pd.DatetimeIndex(sessions)[(sessions >= config.dev_start) & (sessions <= config.dev_end)]
+    return inside[: max(0, len(inside) - (config.hold - 1))]
+
+
+def restrict_to_window(selected: pd.DataFrame, sessions: pd.DatetimeIndex, config: StudyConfig) -> tuple[pd.DataFrame, int]:
+    """Drop trades whose entry or exit would fall outside the window; returns (kept, dropped)."""
+    if selected.empty:
+        return selected, 0
+    allowed = set(admissible_entries(sessions, config))
+    keep = pd.to_datetime(selected["session"]).isin(allowed)
+    return selected[keep].copy(), int((~keep).sum())
+
+
+def assert_inside_window(results: pd.DataFrame, config: StudyConfig) -> None:
+    """Hard check on computed trades: entry and exit both inside the development window."""
+    if results.empty:
+        return
+    entries = pd.to_datetime(results["session"])
+    exits = pd.to_datetime(results.loc[results["status"] == "ok", "exit_session"])
+    if (entries < config.dev_start).any() or (entries > config.dev_end).any() or (exits > config.dev_end).any():
+        raise ValueError("A trade enters or exits outside the development window")
+
+
 def select_simple(events: pd.DataFrame, hypothesis: str) -> pd.DataFrame:
     chosen = with_item(events, hypothesis)
     chosen["direction"] = -1
@@ -106,26 +143,38 @@ def select_simple(events: pd.DataFrame, hypothesis: str) -> pd.DataFrame:
 def select_h2(events: pd.DataFrame, text_for) -> tuple[pd.DataFrame, dict]:
     """Abrupt CEO/CFO departures per the rule baseline; missing text is counted, never guessed."""
     candidates = with_item(events, "H2")
-    rows, missing = [], 0
+    rows, missing, no_section, no_section_ids = [], 0, 0, []
     for record in candidates.to_dict("records"):
         text = text_for(record["accession"])
         if text is None:
             missing += 1
             continue
         rule = departure_rule(text)
+        if not rule["section_found"]:
+            no_section += 1
+            no_section_ids.append(record["accession"])
+            continue
         if rule["abrupt"]:
             rows.append({**record, **{f"rule_{k}": v for k, v in rule.items()}, "direction": -1})
     selected = pd.DataFrame(rows, columns=[*candidates.columns, "direction"]) if not rows else pd.DataFrame(rows)
-    return selected, {"candidates": int(len(candidates)), "missing_text": missing, "selected": int(len(selected))}
+    return selected, {"candidates": int(len(candidates)), "missing_text": missing,
+                      "missing_item_502_section": no_section, "missing_item_502_accessions": no_section_ids[:100],
+                      "selected": int(len(selected))}
 
 
-def select_h3(events: pd.DataFrame, prices: dict[str, pd.DataFrame], beta: BetaPolicy,
+def select_h3(events: pd.DataFrame, prices: dict[str, pd.DataFrame], beta: BetaPolicy, config: StudyConfig,
               market_symbol: str = "SPY") -> tuple[pd.DataFrame, dict]:
-    """EAR deciles with expanding, embargoed breakpoints. Entry two sessions after the decision session."""
+    """EAR deciles with expanding, embargoed breakpoints. Entry two sessions after the decision session.
+
+    The EAR window must start on or after the window's first session and the
+    trade must enter and exit inside the window; other events are dropped
+    (``outside_window``) before breakpoints are computed.
+    """
     sessions = prices[market_symbol].index
     position = {d: i for i, d in enumerate(sessions)}
+    allowed = set(admissible_entries(sessions, config))
     candidates = with_item(events, "H3")
-    rows, skipped = [], {"no_prices": 0, "no_beta": 0, "no_window": 0, "insufficient_history": 0}
+    rows, skipped = [], {"no_prices": 0, "no_beta": 0, "no_window": 0, "outside_window": 0, "insufficient_history": 0}
     for record in candidates.to_dict("records"):
         decision = pd.Timestamp(record["session"])
         first_reaction = decision if record["timing"] == "overnight" else pd.Timestamp(record["prior_session"])
@@ -134,7 +183,10 @@ def select_h3(events: pd.DataFrame, prices: dict[str, pd.DataFrame], beta: BetaP
             continue
         i_first, i_decision = position[first_reaction], position[decision]
         if i_first < 1 or i_decision + 2 >= len(sessions):
-            skipped["no_window"] += 1
+            skipped["outside_window"] += 1
+            continue
+        if sessions[i_first - 1] < config.dev_start or sessions[i_decision + 2] not in allowed:
+            skipped["outside_window"] += 1
             continue
         b, _ = shrunk_beta(prices[record["symbol"]], prices[market_symbol], sessions, i_first, beta)
         if b is None:
@@ -166,6 +218,8 @@ def select_h3(events: pd.DataFrame, prices: dict[str, pd.DataFrame], beta: BetaP
 
 
 def run_study(selected: pd.DataFrame, prices: dict[str, pd.DataFrame], config: StudyConfig) -> pd.DataFrame:
+    if selected.empty:
+        return pd.DataFrame()
     parts = [event_study(group.drop(columns=["direction"]), prices, hold=config.hold, direction=int(direction),
                          costs=config.costs, beta_policy=config.beta).assign(direction=int(direction))
              for direction, group in selected.groupby("direction")]
@@ -174,7 +228,7 @@ def run_study(selected: pd.DataFrame, prices: dict[str, pd.DataFrame], config: S
 
 def pseudo_null(selected: pd.DataFrame, family_events: pd.DataFrame, prices: dict[str, pd.DataFrame],
                 config: StudyConfig) -> dict:
-    sessions = prices["SPY"].index
+    sessions = admissible_entries(prices["SPY"].index, config)
     exclusions = {s: set(g["session"]) for s, g in family_events.groupby("symbol")}
     observed = run_study(selected, prices, config)
     observed_stat = float(observed.loc[observed["status"] == "ok", "signed_net_base"].mean())
@@ -183,8 +237,8 @@ def pseudo_null(selected: pd.DataFrame, family_events: pd.DataFrame, prices: dic
         return nulls.pseudo_event_sessions(selected, sessions, exclusions, rng)
 
     def statistic(frame):
-        frame = frame[pd.to_datetime(frame["session"]) <= config.dev_end]
         out = run_study(frame, prices, config)
+        assert_inside_window(out, config)
         ok = out[out["status"] == "ok"] if len(out) else out
         return float(ok["signed_net_base"].mean()) if len(ok) else float("nan")
 
@@ -204,14 +258,18 @@ def calendar_alpha(results: pd.DataFrame, prices: dict[str, pd.DataFrame], facto
 def evaluate(hypothesis: str, selected: pd.DataFrame, family_events: pd.DataFrame, prices: dict[str, pd.DataFrame],
              factors: pd.DataFrame, config: StudyConfig) -> dict:
     assert_development_only(selected, config)
+    prices = window_prices(prices, config)
+    selected, dropped = restrict_to_window(selected, prices["SPY"].index, config)
     results = run_study(selected, prices, config)
+    assert_inside_window(results, config)
     null = pseudo_null(selected, family_events, prices, config)
     calendar = calendar_alpha(results, prices, factors, config)
     short = bool((selected["direction"] < 0).any())
     stage1 = gates.stage1(results, costs=config.costs, hold=config.hold, short=short, null=null,
                           calendar_alpha_t=calendar["alpha_t"])
     return {"hypothesis": hypothesis, "variant": "v1_horizon", "stage1": stage1, "null": null,
-            "calendar_time": calendar, "status_counts": results["status"].value_counts().to_dict(),
+            "calendar_time": calendar, "dropped_outside_window": dropped,
+            "status_counts": results["status"].value_counts().to_dict(),
             "truncated": int(results.get("truncated", pd.Series(dtype=bool)).fillna(False).astype(bool).sum())}
 
 

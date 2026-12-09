@@ -31,29 +31,46 @@ def html_to_text(raw: str) -> str:
     return SPACE.sub(" ", html.unescape(text)).strip()
 
 
-def item_section(text: str, item: str, max_chars: int = 20_000) -> str:
-    """Text from the 'Item x.xx' heading to the next item heading (or a bounded slice)."""
+ITEM_HEADING = re.compile(r"\bItems?\s+\d{1,2}\.\d{2}\b", re.I)
+MIN_SECTION_CHARS = 40
+
+
+def item_section(text: str, item: str, max_chars: int = 20_000, min_chars: int = MIN_SECTION_CHARS) -> str:
+    """Body of the 'Item x.xx' section: from its heading to the next item heading.
+
+    Every occurrence of the heading is tried in order and the first one
+    followed by at least ``min_chars`` of text is used (a bare list of item
+    headings is skipped). Returns "" when the section is absent or too short
+    to parse; callers treat that as missing evidence.
+    """
     pattern = re.compile(r"\bItem\s+" + re.escape(item) + r"\b", re.I)
-    match = pattern.search(text)
-    if not match:
-        return ""
-    rest = text[match.end():]
-    following = re.search(r"\bItem\s+\d\.\d{2}\b", rest, re.I)
-    return rest[: following.start() if following else max_chars][:max_chars]
+    for match in pattern.finditer(text):
+        rest = text[match.end():]
+        following = ITEM_HEADING.search(rest)
+        body = rest[: following.start() if following else max_chars][:max_chars]
+        if len(body.strip(" .:-\u2013\u2014")) >= min_chars:
+            return body
+    return ""
 
 
 def departure_rule(text: str) -> dict:
-    """H2 rule baseline on the Item 5.02 section: CEO/CFO departure and abrupt vs planned.
+    """H2 rule baseline, applied only to the Item 5.02 section of the filed text.
 
     ``abrupt`` requires a CEO or CFO mention, a departure verb and an abrupt
-    marker, and no planned-retirement marker.
+    marker, and no planned-retirement marker, all inside Item 5.02. When the
+    section is absent or unparseable, ``section_found`` is False and the
+    classification fields are None (missing evidence, never a guess from
+    another item's text).
     """
-    section = item_section(text, "5.02") or text[:20_000]
+    section = item_section(text, "5.02")
+    if not section:
+        return {"section_found": False, "roles": None, "officer_departure": None, "abrupt_markers": None,
+                "planned": None, "abrupt": None, "section_chars": 0}
     roles = sorted(r for r, p in ROLE.items() if p.search(section))
     departs = bool(DEPARTURE.search(section))
     abrupt_hits = sorted({m.group(0).lower() for m in ABRUPT.finditer(section)})
     planned = bool(PLANNED.search(section))
     officer_departure = bool(roles) and departs
-    return {"roles": ",".join(roles), "officer_departure": officer_departure, "abrupt_markers": ",".join(abrupt_hits),
-            "planned": planned, "abrupt": officer_departure and bool(abrupt_hits) and not planned,
-            "section_chars": len(section)}
+    return {"section_found": True, "roles": ",".join(roles), "officer_departure": officer_departure,
+            "abrupt_markers": ",".join(abrupt_hits), "planned": planned,
+            "abrupt": officer_departure and bool(abrupt_hits) and not planned, "section_chars": len(section)}
