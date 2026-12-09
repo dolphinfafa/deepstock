@@ -1,0 +1,18 @@
+{
+  "amendment_id": "A2",
+  "scope": "Historical archive identity and security mapping only. Quarterly snapshots are not point-in-time availability evidence.",
+  "closures": {
+    "2014-12-26": "https://www.federalregister.gov/d/2014-29121",
+    "2018-12-24": "https://www.federalregister.gov/d/2018-27945",
+    "2019-12-24": "https://www.federalregister.gov/d/2019-27678",
+    "2020-12-24": "https://www.federalregister.gov/d/2020-27807",
+    "2024-12-24": "https://www.federalregister.gov/d/2024-31143",
+    "2025-12-24": "https://www.federalregister.gov/d/2025-24025",
+    "2025-12-26": "https://www.federalregister.gov/d/2025-24025"
+  },
+  "quarterly_master_dates": [
+    "2014-12-31", "2016-03-31", "2016-06-30", "2023-07-06", "2023-07-07",
+    "2023-07-10", "2023-07-11", "2023-07-12", "2023-07-13", "2023-07-14"
+  ],
+  "admission": "Only after a successful official daily directory shows no index for the date. Select an officially listed quarterly master.zip, validate the complete ZIP and index structure, and require filing rows for the exact date. Preserve source kind, both captures and recovery policy hash. Use original filing metadata and the existing calibrated historical availability rules for event timing."
+}
