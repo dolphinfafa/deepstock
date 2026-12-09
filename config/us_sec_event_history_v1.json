@@ -342,5 +342,41 @@
       "post_cutoff"
     ],
     "one_shot_holdout": "one freeze row (variant + policy_sha256) then exactly one holdout row with the same variant and hash; no development or re-freeze after freeze; only post_cutoff rows after holdout"
+  },
+  "m3": {
+    "amendment_id": "A1",
+    "recorded": "2026-12-09, before any historical event, filing text or return was computed; revised the same day after the owner review of 0b9d3c6, still before any data",
+    "scope": "week-6 development kill tests for H1, H2, H3 and H5, primary variant v1_horizon only",
+    "window": "development only (2015-01-01..2024-12-31): prices are cut at the last development session; every real and placebo trade enters on or after the first and exits on or before the last development session; H3's reaction window starts inside the window; only the pre-entry beta estimate may read earlier sessions; any row after the window aborts the run",
+    "dedupe": "per hypothesis: events whose trigger items include the hypothesis item (a filing with several items can count for several hypotheses), one per (symbol, decision session), earliest accession",
+    "calendar_slot_weight": 0.05,
+    "calendar_factors": [
+      "Mkt-RF",
+      "SMB",
+      "HML",
+      "RMW",
+      "CMA",
+      "MOM"
+    ],
+    "stage1_cost_hurdle_side": "short round trip when the variant has any short leg",
+    "H1": "every admitted event with trigger Item 4.02, short",
+    "H2": {
+      "baseline": "deepstock.strategies.us.sec_events.rules.departure_rule on the Item 5.02 section of the filed primary document",
+      "abrupt": "CEO or CFO mention AND a departure verb AND an abrupt marker (effective immediately, terminated, for cause, interim/acting officer, disagreement, leave of absence) AND no planned marker (retire*, succession plan, planned transition, previously announced)",
+      "missing_text": "counted and excluded, never guessed",
+      "section": "the rule reads only the Item 5.02 section; an absent or unparseable section (under 40 characters) is missing evidence, counted and listed in the report, never classified from another item's text"
+    },
+    "H3": {
+      "first_reaction_session": "decision session if accepted overnight, else the prior session",
+      "ear": "beta-adjusted close-to-close return from the session before the first reaction session to the session after the decision session",
+      "entry": "official open two sessions after the decision session",
+      "breakpoints": "10th/90th percentiles of earlier events' EAR whose window ended at least 5 sessions before entry; expanding; at least 200 earlier events",
+      "legs": "top decile long (+1), bottom decile short (-1)",
+      "window": "events whose EAR window starts before the first development session, or whose trade would exit after the last, are dropped before breakpoints"
+    },
+    "H5": "every admitted event with trigger Item 2.06, short",
+    "documents": "primary documents of original 8-Ks with Items 4.02, 5.02 or 2.06 accepted from 2014-10-01, fetched with SEC fair access; stage incomplete means H2 is not run",
+    "week6_family_control": "Holm over the full H1-H7 family; members not yet tested count as p = 1",
+    "pseudo_null_draws": 1000
   }
 }

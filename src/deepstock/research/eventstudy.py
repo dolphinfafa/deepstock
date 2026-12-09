@@ -206,7 +206,7 @@ def event_study(events: pd.DataFrame, prices: dict[str, pd.DataFrame], *, hold: 
         rows.append({**record, **r})
     out = pd.DataFrame(rows)
     ok = out["status"] == "ok"
-    out["large_gap"] = ok & out["open_gap"].abs().gt(threshold).fillna(False)
+    out["large_gap"] = ok & pd.to_numeric(out["open_gap"], errors="coerce").abs().gt(threshold).fillna(False)
     out["signed_gross"] = np.where(ok, direction * out["abnormal"].astype(float), np.nan)
     for tier in ("base", "stress"):
         cost = [costs.round_trip(tier, bool(g), int(h) if h == h and h is not None else hold, direction < 0)

@@ -1,0 +1,260 @@
+"""M3 week-6 kill tests (H1, H2, H3, H5) on the gated historical 8-K event set.
+
+Runs on the Windows quantitative computer after the ``events`` and
+``documents`` stages of ``scripts.build_sec_event_history``. Evidence only:
+development window 2015-2024, no holdout rows, no signals, no orders.
+
+    python -m scripts.run_sec_event_study ^
+        --events artifacts/research/us_sec_event_history/events-lag<N>.csv.gz ^
+        --prices <Norgate stock inventory folder> --benchmarks <benchmark folder> ^
+        --factors artifacts/research/factors/french-<stamp>/factors_daily.csv
+
+Each hypothesis's primary variant ``v1_horizon`` is evaluated once and
+appended to the hash-chained trial ledger (stage ``stage1``) with the policy
+hash, input hashes and the clean code commit. A second run of the same
+hypothesis under the same policy hash is refused unless ``--rerun-reason`` is
+given; the reason is recorded. H2 is not run while the documents stage is
+incomplete. The week-6 decision is written only when all four hypotheses have
+a complete Stage 1 evaluation.
+
+Exit codes: 0 done, 4 refused (incomplete or ungated input, dirty tree,
+duplicate run), 5 done but the week-6 decision is incomplete.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+import pandas as pd
+
+from deepstock.research import ledger
+from deepstock.research.eventstudy import load_inventory_prices
+from deepstock.strategies.us.sec_events import study
+from scripts.build_sec_event_history import load_document_text
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY = ROOT / "config/us_sec_event_history_v1.json"
+DEFAULT_HISTORY = ROOT / "artifacts/research/us_sec_event_history"
+VARIANT = "v1_horizon"
+
+
+class Refused(ValueError):
+    pass
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def clean_commit(root: Path = ROOT) -> str:
+    """HEAD of a tree with no tracked changes; results from uncommitted code are refused."""
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,
+                           capture_output=True, text=True, check=True).stdout.strip()
+    if dirty:
+        raise Refused("Tracked files are modified; commit before running the study")
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def _json_default(value):
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating,)):
+        return None if np.isnan(value) else float(value)
+    if isinstance(value, (np.bool_,)):
+        return bool(value)
+    if isinstance(value, (pd.Timestamp, datetime)):
+        return value.isoformat()
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    return str(value)
+
+
+def load_factors(path: Path) -> pd.DataFrame:
+    frame = pd.read_csv(path, parse_dates=["date"]).set_index("date").sort_index()
+    missing = {"RF", *study.FACTOR_COLUMNS}.difference(frame.columns)
+    if missing:
+        raise Refused(f"Factor file lacks {sorted(missing)}")
+    return frame
+
+
+def load_prices(folder: Path, benchmarks: Path, symbols) -> tuple[dict, list[str]]:
+    if not (benchmarks / "prices" / "SPY.csv.gz").exists():
+        raise Refused("Benchmark folder lacks prices/SPY.csv.gz")
+    prices = load_inventory_prices(benchmarks, ["SPY"])
+    present = sorted(s for s in set(symbols) if (folder / "prices" / f"{s}.csv.gz").exists())
+    prices.update(load_inventory_prices(folder, present))
+    return prices, sorted(set(symbols).difference(present))
+
+
+def documents_state(history_root: Path) -> dict:
+    path = history_root / "documents-manifest.json"
+    if not path.exists():
+        return {"complete": False, "reason": "documents stage not run"}
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    return {"complete": bool(manifest.get("complete")), "reason": "; ".join(manifest.get("incomplete_reasons") or []),
+            "sha256": sha256_file(path)}
+
+
+def prior_runs(ledger_path: Path, hypothesis: str, policy_sha: str) -> int:
+    return sum(1 for row in ledger.verify(ledger_path)
+               if row["hypothesis"] == hypothesis and row["variant"] == VARIANT and row["stage"] == "stage1"
+               and row.get("policy_sha256") == policy_sha)
+
+
+def run(args, code_commit: str | None = None) -> dict:
+    policy_raw = args.policy.read_bytes()
+    policy = json.loads(policy_raw)
+    policy_sha = hashlib.sha256(policy_raw).hexdigest()
+    if "m3" not in policy:
+        raise Refused("Policy lacks the M3 amendment (A1)")
+    code_commit = code_commit or clean_commit()
+    config = study.StudyConfig.from_policy(policy, draws=args.draws)
+    hypotheses = [h for h in args.hypotheses if h in study.WEEK6_HYPOTHESES]
+    ledger_path = args.ledger or ROOT / policy["trial_ledger"]
+    for hypothesis in hypotheses:
+        if prior_runs(ledger_path, hypothesis, policy_sha) and not args.rerun_reason:
+            raise Refused(f"{hypothesis} {VARIANT} already has a stage1 row under this policy; give --rerun-reason")
+
+    try:
+        events = study.load_events(args.events)
+    except ValueError as error:
+        raise Refused(str(error)) from error
+    history_root = args.history_root or args.events.parent
+    dev = study.development_events(events, config)
+    study.assert_development_only(dev, config)
+    prices, missing_symbols = load_prices(args.prices, args.benchmarks, dev["symbol"].dropna().unique())
+    prices = study.window_prices(prices, config)
+    factors = load_factors(args.factors)
+    documents = documents_state(history_root)
+    data_versions = {
+        "events": sha256_file(args.events),
+        "events_audit": sha256_file(args.events.with_name(args.events.name.replace(".csv.gz", "-audit.json"))),
+        "factors": sha256_file(args.factors),
+        "spy": sha256_file(args.benchmarks / "prices" / "SPY.csv.gz"),
+        **{f"{name}_manifest": sha256_file(folder / "manifest.json")
+           for name, folder in (("prices", args.prices), ("benchmarks", args.benchmarks))
+           if (folder / "manifest.json").exists()},
+        **({"documents_manifest": documents["sha256"]} if "sha256" in documents else {}),
+    }
+
+    out = args.out
+    out.mkdir(parents=True, exist_ok=False)
+    family = study.development_events(events, config)
+    evaluations, selection, skipped = {}, {}, {}
+    for hypothesis in hypotheses:
+        family_events = study.with_item(family, hypothesis)
+        if hypothesis in ("H1", "H5"):
+            selected = study.select_simple(family, hypothesis)
+            selection[hypothesis] = {"candidates": int(len(selected)), "selected": int(len(selected))}
+        elif hypothesis == "H2":
+            if not documents["complete"]:
+                skipped[hypothesis] = f"documents incomplete: {documents['reason']}"
+                continue
+            selected, selection[hypothesis] = study.select_h2(family, lambda acc: load_document_text(history_root, acc))
+        else:
+            selected, selection[hypothesis] = study.select_h3(family, prices, config.beta, config)
+        selected, dropped = study.restrict_to_window(selected, prices["SPY"].index, config)
+        selection[hypothesis]["dropped_outside_window"] = dropped
+        if len(selected) < 30:
+            skipped[hypothesis] = f"only {len(selected)} selected events (minimum 30)"
+            continue
+        evaluation = study.evaluate(hypothesis, selected, family_events, prices, factors, config)
+        evaluation["selection"] = selection[hypothesis]
+        evaluations[hypothesis] = evaluation
+        study.run_study(selected, prices, config).to_csv(out / f"{hypothesis}-{VARIANT}-events.csv.gz", index=False)
+        record = {"hypothesis": hypothesis, "variant": VARIANT, "stage": "stage1", "policy_id": policy["policy_id"],
+                  "policy_sha256": policy_sha, "amendment_id": policy["m3"]["amendment_id"],
+                  "data_versions": data_versions, "code_commit": code_commit,
+                  "result": json.loads(json.dumps({"stage1": evaluation["stage1"], "null": evaluation["null"],
+                                                   "calendar_time": evaluation["calendar_time"]},
+                                                  default=_json_default)),
+                  **({"rerun_reason": args.rerun_reason} if args.rerun_reason else {})}
+        budgets = {name: spec["max_variants"] for name, spec in policy["hypotheses"].items()}
+        ledger.append(ledger_path, record, budgets=budgets)
+
+    complete = all(h in evaluations and evaluations[h]["stage1"]["complete"] for h in study.WEEK6_HYPOTHESES)
+    decision = study.week6_decision(evaluations) if complete else {
+        "decision": "incomplete", "missing": [h for h in study.WEEK6_HYPOTHESES if h not in evaluations]}
+    report = {"policy_id": policy["policy_id"], "policy_sha256": policy_sha, "code_commit": code_commit,
+              "written_at_utc": datetime.now(timezone.utc), "development_window": [config.dev_start, config.dev_end],
+              "draws": config.draws, "data_versions": data_versions, "development_events": int(len(dev)),
+              "missing_price_symbols": missing_symbols, "selection": selection, "skipped": skipped,
+              "evaluations": evaluations, "week6": decision, "trial_count": ledger.trial_count(ledger_path)}
+    (out / "report.json").write_text(json.dumps(report, indent=2, default=_json_default), encoding="utf-8")
+    (out / "report.md").write_text(markdown(report), encoding="utf-8")
+    return report
+
+
+def _fmt(value, pattern="{:.4f}"):
+    return "n/a" if value is None or (isinstance(value, float) and np.isnan(value)) else pattern.format(value)
+
+
+def markdown(report: dict) -> str:
+    lines = [f"# US SEC event history M3 week-6 report", "",
+             f"Policy `{report['policy_id']}` sha256 `{report['policy_sha256'][:16]}`; code `{report['code_commit'][:10]}`; "
+             f"development window {report['development_window'][0]:%Y-%m-%d} to {report['development_window'][1]:%Y-%m-%d}; "
+             f"{report['draws']} pseudo-event draws; ledger trials {report['trial_count']}.", "",
+             f"**Week-6 decision: {report['week6']['decision']}**", "",
+             "| Hypothesis | Events | Net base mean | t | Gross | Hurdle | Null p | Cal. alpha t | Fold share | Stage 1 |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    family = report["week6"].get("family", {})
+    for name, ev in report["evaluations"].items():
+        s1 = ev["stage1"]
+        passed = family.get(name, {}).get("passes", s1["passes_before_family_control"])
+        lines.append(f"| {name} | {s1['n_events']} | {_fmt(s1['net_base']['mean'])} | {_fmt(s1['net_base']['t'], '{:.2f}')} | "
+                     f"{_fmt(s1['gross']['mean'])} | {_fmt(s1['cost_hurdle'])} | {_fmt(ev['null'].get('empirical_p'), '{:.3f}')} | "
+                     f"{_fmt(ev['calendar_time'].get('alpha_t'), '{:.2f}')} | {_fmt(s1['fold_sign_share'], '{:.2f}')} | "
+                     f"{'pass' if passed else 'fail'} |")
+    for name, reason in report["skipped"].items():
+        lines.append(f"| {name} | skipped: {reason} | | | | | | | | |")
+    lines += ["", "Selection:", ""]
+    for name, info in report["selection"].items():
+        shown = {k: v for k, v in info.items() if not k.endswith("_accessions")}
+        lines.append(f"- {name}: " + ", ".join(f"{k} {v}" for k, v in shown.items()))
+    lines += ["", "Failed checks:", ""]
+    for name, ev in report["evaluations"].items():
+        failed = [k for k, v in ev["stage1"]["checks"].items() if v is not True]
+        lines.append(f"- {name}: {', '.join(failed) if failed else 'none'}")
+    if report["missing_price_symbols"]:
+        lines += ["", f"Symbols without a price file: {len(report['missing_price_symbols'])}."]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None, code_commit: str | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--events", type=Path, required=True)
+    parser.add_argument("--prices", type=Path, required=True, help="Norgate stock inventory folder (prices/<symbol>.csv.gz)")
+    parser.add_argument("--benchmarks", type=Path, required=True, help="Benchmark folder with prices/SPY.csv.gz")
+    parser.add_argument("--factors", type=Path, required=True, help="French factors_daily.csv")
+    parser.add_argument("--history-root", type=Path)
+    parser.add_argument("--policy", type=Path, default=POLICY)
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--hypotheses", nargs="+", default=list(study.WEEK6_HYPOTHESES))
+    parser.add_argument("--draws", type=int)
+    parser.add_argument("--rerun-reason")
+    args = parser.parse_args(argv)
+    args.out = args.out or DEFAULT_HISTORY / f"m3-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+    try:
+        report = run(args, code_commit=code_commit)
+    except Refused as error:
+        print(json.dumps({"status": "refused", "reason": str(error)}))
+        return 4
+    print(json.dumps({"status": "done", "out": str(args.out), "week6": report["week6"]["decision"],
+                      "skipped": report["skipped"]}, default=_json_default))
+    return 0 if report["week6"]["decision"] != "incomplete" else 5
+
+
+if __name__ == "__main__":
+    sys.exit(main())
