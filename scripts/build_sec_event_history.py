@@ -340,7 +340,7 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
     unmapped = report.pop("unmapped_counts")
     table.to_csv(root / "crosswalk.csv", index=False)
     crosswalk.gap_diagnostics(table, securities, evidence, unmapped).to_csv(root / "crosswalk-gaps.csv", index=False)
-    loose = table[table["method"].fillna("").str.contains("name_loose|delisting")].copy()
+    loose = table[table["method"].fillna("").str.contains("name_loose|delisting|override")].copy()
     names = securities.set_index("symbol")["security_name"].to_dict()
     loose["security_name"] = loose["symbol"].map(names)
     loose["sec_names"] = [" | ".join(sorted(set((evidence[int(c)].raw_names or {}).values()))) for c in loose["cik"]]

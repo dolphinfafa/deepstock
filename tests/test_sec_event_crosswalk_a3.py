@@ -215,3 +215,32 @@ def test_crosswalk_stage_uses_ticker_file_and_writes_review_sheets(tmp_path, mon
     assert list(gaps["symbol"]) == ["NOPE-201601"] and gaps.iloc[0]["statuses"] == "unmatched"
     review = pd.read_csv(tmp_path / "crosswalk-a3-review.csv")
     assert list(review["symbol"]) == ["MCO"] and review.iloc[0]["sec_names"] == "MOODYS CORP /DE/"
+
+
+def test_overrides_are_checked_against_the_archive():
+    index = _rows(70, "Old Holdings Inc", ["2015-02-02", "2019-05-01"]) + _rows(71, "New Holdings Inc", ["2019-08-01", "2026-11-02"])
+    evidence = crosswalk.evidence_from_index(pd.DataFrame(index))
+    securities = pd.DataFrame([_security("NEW", "New Holdings Inc", "2000-01-03", "2026-12-07")])
+    good = [{"cik": 70, "valid_to": "2019-07-31", "reason": "predecessor"}, {"cik": 71, "valid_from": "2019-08-01", "reason": "successor"}]
+    table = crosswalk.build_crosswalk(securities, evidence, as_of=AS_OF, overrides={"NEW": good})
+    assert list(table["status"]) == ["matched", "matched"] and list(table["cik"]) == [70, 71]
+    assert table.iloc[0]["valid_from"] == date(2000, 1, 3) and table.iloc[1]["valid_to"] == AS_OF
+    bad = {"NEW": [{"cik": 99, "reason": "typo"}]}
+    assert crosswalk.build_crosswalk(securities, evidence, as_of=AS_OF, overrides=bad).iloc[0]["warnings"] == "override_cik_not_in_index"
+    checks = {"NEW": [{"cik": 70, "valid_from": "2020-01-02", "valid_to": "2020-12-31", "reason": ""},
+                      {"cik": 71, "valid_from": "2020-06-01", "valid_to": "2027-01-04", "reason": "late"}]}
+    rows = crosswalk.build_crosswalk(securities, evidence, as_of=AS_OF, overrides=checks)
+    assert set(rows["status"]) == {"review"}
+    assert rows.iloc[0]["warnings"] == "override_without_reason,no_filing_in_window,override_windows_overlap"
+    assert rows.iloc[1]["warnings"] == "override_outside_quote_life,override_windows_overlap"
+
+
+def test_registered_overrides_are_well_formed():
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "config/us_sec_event_history_crosswalk_overrides.json"
+    overrides = json.loads(path.read_text(encoding="utf-8"))["overrides"]
+    for symbol, spec in overrides.items():
+        entries = spec if isinstance(spec, list) else [spec]
+        assert all(int(e["cik"]) > 0 and e["reason"].strip() for e in entries), symbol
+        bounds = [(e.get("valid_from", "0000"), e.get("valid_to", "9999")) for e in entries]
+        assert all(a <= b for a, b in bounds) and all(bounds[i][1] < bounds[i + 1][0] for i in range(len(bounds) - 1)), symbol

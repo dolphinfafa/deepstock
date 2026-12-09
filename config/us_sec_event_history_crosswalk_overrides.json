@@ -1,4 +1,307 @@
 {
-    "note": "Reviewed manual CIK assignments for Norgate symbols the evidence rules leave ambiguous or unmatched. Each entry needs a reason.",
-    "overrides": {}
+    "note": "Reviewed manual CIK assignments for Norgate symbols the evidence rules leave ambiguous, unmatched or wrongly split. Each entry needs a reason. Each row is checked against the archive (CIK indexed, a filing inside its window, inside the quote life, no overlap) and goes to review if a check fails.",
+    "reviewed": "2026-12-09 against crosswalk-a3-review.csv and crosswalk-gaps.csv from e95dc22 (coverage 0.98697). Dates are effective dates of the named corporate actions; entries marked 'confirm' need a check of the CIK or date on Windows before release.",
+    "not_overridden": {
+        "FRCB": "First Republic Bank filed with the FDIC, not the SEC; no CIK exists.",
+        "SBNY": "Signature Bank filed with the FDIC, not the SEC; no CIK exists.",
+        "NEBLQ-202102": "Matched to CIK 1169055 (Noble Corp, later Noble Finance Co). Verify that CIK 1169055 rather than CIK 1458891 was the listed parent after the 2013 UK redomicile before release."
+    },
+    "overrides": {
+        "XOM": [
+            {
+                "cik": 34088,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Exxon Mobil Corp (CIK 34088) was the listed issuer until the ExxonMobil Holdings Corp reorganisation; confirm the effective date from the 8-K12B before release.",
+                "valid_to": "2026-07-06"
+            },
+            {
+                "cik": 2115436,
+                "reason": "ExxonMobil Holdings Corp (CIK 2115436); first indexed filing 2026-07-07.",
+                "valid_from": "2026-07-07"
+            }
+        ],
+        "SKYD": [
+            {
+                "cik": 813828,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. CBS Corp / ViacomCBS / Paramount Global (CIK 813828) until the Skydance merger closed on 2025-08-07.",
+                "valid_to": "2025-08-06"
+            },
+            {
+                "cik": 2041610,
+                "reason": "Paramount Skydance Corp, renamed Skydance Corp (CIK 2041610), from the merger close.",
+                "valid_from": "2025-08-07"
+            }
+        ],
+        "APA": [
+            {
+                "cik": 6769,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Apache Corp (CIK 6769) until the APA Corp holding-company reorganisation effective 2021-03-01.",
+                "valid_to": "2021-02-28"
+            },
+            {
+                "cik": 1841666,
+                "reason": "APA Corp (CIK 1841666) from 2021-03-01.",
+                "valid_from": "2021-03-01"
+            }
+        ],
+        "VTRS": [
+            {
+                "cik": 69499,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Mylan Inc (CIK 69499) until Mylan N.V. became the listed parent on 2015-02-27.",
+                "valid_to": "2015-02-26"
+            },
+            {
+                "cik": 1623613,
+                "reason": "Mylan N.V. (CIK 1623613) until the Upjohn combination formed Viatris on 2020-11-16.",
+                "valid_from": "2015-02-27",
+                "valid_to": "2020-11-15"
+            },
+            {
+                "cik": 1792044,
+                "reason": "Viatris Inc (CIK 1792044) from 2020-11-16.",
+                "valid_from": "2020-11-16"
+            }
+        ],
+        "XRX": [
+            {
+                "cik": 108772,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Xerox Corp (CIK 108772) until the Xerox Holdings Corp reorganisation; CIK 108772 has delisting records 2019-07-31 and 2019-08-01.",
+                "valid_to": "2019-07-31"
+            },
+            {
+                "cik": 1770450,
+                "reason": "Xerox Holdings Corp (CIK 1770450) from 2019-08-01.",
+                "valid_from": "2019-08-01"
+            }
+        ],
+        "CI": [
+            {
+                "cik": 701221,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Old Cigna Corp (CIK 701221) until the Express Scripts merger created the new holding company; CIK 701221 delisting record 2018-12-21.",
+                "valid_to": "2018-12-20"
+            },
+            {
+                "cik": 1739940,
+                "reason": "New Cigna Corp, now The Cigna Group (CIK 1739940), from 2018-12-21.",
+                "valid_from": "2018-12-21"
+            }
+        ],
+        "AVGO": [
+            {
+                "cik": 1441634,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Avago Technologies Ltd (CIK 1441634) until Broadcom Ltd became the listed parent on 2016-02-01; confirm this CIK has indexed 10-K/10-Q filings.",
+                "valid_to": "2016-01-31"
+            },
+            {
+                "cik": 1649338,
+                "reason": "Broadcom Ltd (CIK 1649338); delisting record 2018-04-04 at the redomicile to Broadcom Inc.",
+                "valid_from": "2016-02-01",
+                "valid_to": "2018-04-04"
+            },
+            {
+                "cik": 1730168,
+                "reason": "Broadcom Inc (CIK 1730168) from 2018-04-05.",
+                "valid_from": "2018-04-05"
+            }
+        ],
+        "DINO": [
+            {
+                "cik": 48039,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. HollyFrontier Corp (CIK 48039) until the HF Sinclair holding company took over on 2022-03-14.",
+                "valid_to": "2022-03-13"
+            },
+            {
+                "cik": 1915657,
+                "reason": "HF Sinclair Corp (CIK 1915657) from 2022-03-14.",
+                "valid_from": "2022-03-14"
+            }
+        ],
+        "LIN": [
+            {
+                "cik": 884905,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Praxair Inc (CIK 884905) until the Linde plc combination listed on 2018-10-31.",
+                "valid_to": "2018-10-30"
+            },
+            {
+                "cik": 1707925,
+                "reason": "Linde plc (CIK 1707925) from 2018-10-31.",
+                "valid_from": "2018-10-31"
+            }
+        ],
+        "BKR": [
+            {
+                "cik": 808362,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Baker Hughes Inc (CIK 808362) until the GE combination closed 2017-07-03; CIK 808362 delisting record 2017-07-05.",
+                "valid_to": "2017-07-02"
+            },
+            {
+                "cik": 1701605,
+                "reason": "Baker Hughes a GE Co, now Baker Hughes Co (CIK 1701605), from 2017-07-03.",
+                "valid_from": "2017-07-03"
+            }
+        ],
+        "DXC": [
+            {
+                "cik": 23082,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Computer Sciences Corp (CIK 23082) until the HPE Enterprise Services merger formed DXC on 2017-04-01; confirm CIK.",
+                "valid_to": "2017-03-31"
+            },
+            {
+                "cik": 1688568,
+                "reason": "DXC Technology Co (CIK 1688568) from 2017-04-01.",
+                "valid_from": "2017-04-01"
+            }
+        ],
+        "GOOGL": [
+            {
+                "cik": 1288776,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Google Inc (CIK 1288776) until the Alphabet holding-company reorganisation on 2015-10-02.",
+                "valid_to": "2015-10-01"
+            },
+            {
+                "cik": 1652044,
+                "reason": "Alphabet Inc (CIK 1652044) from 2015-10-02.",
+                "valid_from": "2015-10-02"
+            }
+        ],
+        "GOOG": [
+            {
+                "cik": 1288776,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Google Inc (CIK 1288776) issued the Class C shares until the Alphabet reorganisation on 2015-10-02.",
+                "valid_to": "2015-10-01"
+            },
+            {
+                "cik": 1652044,
+                "reason": "Alphabet Inc (CIK 1652044) from 2015-10-02.",
+                "valid_from": "2015-10-02"
+            }
+        ],
+        "BG": [
+            {
+                "cik": 1144519,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Bunge Ltd (CIK 1144519) until the redomicile to Bunge Global SA on 2023-11-01.",
+                "valid_to": "2023-10-31"
+            },
+            {
+                "cik": 1996862,
+                "reason": "Bunge Global SA (CIK 1996862) from 2023-11-01.",
+                "valid_from": "2023-11-01"
+            }
+        ],
+        "MDT": [
+            {
+                "cik": 64670,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Medtronic Inc (CIK 64670) until the Covidien acquisition made Medtronic plc the listed parent on 2015-01-27; CIK 64670 delisting record 2015-01-30.",
+                "valid_to": "2015-01-26"
+            },
+            {
+                "cik": 1613103,
+                "reason": "Medtronic plc, formerly Medtronic Ltd (CIK 1613103), from 2015-01-27.",
+                "valid_from": "2015-01-27"
+            }
+        ],
+        "DD": [
+            {
+                "cik": 1666700,
+                "reason": "DowDuPont Inc, now DuPont de Nemours Inc (CIK 1666700), for the whole quote life from 2017-09-01; the evidence window started at the first indexed filing 2017-09-12."
+            }
+        ],
+        "CCEP": [
+            {
+                "cik": 1491675,
+                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Coca-Cola Enterprises Inc (CIK 1491675, later Coca-Cola European Partners US LLC) until the merger into Coca-Cola European Partners plc on 2016-05-28.",
+                "valid_to": "2016-05-27"
+            },
+            {
+                "cik": 1650107,
+                "reason": "Coca-Cola European Partners plc, now Coca-Cola Europacific Partners (CIK 1650107); confirm CIK.",
+                "valid_from": "2016-05-28"
+            }
+        ],
+        "DD-201708": [
+            {
+                "cik": 30554,
+                "reason": "E. I. du Pont de Nemours and Co (CIK 30554, SEC name DUPONT E I DE NEMOURS & CO); exact and loose names differ only in the SEC inverted form and 'du Pont' spacing."
+            }
+        ],
+        "HOT-201609": [
+            {
+                "cik": 316206,
+                "reason": "Starwood Hotels & Resorts Worldwide (CIK 316206, SEC name STARWOOD HOTEL & RESORTS WORLDWIDE, INC); last filing 2016-09-23 at the Marriott merger."
+            }
+        ],
+        "MNKKQ-202206": [
+            {
+                "cik": 1567892,
+                "reason": "Mallinckrodt plc (CIK 1567892) was the listed issuer; CIK 1766927 (Mallinckrodt Inc) has a single 2019 filing as a subsidiary co-registrant."
+            }
+        ],
+        "CHKAQ-202102": [
+            {
+                "cik": 895126,
+                "reason": "Chesapeake Energy Corp (CIK 895126) kept its CIK through the 2020-21 bankruptcy; old shares delisted from NYSE (delisting record 2020-07-20) and traded OTC until 2021-02-09."
+            }
+        ],
+        "DOFSQ-202104": [
+            {
+                "cik": 949039,
+                "reason": "Diamond Offshore Drilling (CIK 949039) kept its CIK through the 2020-21 bankruptcy; NYSE delisting record 2020-05-12, OTC quotes until 2021-04-23."
+            }
+        ],
+        "WINMQ-202009": [
+            {
+                "cik": 1282266,
+                "reason": "Windstream Holdings Inc (CIK 1282266) was the listed parent; Windstream Corp (CIK 1585644) is the operating subsidiary co-registrant."
+            }
+        ],
+        "CMCSK-201512": [
+            {
+                "cik": 1166691,
+                "reason": "Comcast Corp (CIK 1166691) issued the Class A Special shares; delisting record 2015-12-11 at the share reclassification. Dual class with CMCSA."
+            }
+        ],
+        "EVHC-201810": [
+            {
+                "cik": 1678531,
+                "reason": "Envision Healthcare Corp (CIK 1678531), formed by the AmSurg / Envision Healthcare Holdings merger on 2016-12-01; Norgate's earlier history is AmSurg and is left unmapped.",
+                "valid_from": "2016-12-01"
+            }
+        ],
+        "AGN-202005": [
+            {
+                "cik": 1578845,
+                "reason": "Actavis plc, renamed Allergan plc in 2015 (CIK 1578845). Replaces the sequential rule's assignment of Allergan Inc (CIK 850693) to this symbol in 2014-15, which double-mapped Allergan Inc onto AGN-201503.",
+                "valid_from": "2013-10-01"
+            }
+        ],
+        "KRFT-201507": [
+            {
+                "cik": 1545158,
+                "reason": "Kraft Foods Group Inc (CIK 1545158). Replaces the sequential rule's assignment of CIK 1103982 (former Kraft Foods Inc, renamed Mondelez International in 2012) to this symbol."
+            }
+        ],
+        "BRCM-201601": [
+            {
+                "cik": 1054374,
+                "reason": "Broadcom Corp (CIK 1054374) to its last quote. Removes the sequential row for Broadcom Ltd (CIK 1649338), which belongs to AVGO."
+            }
+        ],
+        "WRK-202407": [
+            {
+                "cik": 1636023,
+                "reason": "WestRock Co (CIK 1636023, renamed WRKCo Inc) until the KapStone reorganisation; delisting record 2018-11-05. Starts at the quote life instead of the first indexed filing.",
+                "valid_to": "2018-11-04"
+            },
+            {
+                "cik": 1732845,
+                "reason": "New WestRock Co (CIK 1732845) from 2018-11-05; delisting records 2024-07-08 at the Smurfit merger.",
+                "valid_from": "2018-11-05"
+            }
+        ],
+        "MDP-202112": [
+            {
+                "cik": 65011,
+                "reason": "Meredith Corp (CIK 65011) to its last quote. Removes the sequential row for Meredith Holdings Corp (CIK 1880863), the spun-off entity acquired by Dotdash."
+            }
+        ]
+    }
 }

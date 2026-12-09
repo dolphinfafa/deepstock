@@ -278,11 +278,7 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
         delisted = delisted_symbol or life[1] < as_of - timedelta(days=CURRENT_GRACE_DAYS)
         base["delisted"] = delisted
         if overrides and symbol in overrides:
-            for entry in overrides[symbol] if isinstance(overrides[symbol], list) else [overrides[symbol]]:
-                window = (pd.Timestamp(entry.get("valid_from", life[0])).date(), pd.Timestamp(entry.get("valid_to", life[1])).date())
-                rows.append({**base, "status": "matched", "cik": int(entry["cik"]), "method": "override",
-                             "valid_from": window[0], "valid_to": window[1], "candidates": str(entry["cik"]),
-                             "warnings": "", "reason": entry.get("reason", "")})
+            rows.extend(_override_rows(base, overrides[symbol], life, evidence))
             continue
         windows: dict[int, tuple[date, date]] = {}
         methods: dict[int, set[str]] = {}
@@ -357,6 +353,38 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
                          "warnings": ",".join(warnings), "reason": "", "notes": ",".join(notes)})
     table = pd.DataFrame(rows)
     return _flag_shared_ciks(table)
+
+
+def _override_rows(base: dict, spec, life: tuple[date, date], evidence: dict[int, CikEvidence]) -> list[dict]:
+    """Reviewed manual rows, each checked against the archive like an evidence match.
+
+    An override needs a reason, a CIK present in the indexed archive with at
+    least one filing inside its window, a window inside the quote life, and no
+    overlap with the symbol's other override windows. Any failure puts the row
+    in ``review``, so an entry with a mistyped CIK or date never counts.
+    """
+    entries = spec if isinstance(spec, list) else [spec]
+    windows = [(pd.Timestamp(e.get("valid_from", life[0])).date(), pd.Timestamp(e.get("valid_to", life[1])).date())
+               for e in entries]
+    rows = []
+    for i, (entry, window) in enumerate(zip(entries, windows)):
+        cik = int(entry["cik"])
+        warnings = []
+        if not str(entry.get("reason") or "").strip():
+            warnings.append("override_without_reason")
+        if window[0] > window[1] or window[0] < life[0] or window[1] > life[1]:
+            warnings.append("override_outside_quote_life")
+        ev = evidence.get(cik)
+        if ev is None:
+            warnings.append("override_cik_not_in_index")
+        elif not ev.filed_between(*window):
+            warnings.append("no_filing_in_window")
+        if any(j != i and window[0] <= other[1] and other[0] <= window[1] for j, other in enumerate(windows)):
+            warnings.append("override_windows_overlap")
+        rows.append({**base, "status": "review" if warnings else "matched", "cik": cik, "method": "override",
+                     "valid_from": window[0], "valid_to": window[1], "candidates": str(cik),
+                     "warnings": ",".join(warnings), "reason": entry.get("reason", "")})
+    return rows
 
 
 def _flag_shared_ciks(table: pd.DataFrame) -> pd.DataFrame:
