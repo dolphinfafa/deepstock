@@ -26,3 +26,10 @@
   establish presence only. Federal Register orders confirm federal office
   closures on 2014-12-26, 2018-12-24 and 2019-12-24. No missing workday
   was marked complete on the basis of these diagnostics.
+
+- The first resume on `29ae588` recovered all 64 gzip-only dates and
+  left 17 unresolved dates from 3,239 checked. The official daily
+  directories confirm none has a named daily index. Registered A2 before
+  recovery to distinguish seven federal closures and ten quarter master
+  candidates. The quarter ZIP pipeline records its own source and exact
+  filing date. A1, the trial rules, and the live schedule are unchanged.

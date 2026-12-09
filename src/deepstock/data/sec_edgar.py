@@ -26,6 +26,7 @@ from datetime import date, datetime, timezone
 from typing import Callable
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
 from zlib import error as GzipDecodeError
 
 import httpx
@@ -38,6 +39,8 @@ DAILY_INDEX_DIRECTORY = "https://www.sec.gov/Archives/edgar/daily-index/{year}/Q
 ACCESSION = re.compile(r"(\d{10}-\d{2}-\d{6})")
 MAX_REDIRECTS = 2
 MAX_BODY_BYTES = 20 * 1024 * 1024
+MAX_QUARTER_INDEX_BYTES = 64 * 1024 * 1024
+QUARTER_MASTER_ENDPOINT = "quarterly-master-index"
 
 
 class SecGateClosed(RuntimeError):
@@ -174,20 +177,34 @@ class SecClient:
                     "error": f"{type(error).__name__}: {error}"[:500], "body": None,
                 }, "US", restricted=False)
                 raise SecRequestFailed(f"{type(error).__name__} for {endpoint}", version, observed) from error
-            if status == 200 and urlsplit(url).path.endswith(".idx.gz") and response.content.startswith(b"\x1f\x8b"):
+            quarter_zip = endpoint == QUARTER_MASTER_ENDPOINT
+            daily_gzip = urlsplit(url).path.endswith(".idx.gz") and response.content.startswith(b"\x1f\x8b")
+            if status == 200 and (quarter_zip or daily_gzip):
                 compressed = response.content
+                encoding = "zip" if quarter_zip else "gzip"
                 payload = {"url": current, "http_status": status, "observed_at": observed.isoformat(), "body": None,
-                           "gzip_size": len(compressed), "gzip_b64": b64encode(compressed[:MAX_BODY_BYTES]).decode("ascii")}
+                           f"{encoding}_size": len(compressed),
+                           f"{encoding}_b64": b64encode(compressed[:MAX_BODY_BYTES]).decode("ascii")}
                 version = self.capture("SEC", endpoint, payload, "US", restricted=False)
                 try:
                     if len(compressed) > MAX_BODY_BYTES:
                         raise ValueError("Compressed payload exceeds the size limit")
-                    with gzip.GzipFile(fileobj=BytesIO(compressed)) as stream:
-                        decoded = stream.read(MAX_BODY_BYTES + 1)
-                    if len(decoded) > MAX_BODY_BYTES:
-                        raise ValueError("Decompressed payload exceeds the size limit")
-                except (EOFError, OSError, ValueError, GzipDecodeError) as error:
-                    raise SecRequestFailed("Invalid compressed daily index", version, observed) from error
+                    if quarter_zip:
+                        with ZipFile(BytesIO(compressed)) as archive:
+                            member, = archive.infolist()
+                            if member.filename.lower() != "master.idx" or not 0 < member.file_size <= MAX_QUARTER_INDEX_BYTES:
+                                raise ValueError("Unexpected quarterly master archive member")
+                            decoded = archive.read(member)
+                            if len(decoded) != member.file_size:
+                                raise ValueError("Incomplete quarterly master archive member")
+                    else:
+                        with gzip.GzipFile(fileobj=BytesIO(compressed)) as stream:
+                            decoded = stream.read(MAX_BODY_BYTES + 1)
+                        if len(decoded) > MAX_BODY_BYTES:
+                            raise ValueError("Decompressed payload exceeds the size limit")
+                except (BadZipFile, EOFError, OSError, ValueError, RuntimeError, GzipDecodeError) as error:
+                    label = "quarterly master archive" if quarter_zip else "compressed daily index"
+                    raise SecRequestFailed(f"Invalid {label}", version, observed) from error
                 body = decoded.decode("utf-8", errors="replace")
                 return SecResponse(current, status, observed, body, version, redirects)
             body = response.text

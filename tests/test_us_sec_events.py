@@ -7,6 +7,7 @@ import json
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zipfile import ZipFile
 
 import httpx
 import pytest
@@ -153,6 +154,26 @@ def test_invalid_gzip_is_captured_and_refused():
     with pytest.raises(sec_edgar.SecRequestFailed, match="Invalid compressed daily index"):
         client.get("daily-form-index", url)
     assert b64decode(capture.calls[-1][2]["gzip_b64"]) == b"\x1f\x8b"
+
+
+def test_quarterly_master_zip_validates_member_and_keeps_raw_bytes():
+    from io import BytesIO
+
+    url = "https://www.sec.gov/Archives/edgar/full-index/2016/QTR1/master.zip"
+    for filename in ("master.idx", "other.idx"):
+        archive = BytesIO()
+        with ZipFile(archive, "w") as writer:
+            writer.writestr(filename, "master text\n")
+        payload = archive.getvalue()
+        capture = Capture()
+        client, _ = make_client({url: lambda _: httpx.Response(200, content=payload)},
+                                Clock(et(2026, 3, 11, 7, 0)), capture=capture)
+        if filename == "master.idx":
+            assert client.get(sec_edgar.QUARTER_MASTER_ENDPOINT, url).body == "master text\n"
+        else:
+            with pytest.raises(sec_edgar.SecRequestFailed, match="Invalid quarterly master archive"):
+                client.get(sec_edgar.QUARTER_MASTER_ENDPOINT, url)
+        assert b64decode(capture.calls[-1][2]["zip_b64"]) == payload
 
 
 def test_index_directory_never_tries_unlisted_or_denied_files():

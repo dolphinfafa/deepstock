@@ -36,9 +36,9 @@ import sys
 
 import pandas as pd
 
-from deepstock.data.sec_edgar import SecClient, SecGateClosed, SecIndexUnavailable, SecRequestFailed, TokenBucket, parse_daily_form_index, \
-    parse_filing_header
-from deepstock.data.store import ROOT
+from deepstock.data.sec_edgar import ACCESSION, QUARTER_MASTER_ENDPOINT, SecClient, SecGateClosed, SecIndexUnavailable, \
+    SecRequestFailed, TokenBucket, parse_daily_form_index, parse_filing_header
+from deepstock.data.store import ROOT, digest
 from deepstock.research import pit
 from deepstock.strategies.us.sec_events import crosswalk, history, sessions
 from deepstock.strategies.us.sec_events.fair_access import FairAccessClient, SecAccessStopped
@@ -46,6 +46,7 @@ from deepstock.strategies.us.sec_events.fair_access import FairAccessClient, Sec
 DEFAULT_OUT = ROOT / "artifacts/research/us_sec_event_history"
 POLICY = ROOT / "config/us_sec_event_history_v1.json"
 OVERRIDES = ROOT / "config/us_sec_event_history_crosswalk_overrides.json"
+ARCHIVE_RECOVERY = ROOT / "config/us_sec_event_archive_gap_recovery_v1.json"
 HISTORY_RATE = 2.0
 INDEX_FORMS = set(history.EVENT_FORMS) | set(history.TEXT_FORMS)
 DEV_START = date(2015, 1, 1)
@@ -92,7 +93,11 @@ def make_client(root: Path) -> FairAccessClient:
 
 def stage_index(root: Path, start: date, end: date, client) -> dict:
     closures = set(policy()["data_completeness"]["listed_closures"])
-    counts = {"days": 0, "fetched": 0, "skipped": 0, "not_found_closure": 0, "failed": 0, "rows": 0}
+    recovery = read_json(ARCHIVE_RECOVERY)
+    closures.update(recovery["closures"])
+    archive = QuarterlyRecovery(client, set(recovery["quarterly_master_dates"]))
+    counts = {"days": 0, "fetched": 0, "skipped": 0, "not_found_closure": 0, "quarterly_recovered": 0,
+              "failed": 0, "rows": 0}
     gaps: list[str] = []
     stopped = None
     day = start
@@ -104,7 +109,7 @@ def stage_index(root: Path, start: date, end: date, client) -> dict:
                 counts["skipped"] += 1
             elif stopped is None:
                 try:
-                    outcome = _fetch_index_day(client, day, path, counts, closures)
+                    outcome = _fetch_index_day(client, day, path, counts, closures, archive)
                 except SecAccessStopped as error:
                     stopped, outcome = str(error), "failed"
                 counts[outcome] += 1
@@ -116,6 +121,7 @@ def stage_index(root: Path, start: date, end: date, client) -> dict:
     reasons = ([f"{len(gaps)} business days without an ok index"] if gaps else []) + ([stopped] if stopped else [])
     manifest = {**counts, "start": start, "end": end, "missing_days": gaps[:100], "missing_count": len(gaps),
                 "stopped": stopped, "complete": not reasons, "incomplete_reasons": reasons,
+                "archive_recovery_policy_sha256": archive.policy_hash,
                 "written_at_utc": datetime.now(timezone.utc)}
     write_json(root / "index-manifest.json", manifest)
     if stopped:
@@ -123,7 +129,70 @@ def stage_index(root: Path, start: date, end: date, client) -> dict:
     return manifest
 
 
-def _fetch_index_day(client, day: date, path: Path, counts: dict, closures: set[str]) -> str:
+class QuarterlyRecovery:
+    def __init__(self, client, dates: set[str]):
+        self.client = client
+        self.dates = dates
+        self.policy_hash = digest(ARCHIVE_RECOVERY)
+        self.quarters = {}
+
+    def records(self, day: date) -> dict:
+        quarter = (day.month - 1) // 3 + 1
+        base = f"https://www.sec.gov/Archives/edgar/full-index/{day.year}/QTR{quarter}/"
+        if base not in self.quarters:
+            listing = self.client.get("quarterly-master-directory", base + "index.json")
+            if listing.http_status != 200 or not any(
+                    item["name"] == "master.zip" for item in json.loads(listing.body)["directory"]["item"]):
+                raise ValueError("Quarter directory does not list master.zip")
+            response = self.client.get(QUARTER_MASTER_ENDPOINT, base + "master.zip")
+            if response.http_status != 200:
+                raise ValueError(f"Quarter master HTTP {response.http_status}")
+            records = quarterly_rows(response.body, day.year, quarter, self.dates)
+            self.quarters[base] = records, response, listing.capture_version
+        records, response, listing_version = self.quarters[base]
+        if not records[day.isoformat()]:
+            raise ValueError("Quarter master has no in-scope filings for the exact date")
+        return {"day": day, "status": "ok", "rows": records[day.isoformat()], "source_kind": "quarterly_master",
+                "http_status": response.http_status, "capture_version": response.capture_version,
+                "observed_at": response.observed_at, "quarter_listing_capture_version": listing_version,
+                "archive_recovery_policy_sha256": self.policy_hash}
+
+
+def quarterly_rows(body: str, year: int, quarter: int, dates: set[str]) -> dict[str, list[dict]]:
+    """Validate the official pipe-delimited master and collect exact filed dates."""
+    lines = body.splitlines()
+    header = "CIK|Company Name|Form Type|Date Filed|Filename"
+    try:
+        start = lines.index(header)
+        separator = lines[start + 1].strip()
+        if not separator or set(separator) != {"-"}:
+            raise ValueError("Invalid quarterly master separator")
+    except (ValueError, IndexError) as error:
+        raise ValueError("Invalid quarterly master header") from error
+    records: dict[str, list[dict]] = {day: [] for day in dates}
+    quarter_count = 0
+    for line in lines[start + 2:]:
+        if not line.strip():
+            continue
+        identity, remainder = line.split("|", 1)
+        company, form, filed, filename = remainder.rsplit("|", 3)
+        parsed = date.fromisoformat(filed)
+        accession = ACCESSION.fullmatch(filename.rsplit("/", 1)[-1].removesuffix(".txt"))
+        if not (identity.isascii() and identity.isdigit() and company and form and accession
+                and filename.startswith("edgar/data/") and filename.endswith(".txt")):
+            raise ValueError("Invalid quarterly master filing row")
+        if parsed.year == year and (parsed.month - 1) // 3 + 1 == quarter:
+            quarter_count += 1
+            if filed in records and form.upper() in INDEX_FORMS:
+                records[filed].append({"form": form, "company": company, "cik": int(identity),
+                                       "date_filed": filed, "accession": accession[1]})
+    if not quarter_count:
+        raise ValueError("Quarter master has no filings in the expected quarter")
+    return records
+
+
+def _fetch_index_day(client, day: date, path: Path, counts: dict, closures: set[str],
+                     archive: QuarterlyRecovery | None = None) -> str:
     try:
         response = client.daily_form_index(day)
     except SecIndexUnavailable as error:
@@ -132,6 +201,16 @@ def _fetch_index_day(client, day: date, path: Path, counts: dict, closures: set[
                               "capture_version": error.capture_version, "observed_at": error.observed_at,
                               "reason": str(error)})
             return "not_found_closure"
+        if archive is not None and day.isoformat() in archive.dates:
+            try:
+                record = archive.records(day)
+            except (SecRequestFailed, ValueError, KeyError, TypeError) as failure:
+                emit({"stage": "index", "day": day, "status": "failed", "error": str(failure)})
+                return "failed"
+            record["daily_listing_capture_version"] = error.capture_version
+            counts["rows"] += len(record["rows"])
+            write_json(path, record)
+            return "quarterly_recovered"
         emit({"stage": "index", "day": day, "status": "failed", "error": str(error)})
         return "failed"
     except SecRequestFailed as error:

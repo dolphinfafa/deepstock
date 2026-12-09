@@ -381,6 +381,33 @@ def test_unlisted_index_is_only_accepted_on_registered_closure(tmp_path):
     assert build._fetch_index_day(client, date(2026, 12, 7), tmp_path / "missing.json", counts, set()) == "failed"
 
 
+def test_registered_unlisted_day_can_use_exact_quarterly_rows(tmp_path):
+    from deepstock.data.sec_edgar import SecIndexUnavailable
+    from scripts import build_sec_event_history as build
+
+    master = ("CIK|Company Name|Form Type|Date Filed|Filename\n---\n"
+              "1|Example Co|8-K|2016-03-31|edgar/data/1/0000000001-16-000001.txt\n"
+              "1|Example Co|8-K|2016-03-30|edgar/data/1/0000000001-16-000002.txt\n")
+
+    class UnlistedDay:
+        def daily_form_index(self, requested):
+            raise SecIndexUnavailable("Unlisted day", "daily-directory")
+
+        def get(self, endpoint, url):
+            if endpoint.endswith("directory"):
+                return FakeResponse(200, '{"directory":{"item":[{"name":"master.zip"}]}}')
+            return FakeResponse(200, master)
+
+    archive = build.QuarterlyRecovery(UnlistedDay(), {"2016-03-31", "2016-03-29"})
+    path = tmp_path / "gap.json"
+    counts = {"rows": 0}
+    assert build._fetch_index_day(UnlistedDay(), date(2016, 3, 31), path, counts, set(), archive) == "quarterly_recovered"
+    data = json.loads(path.read_text())
+    assert data["source_kind"] == "quarterly_master" and data["daily_listing_capture_version"] == "daily-directory"
+    assert [row["accession"] for row in data["rows"]] == ["0000000001-16-000001"]
+    assert build._fetch_index_day(UnlistedDay(), date(2016, 3, 29), path, counts, set(), archive) == "failed"
+
+
 def test_sec_403_stops_index_stage_with_exit_3(tmp_path):
     from scripts import build_sec_event_history as build
     client = ScriptedClient(stop_on=date(2026, 3, 9))

@@ -188,6 +188,16 @@ all 3,637 filing identities. The index reader now selects an existing
 official file before requesting it. The ten-complete-session lag gate
 remains enforced.
 
+Archive amendment A2 is recorded in
+`config/us_sec_event_archive_gap_recovery_v1.json`. The seven registered
+federal closures require a confirmed absence in the daily listing or a 404.
+For the ten registered missing dates, validate a listed SEC `master.zip`
+and select rows with the exact filing date. Keep the daily absence, official
+quarter listing, archive capture and recovery-config digest in the index
+records. These records support issuer discovery and mapping only. The
+existing submissions, header-calibration and live lag requirements continue
+to determine historical event timing. Any unresolved date blocks admission.
+
 Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
 starting at 1.0 with cash earning the French RF, a fixed slot per position
 (skipped when cash is short, never levered), entry at the official open and
