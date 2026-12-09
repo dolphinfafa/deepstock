@@ -94,7 +94,7 @@ by SEC fair access, 4 refused or incomplete):
   later stages refuse incomplete inputs. `index` is complete only when every
   EDGAR business day in the range has an ok index with no unparsed lines.
   Select the form or company index actually listed by the official SEC
-  quarterly directory. Missing files or HTTP 404 are accepted only on a
+  quarterly directory, including older `.idx.gz` files. Missing files or HTTP 404 are accepted only on a
   listed federal closure. `submissions` is
   complete only when every candidate CIK and every extra page was fetched and
   each page's filing count equals its declared `filingCount`. Reruns fetch

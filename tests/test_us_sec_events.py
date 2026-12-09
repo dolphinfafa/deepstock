@@ -1,6 +1,8 @@
 """SEC 8-K event-log tests. All inputs are synthetic fixtures; no network is used."""
 from __future__ import annotations
 
+from base64 import b64decode
+import gzip
 import json
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
@@ -118,6 +120,39 @@ def test_index_directory_selects_published_company_index_and_parses_same_rows():
     expected = sec_edgar.parse_daily_form_index((FIXTURES / "form.20260310.idx").read_text())
     assert sec_edgar.parse_daily_form_index(response.body) == expected
     assert seen == [directory, company]
+
+
+@pytest.mark.parametrize("content_encoding", [None, "gzip"])
+def test_index_directory_reads_listed_gzip_with_or_without_http_encoding(content_encoding):
+    day = date(2026, 3, 10)
+    clock = Clock(et(2026, 3, 11, 7, 0))
+    directory = sec_edgar.daily_index_directory_url(day)
+    url = sec_edgar.daily_index_url(day, compressed=True)
+    text = (FIXTURES / "form.20260310.idx").read_text(encoding="utf-8")
+    payload = gzip.compress(text.encode(), mtime=0)
+    capture = Capture()
+    headers = {"Content-Encoding": content_encoding} if content_encoding else {}
+    client, seen = make_client({directory: index_listing("form.20260310.idx.gz"),
+                                url: lambda _: httpx.Response(200, content=payload, headers=headers)},
+                               clock, capture=capture)
+    assert client.daily_form_index(day).body == text
+    assert seen == [directory, url]
+    evidence = capture.calls[-1][2]
+    if content_encoding:
+        assert evidence["body"] == text
+    else:
+        assert b64decode(evidence["gzip_b64"]) == payload
+
+
+def test_invalid_gzip_is_captured_and_refused():
+    day = date(2026, 3, 10)
+    capture = Capture()
+    url = sec_edgar.daily_index_url(day, compressed=True)
+    client, _ = make_client({url: lambda _: httpx.Response(200, content=b"\x1f\x8b")},
+                            Clock(et(2026, 3, 11, 7, 0)), capture=capture)
+    with pytest.raises(sec_edgar.SecRequestFailed, match="Invalid compressed daily index"):
+        client.get("daily-form-index", url)
+    assert b64decode(capture.calls[-1][2]["gzip_b64"]) == b"\x1f\x8b"
 
 
 def test_index_directory_never_tries_unlisted_or_denied_files():

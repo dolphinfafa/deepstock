@@ -12,7 +12,10 @@ an unrecognised shape is reported as unparsed.
 """
 from __future__ import annotations
 
+from base64 import b64encode
+import gzip
 import html
+from io import BytesIO
 import json
 import os
 import re
@@ -23,6 +26,7 @@ from datetime import date, datetime, timezone
 from typing import Callable
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
+from zlib import error as GzipDecodeError
 
 import httpx
 
@@ -160,7 +164,6 @@ class SecClient:
             try:
                 response = self._client().get(current, headers={"User-Agent": agent, "Accept-Encoding": "gzip, deflate"},
                                               follow_redirects=False)
-                body = response.text
                 observed = self.now()
                 status = response.status_code
                 location = response.headers.get("location")
@@ -171,6 +174,23 @@ class SecClient:
                     "error": f"{type(error).__name__}: {error}"[:500], "body": None,
                 }, "US", restricted=False)
                 raise SecRequestFailed(f"{type(error).__name__} for {endpoint}", version, observed) from error
+            if status == 200 and urlsplit(url).path.endswith(".idx.gz") and response.content.startswith(b"\x1f\x8b"):
+                compressed = response.content
+                payload = {"url": current, "http_status": status, "observed_at": observed.isoformat(), "body": None,
+                           "gzip_size": len(compressed), "gzip_b64": b64encode(compressed[:MAX_BODY_BYTES]).decode("ascii")}
+                version = self.capture("SEC", endpoint, payload, "US", restricted=False)
+                try:
+                    if len(compressed) > MAX_BODY_BYTES:
+                        raise ValueError("Compressed payload exceeds the size limit")
+                    with gzip.GzipFile(fileobj=BytesIO(compressed)) as stream:
+                        decoded = stream.read(MAX_BODY_BYTES + 1)
+                    if len(decoded) > MAX_BODY_BYTES:
+                        raise ValueError("Decompressed payload exceeds the size limit")
+                except (EOFError, OSError, ValueError, GzipDecodeError) as error:
+                    raise SecRequestFailed("Invalid compressed daily index", version, observed) from error
+                body = decoded.decode("utf-8", errors="replace")
+                return SecResponse(current, status, observed, body, version, redirects)
+            body = response.text
             if len(body.encode("utf-8", "replace")) > MAX_BODY_BYTES:
                 body = body[:MAX_BODY_BYTES]
             version = self.capture("SEC", endpoint, {
@@ -209,10 +229,11 @@ def daily_index_directory_url(day: date) -> str:
     return DAILY_INDEX_DIRECTORY.format(year=day.year, quarter=(day.month - 1) // 3 + 1) + "index.json"
 
 
-def daily_index_url(day: date, kind: str = "form") -> str:
+def daily_index_url(day: date, kind: str = "form", *, compressed: bool = False) -> str:
     if kind not in ("form", "company"):
         raise ValueError("Unknown daily index format")
-    return urljoin(daily_index_directory_url(day), f"{kind}.{day:%Y%m%d}.idx")
+    suffix = ".idx.gz" if compressed else ".idx"
+    return urljoin(daily_index_directory_url(day), f"{kind}.{day:%Y%m%d}{suffix}")
 
 
 def fetch_daily_index(get, day: date, directories: dict) -> SecResponse:
@@ -233,8 +254,10 @@ def fetch_daily_index(get, day: date, directories: dict) -> SecResponse:
         directories[directory_url] = names, response
     names, response = directories[directory_url]
     for kind in ("form", "company"):
-        if f"{kind}.{day:%Y%m%d}.idx" in names:
-            return get(f"daily-{kind}-index", daily_index_url(day, kind))
+        for compressed in (False, True):
+            url = daily_index_url(day, kind, compressed=compressed)
+            if url.rsplit("/", 1)[1] in names:
+                return get(f"daily-{kind}-index", url)
     raise SecIndexUnavailable(f"No form or company index listed for {day}", response.capture_version, response.observed_at)
 
 
