@@ -36,6 +36,9 @@ SUBMISSIONS_PAGE_URL = "https://data.sec.gov/submissions/{name}"
 SUBMISSIONS_PAGE = re.compile(r"CIK\d{10}-submissions-\d{3}\.json")
 EVENT_FORMS = ("8-K", "8-K/A")
 TEXT_FORMS = ("10-K", "10-K/A", "10-Q", "10-Q/A")
+# Exchange delisting notices (Form 25-NSE by the exchange, Form 25 by the issuer)
+# and deregistration (Form 15) used as dated delisting records in the crosswalk.
+DELISTING_FORMS = ("25-NSE", "25", "15-12B", "15-12G", "15-15D")
 ACCEPTANCE_MODES = ("utc", "eastern_labelled_utc")
 MIN_LAG_MINUTES = 30
 MIN_LIVE_SESSIONS = 10
@@ -81,6 +84,15 @@ def parse_submission_columns(columns: dict, cik: int, forms=EVENT_FORMS + TEXT_F
     return rows
 
 
+def delisting_filings(columns: dict) -> list[dict]:
+    """Dated delisting and deregistration filings (all forms are in the same column arrays)."""
+    forms, dates = columns.get("form") or [], columns.get("filingDate") or []
+    if len(forms) != len(dates):
+        raise ValueError("Submissions columns have unequal lengths")
+    return [{"form": str(f).strip().upper(), "filing_date": d} for f, d in zip(forms, dates)
+            if str(f or "").strip().upper() in DELISTING_FORMS and d]
+
+
 def column_count(columns: dict) -> int:
     """Number of filings in a column-array block, all forms included (for page completeness)."""
     return len(columns.get("accessionNumber") or [])
@@ -98,6 +110,7 @@ def parse_submissions(document: dict) -> dict:
         "sic": document.get("sic") or None,
         "former_names": list(document.get("formerNames") or []),
         "rows": parse_submission_columns(filings.get("recent") or {}, cik) if filings.get("recent") else [],
+        "delisting_filings": delisting_filings(filings.get("recent") or {}),
         "pages": [page["name"] for page in filings.get("files") or []],
         "page_counts": {page["name"]: int(page.get("filingCount", -1)) for page in filings.get("files") or []},
     }

@@ -198,6 +198,24 @@ records. These records support issuer discovery and mapping only. The
 existing submissions, header-calibration and live lag requirements continue
 to determine historical event timing. Any unresolved date blocks admission.
 
+Crosswalk amendment A3 is recorded in
+`config/us_sec_event_crosswalk_amendment_a3.json` (identity mapping only; no
+prices, returns or outcomes were examined). At c97799c coverage was 94.02%
+against the 98% threshold. A3 adds: the `tickers` stage, which captures SEC's
+bulk current ticker file so a still-listed issuer whose SEC conformed name
+differs from the Norgate name becomes a candidate (ticker admission rules are
+unchanged); a `name_loose` fallback key used only when the exact name has no
+dated candidate (word order, possessive apostrophes, dotted initials, share
+words, fixed abbreviations); dated delisting records (Forms 25-NSE, 25, 15)
+within 45 days of a delisted symbol's last quote, which break a tie between
+overlapping candidates and replace `cik_outlives_symbol`; and, for a
+still-listed symbol with an active filer, a last window that runs to the
+quote life's end. Each crosswalk run also writes `crosswalk-gaps.csv` (the
+200 largest unmapped gaps with the nearest SEC names) and
+`crosswalk-a3-review.csv` (every `name_loose` or `delisting` mapping) for
+review. Order: `tickers`, `crosswalk`, `submissions --refresh-delisting`,
+`crosswalk`. Remaining gaps close only through reviewed overrides.
+
 Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
 starting at 1.0 with cash earning the French RF, a fixed slot per position
 (skipped when cash is short, never levered), entry at the official open and

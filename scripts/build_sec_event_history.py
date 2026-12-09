@@ -8,8 +8,9 @@ stage refuses to run on an incomplete input. Reruns fetch only what is
 missing.
 
     python -m scripts.build_sec_event_history index --start 2014-01-02 --end 2026-12-07
+    python -m scripts.build_sec_event_history tickers         (A3: SEC bulk current ticker file)
     python -m scripts.build_sec_event_history crosswalk --security-master <csv> --membership-capture <dir>
-    python -m scripts.build_sec_event_history submissions
+    python -m scripts.build_sec_event_history submissions [--refresh-delisting]
     python -m scripts.build_sec_event_history crosswalk ...   (second pass adds SEC tickers/former names)
     python -m scripts.build_sec_event_history calibrate
     python -m scripts.build_sec_event_history check-live --live-root artifacts/us_sec_events
@@ -47,6 +48,9 @@ DEFAULT_OUT = ROOT / "artifacts/research/us_sec_event_history"
 POLICY = ROOT / "config/us_sec_event_history_v1.json"
 OVERRIDES = ROOT / "config/us_sec_event_history_crosswalk_overrides.json"
 ARCHIVE_RECOVERY = ROOT / "config/us_sec_event_archive_gap_recovery_v1.json"
+CROSSWALK_AMENDMENT = ROOT / "config/us_sec_event_crosswalk_amendment_a3.json"
+TICKER_FILE_URL = "https://www.sec.gov/files/company_tickers_exchange.json"
+TICKER_FILE_ENDPOINT = "company-tickers-exchange"
 HISTORY_RATE = 2.0
 INDEX_FORMS = set(history.EVENT_FORMS) | set(history.TEXT_FORMS)
 DEV_START = date(2015, 1, 1)
@@ -266,20 +270,78 @@ def load_membership(capture: Path) -> tuple[dict, dict]:
     return mapping, meta
 
 
+# ---------- stage: tickers (A3) ----------
+
+def parse_ticker_file(body: str) -> list[dict]:
+    """SEC ``company_tickers_exchange.json``: {"fields": [cik, name, ticker, exchange], "data": [[...], ...]}."""
+    document = json.loads(body)
+    fields = document.get("fields") if isinstance(document, dict) else None
+    if fields is None or not {"cik", "ticker"} <= set(fields) or not isinstance(document.get("data"), list):
+        raise ValueError("Unexpected SEC ticker file structure")
+    position = {f: i for i, f in enumerate(fields)}
+    rows = []
+    for item in document["data"]:
+        if len(item) != len(fields):
+            raise ValueError("SEC ticker file row has the wrong width")
+        cik, ticker = item[position["cik"]], item[position["ticker"]]
+        if not (isinstance(cik, int) or str(cik).isdigit()) or not str(ticker or "").strip():
+            raise ValueError(f"Invalid SEC ticker row {item!r}")
+        rows.append({"cik": int(cik), "ticker": str(ticker).strip(),
+                     "name": item[position["name"]] if "name" in position else None,
+                     "exchange": item[position["exchange"]] if "exchange" in position else None})
+    if not rows:
+        raise ValueError("SEC ticker file is empty")
+    return rows
+
+
+def stage_tickers(root: Path, client) -> dict:
+    try:
+        response = client.get(TICKER_FILE_ENDPOINT, TICKER_FILE_URL)
+        if response.http_status != 200:
+            raise SecRequestFailed(f"HTTP {response.http_status} for the SEC ticker file")
+        rows = parse_ticker_file(response.body)
+    except (SecRequestFailed, ValueError, KeyError, TypeError) as error:
+        return {"complete": False, "incomplete_reasons": [f"SEC ticker file not admitted: {str(error)[:200]}"]}
+    record = {"source_url": TICKER_FILE_URL, "capture_version": response.capture_version,
+              "observed_at": response.observed_at, "rows": rows, "ciks": len({r["cik"] for r in rows}),
+              "amendment_sha256": digest(CROSSWALK_AMENDMENT), "complete": True}
+    write_json(root / "sec-company-tickers.json", record)
+    return {k: v for k, v in record.items() if k != "rows"} | {"tickers": len(rows)}
+
+
+def load_sec_tickers(root: Path) -> tuple[dict[int, set[str]], str | None]:
+    path = root / "sec-company-tickers.json"
+    if not path.exists():
+        return {}, None
+    record = read_json(path)
+    out: dict[int, set[str]] = {}
+    for row in record["rows"]:
+        out.setdefault(int(row["cik"]), set()).add(row["ticker"])
+    return out, record["capture_version"]
+
+
 # ---------- stage: crosswalk ----------
 
 def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path, as_of: date) -> dict:
     index_rows = load_index_rows(root)
     meta = {int(p.stem): read_json(p) for p in (root / "submissions").glob("*.json")} \
         if (root / "submissions").exists() else {}
-    evidence = crosswalk.evidence_from_index(index_rows, meta)
+    sec_tickers, tickers_version = load_sec_tickers(root)
+    evidence = crosswalk.evidence_from_index(index_rows, meta, sec_tickers)
     securities = pd.read_csv(security_master)
     overrides = read_json(OVERRIDES)["overrides"] if OVERRIDES.exists() else {}
     membership, membership_meta = load_membership(membership_capture)
     end = min(pd.Timestamp(membership_meta["source_end"]).date(), as_of)
     table = crosswalk.build_crosswalk(securities, evidence, as_of=end, overrides=overrides)
     report = crosswalk.coverage(table, membership, sessions.sessions_between(DEV_START, end))
+    unmapped = report.pop("unmapped_counts")
     table.to_csv(root / "crosswalk.csv", index=False)
+    crosswalk.gap_diagnostics(table, securities, evidence, unmapped).to_csv(root / "crosswalk-gaps.csv", index=False)
+    loose = table[table["method"].fillna("").str.contains("name_loose|delisting")].copy()
+    names = securities.set_index("symbol")["security_name"].to_dict()
+    loose["security_name"] = loose["symbol"].map(names)
+    loose["sec_names"] = [" | ".join(sorted(set((evidence[int(c)].raw_names or {}).values()))) for c in loose["cik"]]
+    loose.to_csv(root / "crosswalk-a3-review.csv", index=False)
     threshold = policy()["crosswalk"]["acceptance_member_session_share"]
     reasons = [] if report["share"] >= threshold else [f"member-session coverage {report['share']:.4f} < {threshold}"]
     summary = {"symbols": int(len(table)), "by_status": table["status"].value_counts().to_dict(),
@@ -287,6 +349,10 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
                "review_flags": table["warnings"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
                "shared_cik_overlaps": int(table["shared_cik_overlap"].sum()), "coverage": report,
                "submissions_meta_ciks": len(meta), "overrides": len(overrides), **membership_meta,
+               "submissions_with_delisting_records": sum("delisting_filings" in m for m in meta.values()),
+               "sec_ticker_file_capture_version": tickers_version, "sec_ticker_file_ciks": len(sec_tickers),
+               "crosswalk_amendment_sha256": digest(CROSSWALK_AMENDMENT), "a3_review_rows": int(len(loose)),
+               "notes": table["notes"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
                "coverage_through": end, "complete": not reasons and bool(meta), "incomplete_reasons":
                reasons + ([] if meta else ["first pass without submissions metadata; rerun after the submissions stage"])}
     write_json(root / "crosswalk-report.json", summary)
@@ -295,7 +361,7 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
 
 # ---------- stage: submissions ----------
 
-def stage_submissions(root: Path, client) -> dict:
+def stage_submissions(root: Path, client, refresh_delisting: bool = False) -> dict:
     if not (root / "crosswalk.csv").exists():
         raise IncompleteInput("Run the crosswalk stage first")
     table = pd.read_csv(root / "crosswalk.csv")
@@ -304,14 +370,18 @@ def stage_submissions(root: Path, client) -> dict:
         ciks.update(int(c) for c in candidates.split(",") if c)
     if not ciks:
         raise IncompleteInput("No candidate CIKs in the initial crosswalk")
-    counts = {"ciks": len(ciks), "fetched": 0, "skipped": 0, "failed": 0, "rows": 0}
+    counts = {"ciks": len(ciks), "fetched": 0, "skipped": 0, "refreshed": 0, "failed": 0, "rows": 0}
     failed: list[int] = []
     stopped = None
     for cik in sorted(ciks):
         path = root / "submissions" / f"{cik}.json"
+        refresh = False
         if path.exists():
-            counts["skipped"] += 1
-            continue
+            # A3: files written before delisting records were kept are refetched only on request.
+            if not (refresh_delisting and "delisting_filings" not in read_json(path)):
+                counts["skipped"] += 1
+                continue
+            refresh = True
         if stopped:
             failed.append(cik)
             continue
@@ -327,7 +397,7 @@ def stage_submissions(root: Path, client) -> dict:
             continue
         counts["rows"] += len(parsed["rows"])
         write_json(path, parsed)
-        counts["fetched"] += 1
+        counts["refreshed" if refresh else "fetched"] += 1
     counts["failed"] = len(failed)
     reasons = ([f"{len(failed)} CIKs not fetched"] if failed else []) + ([stopped] if stopped else [])
     manifest = {**counts, "failed_ciks": failed[:100], "stopped": stopped, "complete": not reasons,
@@ -353,6 +423,7 @@ def _fetch_submissions(client, cik: int) -> dict:
         if history.column_count(columns) != declared:
             raise ValueError(f"{page} has {history.column_count(columns)} filings, declared {declared}")
         parsed["rows"].extend(history.parse_submission_columns(columns, cik))
+        parsed["delisting_filings"].extend(history.delisting_filings(columns))
         versions.append(extra.capture_version)
     parsed["capture_versions"] = versions
     parsed["fetched_at_utc"] = datetime.now(timezone.utc).isoformat()
@@ -568,7 +639,10 @@ def stage_check_live(root: Path, live_root: Path) -> dict:
 
 def main(argv=None, client=None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("stage", choices=["index", "crosswalk", "submissions", "calibrate", "events", "check-live", "documents"])
+    parser.add_argument("stage", choices=["index", "tickers", "crosswalk", "submissions", "calibrate", "events",
+                                          "check-live", "documents"])
+    parser.add_argument("--refresh-delisting", action="store_true",
+                        help="submissions: refetch saved CIKs that predate delisting records (A3)")
     parser.add_argument("--root", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--start", type=date.fromisoformat, default=date(2014, 1, 2))
     parser.add_argument("--end", type=date.fromisoformat)
@@ -591,7 +665,9 @@ def main(argv=None, client=None, today: date | None = None) -> int:
                 parser.error("--security-master and --membership-capture are required")
             result = stage_crosswalk(args.root, args.security_master, args.membership_capture, today)
         elif args.stage == "submissions":
-            result = stage_submissions(args.root, client)
+            result = stage_submissions(args.root, client, args.refresh_delisting)
+        elif args.stage == "tickers":
+            result = stage_tickers(args.root, client)
         elif args.stage == "calibrate":
             result = stage_calibrate(args.root, client, args.seed)
         elif args.stage == "events":

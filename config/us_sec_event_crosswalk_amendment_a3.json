@@ -1,0 +1,29 @@
+{
+  "amendment_id": "A3",
+  "policy_id": "us_sec_event_history_v1",
+  "recorded": "2026-12-09",
+  "scope": "Security identity mapping only (SEC CIK to Norgate symbol). No prices, returns, event outcomes or hypothesis tests have been examined; hypotheses, variant budgets, availability lags, stop rules and the 98% acceptance threshold are unchanged.",
+  "trigger": "Crosswalk at base c97799c covered 94.02% of S&P 500 member-sessions against the 98% acceptance threshold. Most of the gap came from symbols with no accepted match.",
+  "changes": {
+    "sec_ticker_file": {
+      "source": "https://www.sec.gov/files/company_tickers_exchange.json fetched through the gated, capturing SEC client at the history rate",
+      "use": "Bulk carrier of SEC's current ticker evidence (the same data as the submissions 'tickers' field). Admission rules unchanged: only Norgate symbols still quoted and CIKs that filed within 400 days; never for delisted symbols. Also adds candidate CIKs so their submissions (dated former names) are fetched.",
+      "reason": "Submissions were fetched only for first-pass name candidates, so a still-listed issuer whose SEC conformed name differs from the Norgate name never received its tickers."
+    },
+    "name_loose": {
+      "use": "Fallback name key used only when the exact normalised name has no dated candidate. Ignores word order (SEC conformed names such as PRICE T ROWE GROUP INC), possessive apostrophes (MOODYS vs Moody's), dotted initials (J.M. vs J M), share-type words and a fixed abbreviation list. Keys under 4 letters are not used.",
+      "rules": "Same dated overlap with the quote life, same ambiguity and sequential rules, same review flags. Every name_loose mapping is listed in crosswalk-a3-review.csv for owner or Codex review."
+    },
+    "delisting_records": {
+      "source": "Forms 25-NSE, 25, 15-12B, 15-12G and 15-15D in each candidate CIK's SEC submissions (recent block and every extra page), with filing dates",
+      "use": "A record within 45 calendar days of a delisted symbol's last quote (1) breaks a tie when exactly one of several overlapping candidates has one, and (2) replaces the cik_outlives_symbol review flag, ending the mapping at the last quote. A matched delisted symbol without one is noted (no_delisting_record_near_last_quote) but not blocked.",
+      "refresh": "Submissions saved before A3 lack these records; they are refetched only with submissions --refresh-delisting."
+    },
+    "listed_window_end": {
+      "use": "For a still-listed symbol whose mapped CIK filed within 400 days of the as-of date, the last mapping window ends at the quote life's end instead of seven days after the CIK's last indexed filing.",
+      "reason": "Identity does not lapse between filings; the old end left the last weeks before the capture end unmapped for every listed member."
+    }
+  },
+  "diagnostics": "crosswalk-gaps.csv lists the 200 largest unmapped member-session gaps with statuses, candidates and the nearest SEC names; diagnostics are never used for matching.",
+  "overrides": "Remaining gaps may be closed only by reviewed entries in config/us_sec_event_history_crosswalk_overrides.json, each with a reason citing dated SEC evidence."
+}
