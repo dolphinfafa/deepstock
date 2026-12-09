@@ -157,9 +157,24 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
     rows = []
     for record in securities.to_dict("records"):
         symbol = record["symbol"]
-        life = (pd.Timestamp(record["first_quote"]).date(), pd.Timestamp(record["last_quote"]).date())
-        delisted = bool(DELISTED_SUFFIX.search(symbol)) or life[1] < as_of - timedelta(days=CURRENT_GRACE_DAYS)
-        base = {"symbol": symbol, "delisted": delisted, "first_quote": life[0], "last_quote": life[1]}
+        first = pd.to_datetime(record["first_quote"], errors="coerce")
+        last_value = record["last_quote"]
+        last = pd.to_datetime(last_value, errors="coerce")
+        delisted_symbol = bool(DELISTED_SUFFIX.search(symbol))
+        # Norgate returns no terminal date for an ongoing quote lifetime.
+        # Use the study's as-of bound for matching; retain the missing source value.
+        has_terminal_date = pd.notna(last)
+        open_lifetime = (pd.isna(last_value) or str(last_value).strip().lower() in {"", "none", "nat"}) and not delisted_symbol
+        first_date = first.date() if pd.notna(first) else None
+        last_date = last.date() if has_terminal_date else None
+        base = {"symbol": symbol, "first_quote": first_date, "last_quote": last_date, "delisted": delisted_symbol}
+        if first_date is None or (last_date is None and not open_lifetime) or (last_date and last_date < first_date):
+            rows.append({**base, "status": "review", "cik": None, "method": None, "valid_from": None,
+                         "valid_to": None, "candidates": "", "warnings": "invalid_quote_lifetime", "reason": ""})
+            continue
+        life = (first_date, last_date or as_of)
+        delisted = delisted_symbol or life[1] < as_of - timedelta(days=CURRENT_GRACE_DAYS)
+        base["delisted"] = delisted
         if overrides and symbol in overrides:
             for entry in overrides[symbol] if isinstance(overrides[symbol], list) else [overrides[symbol]]:
                 window = (pd.Timestamp(entry.get("valid_from", life[0])).date(), pd.Timestamp(entry.get("valid_to", life[1])).date())

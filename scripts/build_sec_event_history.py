@@ -275,9 +275,9 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
     evidence = crosswalk.evidence_from_index(index_rows, meta)
     securities = pd.read_csv(security_master)
     overrides = read_json(OVERRIDES)["overrides"] if OVERRIDES.exists() else {}
-    table = crosswalk.build_crosswalk(securities, evidence, as_of=as_of, overrides=overrides)
     membership, membership_meta = load_membership(membership_capture)
     end = min(pd.Timestamp(membership_meta["source_end"]).date(), as_of)
+    table = crosswalk.build_crosswalk(securities, evidence, as_of=end, overrides=overrides)
     report = crosswalk.coverage(table, membership, sessions.sessions_between(DEV_START, end))
     table.to_csv(root / "crosswalk.csv", index=False)
     threshold = policy()["crosswalk"]["acceptance_member_session_share"]

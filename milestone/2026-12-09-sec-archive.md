@@ -33,3 +33,14 @@
   recovery to distinguish seven federal closures and ten quarter master
   candidates. The quarter ZIP pipeline records its own source and exact
   filing date. A1, the trial rules, and the live schedule are unchanged.
+- Windows release `9541a02` resolved all 17 dates across two passes, with
+  seven documented closures and ten quarterly recoveries. The index
+  manifest reports 3,239 dates checked with zero gaps. The 2016 Q1 master
+  contains one unnamed unrelated fund filing. Required issuer names
+  remain mandatory for every recovered study row.
+- The first native CIK crosswalk attempt found that Norgate reports no
+  terminal quote date for 654 security master rows. Native SDK inspection
+  and a SPY check confirmed the empty response is decoded as `None`.
+  Open lifetimes use the membership capture's as-of bound for matching.
+  A missing terminal date in a delisted ticker or malformed value stays in
+  review. December 7 and 8 are complete in the live pilot.

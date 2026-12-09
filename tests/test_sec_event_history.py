@@ -171,6 +171,21 @@ def test_name_normalisation_and_symbols():
     assert crosswalk.base_symbol("BRK.B") == crosswalk.normalise_ticker("BRK-B")
 
 
+def test_crosswalk_accepts_open_quote_lifetime_but_not_undated_delisting():
+    index = pd.DataFrame([{"cik": 1, "company": "Example Widgets", "date_filed": "2025-06-01"},
+                          {"cik": 1, "company": "Example Widgets", "date_filed": "2026-12-01"}])
+    evidence = crosswalk.evidence_from_index(index, {1: {"tickers": ["EXW"]}})
+    row = {"security_name": "Example Widgets", "first_quote": "2020-01-01", "last_quote": "NaT"}
+    securities = pd.DataFrame([dict(row, symbol="EXW"), dict(row, symbol="EXW-202201"),
+                               dict(row, symbol="BAD", last_quote="invalid")])
+    table = crosswalk.build_crosswalk(securities, evidence, as_of=date(2026, 12, 7)).set_index("symbol")
+    assert table.loc["EXW", "status"] == "matched"
+    assert pd.isna(table.loc["EXW", "last_quote"])
+    assert table.loc["EXW", "valid_to"] <= date(2026, 12, 7)
+    assert table.loc["EXW-202201", "warnings"] == "invalid_quote_lifetime"
+    assert table.loc["BAD", "status"] == "review"
+
+
 AS_OF = date(2026, 12, 8)
 
 
