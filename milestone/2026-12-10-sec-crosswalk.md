@@ -89,3 +89,21 @@
   3.03, one for Item 2.05 and one for Item 5.08. The retained headers agreed
   with those item numbers in the SEC submissions archive. Exact aliases for
   all three captions preserve the registered sample and acceptance rules.
+- Released caption fixes in `c6da8cc`. The server suite passed 919 tests
+  with one skip, and the clean Windows checkout passed 128 focused tests.
+- Verified the hashes of the 500 retained SEC headers and replayed the
+  same fixed sample offline. All 500 pairs matched the UTC encoding,
+  none matched Eastern labeled as UTC, and all item lists, filing forms
+  and filer CIKs agreed. The gate passed with zero header failures.
+  `header-calibration-c6da8cc-replay.status.json` records the replay and
+  the hashes of the original outputs kept in
+  `header-calibration-before-replay-4677367`.
+- The live-versus-archive check compared 97 eligible filer records of 863
+  complete live filer records with no missing filings, item differences or
+  acceptance-time differences. The other 751 filer records came from CIKs
+  outside the archive fetch and 15 arrived after their archive snapshot.
+  `live-check-c6da8cc.status.json` pins the report and calibration hashes.
+- The live pilot recorded three complete sessions from December 7 through
+  December 9. The December 10 session was in progress. Historical event
+  admission still requires ten complete pilot sessions. The calibration
+  and comparison did not fetch filing bodies or run M3.
