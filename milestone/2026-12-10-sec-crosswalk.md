@@ -68,3 +68,18 @@
   CIK 1458891 is matched 2009-03-27 through the last quote on 2021-02-08.
   Active A3 files still match their pre-run hashes. No calibration or study
   was started in this review.
+
+## Mapping promotion and header calibration
+
+- Released `4677367` to GitHub `main` and fast-forwarded the clean Windows
+  checkout. All 94 focused Windows tests passed. Synced London Mac's
+  `codex/main` to the same commit via a verified Git bundle.
+- Promoted the 99.9073% Windows candidate after checking the override
+  configuration, all 50 manual windows, and the ticker and index inputs.
+  The prior files remain in `crosswalk-a3-before-promotion-4677367`.
+  `crosswalk-promotion-4677367.json` records the verified hashes.
+- Started the 500-header check with seed `20261208`. Three of the first 36
+  successful responses used the archived plural caption for Item 3.03;
+  the submissions data listed `3.03` in all three cases. Recognize the
+  exact normalized caption and retain the existing unparsed rule for
+  unknown titles. The server suite passed 917 tests with one skip.

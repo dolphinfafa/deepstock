@@ -348,7 +348,7 @@ _PARTY_SECTIONS = {"FILER": "filer", "SUBJECT COMPANY": "subject", "FILED BY": "
 # descriptions, not numbers. Matching uses normalized prefixes so minor
 # punctuation differences do not matter; an unrecognised description is
 # reported as unknown so the filing is routed to ``unparsed`` instead of
-# guessing. The exact header wording is to be verified on the first live capture.
+# guessing.
 ITEM_TITLES = {
     "1.01": "Entry into a Material Definitive Agreement",
     "1.02": "Termination of a Material Definitive Agreement",
@@ -391,6 +391,7 @@ def _normalize(text: str) -> str:
 
 
 _PREFIXES = sorted(((_normalize(title), item) for item, title in ITEM_TITLES.items()), key=lambda pair: -len(pair[0]))
+_HEADER_TITLE_ALIASES = {_normalize("Material Modifications to Rights of Security Holders"): "3.03"}
 _NUMBERED = re.compile(r"^\s*(?:item\s*)?(\d{1,2})\.(\d{2})\b", re.I)
 
 
@@ -403,6 +404,8 @@ def item_number(description: str) -> str | None:
     normalized = _normalize(description)
     if not normalized:
         return None
+    if normalized in _HEADER_TITLE_ALIASES:
+        return _HEADER_TITLE_ALIASES[normalized]
     for prefix, item in _PREFIXES:
         if normalized.startswith(prefix):
             return item

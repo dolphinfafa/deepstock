@@ -288,6 +288,17 @@ def test_header_parsing_complete_multi_filer_amendment_and_unparsed():
     assert "accession mismatch" in mismatch["reasons"]
 
 
+def test_header_parsing_accepts_archived_plural_item_303_title():
+    body = header(ALPHA, "20200302160500", item_lines=[
+        "ITEM INFORMATION:\tMaterial Modifications to Rights of Security Holders",
+        "ITEM INFORMATION:\tFinancial Statements and Exhibits",
+    ])
+    parsed = sec_edgar.parse_filing_header(body, ALPHA)
+    assert parsed["status"] == "complete"
+    assert parsed["items"] == ["3.03", "9.01"]
+    assert sec_edgar.item_number("Material Modification to Rights of Security Holders") == "3.03"
+
+
 @pytest.mark.parametrize("wrapped_header", [False, True])
 def test_daily_index_parsing(wrapped_header):
     body = (FIXTURES / "form.20260310.idx").read_text(encoding="utf-8")
