@@ -107,3 +107,22 @@
   December 9. The December 10 session was in progress. Historical event
   admission still requires ten complete pilot sessions. The calibration
   and comparison did not fetch filing bodies or run M3.
+
+## Filing document archive
+
+- Compared `4677367` and `eb6299d` across the document builder, SEC client,
+  text rules, fair-access client and study policy. The only differences
+  are the three archived header caption aliases. The document stage and
+  its strict completeness rule are unchanged.
+- Preflight on the verified Windows submissions snapshot selected 22,672
+  originals filed from 2014-10-01 through 2026-12-09. Every primary filename
+  passed validation. There are 19,395 filings dated through 2024 and 3,277
+  dated in 2025–26. The registered stage archives the full target set;
+  the M3 runner reads text only for development-window events.
+- Launched the Windows archive-only job at 13:17 UTC on December 10 using
+  `eb6299d`. The two-request-per-second cap gives a theoretical minimum of
+  3 hours and 9 minutes. Windows retains the ordered target list, snapshot
+  hashes, `console.log` and `status.json` under `documents-run-eb6299d` in
+  the history root. The background worker checks the native manifest and
+  retained file count against the pinned target count before marking a pass.
+  Initial remote inspection verified 33 saved documents and no logged failures.
