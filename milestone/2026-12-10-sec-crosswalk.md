@@ -83,3 +83,9 @@
   the submissions data listed `3.03` in all three cases. Recognize the
   exact normalized caption and retain the existing unparsed rule for
   unknown titles. The server suite passed 917 tests with one skip.
+- The first run received HTTP 200 for every sampled filing after four
+  transient HTTP 504 responses. It verified 493 of 500 pairs and exited 4.
+  All seven failures came from verified historical captions: five for Item
+  3.03, one for Item 2.05 and one for Item 5.08. The retained headers agreed
+  with those item numbers in the SEC submissions archive. Exact aliases for
+  all three captions preserve the registered sample and acceptance rules.

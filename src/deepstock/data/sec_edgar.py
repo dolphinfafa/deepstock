@@ -391,7 +391,11 @@ def _normalize(text: str) -> str:
 
 
 _PREFIXES = sorted(((_normalize(title), item) for item, title in ITEM_TITLES.items()), key=lambda pair: -len(pair[0]))
-_HEADER_TITLE_ALIASES = {_normalize("Material Modifications to Rights of Security Holders"): "3.03"}
+_HEADER_TITLE_ALIASES = {
+    _normalize("Cost Associated with Exit or Disposal Activities"): "2.05",
+    _normalize("Material Modifications to Rights of Security Holders"): "3.03",
+    _normalize("Shareholder Nominations Pursuant to Exchange Act Rule 14a-11"): "5.08",
+}
 _NUMBERED = re.compile(r"^\s*(?:item\s*)?(\d{1,2})\.(\d{2})\b", re.I)
 
 

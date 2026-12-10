@@ -288,15 +288,20 @@ def test_header_parsing_complete_multi_filer_amendment_and_unparsed():
     assert "accession mismatch" in mismatch["reasons"]
 
 
-def test_header_parsing_accepts_archived_plural_item_303_title():
+@pytest.mark.parametrize(("item", "caption"), [
+    ("2.05", "Cost Associated with Exit or Disposal Activities"),
+    ("3.03", "Material Modifications to Rights of Security Holders"),
+    ("5.08", "Shareholder Nominations Pursuant to Exchange Act Rule 14a-11"),
+])
+def test_header_parsing_accepts_archived_item_captions(item, caption):
     body = header(ALPHA, "20200302160500", item_lines=[
-        "ITEM INFORMATION:\tMaterial Modifications to Rights of Security Holders",
+        f"ITEM INFORMATION:\t{caption}",
         "ITEM INFORMATION:\tFinancial Statements and Exhibits",
     ])
     parsed = sec_edgar.parse_filing_header(body, ALPHA)
     assert parsed["status"] == "complete"
-    assert parsed["items"] == ["3.03", "9.01"]
-    assert sec_edgar.item_number("Material Modification to Rights of Security Holders") == "3.03"
+    assert parsed["items"] == [item, "9.01"]
+    assert sec_edgar.item_number(sec_edgar.ITEM_TITLES[item]) == item
 
 
 @pytest.mark.parametrize("wrapped_header", [False, True])
