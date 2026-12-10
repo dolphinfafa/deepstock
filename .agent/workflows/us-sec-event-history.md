@@ -217,7 +217,15 @@ review. Back up the old crosswalk and report before running `tickers`,
 `crosswalk`, `submissions --refresh-delisting`, then `crosswalk` again.
 A preliminary report is incomplete until the current candidate CIKs all
 have refreshed submissions and the A3 ticker capture is verified.
-Remaining gaps close only through reviewed overrides.
+Remaining gaps close only through reviewed overrides. Each override row must pass the
+archive checks (indexed CIK with a filing in its window, window inside the
+quote life, a reason, no overlap) or it stays in `review`. A foreign private
+issuer files 6-K and 20-F, which the index excludes; its override may instead
+be verified by a filing in the window from its SEC submissions using the
+forms explicitly listed in that override
+(`identity_filings`, refetched for override CIKs by `submissions
+--refresh-delisting`). Such filings verify identity only and never enter the
+event set.
 
 Calendar-time evidence uses `calendar_time.simulate_book`: a cash-funded book
 starting at 1.0 with cash earning the French RF, a fixed slot per position

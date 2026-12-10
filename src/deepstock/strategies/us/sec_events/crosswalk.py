@@ -240,7 +240,8 @@ def _mapping_windows(chosen: list[int], id_windows: dict[int, tuple[date, date]]
 
 
 def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], *, as_of: date,
-                    overrides: dict[str, dict] | None = None) -> pd.DataFrame:
+                    overrides: dict[str, dict] | None = None,
+                    identity_filings: dict[int, list] | None = None) -> pd.DataFrame:
     """Mapping rows: symbol, status, cik, method, valid_from, valid_to, candidates, warnings.
 
     ``securities`` columns: symbol, security_name, first_quote, last_quote.
@@ -278,7 +279,7 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
         delisted = delisted_symbol or life[1] < as_of - timedelta(days=CURRENT_GRACE_DAYS)
         base["delisted"] = delisted
         if overrides and symbol in overrides:
-            rows.extend(_override_rows(base, overrides[symbol], life, evidence))
+            rows.extend(_override_rows(base, overrides[symbol], life, evidence, identity_filings or {}))
             continue
         windows: dict[int, tuple[date, date]] = {}
         methods: dict[int, set[str]] = {}
@@ -355,13 +356,21 @@ def build_crosswalk(securities: pd.DataFrame, evidence: dict[int, CikEvidence], 
     return _flag_shared_ciks(table)
 
 
-def _override_rows(base: dict, spec, life: tuple[date, date], evidence: dict[int, CikEvidence]) -> list[dict]:
+def _override_rows(base: dict, spec, life: tuple[date, date], evidence: dict[int, CikEvidence],
+                   identity_filings: dict[int, list] | None = None) -> list[dict]:
     """Reviewed manual rows, each checked against the archive like an evidence match.
 
     An override needs a reason, a CIK present in the indexed archive with at
     least one filing inside its window, a window inside the quote life, and no
     overlap with the symbol's other override windows. Any failure puts the row
     in ``review``, so an entry with a mistyped CIK or date never counts.
+
+    A foreign private issuer files 6-K and 20-F rather than 8-K, 10-K or 10-Q,
+    so it is absent from the indexed archive. Its override may instead be
+    verified by a filing of an explicitly approved form in the window from
+    the CIK's SEC submissions (``identity_filings``: [form, filing_date, accession]). This
+    verifies identity only; such filings never become events, so the M3 event
+    universe is unchanged.
     """
     entries = spec if isinstance(spec, list) else [spec]
     windows = [(pd.Timestamp(e.get("valid_from", life[0])).date(), pd.Timestamp(e.get("valid_to", life[1])).date())
@@ -375,15 +384,24 @@ def _override_rows(base: dict, spec, life: tuple[date, date], evidence: dict[int
         if window[0] > window[1] or window[0] < life[0] or window[1] > life[1]:
             warnings.append("override_outside_quote_life")
         ev = evidence.get(cik)
-        if ev is None:
-            warnings.append("override_cik_not_in_index")
-        elif not ev.filed_between(*window):
-            warnings.append("no_filing_in_window")
+        notes = []
+        if ev is None or not ev.filed_between(*window):
+            forms = set(entry.get("identity_forms", ()))
+            filed = sorted((pd.Timestamp(d).date(), f, accession)
+                           for f, d, accession in (identity_filings or {}).get(cik, ())
+                           if f in forms and window[0] <= pd.Timestamp(d).date() <= window[1])
+            if filed:
+                when, form, accession = filed[0]
+                notes.append(f"verified_by_submissions:{form}:{when}:{accession}")
+            elif ev is None:
+                warnings.append("override_cik_not_in_index")
+            else:
+                warnings.append("no_filing_in_window")
         if any(j != i and window[0] <= other[1] and other[0] <= window[1] for j, other in enumerate(windows)):
             warnings.append("override_windows_overlap")
         rows.append({**base, "status": "review" if warnings else "matched", "cik": cik, "method": "override",
                      "valid_from": window[0], "valid_to": window[1], "candidates": str(cik),
-                     "warnings": ",".join(warnings), "reason": entry.get("reason", "")})
+                     "warnings": ",".join(warnings), "reason": entry.get("reason", ""), "notes": ",".join(notes)})
     return rows
 
 

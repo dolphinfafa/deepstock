@@ -155,8 +155,9 @@ def test_ticker_stage_validates_and_records_capture(tmp_path):
     assert missing["complete"] is False and not (tmp_path / "missing" / "sec-company-tickers.json").exists()
 
 
-def test_submissions_refresh_delisting_only_on_request(tmp_path):
+def test_submissions_refresh_delisting_only_on_request(tmp_path, monkeypatch):
     from scripts import build_sec_event_history as build
+    monkeypatch.setattr(build, "OVERRIDES", tmp_path / "no-overrides.json")
     (tmp_path / "submissions").mkdir()
     (tmp_path / "crosswalk.csv").write_text("cik,candidates\n,99\n,\n", encoding="utf-8")
     old = {"cik": 99, "rows": [], "former_names": [], "tickers": []}
@@ -255,3 +256,55 @@ def test_registered_overrides_are_well_formed():
         assert all(int(e["cik"]) > 0 and e["reason"].strip() for e in entries), symbol
         bounds = [(e.get("valid_from", "0000"), e.get("valid_to", "9999")) for e in entries]
         assert all(a <= b for a, b in bounds) and all(bounds[i][1] < bounds[i + 1][0] for i in range(len(bounds) - 1)), symbol
+
+
+def test_foreign_issuer_override_is_verified_by_submissions_only():
+    index = _rows(80, "Old Bottling Inc", ["2015-02-02", "2016-05-25"])
+    evidence = crosswalk.evidence_from_index(pd.DataFrame(index))
+    securities = pd.DataFrame([_security("BOT", "New Bottling plc", "2000-01-03", "2026-12-07")])
+    spec = {"BOT": [{"cik": 80, "valid_to": "2016-05-27", "reason": "predecessor"},
+                    {"cik": 81, "valid_from": "2016-05-28", "reason": "foreign private issuer",
+                     "identity_forms": ["6-K", "20-F"]}]}
+    unverified = crosswalk.build_crosswalk(securities, evidence, as_of=AS_OF, overrides=spec)
+    assert unverified.iloc[1]["status"] == "review" and unverified.iloc[1]["warnings"] == "override_cik_not_in_index"
+    identity = {81: [["6-K", "2016-05-31", "0000000081-16-000001"], ["20-F", "2017-04-12", "0000000081-17-000002"],
+                     ["425", "2015-08-06", "0000000081-15-000001"]]}
+    table = crosswalk.build_crosswalk(securities, evidence, as_of=AS_OF, overrides=spec, identity_filings=identity)
+    assert list(table["status"]) == ["matched", "matched"]
+    assert table.iloc[1]["notes"] == "verified_by_submissions:6-K:2016-05-31:0000000081-16-000001"
+    early = {81: [["6-K", "2015-08-06", "0000000081-15-000001"],
+                  ["425", "2016-05-31", "0000000081-16-000003"]]}
+    assert crosswalk.build_crosswalk(securities, evidence, as_of=AS_OF, overrides=spec,
+                                     identity_filings=early).iloc[1]["status"] == "review"
+
+
+def test_submissions_keep_identity_filings_of_every_form():
+    document = {"cik": "0000000081", "name": "New Bottling plc", "tickers": [], "formerNames": [],
+                "filings": {"recent": {"accessionNumber": ["0000000081-16-000001", "0000000081-16-000002"],
+                                       "filingDate": ["2016-05-31", "2016-05-31"],
+                                       "acceptanceDateTime": ["2016-05-31T16:39:04.000Z", "2016-05-31T10:47:31.000Z"],
+                                       "form": ["6-K", "8-A12B"], "items": ["", ""]}, "files": []}}
+    parsed = history.parse_submissions(document)
+    assert parsed["rows"] == []  # no 8-K, 10-K or 10-Q: nothing enters the event set
+    assert parsed["identity_filings"] == [["6-K", "2016-05-31", "0000000081-16-000001"],
+                                          ["8-A12B", "2016-05-31", "0000000081-16-000002"]]
+
+
+def test_submissions_refetch_override_ciks_without_identity_filings(tmp_path, monkeypatch):
+    from scripts import build_sec_event_history as build
+    overrides = tmp_path / "overrides.json"
+    overrides.write_text(json.dumps({"overrides": {"BOT": [{"cik": 81, "reason": "fpi"}]}}), encoding="utf-8")
+    monkeypatch.setattr(build, "OVERRIDES", overrides)
+    (tmp_path / "submissions").mkdir()
+    (tmp_path / "crosswalk.csv").write_text("cik,candidates\n,99\n", encoding="utf-8")
+    for cik in (99, 81):
+        saved = {"cik": cik, "rows": [], "former_names": [], "tickers": [], "delisting_filings": []}
+        (tmp_path / "submissions" / f"{cik}.json").write_text(json.dumps(saved), encoding="utf-8")
+    document = {"cik": "0000000081", "name": "New Bottling plc", "tickers": [], "formerNames": [],
+                "filings": {"recent": {"accessionNumber": ["0000000081-16-000001"], "filingDate": ["2016-05-31"],
+                                       "acceptanceDateTime": ["2016-05-31T16:39:04.000Z"], "form": ["6-K"],
+                                       "items": [""]}, "files": []}}
+    client = _Client({history.submissions_url(81): json.dumps(document)})
+    manifest = build.stage_submissions(tmp_path, client, refresh_delisting=True)
+    assert manifest["ciks"] == 2 and manifest["refreshed"] == 1 and manifest["skipped"] == 1
+    assert client.urls == [history.submissions_url(81)]

@@ -1,10 +1,9 @@
 {
     "note": "Reviewed manual CIK assignments for Norgate symbols the evidence rules leave ambiguous, unmatched or wrongly split. Each entry needs a reason. Each row is checked against the archive (CIK indexed, a filing inside its window, inside the quote life, no overlap) and goes to review if a check fails.",
-    "reviewed": "2026-12-09 against crosswalk-a3-review.csv and crosswalk-gaps.csv from e95dc22 (coverage 0.98697). Dates are effective dates of the named corporate actions; entries marked 'confirm' need a check of the CIK or date on Windows before release.",
+    "reviewed": "2026-12-09 against crosswalk-a3-review.csv and crosswalk-gaps.csv from e95dc22 (coverage 0.98697). Dates are effective dates of the named corporate actions; entries marked 'confirm' need a check of the CIK or date on Windows before release. 2026-12-10: CCEP and NEBLQ-202102 verified against SEC submissions for CIKs 1650107, 1491675, 1458891 and 1169055.",
     "not_overridden": {
         "FRCB": "First Republic Bank filed with the FDIC, not the SEC; no CIK exists.",
-        "SBNY": "Signature Bank filed with the FDIC, not the SEC; no CIK exists.",
-        "NEBLQ-202102": "Matched to CIK 1169055 (Noble Corp, later Noble Finance Co). Verify that CIK 1169055 rather than CIK 1458891 was the listed parent after the 2013 UK redomicile before release."
+        "SBNY": "Signature Bank filed with the FDIC, not the SEC; no CIK exists."
     },
     "overrides": {
         "XOM": [
@@ -208,13 +207,14 @@
         "CCEP": [
             {
                 "cik": 1491675,
-                "reason": "Norgate carries the predecessor's quote history under the current symbol; the current-ticker rule only finds the successor CIK. Coca-Cola Enterprises Inc (CIK 1491675, later Coca-Cola European Partners US LLC) until the merger into Coca-Cola European Partners plc on 2016-05-28.",
-                "valid_to": "2016-05-27"
+                "valid_to": "2016-05-27",
+                "reason": "Norgate carries the predecessor's quote history under the current symbol. Coca-Cola Enterprises Inc (CIK 1491675; SEC former name COCA-COLA ENTERPRISES, INC. to 2016-05-26, now COCA-COLA EUROPEAN PARTNERS US, LLC) was the listed issuer through its last NYSE session on Friday 2016-05-27. SEC submissions: Form 25-NSE 2016-05-31 (0000876661-16-000998), 8-K 2016-06-01 Items 2.01/3.01/3.03/5.01 reporting completion of the merger (0001193125-16-610069), Form 15-12B 2016-06-27."
             },
             {
                 "cik": 1650107,
-                "reason": "Coca-Cola European Partners plc, now Coca-Cola Europacific Partners (CIK 1650107); confirm CIK.",
-                "valid_from": "2016-05-28"
+                "valid_from": "2016-05-28",
+                "identity_forms": ["6-K", "20-F"],
+                "reason": "Coca-Cola European Partners plc, now Coca-Cola Europacific Partners plc (CIK 1650107; current SEC ticker CCEP), a foreign private issuer filing 6-K and 20-F, so it is absent from the 8-K/10-K/10-Q index. The merger closed Saturday 2016-05-28; SEC submissions show F-4MEF 2016-05-27, Form 8-A12B and NYSE certification 2016-05-31 (0001193125-16-607155), first 6-K 2016-05-31 (0001193125-16-607803), first 20-F 2017-04-12. Form 25 2021-09-10 is the NYSE-to-Nasdaq listing transfer, not a delisting of the security. Verified by submissions only; its filings never enter the event set."
             }
         ],
         "DD-201708": [
@@ -301,6 +301,13 @@
             {
                 "cik": 65011,
                 "reason": "Meredith Corp (CIK 65011) to its last quote. Removes the sequential row for Meredith Holdings Corp (CIK 1880863), the spun-off entity acquired by Dotdash."
+            }
+        ],
+        "NEBLQ-202102": [
+            {
+                "cik": 1458891,
+                "valid_from": "2009-03-27",
+                "reason": "Listed parent of the NE shares: SEC names Noble Corp / Switzerland 2009-03-27..2013-11-15 (8-K12G3 2009-03-27, succeeding Cayman CIK 1169055, whose NYSE shares got Form 25-NSE 2009-04-13), Noble Corp plc 2013-11-20..2020-11-05 (8-K12B 2013-11-20, UK redomicile on the same CIK), Noble Holding Corp plc 2020-11-06..2021-02-05. NYSE delisting during the Chapter 11 case: Form 25-NSE 2020-08-17; OTC quotes to the 2021-02 emergence. The joint 2018 Form 10-K names CIK 1458891 as the NYSE-listed parent. CIK 1169055 (NOBLE CORP, renamed Noble Finance Co 2020-12-01) is the Cayman subsidiary co-registrant; the evidence rule picked it only because its Form 15-15D of 2021-02-08 sits near the last quote."
             }
         ]
     }

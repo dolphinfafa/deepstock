@@ -93,6 +93,14 @@ def delisting_filings(columns: dict) -> list[dict]:
             if str(f or "").strip().upper() in DELISTING_FORMS and d]
 
 
+def identity_filings(columns: dict) -> list[list[str]]:
+    """Every filing as [form, filing_date, accession] (identity evidence for overrides only, never events)."""
+    forms, dates, accessions = (columns.get(k) or [] for k in ("form", "filingDate", "accessionNumber"))
+    if not (len(forms) == len(dates) == len(accessions)):
+        raise ValueError("Submissions columns have unequal lengths")
+    return [[str(f).strip().upper(), d, a] for f, d, a in zip(forms, dates, accessions) if f and d]
+
+
 def column_count(columns: dict) -> int:
     """Number of filings in a column-array block, all forms included (for page completeness)."""
     return len(columns.get("accessionNumber") or [])
@@ -111,6 +119,7 @@ def parse_submissions(document: dict) -> dict:
         "former_names": list(document.get("formerNames") or []),
         "rows": parse_submission_columns(filings.get("recent") or {}, cik) if filings.get("recent") else [],
         "delisting_filings": delisting_filings(filings.get("recent") or {}),
+        "identity_filings": identity_filings(filings.get("recent") or {}),
         "pages": [page["name"] for page in filings.get("files") or []],
         "page_counts": {page["name"]: int(page.get("filingCount", -1)) for page in filings.get("files") or []},
     }

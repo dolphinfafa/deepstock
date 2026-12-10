@@ -335,7 +335,8 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
     overrides = read_json(OVERRIDES)["overrides"] if OVERRIDES.exists() else {}
     membership, membership_meta = load_membership(membership_capture)
     end = min(pd.Timestamp(membership_meta["source_end"]).date(), as_of)
-    table = crosswalk.build_crosswalk(securities, evidence, as_of=end, overrides=overrides)
+    identity = {cik: m["identity_filings"] for cik, m in meta.items() if "identity_filings" in m}
+    table = crosswalk.build_crosswalk(securities, evidence, as_of=end, overrides=overrides, identity_filings=identity)
     report = crosswalk.coverage(table, membership, sessions.sessions_between(DEV_START, end))
     unmapped = report.pop("unmapped_counts")
     table.to_csv(root / "crosswalk.csv", index=False)
@@ -344,7 +345,8 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
     names = securities.set_index("symbol")["security_name"].to_dict()
     review["security_name"] = review["symbol"].map(names)
     sec_names = {cik: " | ".join(sorted(set((record.raw_names or {}).values()))) for cik, record in evidence.items()}
-    review["sec_names"] = review["cik"].map(sec_names).fillna("")
+    submission_names = {cik: row.get("name") for cik, row in meta.items()}
+    review["sec_names"] = review["cik"].map(sec_names).fillna(review["cik"].map(submission_names)).fillna("")
     review.to_csv(root / "crosswalk-a3-review.csv", index=False)
     threshold = policy()["crosswalk"]["acceptance_member_session_share"]
     reasons = [] if report["share"] >= threshold else [f"member-session coverage {report['share']:.4f} < {threshold}"]
@@ -390,6 +392,9 @@ def stage_submissions(root: Path, client, refresh_delisting: bool = False) -> di
     ciks = candidate_ciks(table)
     if not ciks:
         raise IncompleteInput("No candidate CIKs in the initial crosswalk")
+    override_ciks = {int(e["cik"]) for spec in (read_json(OVERRIDES)["overrides"] if OVERRIDES.exists() else {}).values()
+                     for e in (spec if isinstance(spec, list) else [spec])}
+    ciks |= override_ciks
     counts = {"ciks": len(ciks), "fetched": 0, "skipped": 0, "refreshed": 0, "failed": 0, "rows": 0}
     failed: list[int] = []
     stopped = None
@@ -397,8 +402,11 @@ def stage_submissions(root: Path, client, refresh_delisting: bool = False) -> di
         path = root / "submissions" / f"{cik}.json"
         refresh = False
         if path.exists():
-            # A3: files written before delisting records were kept are refetched only on request.
-            if not (refresh_delisting and "delisting_filings" not in read_json(path)):
+            # A3: files written before delisting records were kept are refetched only on request;
+            # override CIKs are also refetched when they lack identity filings.
+            saved = read_json(path) if refresh_delisting else {}
+            if not (refresh_delisting and ("delisting_filings" not in saved
+                                           or (cik in override_ciks and "identity_filings" not in saved))):
                 counts["skipped"] += 1
                 continue
             refresh = True
@@ -433,6 +441,8 @@ def _fetch_submissions(client, cik: int) -> dict:
     if response.http_status != 200:
         raise SecRequestFailed(f"HTTP {response.http_status}")
     parsed = history.parse_submissions(json.loads(response.body))
+    if parsed["cik"] != cik:
+        raise ValueError("SEC submissions CIK does not match the requested CIK")
     versions = [response.capture_version]
     for page in parsed["pages"]:
         extra = client.get("submissions-page", history.submissions_page_url(page))
@@ -444,6 +454,7 @@ def _fetch_submissions(client, cik: int) -> dict:
             raise ValueError(f"{page} has {history.column_count(columns)} filings, declared {declared}")
         parsed["rows"].extend(history.parse_submission_columns(columns, cik))
         parsed["delisting_filings"].extend(history.delisting_filings(columns))
+        parsed["identity_filings"].extend(history.identity_filings(columns))
         versions.append(extra.capture_version)
     parsed["capture_versions"] = versions
     parsed["fetched_at_utc"] = datetime.now(timezone.utc).isoformat()
