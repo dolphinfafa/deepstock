@@ -216,6 +216,17 @@ def test_crosswalk_stage_uses_ticker_file_and_writes_review_sheets(tmp_path, mon
     review = pd.read_csv(tmp_path / "crosswalk-a3-review.csv")
     assert list(review["symbol"]) == ["MCO"] and review.iloc[0]["sec_names"] == "MOODYS CORP /DE/"
 
+    overrides = tmp_path / "overrides.json"
+    overrides.write_text(json.dumps({"overrides": {"MCO": {"cik": 404, "reason": "Proposed candidate"}}}),
+                         encoding="utf-8")
+    monkeypatch.setattr(build, "OVERRIDES", overrides)
+    summary = build.stage_crosswalk(tmp_path, master, tmp_path, AS_OF)
+    review = pd.read_csv(tmp_path / "crosswalk-a3-review.csv")
+    assert not summary["complete"]
+    assert summary["crosswalk_overrides_sha256"] == build.digest(overrides)
+    assert review.iloc[0]["warnings"] == "override_cik_not_in_index"
+    assert pd.isna(review.iloc[0]["sec_names"])
+
 
 def test_overrides_are_checked_against_the_archive():
     index = _rows(70, "Old Holdings Inc", ["2015-02-02", "2019-05-01"]) + _rows(71, "New Holdings Inc", ["2019-08-01", "2026-11-02"])

@@ -340,11 +340,12 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
     unmapped = report.pop("unmapped_counts")
     table.to_csv(root / "crosswalk.csv", index=False)
     crosswalk.gap_diagnostics(table, securities, evidence, unmapped).to_csv(root / "crosswalk-gaps.csv", index=False)
-    loose = table[table["method"].fillna("").str.contains("name_loose|delisting|override")].copy()
+    review = table[table["method"].fillna("").str.contains("name_loose|delisting|override")].copy()
     names = securities.set_index("symbol")["security_name"].to_dict()
-    loose["security_name"] = loose["symbol"].map(names)
-    loose["sec_names"] = [" | ".join(sorted(set((evidence[int(c)].raw_names or {}).values()))) for c in loose["cik"]]
-    loose.to_csv(root / "crosswalk-a3-review.csv", index=False)
+    review["security_name"] = review["symbol"].map(names)
+    sec_names = {cik: " | ".join(sorted(set((record.raw_names or {}).values()))) for cik, record in evidence.items()}
+    review["sec_names"] = review["cik"].map(sec_names).fillna("")
+    review.to_csv(root / "crosswalk-a3-review.csv", index=False)
     threshold = policy()["crosswalk"]["acceptance_member_session_share"]
     reasons = [] if report["share"] >= threshold else [f"member-session coverage {report['share']:.4f} < {threshold}"]
     candidates = candidate_ciks(table)
@@ -365,7 +366,8 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
                "submissions_with_delisting_records": sum("delisting_filings" in m for m in meta.values()),
                "candidate_ciks": len(candidates), "pending_delisting_ciks": len(metadata_pending),
                "sec_ticker_file_capture_version": tickers_version, "sec_ticker_file_ciks": len(sec_tickers),
-               "crosswalk_amendment_sha256": digest(CROSSWALK_AMENDMENT), "a3_review_rows": int(len(loose)),
+               "crosswalk_amendment_sha256": digest(CROSSWALK_AMENDMENT), "a3_review_rows": int(len(review)),
+               "crosswalk_overrides_sha256": digest(OVERRIDES) if OVERRIDES.exists() else None,
                "notes": table["notes"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
                "coverage_through": end, "complete": not reasons, "incomplete_reasons": reasons}
     write_json(root / "crosswalk-report.json", summary)
