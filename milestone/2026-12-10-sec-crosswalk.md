@@ -46,3 +46,25 @@
   The candidate still maps NEBLQ-202102 to the subsidiary. Check the dated
   boundaries around redomiciliation, delisting and restructuring before
   correcting the window. No strategy runs were made.
+
+## Verification of the CCEP and Noble follow-up
+
+- Replayed Mac commit `5c23622` on the Windows review branch containing
+  `1af622d`. Preserved safe review rendering and restricted submissions-only
+  identity evidence to the forms explicitly listed in the override.
+  Recorded the supporting accession and kept such rows out of event inputs.
+- Windows ran release `ea5a295` in a separate checkout and output directory
+  `override-verification-ea5a295`. All 94 focused Windows tests passed.
+  The server full suite passed 916 tests with one platform skip.
+- SEC submissions completed for all 889 requested candidates: 15 newly
+  fetched, 33 refreshed, 841 reused, zero failures. Final crosswalk had
+  zero pending metadata and 1,510,597 of 1,511,998 member-sessions matched.
+  The 1,401 uncovered member-sessions belong to FRCB and SBNY. All 50
+  manual windows passed. A separate automatic mapping for BTUUQ-201704
+  stayed in review and contributes no uncovered member-sessions.
+- CCEP's successor CIK 1650107 is matched from 2016-05-28, using the
+  2016-05-31 6-K (0001193125-16-607803) as identity evidence. Its 641
+  identity records yielded zero event input rows. Noble's listed parent
+  CIK 1458891 is matched 2009-03-27 through the last quote on 2021-02-08.
+  Active A3 files still match their pre-run hashes. No calibration or study
+  was started in this review.
