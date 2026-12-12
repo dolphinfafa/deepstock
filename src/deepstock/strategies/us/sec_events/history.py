@@ -26,7 +26,7 @@ import sqlite3
 
 import pandas as pd
 
-from deepstock.data.disclosure_store import parse_utc
+from deepstock.data.disclosure_store import first_observation, parse_utc
 from deepstock.data.sec_edgar import ACCESSION, ITEM_TITLES
 from deepstock.strategies.us.sec_events import sessions
 from deepstock.strategies.us.sec_events.taxonomy import classify_items, trigger_items
@@ -241,45 +241,153 @@ def history_events(filings: pd.DataFrame, *, lag_minutes: int, acceptance_mode: 
     return events, audit
 
 
+A4_AMENDMENT_ID = "A4"
+A4_STOP_ABOVE_MINUTES = 120
+
+
+def live_start(connection: sqlite3.Connection) -> datetime | None:
+    """A4: the pilot evidence root's first successful live SEC feed poll."""
+    row = connection.execute("SELECT MIN(observed_at_utc) FROM sec_feed_poll WHERE status = 'ok'").fetchone()
+    return parse_utc(row[0]) if row and row[0] else None
+
+
+def _first_observation(connection: sqlite3.Connection, accession: str):
+    """``disclosure_store.first_observation`` on any connection (it needs ``sqlite3.Row``)."""
+    factory = connection.row_factory
+    connection.row_factory = sqlite3.Row
+    try:
+        return first_observation(connection, accession)
+    finally:
+        connection.row_factory = factory
+
+
+def _delay_stats(delays: list[float], floor_minutes: int) -> dict:
+    if not delays:
+        return {"n": 0, "p50": None, "p95": None, "p99": None, "max": None, "lag_minutes": None}
+    series = pd.Series(delays)
+    p99 = float(series.quantile(0.99))
+    return {"n": int(len(series)), "p50": float(series.quantile(0.5)), "p95": float(series.quantile(0.95)),
+            "p99": p99, "max": float(series.max()), "lag_minutes": max(floor_minutes, int(math.ceil(p99)))}
+
+
+def _by_channel(rows: list[dict], floor_minutes: int) -> dict:
+    channels = sorted({r["channel"] for r in rows})
+    return {c: _delay_stats([r["delay"] for r in rows if r["channel"] == c], floor_minutes) for c in channels}
+
+
+def _replay_rows(connection, replay: list[dict], wanted: set[str], start: datetime) -> tuple[list[dict], dict]:
+    """Delays of unparsed live headers that parse completely on replay (A4 lag ii).
+
+    Discovery comes from ``first_observation`` exactly as for stored filings,
+    never from the replay record; details is the retained capture time.
+    """
+    counts = {"records": len(replay), "not_complete": 0, "not_event": 0, "after_public_rule": 0,
+              "no_observation": 0, "outside_complete_sessions": 0, "excluded_pre_start": 0}
+    pre_start, rows = [], []
+    for entry in replay:
+        if entry.get("replay_status") != "complete":
+            counts["not_complete"] += 1
+            continue
+        form = (entry.get("form") or "").upper()
+        if form not in EVENT_FORMS or classify_items(entry.get("items") or []) is None:
+            counts["not_event"] += 1
+            continue
+        accepted = sessions.parse_acceptance(entry["acceptance_raw"])
+        public = sessions.sec_public_at(accepted, entry["form"])
+        observation = _first_observation(connection, entry["accession"])
+        if observation is None:
+            counts["no_observation"] += 1
+            continue
+        discovered, channel = observation
+        details = parse_utc(entry["captured_at_utc"])
+        session, _, _ = sessions.assign_session(max(public, discovered, details))
+        if session.isoformat() not in wanted:
+            counts["outside_complete_sessions"] += 1
+            continue
+        if public != accepted:
+            counts["after_public_rule"] += 1
+            continue
+        if accepted < start:
+            pre_start.append(entry["accession"])
+            continue
+        rows.append({"accession": entry["accession"], "channel": channel,
+                     "delay": (max(discovered, details) - accepted).total_seconds() / 60.0})
+    counts["excluded_pre_start"] = len(pre_start)
+    counts["excluded_pre_start_accessions"] = sorted(pre_start)
+    return rows, counts
+
+
 def lag_from_live(connection: sqlite3.Connection, complete_sessions, *, floor_minutes: int = MIN_LAG_MINUTES,
-                  min_sessions: int = MIN_LIVE_SESSIONS) -> dict:
-    """Calibrate the historical lag from live pilot delays on complete pilot sessions only.
+                  min_sessions: int = MIN_LIVE_SESSIONS, replay: list[dict] | None = None,
+                  stop_minutes: int = A4_STOP_ABOVE_MINUTES) -> dict:
+    """Calibrate the historical lag from live pilot delays on complete pilot sessions only (A1 + A4).
 
     ``complete_sessions`` are the sessions the pilot report marks ``complete``
     (feed coverage, halt coverage and daily-index reconciliation all met).
     Fewer than ``min_sessions`` of them means the lag is not calibrated and
     no historical event may be admitted. Uses complete 8-K filings accepted on
     an EDGAR business day at or before 17:30 ET whose decision session is
-    complete; ``lag_minutes = max(floor, ceil(p99))`` of
-    max(discovery, details) - acceptance.
+    complete, delay max(discovery, details) - acceptance with discovery from
+    ``first_observation``. A4: filings accepted before the first successful
+    live feed poll are start-up backfill, listed and excluded; lag (i) uses
+    stored filings, lag (ii) adds the replayed headers in ``replay``;
+    ``lag_minutes = max(floor, lag i, lag ii)``; ``stop`` is true above
+    ``stop_minutes``.
     """
     complete = sorted({pd.Timestamp(d).date() for d in complete_sessions})
     base = {"complete_sessions": len(complete), "required_sessions": min_sessions,
             "first_session": complete[0].isoformat() if complete else None,
-            "last_session": complete[-1].isoformat() if complete else None}
+            "last_session": complete[-1].isoformat() if complete else None,
+            "amendment_id": A4_AMENDMENT_ID, "stop_above_minutes": stop_minutes}
     if len(complete) < min_sessions:
         return {**base, "n": 0, "lag_minutes": None, "status": "insufficient_complete_sessions"}
+    start = live_start(connection)
+    if start is None:
+        return {**base, "n": 0, "lag_minutes": None, "status": "no_live_feed_start"}
+    base["live_start_utc"] = start.astimezone(timezone.utc).isoformat()
     wanted = {d.isoformat() for d in complete}
-    rows = connection.execute(
-        "SELECT f.acceptance_at_utc, f.form, MIN(e.first_observed_at_utc) AS discovered, "
-        "f.details_available_at_utc, MIN(e.session_date) FROM sec_filing f JOIN sec_event e ON e.accession = f.accession "
-        "WHERE f.status = 'complete' AND f.acceptance_at_utc IS NOT NULL GROUP BY f.accession").fetchall()
-    delays = []
-    for accepted_text, form, discovered_text, details_text, session in rows:
+    stored = connection.execute(
+        "SELECT f.accession, f.acceptance_at_utc, f.form, f.details_available_at_utc, MIN(e.session_date) "
+        "FROM sec_filing f JOIN sec_event e ON e.accession = f.accession "
+        "WHERE f.status = 'complete' AND f.acceptance_at_utc IS NOT NULL GROUP BY f.accession "
+        "ORDER BY f.accession").fetchall()
+    rows, pre_start = [], []
+    for accession, accepted_text, form, details_text, session in stored:
         if session not in wanted:
             continue
         accepted = parse_utc(accepted_text)
         if sessions.sec_public_at(accepted, form) != accepted:
             continue
-        ready = max(parse_utc(discovered_text), parse_utc(details_text))
-        delays.append((ready - accepted).total_seconds() / 60.0)
-    if not delays:
-        return {**base, "n": 0, "lag_minutes": None, "status": "no_live_evidence"}
-    series = pd.Series(delays)
-    p99 = float(series.quantile(0.99))
-    return {**base, "n": int(len(series)), "p50": float(series.quantile(0.5)), "p95": float(series.quantile(0.95)),
-            "p99": p99, "max": float(series.max()),
-            "lag_minutes": max(floor_minutes, int(math.ceil(p99))), "status": "calibrated"}
+        if accepted < start:
+            pre_start.append(accession)
+            continue
+        observation = _first_observation(connection, accession)
+        if observation is None:
+            raise ValueError(f"Stored event {accession} has no discovery observation")
+        discovered, channel = observation
+        ready = max(discovered, parse_utc(details_text))
+        rows.append({"accession": accession, "channel": channel,
+                     "delay": (ready - accepted).total_seconds() / 60.0})
+    base.update(excluded_pre_start=len(pre_start), excluded_pre_start_accessions=sorted(pre_start))
+    stored_stats = _delay_stats([r["delay"] for r in rows], floor_minutes)
+    result = {**base, **{k: v for k, v in stored_stats.items() if k != "lag_minutes"},
+              "stored": {**stored_stats, "by_channel": _by_channel(rows, floor_minutes)},
+              "lag_stored": stored_stats["lag_minutes"]}
+    combined = rows
+    if replay is not None:
+        replayed, counts = _replay_rows(connection, replay, wanted, start)
+        combined = rows + replayed
+        replay_stats = _delay_stats([r["delay"] for r in replayed], floor_minutes)
+        with_replay = _delay_stats([r["delay"] for r in combined], floor_minutes)
+        result.update(replay={**counts, **replay_stats, "by_channel": _by_channel(replayed, floor_minutes)},
+                      with_replay={**with_replay, "by_channel": _by_channel(combined, floor_minutes)},
+                      lag_with_replay=with_replay["lag_minutes"])
+    else:
+        result.update(replay=None, with_replay=None, lag_with_replay=None)
+    if not combined:
+        return {**result, "lag_minutes": None, "stop": False, "status": "no_live_evidence"}
+    lag = max([floor_minutes] + [v for v in (result["lag_stored"], result["lag_with_replay"]) if v is not None])
+    return {**result, "lag_minutes": lag, "stop": bool(lag > stop_minutes), "status": "calibrated"}
 
 
 def membership_window(frame: pd.DataFrame, source_start, source_end) -> tuple[pd.DataFrame, dict]:

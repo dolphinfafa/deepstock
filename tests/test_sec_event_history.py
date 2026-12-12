@@ -103,6 +103,8 @@ def live_db(tmp_path, rows):
     connection = sqlite3.connect(tmp_path / "events.sqlite3")
     connection.executescript(SCHEMA)
     now = "2026-12-07T15:00:00.000000+00:00"
+    connection.execute("INSERT INTO sec_feed_poll (observed_at_utc, http_status, status) "
+                       "VALUES ('2026-12-07T10:55:00.000000+00:00', 200, 'ok')")
     for accession, cik, accepted, details, items in rows:
         connection.execute(
             "INSERT INTO sec_filing (accession, form, is_amendment, acceptance_at_utc, sec_public_at_utc, "
@@ -117,6 +119,10 @@ def live_db(tmp_path, rows):
             "bucket, cluster_first, assigned_at_utc) VALUES (?, ?, 'results_of_operations', '2.02', ?, ?, 'feed', ?, ?, "
             "'2026-12-08', '2026-12-08', 'intraday', 'intraday', 1, ?)",
             (accession, cik, accepted, details, details, details, now))
+        connection.execute(
+            "INSERT OR IGNORE INTO sec_observation (channel, accession, first_observed_at_utc, last_observed_at_utc, "
+            "capture_version, last_capture_version) VALUES ('feed', ?, ?, ?, 'feed-v', 'feed-v')",
+            (accession, details, details))
     connection.commit()
     return connection
 
@@ -509,11 +515,14 @@ def test_events_stage_refuses_incomplete_inputs_and_low_lag(tmp_path, monkeypatc
     (tmp_path / "crosswalk-report.json").write_text(json.dumps({"complete": True, "membership_capture_version": "m"}))
     (tmp_path / "calibration.json").write_text(json.dumps({"complete": True, "pairs": 500, "mode": "utc"}))
     (tmp_path / "live-check.json").write_text(json.dumps({"complete": True}))
-    monkeypatch.setattr(build, "live_lag", lambda root, today: {
+    assert build.main(args, client=ScriptedClient()) == 4  # A4: no run-day replay record
+    monkeypatch.setattr(build, "a4_inputs", lambda live_root, record, sha: ({"lag_amendment_id": "A4"}, {"records": []}))
+    monkeypatch.setattr(build, "live_lag", lambda root, today, replay_records=None: {
         "status": "insufficient_complete_sessions", "complete_sessions": 6, "required_sessions": 10})
     assert build.main(args, client=ScriptedClient()) == 4
-    monkeypatch.setattr(build, "live_lag", lambda root, today: {"status": "calibrated", "lag_minutes": 45,
-                                                                "complete_sessions": 10, "required_sessions": 10})
+    monkeypatch.setattr(build, "live_lag", lambda root, today, replay_records=None: {
+        "status": "calibrated", "lag_minutes": 45, "stop": False, "stop_above_minutes": 120,
+        "complete_sessions": 10, "required_sessions": 10})
     assert build.main(args + ["--lag-minutes", "30"], client=ScriptedClient()) == 4
 
 

@@ -15,7 +15,9 @@ missing.
     python -m scripts.build_sec_event_history calibrate
     python -m scripts.build_sec_event_history check-live --live-root artifacts/us_sec_events
     python -m scripts.build_sec_event_history documents      (8-K text for the H1/H2/H5 rule baselines)
-    python -m scripts.build_sec_event_history events --live-root artifacts/us_sec_events --membership-capture <dir>
+    python -m scripts.build_sec_event_history replay --live-root artifacts/us_sec_events   (A4: run day, read-only)
+    python -m scripts.build_sec_event_history events --live-root artifacts/us_sec_events --membership-capture <dir> \
+        --replay-record <root>/live-header-replay-<stamp>.json --replay-sha256 <hex>
 
 SEC access goes through the gated, capturing ``SecClient`` at 2 requests per
 second inside ``FairAccessClient``: HTTP 403 stops the stage and pauses all
@@ -28,20 +30,22 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import re
 from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 
 import pandas as pd
 
 from deepstock.data.sec_edgar import ACCESSION, QUARTER_MASTER_ENDPOINT, SecClient, SecGateClosed, SecIndexUnavailable, \
     SecRequestFailed, TokenBucket, parse_daily_form_index, parse_filing_header
-from deepstock.data.store import ROOT, digest
+from deepstock.data.store import ROOT, DataStore, digest
 from deepstock.research import pit
-from deepstock.strategies.us.sec_events import crosswalk, history, sessions
+from deepstock.strategies.us.sec_events import crosswalk, history, replay, sessions
 from deepstock.strategies.us.sec_events.fair_access import FairAccessClient, SecAccessStopped
 
 DEFAULT_OUT = ROOT / "artifacts/research/us_sec_event_history"
@@ -49,6 +53,7 @@ POLICY = ROOT / "config/us_sec_event_history_v1.json"
 OVERRIDES = ROOT / "config/us_sec_event_history_crosswalk_overrides.json"
 ARCHIVE_RECOVERY = ROOT / "config/us_sec_event_archive_gap_recovery_v1.json"
 CROSSWALK_AMENDMENT = ROOT / "config/us_sec_event_crosswalk_amendment_a3.json"
+LAG_AMENDMENT = "config/us_sec_event_lag_calibration_a4.json"
 TICKER_FILE_URL = "https://www.sec.gov/files/company_tickers_exchange.json"
 TICKER_FILE_ENDPOINT = "company-tickers-exchange"
 HISTORY_RATE = 2.0
@@ -533,27 +538,217 @@ def require_calibration(root: Path) -> dict:
 
 # ---------- live lag ----------
 
-def live_lag(live_root: Path, today: date) -> dict:
+def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=check)
+
+
+def clean_code_commit(root: Path = ROOT) -> str:
+    """HEAD of a tree with no tracked changes; replay records and events need released code."""
+    if _git(root, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+        raise IncompleteInput("Tracked files are modified; commit and release before building A4 inputs")
+    return _git(root, "rev-parse", "HEAD").stdout.strip()
+
+
+A4_IMPLEMENTATION_FILE = "src/deepstock/strategies/us/sec_events/replay.py"
+A4_PROPOSED = "proposed_pending_owner_approval"
+A4_APPROVED = "approved_by_owner"
+A4_APPROVAL_FIELDS = ("status", "owner_approval")
+
+
+def _git_out(root: Path, *args: str, what: str) -> str:
+    result = _git(root, *args, check=False)
+    if result.returncode != 0:
+        raise IncompleteInput(f"A4 history check failed: {what}")
+    return result.stdout.strip()
+
+
+def _is_ancestor(root: Path, older: str, newer: str) -> bool:
+    return _git(root, "merge-base", "--is-ancestor", older, newer, check=False).returncode == 0
+
+
+def _config_at(root: Path, commit: str) -> dict | None:
+    shown = _git(root, "show", f"{commit}:{LAG_AMENDMENT}", check=False)
+    if shown.returncode != 0:
+        return None
+    try:
+        return json.loads(shown.stdout)
+    except json.JSONDecodeError as error:
+        raise IncompleteInput(f"A4 config at {commit[:12]} is not valid JSON") from error
+
+
+def _single_adding_commit(root: Path, path: str, what: str) -> str:
+    commits = _git_out(root, "log", "--format=%H", "--diff-filter=A", "--", path, what=what).split()
+    if len(commits) != 1:
+        raise IncompleteInput(f"A4 history check failed: {what} must be added by exactly one commit, found {len(commits)}")
+    return commits[0]
+
+
+def a4_history(root: Path, amendment: dict) -> dict:
+    """Git-history guard: proposal, then implementation, then an approval-only commit.
+
+    0. Exactly two commits up to HEAD touch the A4 config: the proposal, which
+       added it alone, and the approval; nothing edits it in between.
+    1. The approval commit is the latest of them, with one parent.
+    2. It changes only the A4 config.
+    3. Its parent's config equals the proposal (status proposed, owner_approval null).
+    4-5. Only ``status`` and ``owner_approval`` differ from the proposal's config, and
+       ``wording_sha256`` is recomputed from the wording at both points.
+    6. Its parent already contains the A4 implementation, added after the proposal.
+    7. The proposal commit (which added the config alone) is an ancestor of it.
+    8. ``approved_by`` is "owner" and the approval date is a valid ISO date not before ``recorded``.
+    """
+    if _git_out(root, "rev-parse", "--is-shallow-repository", what="repository state") == "true":
+        raise IncompleteInput("A4 history check needs full Git history; the repository is shallow")
+    touches = _git_out(root, "log", "--full-history", "--format=%H", "--", LAG_AMENDMENT,
+                       what="A4 config history").split()
+    if len(touches) != 2:
+        raise IncompleteInput(f"A4 config must be touched by exactly two commits (proposal, approval); found {len(touches)}")
+    approval, proposal = touches
+    if _single_adding_commit(root, LAG_AMENDMENT, "the A4 config") != proposal:
+        raise IncompleteInput("A4 proposal must be the commit that added the A4 config")
+    parents = _git_out(root, "rev-list", "--parents", "-n", "1", approval, what="approval parents").split()[1:]
+    if len(parents) != 1:
+        raise IncompleteInput("A4 approval commit must have exactly one parent")
+    parent = parents[0]
+    changed = _git_out(root, "diff-tree", "--no-commit-id", "--name-only", "-r", approval, what="approval diff").split()
+    if changed != [LAG_AMENDMENT]:
+        raise IncompleteInput("A4 approval commit must change only the A4 config")
+    proposal_changed = _git_out(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "--root", proposal,
+                                what="proposal diff").split()
+    if proposal_changed != [LAG_AMENDMENT]:
+        raise IncompleteInput("A4 proposal commit must add the A4 config alone")
+    proposal_config = _config_at(root, proposal)
+    parent_config = _config_at(root, parent)
+    if parent_config is None:
+        raise IncompleteInput("A4 approval commit has no proposed config before it; approval cannot be recorded directly")
+    if parent_config != proposal_config:
+        raise IncompleteInput("A4 config changed between the proposal and the approval commit's parent")
+    if proposal_config.get("status") != A4_PROPOSED or proposal_config.get("owner_approval") is not None:
+        raise IncompleteInput("A4 config before the approval commit is not the pending proposal")
+    approved_config = _config_at(root, approval)
+    if approved_config != amendment:
+        raise IncompleteInput("A4 config in the working tree differs from the approval commit")
+    for label, config in (("proposal", proposal_config), ("approval", approved_config)):
+        wording = config.get("wording")
+        if not isinstance(wording, list) or not wording or config.get("wording_sha256") != hashlib.sha256(
+                "\n".join(wording).encode("utf-8")).hexdigest():
+            raise IncompleteInput(f"A4 {label} wording does not match its recorded wording hash")
+    if set(approved_config) != set(proposal_config):
+        raise IncompleteInput("A4 approval commit adds or removes fields")
+    altered = sorted(k for k in approved_config if k not in A4_APPROVAL_FIELDS and approved_config[k] != proposal_config[k])
+    if altered:
+        raise IncompleteInput(f"A4 approval commit may change only status and owner_approval; it changed {altered}")
+    if not _is_ancestor(root, proposal, approval) or proposal == approval:
+        raise IncompleteInput("A4 proposal commit is not an ancestor of the approval commit")
+    if _git(root, "cat-file", "-e", f"{parent}:{A4_IMPLEMENTATION_FILE}", check=False).returncode != 0:
+        raise IncompleteInput("A4 approval commit's parent does not contain the A4 implementation")
+    implementation = _single_adding_commit(root, A4_IMPLEMENTATION_FILE, "the A4 implementation")
+    if implementation == proposal or not _is_ancestor(root, proposal, implementation):
+        raise IncompleteInput("A4 implementation must be committed after the proposal")
+    if not _is_ancestor(root, implementation, parent):
+        raise IncompleteInput("A4 implementation is not part of the approval commit's parent")
+    owner = approved_config.get("owner_approval") or {}
+    try:
+        approved_on = date.fromisoformat(str(owner.get("date")))
+        recorded = date.fromisoformat(str(approved_config.get("recorded")))
+    except ValueError as error:
+        raise IncompleteInput("A4 approval date or recorded date is not a valid ISO date") from error
+    if owner.get("approved_by") != "owner" or not str(owner.get("reference") or "").strip() or approved_on < recorded:
+        raise IncompleteInput("A4 owner approval must name approved_by 'owner', a reference and a date on or after recording")
+    return {"lag_amendment_proposal_commit": proposal, "lag_amendment_implementation_commit": implementation,
+            "lag_amendment_commit": approval}
+
+
+def a4_state(root: Path = ROOT) -> dict:
+    """A4 provenance: tracked, unmodified, in the running commit, approved by the owner in an approval-only commit."""
+    path = root / LAG_AMENDMENT
+    if not path.is_file():
+        raise IncompleteInput(f"Amendment A4 missing ({LAG_AMENDMENT})")
+    if _git(root, "ls-files", "--error-unmatch", LAG_AMENDMENT, check=False).returncode != 0:
+        raise IncompleteInput("Amendment A4 is not tracked by git")
+    if _git(root, "cat-file", "-e", f"HEAD:{LAG_AMENDMENT}", check=False).returncode != 0:
+        raise IncompleteInput("Amendment A4 is not in the running commit")
+    if _git(root, "diff", "--quiet", "HEAD", "--", LAG_AMENDMENT, check=False).returncode != 0:
+        raise IncompleteInput("Amendment A4 differs from the committed file")
+    amendment = read_json(path)
+    if amendment.get("amendment_id") != history.A4_AMENDMENT_ID or amendment.get("policy_id") != "us_sec_event_history_v1":
+        raise IncompleteInput("Amendment A4 file has the wrong identity")
+    wording = amendment.get("wording")
+    if not isinstance(wording, list) or not wording or amendment.get("wording_sha256") != hashlib.sha256(
+            "\n".join(wording).encode("utf-8")).hexdigest():
+        raise IncompleteInput("Amendment A4 wording does not match its recorded wording hash")
+    approval = amendment.get("owner_approval") or {}
+    if amendment.get("status") != A4_APPROVED or not all(approval.get(k) for k in ("date", "approved_by", "reference")):
+        raise IncompleteInput("Amendment A4 is not yet approved by the owner; record the written approval in a separate commit")
+    commits = a4_history(root, amendment)
+    return {"lag_amendment_id": amendment["amendment_id"], "lag_amendment_sha256": digest(path), **commits,
+            "lag_amendment_recorded": amendment.get("recorded"), "lag_amendment_status": amendment["status"],
+            "lag_amendment_wording_sha256": amendment["wording_sha256"], "lag_amendment_owner_approval": approval}
+
+
+def stage_replay(root: Path, live_root: Path) -> dict:
+    """A4: replay every unparsed live header once from its retained capture (read-only)."""
+    code = clean_code_commit()
+    connection = replay.open_live_read_only(live_root)
+    try:
+        record = replay.build_replay_record(connection, DataStore(), code_commit=code)
+    except replay.ReplayError as error:
+        raise IncompleteInput(str(error)) from error
+    finally:
+        connection.close()
+    path, sha = replay.write_replay_record(record, root)
+    return {"complete": True, "file": str(path), "sha256": sha, "receipt": path.name + ".sha256",
+            "accession_count": record["accession_count"], "accession_set_sha256": record["accession_set_sha256"],
+            "replayed_complete": record["replayed_complete"], "still_unparsed": record["still_unparsed"],
+            "code_commit": code}
+
+
+def a4_inputs(live_root: Path, replay_record: Path | None, replay_sha256: str | None) -> tuple[dict, dict]:
+    """A4 provenance and the verified run-day replay record."""
+    if not replay_record or not replay_sha256:
+        raise IncompleteInput("A4 requires --replay-record and --replay-sha256 from the run-day replay stage")
+    amendment = a4_state()
+    code = clean_code_commit()
+    connection = replay.open_live_read_only(live_root)
+    try:
+        verified = replay.verify_replay_record(replay_record, replay_sha256, connection, DataStore(), code_commit=code)
+    except replay.ReplayError as error:
+        raise IncompleteInput(str(error)) from error
+    finally:
+        connection.close()
+    return amendment, verified
+
+
+def live_lag(live_root: Path, today: date, replay_records: list[dict] | None = None) -> dict:
     from scripts.report_us_event_logs import build_report
     report = build_report(Path(live_root), date(2026, 12, 7), today, today)
     complete = [d["session"] for d in report["sessions"] if d["status"] == "complete"]
     floor = policy()["availability"]["lag_minutes_floor"]
     minimum = policy()["availability"]["min_complete_live_sessions"]
-    with sqlite3.connect(Path(live_root) / "events.sqlite3") as connection:
-        return history.lag_from_live(connection, complete, floor_minutes=floor, min_sessions=minimum)
+    connection = replay.open_live_read_only(live_root)
+    try:
+        return history.lag_from_live(connection, complete, floor_minutes=floor, min_sessions=minimum,
+                                     replay=replay_records)
+    finally:
+        connection.close()
 
 
 # ---------- stage: events ----------
 
-def stage_events(root: Path, live_root: Path, lag_override: int | None, membership_capture: Path, today: date) -> dict:
+def stage_events(root: Path, live_root: Path, lag_override: int | None, membership_capture: Path, today: date,
+                 replay_record: Path | None = None, replay_sha256: str | None = None) -> dict:
     require_complete(root / "index-manifest.json", "Daily-index stage")
     cross = require_complete(root / "crosswalk-report.json", "Crosswalk")
     calibration = require_calibration(root)
     require_complete(root / "live-check.json", "Live-versus-archive check")
-    live = live_lag(live_root, today)
+    amendment, verified = a4_inputs(live_root, replay_record, replay_sha256)
+    live = live_lag(live_root, today, verified["records"])
     if live["status"] != "calibrated":
         raise IncompleteInput(f"Live lag not calibrated: {live['status']} "
                               f"({live['complete_sessions']} of {live['required_sessions']} complete sessions)")
+    if live.get("stop"):
+        raise IncompleteInput(f"A4 stop condition: calibrated lag {live['lag_minutes']} minutes exceeds "
+                              f"{live['stop_above_minutes']}; owner review and a written decision are required")
     lag = live["lag_minutes"]
     if lag_override is not None:
         if lag_override < lag:
@@ -573,7 +768,9 @@ def stage_events(root: Path, live_root: Path, lag_override: int | None, membersh
     pit.assert_members(members, membership)
     name = f"events-lag{lag}.csv.gz"
     members.to_csv(root / name, index=False)
-    summary = {**audit, **window, "lag_minutes": lag, "live_lag": live, "member_events": int(len(members)),
+    replay_summary = {k: v for k, v in verified.items() if k != "records"}
+    summary = {**audit, **window, **amendment, "replay_record": replay_summary,
+               "lag_minutes": lag, "live_lag": live, "member_events": int(len(members)),
                "dropped_not_member_or_unmapped": int(len(events) - len(members)),
                "by_type": members["event_type"].value_counts().to_dict(),
                "by_year": members["session"].dt.year.value_counts().sort_index().to_dict(),
@@ -671,7 +868,7 @@ def stage_check_live(root: Path, live_root: Path) -> dict:
 def main(argv=None, client=None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("stage", choices=["index", "tickers", "crosswalk", "submissions", "calibrate", "events",
-                                          "check-live", "documents"])
+                                          "check-live", "documents", "replay"])
     parser.add_argument("--refresh-delisting", action="store_true",
                         help="submissions: refetch saved CIKs that predate delisting records (A3)")
     parser.add_argument("--root", type=Path, default=DEFAULT_OUT)
@@ -681,6 +878,8 @@ def main(argv=None, client=None, today: date | None = None) -> int:
     parser.add_argument("--membership-capture", type=Path)
     parser.add_argument("--live-root", type=Path)
     parser.add_argument("--lag-minutes", type=int)
+    parser.add_argument("--replay-record", type=Path, help="events: run-day A4 replay record from the replay stage")
+    parser.add_argument("--replay-sha256", help="events: expected SHA-256 of --replay-record")
     parser.add_argument("--seed", type=int, default=20261208)
     args = parser.parse_args(argv)
     args.root.mkdir(parents=True, exist_ok=True)
@@ -704,7 +903,12 @@ def main(argv=None, client=None, today: date | None = None) -> int:
         elif args.stage == "events":
             if not (args.membership_capture and args.live_root):
                 parser.error("--membership-capture and --live-root are required")
-            result = stage_events(args.root, args.live_root, args.lag_minutes, args.membership_capture, today)
+            result = stage_events(args.root, args.live_root, args.lag_minutes, args.membership_capture, today,
+                                  args.replay_record, args.replay_sha256)
+        elif args.stage == "replay":
+            if not args.live_root:
+                parser.error("--live-root is required")
+            result = stage_replay(args.root, args.live_root)
         elif args.stage == "documents":
             result = stage_documents(args.root, client)
         else:

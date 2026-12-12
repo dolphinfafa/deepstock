@@ -17,6 +17,7 @@ from deepstock.strategies.us.sec_events import rules, study
 from tests.test_research_kit import inject, synthetic_panel
 
 POLICY = Path(__file__).resolve().parents[1] / "config/us_sec_event_history_v1.json"
+LAG_AMENDMENT = Path(__file__).resolve().parents[1] / "config/us_sec_event_lag_calibration_a4.json"
 
 
 # ---------- rule baseline ----------
@@ -296,7 +297,7 @@ def _study_inputs(tmp_path, effect=-0.03):
     history_root.mkdir()
     events.to_csv(history_root / "events-lag45.csv.gz", index=False)
     (history_root / "events-lag45-audit.json").write_text(json.dumps({
-        "live_lag": {"status": "calibrated", "lag_minutes": 45},
+        **a4_audit(),
         "membership_capture_version": "membership-v1",
         "membership_source_start": dates[0].date().isoformat(),
         "membership_source_end": dates[-1].date().isoformat(),
@@ -314,6 +315,17 @@ def _study_inputs(tmp_path, effect=-0.03):
                             "RF": 0.0001})
     factors.to_csv(tmp_path / "factors_daily.csv", index=False)
     return history_root
+
+
+def a4_audit(lag=45):
+    """Events-audit fields written by the A4 events stage."""
+    return {"lag_minutes": lag,
+            "live_lag": {"status": "calibrated", "lag_minutes": lag, "stop": False, "amendment_id": "A4"},
+            "lag_amendment_id": "A4", "lag_amendment_sha256": hashlib.sha256(LAG_AMENDMENT.read_bytes()).hexdigest(),
+            "lag_amendment_commit": "a" * 40, "lag_amendment_status": "approved_by_owner",
+            "lag_amendment_owner_approval": {"date": "2026-12-13", "approved_by": "owner", "reference": "thread"},
+            "replay_record": {"file": "live-header-replay-20261221T120000Z.json", "sha256": "b" * 64,
+                              "accession_set_sha256": "c" * 64, "code_commit": "d" * 40, "accession_count": 0}}
 
 
 def _args(tmp_path, history_root, out="run1", extra=()):
@@ -537,3 +549,37 @@ def test_h3_reaction_window_entry_and_exit_inside_window():
     ]
     _, info = study.select_h3(pd.DataFrame(rows), windowed, config.beta, config)
     assert info["outside_window"] == 2 and info["with_ear"] == 0
+
+
+@pytest.mark.parametrize("change,reason", [
+    ({"lag_amendment_id": None}, "amendment A4 as committed"),
+    ({"lag_amendment_sha256": "0" * 64}, "amendment A4 as committed"),
+    ({"lag_amendment_commit": None}, "amendment commit"),
+    ({"lag_amendment_status": "proposed_pending_owner_approval"}, "owner approval"),
+    ({"lag_amendment_owner_approval": None}, "owner approval"),
+    ({"live_lag": {"status": "calibrated", "lag_minutes": 45, "stop": True, "amendment_id": "A4"}}, "stop flag"),
+    ({"live_lag": {"status": "calibrated", "lag_minutes": 45, "stop": False}}, "under A4"),
+    ({"lag_minutes": 30}, "below the calibrated"),
+    ({"replay_record": None}, "replay-record summary"),
+    ({"replay_record": {"file": "r.json", "sha256": "b" * 64, "accession_set_sha256": "c" * 64,
+                        "accession_count": 0}}, "replay-record summary"),
+])
+def test_runner_refuses_events_not_built_under_a4(tmp_path, change, reason):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    path = history_root / "events-lag45-audit.json"
+    audit = json.loads(path.read_text())
+    audit.update(change)
+    path.write_text(json.dumps(audit))
+    with pytest.raises(runner.Refused, match=reason):
+        runner.run(runner.build_parser().parse_args(_args(tmp_path, history_root)), code_commit="z" * 40)
+
+
+def test_runner_records_the_a4_hash_in_ledger_data_versions(tmp_path):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    runner.main(_args(tmp_path, history_root, extra=["--hypotheses", "H1"]), code_commit="a" * 40)
+    stage1 = [r for r in ledger.verify(tmp_path / "ledger.jsonl") if r["stage"] == "stage1"]
+    expected = hashlib.sha256(LAG_AMENDMENT.read_bytes()).hexdigest()
+    assert stage1 and all(r["data_versions"]["lag_amendment_a4"] == expected for r in stage1)
+    assert all(r["data_versions"]["replay_record"] == "b" * 64 for r in stage1)

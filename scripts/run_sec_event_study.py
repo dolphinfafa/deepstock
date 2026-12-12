@@ -26,6 +26,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -42,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config/us_sec_event_history_v1.json"
 DEFAULT_HISTORY = ROOT / "artifacts/research/us_sec_event_history"
 VARIANT = "v1_horizon"
+LAG_AMENDMENT = ROOT / "config/us_sec_event_lag_calibration_a4.json"
 PRICE_INVENTORY_STATUS = "captured_inventory_not_backtest_input"
 PRICE_INVENTORY_MEMBERSHIP_STATUS = "required_scope_observed"
 
@@ -166,6 +168,43 @@ def price_inventory_state(folder: Path, audit: dict) -> dict:
     }
 
 
+HEX40 = re.compile(r"[0-9a-f]{40}")
+HEX64 = re.compile(r"[0-9a-f]{64}")
+
+
+def lag_amendment_state(audit: dict, path: Path = LAG_AMENDMENT) -> dict:
+    """A4: the events file was built under the committed, owner-approved lag amendment with a verified replay record."""
+    if not path.is_file():
+        raise Refused("Amendment A4 file is missing")
+    sha = sha256_file(path)
+    reasons = []
+    if audit.get("lag_amendment_id") != "A4" or audit.get("lag_amendment_sha256") != sha:
+        reasons.append("events were not built under amendment A4 as committed")
+    if not HEX40.fullmatch(str(audit.get("lag_amendment_commit") or "")):
+        reasons.append("events audit lacks the A4 amendment commit")
+    approval = audit.get("lag_amendment_owner_approval") or {}
+    if audit.get("lag_amendment_status") != "approved_by_owner" or not all(
+            approval.get(k) for k in ("date", "approved_by", "reference")):
+        reasons.append("events audit lacks the owner approval of A4")
+    live = audit.get("live_lag") or {}
+    if live.get("amendment_id") != "A4" or live.get("status") != "calibrated":
+        reasons.append("live lag was not calibrated under A4")
+    if live.get("stop") is not False:
+        reasons.append("events audit lacks a false A4 stop flag")
+    if not isinstance(live.get("lag_minutes"), int) or not isinstance(audit.get("lag_minutes"), int) \
+            or audit["lag_minutes"] < live["lag_minutes"]:
+        reasons.append("events lag is missing or below the calibrated A4 lag")
+    replay = audit.get("replay_record") or {}
+    if not (HEX64.fullmatch(str(replay.get("sha256") or "")) and HEX64.fullmatch(str(replay.get("accession_set_sha256") or ""))
+            and HEX40.fullmatch(str(replay.get("code_commit") or "")) and replay.get("file")
+            and isinstance(replay.get("accession_count"), int)):
+        reasons.append("events audit lacks the verified replay-record summary")
+    if reasons:
+        raise Refused("A4 audit check failed: " + "; ".join(reasons))
+    return {"sha256": sha, "commit": audit["lag_amendment_commit"], "replay_record_sha256": replay["sha256"],
+            "replay_accession_set_sha256": replay["accession_set_sha256"], "replay_code_commit": replay["code_commit"]}
+
+
 def documents_state(history_root: Path) -> dict:
     path = history_root / "documents-manifest.json"
     if not path.exists():
@@ -200,6 +239,7 @@ def run(args, code_commit: str | None = None) -> dict:
     except ValueError as error:
         raise Refused(str(error)) from error
     history_root = args.history_root or args.events.parent
+    lag_amendment = lag_amendment_state(events.attrs["audit"])
     price_inventory = price_inventory_state(args.prices, events.attrs["audit"])
     dev = study.development_events(events, config)
     study.assert_development_only(dev, config)
@@ -210,6 +250,8 @@ def run(args, code_commit: str | None = None) -> dict:
     data_versions = {
         "events": sha256_file(args.events),
         "events_audit": sha256_file(args.events.with_name(args.events.name.replace(".csv.gz", "-audit.json"))),
+        "lag_amendment_a4": lag_amendment["sha256"],
+        "replay_record": lag_amendment["replay_record_sha256"],
         "factors": sha256_file(args.factors),
         "spy": sha256_file(args.benchmarks / "prices" / "SPY.csv.gz"),
         **{f"{name}_manifest": sha256_file(folder / "manifest.json")

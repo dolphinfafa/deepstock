@@ -61,6 +61,48 @@ unparseable section as missing evidence. Hypotheses, variant budgets, the USD 10
 budget and the week 6 and week 11 stop rules are unchanged. Policy file
 SHA-256 after A1:
 `892c8a8db9a4dc9cfd688293bf5d5831375bffba8b025dbfaaf40f90f3c2c106`.
+Amendment A4 (recorded 2026-12-12 as a proposal, before any historical event
+file, filing-text analysis or return) is in
+`config/us_sec_event_lag_calibration_a4.json`. It restricts the live-lag
+calibration sample to filings accepted at or after the first successful live
+feed poll, adds the replayed header lag, takes discovery from
+`first_observation`, and stops `events` when the calibrated lag exceeds 120
+minutes. The policy hash is unchanged; the A4 file hash is written into the
+events audit and every M3 ledger row's `data_versions`.
+
+### A4 approval procedure
+
+1. **Proposal commit.** Adds the A4 config alone, with
+   `status: proposed_pending_owner_approval`, `owner_approval: null` and
+   `wording_sha256` (SHA-256 of the wording entries joined by `\n`).
+2. **Implementation commit(s).** Add the A4 code (`sec_events/replay.py` and
+   the related changes). They must not touch the A4 config. A pending
+   proposal is never edited: a wording or evidence change means a new
+   proposal file and a new review, not an edit.
+3. **Owner approval.** The owner approves the exact wording in writing,
+   citing `wording_sha256`. Claude, as project lead, then issues the
+   approval instruction; Codex makes one approval-only commit that changes
+   `status` to `approved_by_owner` and sets `owner_approval` to
+   `{"date": "<ISO date>", "approved_by": "owner", "reference": "<where the
+   written approval is>"}`, and nothing else.
+4. **Enforcement.** `build_sec_event_history events` refuses unless, in full
+   (non-shallow) Git history up to HEAD:
+   - exactly two commits touch the A4 config: the proposal, which added it
+     alone, and the approval, which is the latest, has one parent and changes
+     only that file;
+   - the approval's parent config equals the proposal config, and the
+     approved config differs from the proposal only in `status` and
+     `owner_approval` (same field set);
+   - `wording_sha256` matches the wording recomputed at both the proposal and
+     the approval;
+   - the implementation was added after the proposal and is in the
+     approval's parent, and the proposal is an ancestor of the approval;
+   - `approved_by` is `owner`, with a reference and an ISO date on or after
+     `recorded`; the working-tree file is tracked and equals HEAD.
+5. **Then** run `replay` and `events` on the run day, and M3 only after the
+   events audit shows the approved A4, a false stop flag and the replay
+   summary.
+
 Any change needs a written amendment before the affected data are seen and a
 new ledger amendment id; editing v1 in place is not allowed.
 
@@ -101,7 +143,8 @@ D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history 
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history documents
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.download_norgate_stock_ohlc_inventory --membership-dir <capture> --output-dir artifacts\research\us_sec_event_history\stock-inventory-20261207
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.export_norgate_benchmarks --start 2013-01-02 --end 2026-12-07 --output-dir artifacts\research\us_sec_event_history\benchmarks-20261207
-D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history events --live-root artifacts\us_sec_events --membership-capture <capture>
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history replay --live-root artifacts\us_sec_events
+D:\workspace\conda-envs\deepstock\python.exe -m scripts.build_sec_event_history events --live-root artifacts\us_sec_events --membership-capture <capture> --replay-record <record printed by replay> --replay-sha256 <sha256 printed by replay>
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.fetch_french_factors
 ```
 
@@ -185,12 +228,33 @@ by SEC fair access, 4 refused or incomplete):
   raise the calibrated lag. Sessions outside the membership capture's range
   are excluded as `membership_unknown` until a fresh capture exists. PIT
   guards run before the file is written.
-- Unparsed live headers stay unchanged in the pilot database. Before building
-  events, replay their retained raw captures read-only with the current parser
-  and record both lag calculations. The replay is provisional until ten
-  complete sessions exist. At that point, pass the higher lag through
-  `--lag-minutes`, which may only raise the calibrated value. Filings whose
-  item descriptions remain blank stay unparsed and excluded.
+- Unparsed live headers stay unchanged in the pilot database (A4). On the run
+  day, `replay` opens the live database read-only and replays every unparsed
+  filing exactly once from its single retained header capture with the
+  released parser. It writes `live-header-replay-<stamp>.json` (code commit,
+  ordered accession set and hash, capture version and raw SHA-256 per
+  accession) and a separate `.sha256` receipt; it refuses dirty code or a
+  filing with more than one header capture, and an empty record is valid.
+  `events` requires `--replay-record` and `--replay-sha256`. It verifies the
+  hash and receipt, the same code commit, exact coverage of the current
+  unparsed set, one capture per accession, every capture hash in the data
+  store and the replayed parse. The `.sha256` receipt is required; the record
+  structure and counters, every entry field, and each capture's provider
+  (SEC), endpoint (`filing-index-headers`), HTTP 200 status and exact header
+  URL for a filer CIK of the filing are checked. It also requires the A4 file
+  to be tracked, unmodified, in the running commit, approved by the owner and
+  with an unchanged wording hash. The calibrated lag is the higher of
+  the stored and stored-plus-replay lags (floor 30 minutes); filings accepted
+  before the first ok feed poll are listed and excluded; filings whose item
+  descriptions remain blank stay excluded. Above 120 minutes `events` stops
+  (exit 4) for the owner's written decision. `--lag-minutes` may only raise
+  the calibrated value. The audit records `lag_amendment_id`,
+  `lag_amendment_sha256`, `lag_amendment_commit`, the replay record summary
+  and the full calibration record; `run_sec_event_study` refuses events
+  without the A4 id and hash, amendment commit, owner approval, an A4
+  calibrated live lag with a false stop flag and a lag not below it, and the
+  replay summary (file, record hash, accession-set hash, code commit, count).
+  It adds `lag_amendment_a4` and `replay_record` to `data_versions`.
 - SEC fair access (`fair_access.py`): 2 requests/second; HTTP 403 stops the
   stage and pauses all history requests for 15 minutes; 429/503 retry after
   60/120/240/480 s, then pause 10 minutes and stop; other 5xx fail that
