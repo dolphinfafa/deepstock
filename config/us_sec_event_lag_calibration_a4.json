@@ -2,8 +2,12 @@
   "amendment_id": "A4",
   "policy_id": "us_sec_event_history_v1",
   "recorded": "2026-12-12",
-  "status": "proposed_pending_owner_approval",
-  "owner_approval": null,
+  "status": "approved_by_owner",
+  "owner_approval": {
+    "date": "2026-12-12",
+    "approved_by": "owner",
+    "reference": "Owner's written approval in the deepstock project thread, message cmsg_01X9o4P6KCmVNsCka3d2Hp6sBeBHUiQQQBuk7ry5RtkHR6 at 2026-12-12T14:11:55Z: \"I approve the A4 wording\"; applies to the wording proposed in daef2cc (wording_sha256 41ab8dfe6e6ff88c17331352b672e06a2a2d0b4adeb4da84c64cbd4d34213be1)"
+  },
   "approval_rule": "The events stage refuses until a separate later commit sets status to approved_by_owner and owner_approval to {date, approved_by, reference} after the owner approves this exact wording (wording_sha256) in writing. The wording and evidence must not change in that commit.",
   "base_commit": "cb7c15b78291c41a4d5d94a2dc3cca5169065b41",
   "scope": "Live-lag calibration sample only. Recorded as a proposal on 2026-12-12, before any historical event file, filing-text analysis or return existed. Owner approval of the wording is pending and is recorded separately. Hypotheses, variant budgets, costs, horizon, gates, the AI budget and the week 6 and week 11 stop rules are unchanged.",
