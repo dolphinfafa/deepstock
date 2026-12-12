@@ -67,3 +67,38 @@ under an enforced owner-approval procedure.
   about 2026-12-21). If it exceeds 120 minutes, `events` stops for the
   owner's written decision.
 - Not applied to main. Events and M3 remain paused.
+
+## Release
+
+- Fast-forwarded `main` from
+  `cb7c15b78291c41a4d5d94a2dc3cca5169065b41` to the verified proposal commit
+  `daef2ccaa579f9e2942f59f09d8dc575711f5e7d`, then to the verified
+  implementation commit
+  `8b38a81609c475b0976b347d5afa07b014440cc0`. The commits were preserved
+  without squashing or rebasing and were pushed to GitHub.
+- At the release checkpoint, the Windows checkout at `D:\workspace\deepstock`
+  was clean, had full Git history, and was at
+  `8b38a81609c475b0976b347d5afa07b014440cc0`.
+- This release record supersedes the earlier note that the amendment was not
+  applied to main. A4 remains proposed and unapproved. The `replay`, `events`
+  and M3 stages were not run.
+
+## Release verification
+
+- Server full suite, run from the isolated full clone with the deepstock
+  environment:
+  - `sys.executable=/opt/miniconda3/envs/deepstock/bin/python`
+  - `deepstock=/tmp/deepstock-a4-v4-server.nhrJiu/src/deepstock/__init__.py`
+  - `976 passed, 1 skipped, 636 warnings in 141.57s`
+- Windows focused suite, run from the isolated full clone with the deepstock
+  environment:
+  - `sys.executable=D:\workspace\conda-envs\deepstock\python.exe`
+  - `deepstock=D:\workspace\deepstock-a4-v4-review-20261212210902\src\deepstock\__init__.py`
+  - Tests: `tests/test_sec_event_a4.py`,
+    `tests/test_sec_event_history.py`, `tests/test_sec_event_m3.py`, and
+    `tests/test_us_sec_events.py`
+  - `153 passed, 4 warnings in 109.41s`
+- The release verification covered the pending-proposal refusal, the refused
+  implementation edit followed by an approval-only commit, the refused extra
+  pending-to-pending edit, and the accepted proposal, implementation,
+  approval-only history sequence.
