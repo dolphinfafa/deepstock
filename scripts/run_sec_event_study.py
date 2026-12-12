@@ -42,6 +42,8 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config/us_sec_event_history_v1.json"
 DEFAULT_HISTORY = ROOT / "artifacts/research/us_sec_event_history"
 VARIANT = "v1_horizon"
+PRICE_INVENTORY_STATUS = "captured_inventory_not_backtest_input"
+PRICE_INVENTORY_MEMBERSHIP_STATUS = "required_scope_observed"
 
 
 class Refused(ValueError):
@@ -97,6 +99,73 @@ def load_prices(folder: Path, benchmarks: Path, symbols) -> tuple[dict, list[str
     return prices, sorted(set(symbols).difference(present))
 
 
+def price_inventory_state(folder: Path, audit: dict) -> dict:
+    """Admit the registered evidence inventory after checking its membership provenance.
+
+    The generic ``backtest_admitted`` flag stays false. This study admits the
+    inventory through its own policy only when the frozen manifest has the
+    registered evidence status, no failures, and the same membership capture
+    and source range as the gated events audit.
+    """
+    path = Path(folder) / "manifest.json"
+    if not path.is_file():
+        raise Refused("Price inventory manifest is missing")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    reasons = []
+    if manifest.get("status") != PRICE_INVENTORY_STATUS:
+        reasons.append(f"price inventory status is {manifest.get('status')!r}")
+    if manifest.get("native_membership_status") != PRICE_INVENTORY_MEMBERSHIP_STATUS:
+        reasons.append(f"price inventory membership status is {manifest.get('native_membership_status')!r}")
+    if manifest.get("failures"):
+        reasons.append(f"price inventory has {len(manifest['failures'])} failures")
+    expected_version = audit.get("membership_capture_version")
+    if not expected_version:
+        reasons.append("events audit lacks the membership capture version")
+    elif manifest.get("native_membership_capture_version") != expected_version:
+        reasons.append("price inventory and events use different membership captures")
+    for inventory_key, audit_key in (("source_start", "membership_source_start"),
+                                     ("source_end", "membership_source_end")):
+        if manifest.get(inventory_key) != audit.get(audit_key):
+            reasons.append(f"price inventory {inventory_key} differs from the events audit")
+    records = manifest.get("records")
+    if not isinstance(records, list) or manifest.get("symbol_count") != len(records):
+        reasons.append("price inventory record count is inconsistent")
+        records = records if isinstance(records, list) else []
+    ready = [record for record in records if record.get("status") == "ready"]
+    unexpected_statuses = sorted({str(record.get("status")) for record in records
+                                  if record.get("status") not in {"ready", "outside_verified_quote_lifetime"}})
+    if unexpected_statuses:
+        reasons.append(f"price inventory has unexpected record statuses {unexpected_statuses}")
+    missing_files = []
+    for record in ready:
+        relative = Path(str(record.get("file") or "").replace("\\", "/"))
+        if relative.is_absolute() or ".." in relative.parts or not (Path(folder) / relative).is_file():
+            missing_files.append(record.get("symbol"))
+    if missing_files:
+        reasons.append(f"price inventory lacks {len(missing_files)} ready files")
+    summary_path = Path(folder) / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
+    if summary.get("manifest_sha256") and summary["manifest_sha256"] != sha256_file(path):
+        reasons.append("price inventory summary does not match its manifest")
+    if reasons:
+        raise Refused("Price inventory admission failed: " + "; ".join(reasons))
+    return {
+        "status": manifest["status"],
+        "membership_capture_version": manifest["native_membership_capture_version"],
+        "membership_status": manifest["native_membership_status"],
+        "source_start": manifest["source_start"],
+        "source_end": manifest["source_end"],
+        "symbol_count": len(records),
+        "ready_securities": len(ready),
+        "outside_verified_quote_lifetime": sum(
+            record.get("status") == "outside_verified_quote_lifetime" for record in records),
+        "missing_price_sessions": sum(record.get("quality", {}).get("missing_sessions", 0) for record in ready),
+        "failures": 0,
+        "generic_backtest_admitted": summary.get("backtest_admitted"),
+        "manifest_sha256": sha256_file(path),
+    }
+
+
 def documents_state(history_root: Path) -> dict:
     path = history_root / "documents-manifest.json"
     if not path.exists():
@@ -131,6 +200,7 @@ def run(args, code_commit: str | None = None) -> dict:
     except ValueError as error:
         raise Refused(str(error)) from error
     history_root = args.history_root or args.events.parent
+    price_inventory = price_inventory_state(args.prices, events.attrs["audit"])
     dev = study.development_events(events, config)
     study.assert_development_only(dev, config)
     prices, missing_symbols = load_prices(args.prices, args.benchmarks, dev["symbol"].dropna().unique())
@@ -177,7 +247,8 @@ def run(args, code_commit: str | None = None) -> dict:
                   "policy_sha256": policy_sha, "amendment_id": policy["m3"]["amendment_id"],
                   "data_versions": data_versions, "code_commit": code_commit,
                   "result": json.loads(json.dumps({"stage1": evaluation["stage1"], "null": evaluation["null"],
-                                                   "calendar_time": evaluation["calendar_time"]},
+                                                   "calendar_time": evaluation["calendar_time"],
+                                                   "terminal": evaluation["terminal"]},
                                                   default=_json_default)),
                   **({"rerun_reason": args.rerun_reason} if args.rerun_reason else {})}
         budgets = {name: spec["max_variants"] for name, spec in policy["hypotheses"].items()}
@@ -189,6 +260,7 @@ def run(args, code_commit: str | None = None) -> dict:
     report = {"policy_id": policy["policy_id"], "policy_sha256": policy_sha, "code_commit": code_commit,
               "written_at_utc": datetime.now(timezone.utc), "development_window": [config.dev_start, config.dev_end],
               "draws": config.draws, "data_versions": data_versions, "development_events": int(len(dev)),
+              "price_inventory": price_inventory,
               "missing_price_symbols": missing_symbols, "selection": selection, "skipped": skipped,
               "evaluations": evaluations, "week6": decision, "trial_count": ledger.trial_count(ledger_path)}
     (out / "report.json").write_text(json.dumps(report, indent=2, default=_json_default), encoding="utf-8")
@@ -222,6 +294,23 @@ def markdown(report: dict) -> str:
     for name, info in report["selection"].items():
         shown = {k: v for k, v in info.items() if not k.endswith("_accessions")}
         lines.append(f"- {name}: " + ", ".join(f"{k} {v}" for k, v in shown.items()))
+    lines += ["", "Terminal rule:", ""]
+    for name, ev in report["evaluations"].items():
+        terminal = ev["terminal"]
+        last_close = terminal["last_close_stress"] or {}
+        haircut = terminal["terminal_haircut_stress"] or {}
+        lines.append(
+            f"- {name}: {terminal['affected']} of {terminal['priced_events']} priced events "
+            f"({terminal['affected_share']:.2%}); report both ways {terminal['report_both']}; "
+            f"last-close stress mean {_fmt(last_close.get('mean'))}; "
+            f"terminal-haircut stress mean {_fmt(haircut.get('mean'))}")
+    inventory = report["price_inventory"]
+    lines += ["", "Price inventory:", "",
+              f"- status `{inventory['status']}`; membership capture `{inventory['membership_capture_version']}`; "
+              f"{inventory['ready_securities']} ready securities; "
+              f"{inventory['outside_verified_quote_lifetime']} outside verified quote lifetimes; "
+              f"{inventory['missing_price_sessions']} missing sessions; generic backtest admitted "
+              f"{inventory['generic_backtest_admitted']}."]
     lines += ["", "Failed checks:", ""]
     for name, ev in report["evaluations"].items():
         failed = [k for k, v in ev["stage1"]["checks"].items() if v is not True]
@@ -231,7 +320,7 @@ def markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv=None, code_commit: str | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--events", type=Path, required=True)
     parser.add_argument("--prices", type=Path, required=True, help="Norgate stock inventory folder (prices/<symbol>.csv.gz)")
@@ -244,6 +333,11 @@ def main(argv=None, code_commit: str | None = None) -> int:
     parser.add_argument("--hypotheses", nargs="+", default=list(study.WEEK6_HYPOTHESES))
     parser.add_argument("--draws", type=int)
     parser.add_argument("--rerun-reason")
+    return parser
+
+
+def main(argv=None, code_commit: str | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     args.out = args.out or DEFAULT_HISTORY / f"m3-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
     try:

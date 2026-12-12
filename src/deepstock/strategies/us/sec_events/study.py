@@ -36,6 +36,7 @@ import pandas as pd
 
 from deepstock.research import calendar_time, gates, nulls
 from deepstock.research.eventstudy import BetaPolicy, CostPolicy, event_study, shrunk_beta, window_abnormal_return
+from deepstock.research.stats import clustered_mean
 from deepstock.strategies.us.sec_events.rules import departure_rule
 
 WEEK6_HYPOTHESES = ("H1", "H2", "H3", "H5")
@@ -57,16 +58,20 @@ class StudyConfig:
     slot_weight: float
     draws: int
     seed: int
+    terminal_haircut: float
+    terminal_report_threshold: float
 
     @classmethod
     def from_policy(cls, policy: dict, *, draws: int | None = None, seed: int = 20261208) -> "StudyConfig":
         dev = policy["evaluation"]["development"]
         beta = policy["benchmark"]["beta_shrinkage"]
+        terminal = policy["universe"]["terminal_rule"]
         return cls(pd.Timestamp(dev["start"]), pd.Timestamp(dev["end"]), CostPolicy.from_policy(policy["costs"]),
                    BetaPolicy(window=policy["benchmark"]["beta_window_sessions"], weight=beta["weight_estimate"],
                               prior=beta["prior"], min_obs=policy["benchmark"]["beta_window_sessions"]),
                    policy["horizon"]["sessions"], policy["m3"]["calendar_slot_weight"],
-                   draws if draws is not None else policy["statistics"]["nulls"]["pseudo_event"]["draws"], seed)
+                   draws if draws is not None else policy["statistics"]["nulls"]["pseudo_event"]["draws"], seed,
+                   terminal["stress_haircut_adverse"], terminal["report_both_if_affected_share_above"])
 
 
 def load_events(path: Path) -> pd.DataFrame:
@@ -220,9 +225,42 @@ def run_study(selected: pd.DataFrame, prices: dict[str, pd.DataFrame], config: S
     if selected.empty:
         return pd.DataFrame()
     parts = [event_study(group.drop(columns=["direction"]), prices, hold=config.hold, direction=int(direction),
-                         costs=config.costs, beta_policy=config.beta).assign(direction=int(direction))
+                         costs=config.costs, beta_policy=config.beta,
+                         terminal_haircut=config.terminal_haircut).assign(direction=int(direction))
              for direction, group in selected.groupby("direction")]
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+
+
+def terminal_report(results: pd.DataFrame, config: StudyConfig) -> dict:
+    """Share of priced events truncated by a terminal event and both registered stress results.
+
+    The denominator is the hypothesis's priced event count. The comparison keeps
+    the stress cost tier fixed, so the only change is the adverse terminal
+    haircut on truncated positions.
+    """
+    ok = results[results["status"] == "ok"].copy()
+    truncated = ok.get("truncated", pd.Series(False, index=ok.index)).fillna(False).astype(bool)
+    affected = int(truncated.sum())
+    priced = int(len(ok))
+    share = affected / priced if priced else 0.0
+    report = {
+        "affected": affected,
+        "priced_events": priced,
+        "affected_share": share,
+        "threshold": config.terminal_report_threshold,
+        "report_both": bool(share > config.terminal_report_threshold),
+        "stress_haircut_adverse": config.terminal_haircut,
+        "affected_accessions": ok.loc[truncated, "accession"].astype(str).head(50).tolist() if "accession" in ok else [],
+        "last_close_stress": None,
+        "terminal_haircut_stress": None,
+    }
+    if priced:
+        sessions = pd.to_datetime(ok["session"])
+        last_close = clustered_mean(ok["signed_net_stress"], sessions)
+        haircut = clustered_mean(ok["signed_terminal_stress_net"], sessions)
+        report["last_close_stress"] = last_close.__dict__
+        report["terminal_haircut_stress"] = haircut.__dict__
+    return report
 
 
 def pseudo_null(selected: pd.DataFrame, family_events: pd.DataFrame, prices: dict[str, pd.DataFrame],
@@ -266,10 +304,11 @@ def evaluate(hypothesis: str, selected: pd.DataFrame, family_events: pd.DataFram
     short = bool((selected["direction"] < 0).any())
     stage1 = gates.stage1(results, costs=config.costs, hold=config.hold, short=short, null=null,
                           calendar_alpha_t=calendar["alpha_t"])
+    terminal = terminal_report(results, config)
     return {"hypothesis": hypothesis, "variant": "v1_horizon", "stage1": stage1, "null": null,
             "calendar_time": calendar, "dropped_outside_window": dropped,
             "status_counts": results["status"].value_counts().to_dict(),
-            "truncated": int(results.get("truncated", pd.Series(dtype=bool)).fillna(False).astype(bool).sum())}
+            "truncated": terminal["affected"], "terminal": terminal}
 
 
 def week6_decision(evaluations: dict[str, dict]) -> dict:

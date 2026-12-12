@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import gzip
+import hashlib
 import json
 from pathlib import Path
 
@@ -141,6 +142,32 @@ def test_policy_amendment_a1_recorded_without_changing_frozen_rules():
     assert policy["statistics"]["nulls"]["pseudo_event"]["draws"] == 1000
     config = _config(draws=None)
     assert config.draws == 1000 and config.hold == 5
+    assert config.terminal_haircut == 0.3 and config.terminal_report_threshold == 0.02
+
+
+def test_terminal_report_uses_priced_events_and_strict_two_percent_threshold():
+    config = _config()
+    sessions = pd.bdate_range("2020-01-02", periods=50)
+
+    def results(affected):
+        truncated = [index < affected for index in range(len(sessions))]
+        return pd.DataFrame({
+            "accession": [f"a{index}" for index in range(len(sessions))],
+            "session": sessions,
+            "status": "ok",
+            "truncated": truncated,
+            "signed_net_stress": 0.01,
+            "signed_terminal_stress_net": [0.01 if not value else -0.10 for value in truncated],
+        })
+
+    at_threshold = study.terminal_report(results(1), config)
+    assert at_threshold["affected"] == 1 and at_threshold["priced_events"] == 50
+    assert at_threshold["affected_share"] == 0.02 and at_threshold["report_both"] is False
+    above = study.terminal_report(results(2), config)
+    assert above["affected_share"] == 0.04 and above["report_both"] is True
+    assert above["affected_accessions"] == ["a0", "a1"]
+    assert above["last_close_stress"]["mean"] == pytest.approx(0.01)
+    assert above["terminal_haircut_stress"]["mean"] < above["last_close_stress"]["mean"]
 
 
 def test_with_item_counts_multi_item_filings_once_per_symbol_session():
@@ -236,6 +263,22 @@ def _write_prices(folder, panel, symbols):
         panel[symbol].reset_index().to_csv(path, index=False)
 
 
+def _write_price_inventory(folder, symbols, dates, *, status="captured_inventory_not_backtest_input",
+                           membership_version="membership-v1", failures=()):
+    records = [{"symbol": symbol, "status": "ready", "file": f"prices/{symbol}.csv.gz",
+                "quality": {"missing_sessions": 0}} for symbol in symbols]
+    manifest = {"status": status, "failures": list(failures),
+                "native_membership_capture_version": membership_version,
+                "native_membership_status": "required_scope_observed",
+                "source_start": dates[0].date().isoformat(), "source_end": dates[-1].date().isoformat(),
+                "symbol_count": len(records), "records": records}
+    text = json.dumps(manifest)
+    (folder / "manifest.json").write_text(text, encoding="utf-8")
+    (folder / "summary.json").write_text(json.dumps({
+        "manifest_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "backtest_admitted": False}),
+        encoding="utf-8")
+
+
 def _study_inputs(tmp_path, effect=-0.03):
     panel, symbols, dates = synthetic_panel(n_symbols=40, n_days=700, seed=11)
     rng = np.random.default_rng(5)
@@ -252,13 +295,19 @@ def _study_inputs(tmp_path, effect=-0.03):
     history_root = tmp_path / "history"
     history_root.mkdir()
     events.to_csv(history_root / "events-lag45.csv.gz", index=False)
-    (history_root / "events-lag45-audit.json").write_text(json.dumps({"live_lag": {"status": "calibrated", "lag_minutes": 45}}))
+    (history_root / "events-lag45-audit.json").write_text(json.dumps({
+        "live_lag": {"status": "calibrated", "lag_minutes": 45},
+        "membership_capture_version": "membership-v1",
+        "membership_source_start": dates[0].date().isoformat(),
+        "membership_source_end": dates[-1].date().isoformat(),
+    }))
     for record in events[events["items"].str.startswith("5.02")].to_dict("records"):
         path = history_root / "documents" / record["accession"][:10] / f"{record['accession']}.json.gz"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(gzip.compress(json.dumps({"text": rules.html_to_text(ABRUPT)}).encode()))
     (history_root / "documents-manifest.json").write_text(json.dumps({"complete": True, "incomplete_reasons": []}))
     _write_prices(tmp_path / "stocks", panel, symbols)
+    _write_price_inventory(tmp_path / "stocks", symbols, dates)
     _write_prices(tmp_path / "bench", panel, ["SPY"])
     frng = np.random.default_rng(9)
     factors = pd.DataFrame({"date": dates, **{c: frng.normal(0, 0.005, len(dates)) for c in study.FACTOR_COLUMNS},
@@ -282,6 +331,10 @@ def test_runner_end_to_end_ledger_report_and_rerun_guard(tmp_path):
     assert set(report["evaluations"]) == {"H1", "H2", "H3", "H5"}
     h1 = report["evaluations"]["H1"]["stage1"]
     assert h1["net_base"]["mean"] > 0.01  # injected -3% drift, short
+    assert report["price_inventory"]["membership_capture_version"] == "membership-v1"
+    assert report["price_inventory"]["ready_securities"] == 40
+    assert report["price_inventory"]["generic_backtest_admitted"] is False
+    assert "terminal" in report["evaluations"]["H1"]
     assert report["week6"]["decision"] in ("continue_8k_line", "stop_8k_price_reaction_line", "incomplete")
     rows = ledger.verify(tmp_path / "ledger.jsonl")
     assert [r["hypothesis"] for r in rows] == ["H1", "H2", "H3", "H5"]
@@ -294,6 +347,56 @@ def test_runner_end_to_end_ledger_report_and_rerun_guard(tmp_path):
                 code_commit="x" * 40)
     rows = ledger.verify(tmp_path / "ledger.jsonl")
     assert len(rows) == 5 and rows[-1]["rerun_reason"] == "audit"
+
+
+@pytest.mark.parametrize(("change", "reason"), [
+    ({"status": "blocked"}, "status"),
+    ({"native_membership_capture_version": "membership-v2"}, "different membership captures"),
+    ({"failures": [{"symbol": "A", "error": "missing"}]}, "failures"),
+    ({"source_end": "2024-12-31"}, "source_end"),
+])
+def test_runner_refuses_price_inventory_provenance_failures(tmp_path, change, reason):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    path = tmp_path / "stocks" / "manifest.json"
+    manifest = json.loads(path.read_text())
+    manifest.update(change)
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(runner.Refused, match=reason):
+        runner.run(runner.build_parser().parse_args(_args(tmp_path, history_root)), code_commit="z" * 40)
+
+
+def test_runner_refuses_missing_ready_price_file(tmp_path):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    manifest = json.loads((tmp_path / "stocks" / "manifest.json").read_text())
+    (tmp_path / "stocks" / manifest["records"][0]["file"]).unlink()
+    with pytest.raises(runner.Refused, match="ready files"):
+        runner.run(runner.build_parser().parse_args(_args(tmp_path, history_root)), code_commit="z" * 40)
+
+
+def test_runner_refuses_stale_price_inventory_summary(tmp_path):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    (tmp_path / "stocks" / "summary.json").write_text(
+        json.dumps({"manifest_sha256": "0" * 64, "backtest_admitted": False}), encoding="utf-8")
+    with pytest.raises(runner.Refused, match="summary does not match"):
+        runner.run(runner.build_parser().parse_args(_args(tmp_path, history_root)), code_commit="z" * 40)
+
+
+def test_runner_refuses_unexpected_price_inventory_status(tmp_path):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    path = tmp_path / "stocks" / "manifest.json"
+    manifest = json.loads(path.read_text())
+    manifest["records"][0]["status"] = "blocked"
+    text = json.dumps(manifest)
+    path.write_text(text, encoding="utf-8")
+    (tmp_path / "stocks" / "summary.json").write_text(json.dumps({
+        "manifest_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "backtest_admitted": False}),
+        encoding="utf-8")
+    with pytest.raises(runner.Refused, match="unexpected record statuses"):
+        runner.run(runner.build_parser().parse_args(_args(tmp_path, history_root)), code_commit="z" * 40)
 
 
 def test_runner_skips_h2_when_documents_incomplete_and_refuses_ungated(tmp_path):

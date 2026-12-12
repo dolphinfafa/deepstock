@@ -118,6 +118,21 @@ live pilot sessions (earliest 2026-12-21).
 D:\workspace\conda-envs\deepstock\python.exe -m scripts.run_sec_event_study --events artifacts\research\us_sec_event_history\events-lag<N>.csv.gz --prices artifacts\research\us_sec_event_history\stock-inventory-20261207 --benchmarks artifacts\research\us_sec_event_history\benchmarks-20261207 --factors artifacts\research\factors\french-20261208T150701Z\factors_daily.csv
 ```
 
+The runner admits the stock inventory under this study's registered rules.
+It requires the frozen `captured_inventory_not_backtest_input` status, the
+`required_scope_observed` membership status, zero inventory failures, every
+ready price file, and the same membership capture version and source range as
+the gated events audit. The generic `backtest_admitted=false` summary flag is
+retained as evidence and does not override this study-specific admission.
+
+Each hypothesis report includes the share of priced events whose holding
+period was truncated by a terminal event. It reports the last-close stress
+result and the adverse terminal-haircut stress result at the same cost tier.
+The registered 2% threshold is strict: a share above 2% sets `report_both`.
+The terminal report is stored in the evaluation, trial-ledger result and
+Markdown report. This implements the existing plan rule and does not change
+the policy hash, hypotheses, costs, horizon or gates.
+
 `scripts/run_sec_event_study.py` with `sec_events/study.py` evaluates the
 primary variant `v1_horizon` of H1 (Item 4.02, short), H2 (Item 5.02 abrupt
 CEO/CFO departure per the rule baseline, short), H3 (Item 2.02 EAR top/bottom
@@ -170,6 +185,12 @@ by SEC fair access, 4 refused or incomplete):
   raise the calibrated lag. Sessions outside the membership capture's range
   are excluded as `membership_unknown` until a fresh capture exists. PIT
   guards run before the file is written.
+- Unparsed live headers stay unchanged in the pilot database. Before building
+  events, replay their retained raw captures read-only with the current parser
+  and record both lag calculations. The replay is provisional until ten
+  complete sessions exist. At that point, pass the higher lag through
+  `--lag-minutes`, which may only raise the calibrated value. Filings whose
+  item descriptions remain blank stay unparsed and excluded.
 - SEC fair access (`fair_access.py`): 2 requests/second; HTTP 403 stops the
   stage and pauses all history requests for 15 minutes; 429/503 retry after
   60/120/240/480 s, then pause 10 minutes and stop; other 5xx fail that
