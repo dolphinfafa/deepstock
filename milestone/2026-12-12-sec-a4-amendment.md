@@ -102,3 +102,39 @@ under an enforced owner-approval procedure.
   implementation edit followed by an approval-only commit, the refused extra
   pending-to-pending edit, and the accepted proposal, implementation,
   approval-only history sequence.
+
+## Windows encoding and line-ending fix
+
+Intent: the approval-patch verification passed on the server, but on Windows
+with default settings it passed only with `PYTHONUTF8=1` and
+`core.autocrlf=false`. With the defaults, `a4_state` failed before the history
+decision because Python decoded `git show` output as GBK and the A4 config
+contains U+2212 (UTF-8 bytes `e2 88 92`). The CRLF working copy also hashed to
+`e728bb08...b16f` instead of the blob's value. The code now gives the same
+answer whatever the node's defaults are; the release does not depend on
+machine settings.
+
+Changes (no change to `config/us_sec_event_lag_calibration_a4.json`, so the
+proposal and approval commits remain the only commits that touch it):
+
+- New `src/deepstock/research/provenance.py`: Git runs with bytes output,
+  strict UTF-8 decoding and fixed `core.quotepath` and
+  `i18n.logOutputEncoding`; committed blobs come from `git cat-file blob`;
+  text hashes use LF-normalised bytes.
+- `scripts/build_sec_event_history.py`: the A4 history guard and `a4_state`
+  use it. The A4 config is parsed and hashed from the HEAD blob; the working
+  copy must equal the blob up to CRLF. A3 and archive-recovery hashes use the
+  LF-normalised form; A3 ticker records accept the LF or CRLF hash of the same
+  committed text, so existing Windows records stay valid.
+- `scripts/run_sec_event_study.py`: `clean_commit` uses the same Git access;
+  the policy hash and `lag_amendment_a4` use LF-normalised bytes.
+- `.gitattributes`: `config/*.json text eol=lf`. `git add --renormalize .`
+  changed no tracked file; every config was already LF in the index.
+- Tests: a simulated GBK-locale `subprocess.run` with U+2212 in the config
+  and U+2192 in the author and commit messages; a CRLF working copy written by
+  Git with `core.autocrlf=true`; a non-line-ending change on a CRLF copy is
+  refused; the LF pin; line-ending-independent hashes; A3 legacy CRLF records.
+
+Open risk: index manifests written on Windows before this fix record the CRLF
+archive-recovery hash. Nothing checks that field. New manifests use the LF
+hash.

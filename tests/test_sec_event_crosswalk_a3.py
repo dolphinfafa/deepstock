@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+import hashlib
 import json
 
 import pandas as pd
+import pytest
 
 from deepstock.strategies.us.sec_events import crosswalk, history
 
@@ -155,6 +157,24 @@ def test_ticker_stage_validates_and_records_capture(tmp_path):
     assert missing["complete"] is False and not (tmp_path / "missing" / "sec-company-tickers.json").exists()
 
 
+def test_ticker_record_hash_is_line_ending_independent(tmp_path):
+    """Records written on a CRLF (Windows) checkout before LF pinning stay valid; other hashes do not."""
+    from scripts import build_sec_event_history as build
+    body = json.dumps({"fields": ["cik", "name", "ticker", "exchange"], "data": [[7, "MOODYS CORP /DE/", "MCO", "NYSE"]]})
+    build.stage_tickers(tmp_path, _Client({build.TICKER_FILE_URL: body}))
+    path = tmp_path / "sec-company-tickers.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    lf, crlf = build.text_sha256_forms(build.CROSSWALK_AMENDMENT)
+    assert record["amendment_sha256"] == lf == hashlib.sha256(
+        build.CROSSWALK_AMENDMENT.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    for accepted in (lf, crlf):
+        path.write_text(json.dumps({**record, "amendment_sha256": accepted}), encoding="utf-8")
+        assert build.load_sec_tickers(tmp_path)[1] == "cap-a3"
+    path.write_text(json.dumps({**record, "amendment_sha256": "0" * 64}), encoding="utf-8")
+    with pytest.raises(build.IncompleteInput, match="A3 provenance"):
+        build.load_sec_tickers(tmp_path)
+
+
 def test_submissions_refresh_delisting_only_on_request(tmp_path, monkeypatch):
     from scripts import build_sec_event_history as build
     monkeypatch.setattr(build, "OVERRIDES", tmp_path / "no-overrides.json")
@@ -199,7 +219,7 @@ def test_crosswalk_stage_uses_ticker_file_and_writes_review_sheets(tmp_path, mon
     (tmp_path / "submissions" / "7.json").write_text(json.dumps(_delisting_meta()), encoding="utf-8")
     (tmp_path / "sec-company-tickers.json").write_text(json.dumps(
         {"capture_version": "cap-t", "source_url": build.TICKER_FILE_URL, "complete": True,
-         "amendment_sha256": build.digest(build.CROSSWALK_AMENDMENT),
+         "amendment_sha256": build.text_sha256(build.CROSSWALK_AMENDMENT),
          "rows": [{"cik": 7, "ticker": "MCO"}]}), encoding="utf-8")
     master = tmp_path / "security-master.csv"
     pd.DataFrame([_security("MCO", "Moody's Corp Common", "2000-01-03", None),
@@ -224,7 +244,7 @@ def test_crosswalk_stage_uses_ticker_file_and_writes_review_sheets(tmp_path, mon
     summary = build.stage_crosswalk(tmp_path, master, tmp_path, AS_OF)
     review = pd.read_csv(tmp_path / "crosswalk-a3-review.csv")
     assert not summary["complete"]
-    assert summary["crosswalk_overrides_sha256"] == build.digest(overrides)
+    assert summary["crosswalk_overrides_sha256"] == build.text_sha256(overrides)
     assert review.iloc[0]["warnings"] == "override_cik_not_in_index"
     assert pd.isna(review.iloc[0]["sec_names"])
 

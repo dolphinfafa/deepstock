@@ -102,6 +102,17 @@ events audit and every M3 ledger row's `data_versions`.
 5. **Then** run `replay` and `events` on the run day, and M3 only after the
    events audit shows the approved A4, a false stop flag and the replay
    summary.
+6. **Node independence.** The A4 checks give the same result on every node
+   without `PYTHONUTF8` or `core.autocrlf` settings
+   (`src/deepstock/research/provenance.py`). Git output is read as bytes and
+   decoded as strict UTF-8, never with the locale default (GBK on Windows).
+   The A4 config is parsed and hashed from the committed Git blob; the
+   working tree must equal it up to CRLF. `run_sec_event_study` hashes the
+   policy and the A4 file over LF-normalised bytes, so `policy_sha256` and
+   `lag_amendment_a4` equal the server values on a CRLF checkout.
+   `.gitattributes` pins `config/*.json` to LF. A3 ticker records written on
+   a CRLF checkout before the pin stay valid: the check accepts the LF or the
+   CRLF hash of the same committed text, and new records use the LF hash.
 
 Any change needs a written amendment before the affected data are seen and a
 new ledger amendment id; editing v1 in place is not allowed.

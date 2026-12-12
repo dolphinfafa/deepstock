@@ -279,7 +279,7 @@ def test_a4_accepts_proposal_then_implementation_then_approval_only_commit(tmp_p
     assert state["lag_amendment_proposal_commit"] == proposal
     assert state["lag_amendment_implementation_commit"] == implementation
     assert state["lag_amendment_status"] == "approved_by_owner"
-    assert state["lag_amendment_sha256"] == digest(tmp_path / build.LAG_AMENDMENT)
+    assert state["lag_amendment_sha256"] == hashlib.sha256((tmp_path / build.LAG_AMENDMENT).read_bytes()).hexdigest()
     repo.commit({"src/other.py": "x = 1\n"}, "later unrelated work")  # later commits that leave A4 alone are fine
     assert build.a4_state(tmp_path)["lag_amendment_commit"] == approval
 
@@ -589,3 +589,116 @@ def test_replay_refuses_captures_of_the_wrong_endpoint_or_url(tmp_path, kwargs, 
                  utc("2026-12-08T15:21:00+00:00"), [("feed", utc("2026-12-08T15:20:40+00:00"))], **kwargs)
     with pytest.raises(replay.ReplayError, match=reason):
         replay.build_replay_record(connection, store, code_commit=CODE)
+
+
+# ---------- Windows defaults: GBK locale and CRLF checkouts ----------
+
+def _gbk_locale_run(real_run):
+    """subprocess.run as a Python process on a GBK-locale Windows node behaves without PYTHONUTF8."""
+    def run(cmd, *args, **kwargs):
+        text = kwargs.pop("text", False) or kwargs.pop("universal_newlines", False)
+        encoding, errors = kwargs.pop("encoding", None), kwargs.pop("errors", None)
+        result = real_run(cmd, *args, **kwargs)
+        if text or encoding or errors:
+            codec = encoding or "gbk"  # the locale default, used when no encoding is given
+            for name in ("stdout", "stderr"):
+                value = getattr(result, name)
+                if isinstance(value, bytes):
+                    setattr(result, name, value.decode(codec, errors or "strict"))
+        return result
+    return run
+
+
+LAG = "config/us_sec_event_lag_calibration_a4.json"
+NON_ASCII_WORDING = ["**A4, live-lag calibration sample.**", "Delay is max(discovery, details) \u2212 acceptance."]
+
+
+def _non_ascii_history(tmp_path):
+    wording = NON_ASCII_WORDING
+    sha = hashlib.sha256("\n".join(wording).encode("utf-8")).hexdigest()
+    proposal_doc = {**PROPOSAL, "wording": wording, "wording_sha256": sha}
+    approved_doc = {**_a4_doc(), "wording": wording, "wording_sha256": sha}
+    repo = Repo(tmp_path)
+    # Non-ASCII author and messages go in as UTF-8 bytes (files, not argv), so the fixture
+    # itself works under any locale; their UTF-8 bytes include 0x92.
+    with open(tmp_path / ".git" / "config", "ab") as handle:
+        handle.write("[user]\n\tname = Owner \u2192 Approver\n".encode("utf-8"))
+    message = tmp_path / ".git" / "a4-test-message"
+    message.write_bytes("A4 \u2212 config \u2192 step\n".encode("utf-8"))
+
+    def commit(name, content: bytes):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        _git(tmp_path, "add", name)
+        _git(tmp_path, "commit", "-q", "-F", str(message))
+
+    def config_bytes(doc):
+        return json.dumps(doc, ensure_ascii=False, indent=1).encode("utf-8") + b"\n"
+
+    commit(LAG, config_bytes(proposal_doc))
+    commit(IMPL, b"# replay header\n")
+    commit(LAG, config_bytes(approved_doc))
+    blob = (tmp_path / LAG).read_bytes()
+    assert "\u2212".encode("utf-8") in blob and b"\x92" in blob
+    return repo, blob
+
+
+
+def test_a4_state_is_independent_of_a_gbk_locale(tmp_path, monkeypatch):
+    from scripts import build_sec_event_history as build
+    from deepstock.research import provenance
+    _, blob = _non_ascii_history(tmp_path)
+    with pytest.raises(UnicodeDecodeError):  # what the released code did on Windows
+        _gbk_locale_run(subprocess.run)(["git", "show", f"HEAD:{LAG}"], cwd=tmp_path, capture_output=True, text=True)
+    monkeypatch.setattr(provenance.subprocess, "run", _gbk_locale_run(subprocess.run))
+    state = build.a4_state(tmp_path)
+    assert state["lag_amendment_status"] == "approved_by_owner"
+    assert state["lag_amendment_sha256"] == hashlib.sha256(blob).hexdigest()
+
+
+def test_a4_state_hashes_the_committed_blob_on_a_crlf_checkout(tmp_path):
+    from scripts import build_sec_event_history as build
+    from scripts import run_sec_event_study as runner
+    _, blob = _non_ascii_history(tmp_path)
+    _git(tmp_path, "config", "core.autocrlf", "true")
+    (tmp_path / LAG).unlink()
+    _git(tmp_path, "checkout", "--", LAG)  # Git itself writes the CRLF working copy, as on Windows
+    on_disk = (tmp_path / LAG).read_bytes()
+    assert b"\r\n" in on_disk and on_disk != blob
+    state = build.a4_state(tmp_path)
+    assert state["lag_amendment_sha256"] == hashlib.sha256(blob).hexdigest() != hashlib.sha256(on_disk).hexdigest()
+    assert runner.text_sha256(tmp_path / LAG) == state["lag_amendment_sha256"]
+    # A content change is still refused on the CRLF checkout.
+    (tmp_path / LAG).write_bytes(on_disk.replace(b"owner", b"other", 1))
+    with pytest.raises(build.IncompleteInput, match="differs from the committed file"):
+        build.a4_state(tmp_path)
+
+
+def test_a4_state_refuses_a_working_copy_that_differs_beyond_line_endings(tmp_path, monkeypatch):
+    from scripts import build_sec_event_history as build
+    _, blob = _non_ascii_history(tmp_path)
+    # Even if git diff were blind to it, a byte change other than CRLF is refused.
+    monkeypatch.setattr(build, "_git", lambda root, *args, check=True: build.git(root, *args, check=check)
+                        if args[:1] != ("diff",) else build.git(root, "--version"))
+    (tmp_path / LAG).write_bytes(blob.replace(b"\n", b"\r\n").replace(b'"A4"', b'"A5"', 1))
+    with pytest.raises(build.IncompleteInput, match="differs from the committed file"):
+        build.a4_state(tmp_path)
+
+
+def test_hashed_configs_are_pinned_to_lf():
+    from scripts import build_sec_event_history as build
+    from deepstock.research import provenance
+    out = provenance.git(build.ROOT, "check-attr", "eol", "--", LAG, "config/us_sec_event_history_v1.json",
+                         "config/us_sec_event_crosswalk_amendment_a3.json", check=True).stdout
+    assert out.count(": eol: lf") == 3
+
+
+def test_text_hash_is_line_ending_independent(tmp_path):
+    from deepstock.research import provenance
+    lf, crlf = tmp_path / "lf.json", tmp_path / "crlf.json"
+    lf.write_bytes(b'{\n "a": "\xe2\x88\x92"\n}\n')
+    crlf.write_bytes(b'{\r\n "a": "\xe2\x88\x92"\r\n}\r\n')
+    assert provenance.text_sha256(lf) == provenance.text_sha256(crlf) == hashlib.sha256(lf.read_bytes()).hexdigest()
+    assert provenance.text_sha256_forms(crlf) == (hashlib.sha256(lf.read_bytes()).hexdigest(),
+                                                  hashlib.sha256(crlf.read_bytes()).hexdigest())

@@ -36,7 +36,6 @@ from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sqlite3
-import subprocess
 import sys
 
 import pandas as pd
@@ -45,6 +44,7 @@ from deepstock.data.sec_edgar import ACCESSION, QUARTER_MASTER_ENDPOINT, SecClie
     SecRequestFailed, TokenBucket, parse_daily_form_index, parse_filing_header
 from deepstock.data.store import ROOT, DataStore, digest
 from deepstock.research import pit
+from deepstock.research.provenance import committed_blob, git, lf_bytes, text_sha256, text_sha256_forms
 from deepstock.strategies.us.sec_events import crosswalk, history, replay, sessions
 from deepstock.strategies.us.sec_events.fair_access import FairAccessClient, SecAccessStopped
 
@@ -142,7 +142,7 @@ class QuarterlyRecovery:
     def __init__(self, client, dates: set[str]):
         self.client = client
         self.dates = dates
-        self.policy_hash = digest(ARCHIVE_RECOVERY)
+        self.policy_hash = text_sha256(ARCHIVE_RECOVERY)
         self.quarters = {}
 
     def records(self, day: date) -> dict:
@@ -309,7 +309,7 @@ def stage_tickers(root: Path, client) -> dict:
         return {"complete": False, "incomplete_reasons": [f"SEC ticker file not admitted: {str(error)[:200]}"]}
     record = {"source_url": TICKER_FILE_URL, "capture_version": response.capture_version,
               "observed_at": response.observed_at, "rows": rows, "ciks": len({r["cik"] for r in rows}),
-              "amendment_sha256": digest(CROSSWALK_AMENDMENT), "complete": True}
+              "amendment_sha256": text_sha256(CROSSWALK_AMENDMENT), "complete": True}
     write_json(root / "sec-company-tickers.json", record)
     return {k: v for k, v in record.items() if k != "rows"} | {"tickers": len(rows)}
 
@@ -320,7 +320,8 @@ def load_sec_tickers(root: Path) -> tuple[dict[int, set[str]], str | None]:
         return {}, None
     record = read_json(path)
     if (not record.get("complete") or record.get("source_url") != TICKER_FILE_URL
-            or record.get("amendment_sha256") != digest(CROSSWALK_AMENDMENT) or not record.get("capture_version")):
+            or record.get("amendment_sha256") not in text_sha256_forms(CROSSWALK_AMENDMENT)
+            or not record.get("capture_version")):
         raise IncompleteInput("SEC ticker file capture is missing valid A3 provenance")
     out: dict[int, set[str]] = {}
     for row in record["rows"]:
@@ -373,8 +374,8 @@ def stage_crosswalk(root: Path, security_master: Path, membership_capture: Path,
                "submissions_with_delisting_records": sum("delisting_filings" in m for m in meta.values()),
                "candidate_ciks": len(candidates), "pending_delisting_ciks": len(metadata_pending),
                "sec_ticker_file_capture_version": tickers_version, "sec_ticker_file_ciks": len(sec_tickers),
-               "crosswalk_amendment_sha256": digest(CROSSWALK_AMENDMENT), "a3_review_rows": int(len(review)),
-               "crosswalk_overrides_sha256": digest(OVERRIDES) if OVERRIDES.exists() else None,
+               "crosswalk_amendment_sha256": text_sha256(CROSSWALK_AMENDMENT), "a3_review_rows": int(len(review)),
+               "crosswalk_overrides_sha256": text_sha256(OVERRIDES) if OVERRIDES.exists() else None,
                "notes": table["notes"].fillna("").str.split(",").explode().value_counts().drop("", errors="ignore").to_dict(),
                "coverage_through": end, "complete": not reasons, "incomplete_reasons": reasons}
     write_json(root / "crosswalk-report.json", summary)
@@ -538,8 +539,9 @@ def require_calibration(root: Path) -> dict:
 
 # ---------- live lag ----------
 
-def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=check)
+def _git(root: Path, *args: str, check: bool = True):
+    """Git with strict UTF-8 output decoding, independent of the node's locale (GBK on Windows)."""
+    return git(root, *args, check=check)
 
 
 def clean_code_commit(root: Path = ROOT) -> str:
@@ -567,12 +569,12 @@ def _is_ancestor(root: Path, older: str, newer: str) -> bool:
 
 
 def _config_at(root: Path, commit: str) -> dict | None:
-    shown = _git(root, "show", f"{commit}:{LAG_AMENDMENT}", check=False)
-    if shown.returncode != 0:
+    blob = committed_blob(root, commit, LAG_AMENDMENT)
+    if blob is None:
         return None
     try:
-        return json.loads(shown.stdout)
-    except json.JSONDecodeError as error:
+        return json.loads(blob.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise IncompleteInput(f"A4 config at {commit[:12]} is not valid JSON") from error
 
 
@@ -670,7 +672,15 @@ def a4_state(root: Path = ROOT) -> dict:
         raise IncompleteInput("Amendment A4 is not in the running commit")
     if _git(root, "diff", "--quiet", "HEAD", "--", LAG_AMENDMENT, check=False).returncode != 0:
         raise IncompleteInput("Amendment A4 differs from the committed file")
-    amendment = read_json(path)
+    # Parse and hash the committed blob, so a CRLF checkout (core.autocrlf=true) gives the
+    # same amendment and SHA-256 as the server; the working tree must match it up to line endings.
+    blob = committed_blob(root, "HEAD", LAG_AMENDMENT)
+    if blob is None or lf_bytes(path.read_bytes()) != blob:
+        raise IncompleteInput("Amendment A4 differs from the committed file")
+    try:
+        amendment = json.loads(blob.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise IncompleteInput("Committed amendment A4 is not valid UTF-8 JSON") from error
     if amendment.get("amendment_id") != history.A4_AMENDMENT_ID or amendment.get("policy_id") != "us_sec_event_history_v1":
         raise IncompleteInput("Amendment A4 file has the wrong identity")
     wording = amendment.get("wording")
@@ -681,7 +691,7 @@ def a4_state(root: Path = ROOT) -> dict:
     if amendment.get("status") != A4_APPROVED or not all(approval.get(k) for k in ("date", "approved_by", "reference")):
         raise IncompleteInput("Amendment A4 is not yet approved by the owner; record the written approval in a separate commit")
     commits = a4_history(root, amendment)
-    return {"lag_amendment_id": amendment["amendment_id"], "lag_amendment_sha256": digest(path), **commits,
+    return {"lag_amendment_id": amendment["amendment_id"], "lag_amendment_sha256": hashlib.sha256(blob).hexdigest(), **commits,
             "lag_amendment_recorded": amendment.get("recorded"), "lag_amendment_status": amendment["status"],
             "lag_amendment_wording_sha256": amendment["wording_sha256"], "lag_amendment_owner_approval": approval}
 

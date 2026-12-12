@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from deepstock.research import ledger
+from deepstock.research.provenance import text_sha256
 from deepstock.strategies.us.sec_events import rules, study
 
 from tests.test_research_kit import inject, synthetic_panel
@@ -321,7 +322,7 @@ def a4_audit(lag=45):
     """Events-audit fields written by the A4 events stage."""
     return {"lag_minutes": lag,
             "live_lag": {"status": "calibrated", "lag_minutes": lag, "stop": False, "amendment_id": "A4"},
-            "lag_amendment_id": "A4", "lag_amendment_sha256": hashlib.sha256(LAG_AMENDMENT.read_bytes()).hexdigest(),
+            "lag_amendment_id": "A4", "lag_amendment_sha256": text_sha256(LAG_AMENDMENT),
             "lag_amendment_commit": "a" * 40, "lag_amendment_status": "approved_by_owner",
             "lag_amendment_owner_approval": {"date": "2026-12-13", "approved_by": "owner", "reference": "thread"},
             "replay_record": {"file": "live-header-replay-20261221T120000Z.json", "sha256": "b" * 64,
@@ -580,6 +581,6 @@ def test_runner_records_the_a4_hash_in_ledger_data_versions(tmp_path):
     history_root = _study_inputs(tmp_path)
     runner.main(_args(tmp_path, history_root, extra=["--hypotheses", "H1"]), code_commit="a" * 40)
     stage1 = [r for r in ledger.verify(tmp_path / "ledger.jsonl") if r["stage"] == "stage1"]
-    expected = hashlib.sha256(LAG_AMENDMENT.read_bytes()).hexdigest()
+    expected = text_sha256(LAG_AMENDMENT)
     assert stage1 and all(r["data_versions"]["lag_amendment_a4"] == expected for r in stage1)
     assert all(r["data_versions"]["replay_record"] == "b" * 64 for r in stage1)

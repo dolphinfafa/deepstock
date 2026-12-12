@@ -28,7 +28,6 @@ import hashlib
 import json
 import re
 from pathlib import Path
-import subprocess
 import sys
 
 import numpy as np
@@ -36,6 +35,7 @@ import pandas as pd
 
 from deepstock.research import ledger
 from deepstock.research.eventstudy import load_inventory_prices
+from deepstock.research.provenance import git, lf_bytes, text_sha256
 from deepstock.strategies.us.sec_events import study
 from scripts.build_sec_event_history import load_document_text
 
@@ -62,12 +62,10 @@ def sha256_file(path: Path) -> str:
 
 def clean_commit(root: Path = ROOT) -> str:
     """HEAD of a tree with no tracked changes; results from uncommitted code are refused."""
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,
-                           capture_output=True, text=True, check=True).stdout.strip()
+    dirty = git(root, "status", "--porcelain", "--untracked-files=no", check=True).stdout.strip()
     if dirty:
         raise Refused("Tracked files are modified; commit before running the study")
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True,
-                          check=True).stdout.strip()
+    return git(root, "rev-parse", "HEAD", check=True).stdout.strip()
 
 
 def _json_default(value):
@@ -176,7 +174,7 @@ def lag_amendment_state(audit: dict, path: Path = LAG_AMENDMENT) -> dict:
     """A4: the events file was built under the committed, owner-approved lag amendment with a verified replay record."""
     if not path.is_file():
         raise Refused("Amendment A4 file is missing")
-    sha = sha256_file(path)
+    sha = text_sha256(path)  # LF-normalised: the committed blob's hash on any checkout
     reasons = []
     if audit.get("lag_amendment_id") != "A4" or audit.get("lag_amendment_sha256") != sha:
         reasons.append("events were not built under amendment A4 as committed")
@@ -221,7 +219,7 @@ def prior_runs(ledger_path: Path, hypothesis: str, policy_sha: str) -> int:
 
 
 def run(args, code_commit: str | None = None) -> dict:
-    policy_raw = args.policy.read_bytes()
+    policy_raw = lf_bytes(args.policy.read_bytes())  # same policy hash on CRLF (Windows) checkouts
     policy = json.loads(policy_raw)
     policy_sha = hashlib.sha256(policy_raw).hexdigest()
     if "m3" not in policy:
