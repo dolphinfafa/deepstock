@@ -1,0 +1,35 @@
+{
+  "amendment_id": "A4",
+  "policy_id": "us_sec_event_history_v1",
+  "recorded": "2026-12-12",
+  "status": "proposed_pending_owner_approval",
+  "owner_approval": null,
+  "approval_rule": "The events stage refuses until a separate later commit sets status to approved_by_owner and owner_approval to {date, approved_by, reference} after the owner approves this exact wording (wording_sha256) in writing. The wording and evidence must not change in that commit.",
+  "base_commit": "cb7c15b78291c41a4d5d94a2dc3cca5169065b41",
+  "scope": "Live-lag calibration sample only. Recorded as a proposal on 2026-12-12, before any historical event file, filing-text analysis or return existed. Owner approval of the wording is pending and is recorded separately. Hypotheses, variant budgets, costs, horizon, gates, the AI budget and the week 6 and week 11 stop rules are unchanged.",
+  "wording": [
+    "**A4, live-lag calibration sample (recorded 2026-12-12, before any historical event file, filing-text analysis or return).**",
+    "1. *Start of the sample.* The `availability.lag_calibration` sample is restricted to filings accepted at or after the pilot evidence root's first successful live SEC feed poll: the earliest `sec_feed_poll` row with status `ok`, which is 2026-12-07T10:55:04.962879Z for the current root. Filings accepted earlier were discovered by start-up backfill. Their discovery and header times measure when the collector started, not publication latency. They are counted and listed in the calibration record but excluded from the percentile.",
+    "2. *Two lags.* (i) Stored complete filings. (ii) Stored filings plus unparsed headers that parse completely when their single retained header capture is replayed with the released parser. For both, discovery is the earliest non-header `sec_observation` of the accession (`first_observation`, ordered by first observation time, then channel), and details is the stored or retained header capture time. Delay is max(discovery, details) − acceptance, under the same session and 17:30 ET public-time filters. Filings whose item descriptions stay blank remain excluded.",
+    "3. *Calibrated lag* = max(30, ceil(p99 of (i)), ceil(p99 of (ii))), over filings whose decision session is one of at least 10 sessions the pilot report marks complete. Daily-index recoveries of post-start filings stay in the sample.",
+    "4. *Stop condition.* If the calibrated lag exceeds 120 minutes, `events` does not run until the owner reviews the calibration record and decides in writing.",
+    "5. *Unchanged.* `--lag-minutes` may only raise the calibrated lag. The 120-minute and next-session-only sensitivities, hypotheses, variant budgets, costs, horizon, gates, the AI budget and the week 6 and week 11 stop rules are all unchanged."
+  ],
+  "parameters": {
+    "floor_minutes": 30,
+    "stop_above_minutes": 120,
+    "min_complete_live_sessions": 10,
+    "live_start": "earliest sec_feed_poll observed_at_utc with status ok",
+    "discovery": "first_observation: earliest non-header sec_observation, ordered by first_observed_at_utc, channel",
+    "lag": "max(floor, ceil(p99 stored), ceil(p99 stored plus replayed))"
+  },
+  "evidence": {
+    "a4-preflight-20261212T094653Z.json": "11f1b094c17657b3754e802ef258abd00adb549517893dc120cf9129728b852c",
+    "a4-discovery-check-20261212.json": "e4bde1c70935cc311e4d88d1783628e7b4efcb0ddbf709ef1020792e043027a5",
+    "a4-preflight-corrected-20261212T104512Z.json": "1abf73279e1f2bfa8352d707982465e7bf3e8de3a43c5a982078d827aee66c30"
+  },
+  "evidence_notes": "The first preflight's replay discovery was wrong: an accession-keyed mapping let a later daily-index row overwrite the earlier feed row. The discovery check found a feed observation before the header capture for all 16 post-start replayed filings. Corrected provisional result on four complete sessions: 312 post-start delays, all feed, p99 2.65 minutes, lag 30 minutes, stop false. The final value is computed on at least 10 complete sessions.",
+  "wording_source": "handoff/us-sec-event-a4-final.md (sha256 ef8311ef5b8fe23cc419553cc80003bb10ea1e7c0746bace446dcd6f5b9638f8), section 2, verbatim except the recorded date",
+  "wording_sha256": "41ab8dfe6e6ff88c17331352b672e06a2a2d0b4adeb4da84c64cbd4d34213be1",
+  "wording_sha256_rule": "sha256 of the wording entries joined with a single newline, UTF-8"
+}
