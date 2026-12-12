@@ -138,3 +138,34 @@ proposal and approval commits remain the only commits that touch it):
 Open risk: index manifests written on Windows before this fix record the CRLF
 archive-recovery hash. Nothing checks that field. New manifests use the LF
 hash.
+
+## Owner approval
+
+- The owner approved the A4 wording in writing in the project thread at
+  2026-12-12T14:11:55Z (message
+  `cmsg_01X9o4P6KCmVNsCka3d2Hp6sBeBHUiQQQBuk7ry5RtkHR6`, "I approve the A4
+  wording"). The approval applies to the wording proposed in `daef2cc`,
+  `wording_sha256`
+  `41ab8dfe6e6ff88c17331352b672e06a2a2d0b4adeb4da84c64cbd4d34213be1`.
+- Approval-only commit "Record owner approval of amendment A4". It changes
+  only `status` (to `approved_by_owner`) and `owner_approval` (date
+  2026-12-12, approved_by `owner`, reference to the message above) in
+  `config/us_sec_event_lag_calibration_a4.json`. The wording, its hash,
+  evidence, parameters, base commit and scope are unchanged. The `scope` text
+  still says approval "is pending" because the approval commit may not alter
+  any other field; `status` and `owner_approval` are authoritative.
+- This later commit updates the committed-file test, which expected a
+  proposal, to the approved state, and records this note.
+- Redrafted on the Windows encoding and line-ending fix (the commit before the
+  approval commit), so the approval commit's parent contains the fix. Drafted
+  in Claude's container with `/usr/local/bin/python3` (3.13.18), not the
+  deepstock environment. `a4_state()` accepted the approval on a full clone:
+  proposal `daef2cc`, implementation `8b38a81`, approval as committed, config
+  SHA-256 `020180bb111f3bbb9ae5a753add4b3e4ea3e5294d5b90606ad79bc3a377fede1`,
+  also on a CRLF checkout and under a simulated GBK locale.
+  Release verification must use the deepstock interpreters and report
+  `sys.executable`.
+- `replay`, `events` and M3 were not run. Next: at least 10 complete pilot
+  sessions (expected about 2026-12-21), then `replay`, then `events` with the
+  printed record hash. Run M3 only after the events audit shows the approved
+  A4, a false stop flag and the replay summary.

@@ -427,22 +427,30 @@ def test_a4_refuses_an_unapproved_or_rehashed_working_state(tmp_path):
         build.a4_state(tmp_path)
 
 
-def test_committed_a4_file_is_a_proposal_with_the_drafted_wording():
+def test_committed_a4_file_is_owner_approved_with_the_proposed_wording():
     from scripts import build_sec_event_history as build
     amendment = json.loads((build.ROOT / build.LAG_AMENDMENT).read_text(encoding="utf-8"))
     assert amendment["amendment_id"] == "A4" and amendment["recorded"] == "2026-12-12"
-    assert amendment["status"] == "proposed_pending_owner_approval" and amendment["owner_approval"] is None
-    assert "approved_by_owner" not in amendment
+    assert amendment["status"] == "approved_by_owner"
+    assert amendment["owner_approval"]["approved_by"] == "owner" and amendment["owner_approval"]["date"] == "2026-12-12"
+    assert "cmsg_01X9o4P6KCmVNsCka3d2Hp6sBeBHUiQQQBuk7ry5RtkHR6" in amendment["owner_approval"]["reference"]
     assert amendment["base_commit"].startswith("cb7c15b")
     assert set(amendment["evidence"].values()) == {
         "11f1b094c17657b3754e802ef258abd00adb549517893dc120cf9129728b852c",
         "e4bde1c70935cc311e4d88d1783628e7b4efcb0ddbf709ef1020792e043027a5",
         "1abf73279e1f2bfa8352d707982465e7bf3e8de3a43c5a982078d827aee66c30"}
+    assert amendment["wording_sha256"] == "41ab8dfe6e6ff88c17331352b672e06a2a2d0b4adeb4da84c64cbd4d34213be1"
     assert amendment["wording_sha256"] == hashlib.sha256("\n".join(amendment["wording"]).encode("utf-8")).hexdigest()
     text = " ".join(amendment["wording"])
     assert "exceeds 120 minutes" in text and "first_observation" in text and "2026-12-07T10:55:04.962879Z" in text
-    with pytest.raises(build.IncompleteInput, match="not yet approved"):
-        build.a4_state()
+    shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=build.ROOT, capture_output=True,
+                             text=True).stdout.strip()
+    if shallow != "false":
+        pytest.skip("A4 history guard needs a full clone")
+    state = build.a4_state()
+    assert state["lag_amendment_status"] == "approved_by_owner"
+    assert state["lag_amendment_proposal_commit"].startswith("daef2cc")
+    assert state["lag_amendment_implementation_commit"].startswith("8b38a81")
 
 
 # ---------- replay record ----------
