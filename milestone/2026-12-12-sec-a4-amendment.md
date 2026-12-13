@@ -169,3 +169,25 @@ hash.
   sessions (expected about 2026-12-21), then `replay`, then `events` with the
   printed record hash. Run M3 only after the events audit shows the approved
   A4, a false stop flag and the replay summary.
+
+## A4 approval release on 2026-12-13
+
+- Fast-forwarded GitHub and server `main` from `3eb0106` through the verified
+  server commits `9129771` (Windows compatibility), `80dd7da` (owner approval)
+  and `05c8a6a` (approval note and test). The original commit IDs and order
+  were preserved. The Windows review commits were excluded from this release.
+- Before release, both full-history review clones passed all 176 focused tests.
+  The server full suite passed 982 tests with one skip. Verification used
+  `/opt/miniconda3/envs/deepstock/bin/python` on the server and
+  `D:\workspace\conda-envs\deepstock\python.exe` on Windows. The Windows
+  review used cp936, UTF-8 mode 0, an unset `PYTHONUTF8`, and
+  `core.autocrlf=true`.
+- At `05c8a6a`, the server main checkout had a clean tracked worktree.
+  Its deepstock interpreter returned `approved_by_owner` with approval
+  `80dd7da32abd66b1c2614131955952fa4a0ec616` and config SHA-256
+  `020180bb111f3bbb9ae5a753add4b3e4ea3e5294d5b90606ad79bc3a377fede1`.
+- The pending config at `3eb0106` in the Windows CRLF working tree had SHA-256
+  `4d3230f4cae779bff703a3d7238651b4ce019601ce30368ff52ec7fc817e5f35`.
+  The earlier `e728bb08...b16f` value was for the approved CRLF config.
+- The release did not run `replay`, `events` or M3 and did not access the live
+  database.
