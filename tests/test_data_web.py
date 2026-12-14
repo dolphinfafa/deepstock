@@ -55,7 +55,8 @@ def test_all_strategy_annualized_slots_and_cohorts_never_fake_cagr(client):
     rows = result["strategies"] if isinstance(result, dict) else result
     for row in rows:
         assert "annualization" in row
-    auction = next(r for r in rows if r["id"] == "csi300_opening_auction")
+    archived = client.get("/api/strategies?archived=true", headers=headers).json()
+    auction = next(r for r in archived if r["id"] == "csi300_opening_auction")
     assert auction["annualization"]["value"] is None
     tail = next(r for r in rows if r["id"] == "cn_etf_tail_momentum")
     assert tail["annualization"]["value"] is None

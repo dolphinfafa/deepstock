@@ -8,6 +8,8 @@ import subprocess
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from deepstock.research_control import guard_research_cli
 from zoneinfo import ZoneInfo
 
 from scripts.sync_csi300_auction_data import _try_lock, synchronize
@@ -144,6 +146,7 @@ def run_backfill(source: Path, python: Path, destination: Path) -> dict:
 
 
 def main() -> int:
+    guard_research_cli("csi300_opening_auction")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=SOURCE_ROOT)
     parser.add_argument("--source-python", type=Path, default=SOURCE_PYTHON)

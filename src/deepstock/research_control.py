@@ -11,10 +11,10 @@ def research_pause(strategy_id: str, project_root: Path, scope: str | None = Non
     if entry is None:
         raise ValueError(f"Unregistered strategy: {strategy_id}")
     status = entry.get("research_status", "")
-    if (scope is not None and scope in entry.get("authorized_research_scopes", [])
+    if (not status.startswith("retired") and scope is not None and scope in entry.get("authorized_research_scopes", [])
             and entry.get("execution_status") != "frozen_research_no_orders"):
         return None
-    if status.startswith("paused") or entry.get("execution_status") == "frozen_research_no_orders":
+    if status.startswith(("paused", "retired")) or entry.get("execution_status") == "frozen_research_no_orders":
         return {"strategy_id": strategy_id, "status": status or "paused_frozen",
                 "reason": entry.get("pause_reason", "Research is frozen; explicit user resumption is required")}
     return None
@@ -24,3 +24,10 @@ def require_active_research(strategy_id: str, project_root: Path, scope: str | N
     paused = research_pause(strategy_id, project_root, scope)
     if paused:
         raise ValueError(f"Research paused ({paused['status']}): {paused['reason']}")
+
+
+def guard_research_cli(strategy_id: str) -> None:
+    """Refuse retired research before starting any provider or artifact work."""
+    paused = research_pause(strategy_id, Path(__file__).resolve().parents[2])
+    if paused:
+        raise SystemExit(f"{strategy_id} ({paused['status']}): {paused['reason']}")

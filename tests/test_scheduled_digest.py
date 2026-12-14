@@ -377,3 +377,13 @@ def test_prepared_digest_health_remains_frozen(db, config):
                           thread_id='thread-a', scope='digest', now=now+30,
                           health_probe=unexpected_probe) == 1
     assert calls == [batch['final_text']]
+
+
+def test_retired_auction_sections_excluded_from_new_digests():
+    end = at('2026-12-15T09:50:00').timestamp()
+    events = [event(task_id=task, event_id=f'{i:032x}', stats={})
+              for i, task in enumerate(('auction-report', 'auction-collect', 'auction-minute-backfill', 'app-ingest'))]
+    _, body = digest.summarize_digest(events, start=end - 3600, end=end, created=end)
+    assert '1 run across 1 task group' in body
+    for title in ('Opening auction', 'Announcement collection', 'Historical minute backfill'):
+        assert title not in body

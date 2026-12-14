@@ -1,5 +1,10 @@
 # Auction daily-state interaction study
 
+## Retired 2026-12-14
+
+Owner retirement 2026-12-14. The reported 6-9 bp gross spread fell short of 20 bp costs. The state-strength comparison showed no improvement. E1 lacked point-in-time float shares. The unused Capital attempt is withdrawn.
+The following sections are historical records. No new research or entries are authorized.
+
 October25 owner approved the useful notebook hypotheses, selected existing data
 and offline comparison plus independent prospective observation, then requested
 implementation. This is a candidate under `csi300_opening_auction`, not a

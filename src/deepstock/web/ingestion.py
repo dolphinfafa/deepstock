@@ -267,6 +267,9 @@ def _upsert_metric(
 
 
 def ingest_auction_forward(session: Session) -> dict[str, Any]:
+    paused = research_pause("csi300_opening_auction", settings.project_root)
+    if paused:
+        return paused
     report_path = settings.project_root / "artifacts/short_term_forward/reports/latest.json"
     manifest_path = settings.project_root / "artifacts/auction_history_tushare/minute_manifest.json"
     sync_path = settings.project_root / "artifacts/csi300_sync/latest.json"

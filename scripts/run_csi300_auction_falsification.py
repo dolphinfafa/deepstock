@@ -7,6 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 import pandas as pd
 import numpy as np
 
@@ -115,6 +117,7 @@ def decide(depth_path, output):
 
 
 def main():
+    guard_research_cli("csi300_opening_auction")
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     a = sub.add_parser("stage-a")

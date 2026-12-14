@@ -6,6 +6,8 @@ from datetime import date
 import json
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 import numpy as np
 import pandas as pd
 
@@ -114,6 +116,7 @@ def run(depth_path, source_path, membership_path, output):
 
 
 def main():
+    guard_research_cli("csi300_opening_auction")
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("depth", "auction-source", "membership", "output-dir"):
         parser.add_argument("--" + name, type=Path, required=True)

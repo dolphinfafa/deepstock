@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import shlex
 from pathlib import Path
+
+from deepstock.research_control import guard_research_cli
 import subprocess
 import tempfile
 
@@ -83,6 +85,8 @@ def main() -> None:
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if not args.remove:
+        guard_research_cli("csi300_opening_auction")
     WORKSPACE.joinpath("artifacts/short_term_forward").mkdir(
         parents=True, exist_ok=True
     )

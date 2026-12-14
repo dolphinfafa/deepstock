@@ -9,6 +9,8 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 import pandas as pd
 from deepstock.data.store import read_clean_csv, read_clean_json, complete_panel, report_json
 
@@ -16,6 +18,7 @@ from deepstock.turtle import TurtleConfig, run_turtle_backtest, summarize_turtle
 
 
 def main() -> int:
+    guard_research_cli("stock_turtle")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prices", required=True)
     parser.add_argument("--symbols", nargs="+", required=True)

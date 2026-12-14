@@ -208,16 +208,16 @@ def test_frozen_strategy_is_separate_and_cannot_be_authorized(client: TestClient
     headers, csrf = _login(client)
     active = client.get("/api/strategies", headers=headers).json()
     frozen = client.get("/api/strategies?archived=true", headers=headers).json()
-    assert len(active) == 8
-    assert len(frozen) == 1
-    ahl = frozen[0]
+    assert len(active) == 6
+    assert len(frozen) == 3
+    ahl = next(row for row in frozen if row["id"] == "ahl_global_futures_trend")
     assert ahl["is_archived"] is True
     assert all(row["id"] != ahl["id"] for row in active)
     assert client.get(f"/api/strategies/{ahl['id']}", headers=headers).status_code == 200
     dashboard = client.get("/api/dashboard", headers=headers).json()
-    assert dashboard["counts"]["strategies"] == 8
-    assert dashboard["counts"]["archived"] == 1
-    assert len(dashboard["strategies"]) == 8
+    assert dashboard["counts"]["strategies"] == 6
+    assert dashboard["counts"]["archived"] == 3
+    assert len(dashboard["strategies"]) == 6
     expires = date.today() + timedelta(days=5)
     response = client.post("/api/execution/authorizations", headers={**headers, "X-CSRF-Token": csrf}, json={
         "strategy_id": ahl["id"], "mode": "paper", "notional_cap_usd": 100,
@@ -241,13 +241,13 @@ def test_strategy_markets_filter_exact_categories_and_preserve_freeze(client: Te
     us = client.get("/api/strategies?market=US", headers=headers).json()
     cn = client.get("/api/strategies?market=CN", headers=headers).json()
     both = client.get("/api/strategies?market=Both", headers=headers).json()
-    assert len(us) == 5 and all(row["market"] == "US" for row in us)
-    assert {row["id"] for row in cn} == {"cn_etf_tail_momentum", "csi300_opening_auction"}
+    assert len(us) == 4 and all(row["market"] == "US" for row in us)
+    assert {row["id"] for row in cn} == {"cn_etf_tail_momentum"}
     assert all(row["market"] == "CN" for row in cn)
     assert [row["id"] for row in both] == ["granville_stock_portfolio"]
     frozen = client.get("/api/strategies?market=US&archived=true", headers=headers).json()
-    assert [row["id"] for row in frozen] == ["ahl_global_futures_trend"]
-    assert frozen[0]["execution_status"] == "frozen_research_no_orders"
+    assert {row["id"] for row in frozen} == {"ahl_global_futures_trend", "stock_turtle"}
+    assert next(row for row in frozen if row["id"] == "ahl_global_futures_trend")["execution_status"] == "frozen_research_no_orders"
     assert client.get("/api/strategies?market=Global", headers=headers).status_code == 422
     assert client.get("/api/strategies?market=CN").status_code == 401
 

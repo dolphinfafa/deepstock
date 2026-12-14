@@ -6,6 +6,8 @@ import argparse
 from datetime import date, timedelta
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 from deepstock.scheduled_summary import print_result
 
 from deepstock.strategies.cn.auction.forward import (
@@ -134,6 +136,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
+    if args.command in {"signal", "fill", "counterfactual-auction"}:
+        guard_research_cli("csi300_opening_auction")
     _print(args.handler(args))
 
 

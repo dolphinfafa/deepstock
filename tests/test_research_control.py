@@ -46,7 +46,7 @@ def test_granville_pause_is_persisted_without_pausing_peer_strategies():
     assert paused["status"] == "paused_research_review"
     with pytest.raises(ValueError, match="Research paused.*paused_research_review"):
         require_active_research("granville_stock_portfolio", ROOT)
-    for strategy in ["arc", "csi300_opening_auction", "adaptive_defensive_etf"]:
+    for strategy in ["arc", "range_grid", "adaptive_defensive_etf"]:
         assert research_pause(strategy, ROOT) is None
         require_active_research(strategy, ROOT)
     catalog = json.loads((ROOT / "config/strategy_catalog.json").read_text(encoding="utf-8"))

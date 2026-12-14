@@ -9,6 +9,8 @@ import json
 import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+from deepstock.research_control import guard_research_cli
 import time
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -945,6 +947,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    guard_research_cli("csi300_opening_auction")
     args = build_parser().parse_args()
     report = args.handler(args)
     print(report_json(report, ensure_ascii=False, indent=2, default=_json_default))

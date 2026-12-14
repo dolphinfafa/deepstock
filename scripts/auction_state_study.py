@@ -6,6 +6,8 @@ from datetime import date, datetime, time, timedelta
 import json
 import os
 from pathlib import Path
+
+from deepstock.research_control import guard_research_cli
 import subprocess
 
 import pandas as pd
@@ -146,6 +148,8 @@ def main() -> None:
     commands.add_parser("disable")
     commands.add_parser("enable")
     args = parser.parse_args()
+    if args.command not in {"report", "disable"}:
+        guard_research_cli("csi300_opening_auction")
     if args.command == "init":
         result = study.initialize(args.root, note_id=args.note_id)
     elif args.command == "backtest":

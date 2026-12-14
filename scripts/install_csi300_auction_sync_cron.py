@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 
 BEGIN_MARKER = "# BEGIN DEEPSTOCK CSI300 AUCTION SYNC"
 END_MARKER = "# END DEEPSTOCK CSI300 AUCTION SYNC"
@@ -60,6 +62,8 @@ def main() -> int:
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--python", type=Path, default=Path(sys.executable))
     args = parser.parse_args()
+    if not args.remove:
+        guard_research_cli("csi300_opening_auction")
 
     project_root = Path(__file__).resolve().parents[1]
     current = subprocess.run(

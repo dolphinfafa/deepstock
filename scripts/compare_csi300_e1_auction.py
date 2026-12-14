@@ -6,6 +6,8 @@ from datetime import date
 import json
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 import numpy as np
 import pandas as pd
 
@@ -96,6 +98,7 @@ def run(reference_path, depth_path, output):
 
 
 def main():
+    guard_research_cli("csi300_opening_auction")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--depth", type=Path, required=True)

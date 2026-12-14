@@ -8,6 +8,8 @@ import json
 import os
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 import numpy as np
 import pandas as pd
 
@@ -147,6 +149,7 @@ def run(volume_path, reference_path, output):
 
 
 def main():
+    guard_research_cli("csi300_opening_auction")
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("volume-ratio", "reference", "output-dir"):
         parser.add_argument("--" + name, type=Path, required=True)

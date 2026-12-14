@@ -1,5 +1,10 @@
 # Stock Turtle Research Gate
 
+## Retired 2026-12-14
+
+Owner retirement 2026-12-14. All six fixed variants lagged SPY. The selected ADV variant returned 60.59% out of sample versus 84.79% for SPY, with no point-in-time sector control. ARC and ADX retain their shared Turtle routes.
+The following sections are historical records. No new research or entries are authorized.
+
 ## Current Baseline
 
 The point-in-time stock universe uses Norgate's `S&P 500 Current & Past`

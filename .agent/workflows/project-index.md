@@ -13,6 +13,8 @@
 
 ### Strategy Independence
 
+December 14, 2026 supersedes earlier directions. Standalone Stock Turtle and CSI 300 Opening Auction (including state strength and E1) are retired. Keep historical evidence, settlement and shared ARC/ADX routes.
+
 Deepstock is a multi-strategy research library, not an ARC-centered project.
 ARC is one peer strategy. New papers, factors and strategy notes default to
 independent candidates with their own data, configuration, evidence and gates.

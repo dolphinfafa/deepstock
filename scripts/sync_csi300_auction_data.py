@@ -14,6 +14,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+from deepstock.research_control import guard_research_cli
+
 try:
     import fcntl
 except ImportError:  # Windows uses msvcrt byte-range locking instead.
@@ -170,6 +172,7 @@ def synchronize(source_root: Path, destination_root: Path) -> dict[str, object]:
 
 
 def main() -> int:
+    guard_research_cli("csi300_opening_auction")
     project_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

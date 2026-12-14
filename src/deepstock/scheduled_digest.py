@@ -145,6 +145,9 @@ def _task_text(rows):
 
 def summarize_digest(events, *, start, end, created, unconfirmed=0):
     """Use only validated aggregate receipts; snapshot counters are never summed."""
+    # Preserve historical digests and the receipts backing them.
+    if datetime.fromtimestamp(end, LOCAL) >= datetime(2026, 12, 15, tzinfo=LOCAL):
+        events = [event for event in events if not event.task_id.startswith("auction-")]
     unique = {event.event_id: event for event in events}
     grouped = defaultdict(list)
     for event in sorted(unique.values(), key=lambda r: (r.finished_at, r.event_id)):

@@ -18,6 +18,9 @@
     },
     {
       "strategy_id": "stock_turtle",
+      "research_status": "retired_owner_decision_20261214",
+      "authorized_research_scopes": [],
+      "pause_reason": "Owner retirement 2026-12-14. All six fixed variants lagged SPY. The selected ADV variant returned 60.59% out of sample versus 84.79% for SPY, with no point-in-time sector control. ARC and ADX retain their shared Turtle routes.",
       "market": "US",
       "display_name": "Stock Turtle",
       "execution_status": "research_only_no_orders",
@@ -65,7 +68,9 @@
     },
     {
       "strategy_id": "csi300_opening_auction",
-      "authorized_research_scopes": ["csi300_auction_falsification_v1"],
+      "research_status": "retired_owner_decision_20261214",
+      "authorized_research_scopes": [],
+      "pause_reason": "Owner retirement 2026-12-14. The reported 6-9 bp gross spread fell short of 20 bp costs. The state-strength comparison showed no improvement. E1 lacked point-in-time float shares. The unused Capital attempt is withdrawn.",
       "market": "CN",
       "display_name": "CSI 300 Opening Auction",
       "execution_status": "research_only_no_orders",

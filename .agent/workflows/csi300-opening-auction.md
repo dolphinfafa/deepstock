@@ -1,5 +1,10 @@
 # CSI 300 Opening-Auction Research
 
+## Retired 2026-12-14
+
+Owner retirement 2026-12-14. The reported 6-9 bp gross spread fell short of 20 bp costs. The state-strength comparison showed no improvement. E1 lacked point-in-time float shares. The unused Capital attempt is withdrawn.
+The following sections are historical records. No new research or entries are authorized.
+
 ## Status
 
 - Strategy ID: `csi300_opening_auction`

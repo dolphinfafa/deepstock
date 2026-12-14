@@ -56,13 +56,18 @@
     },
     {
       "id": "stock_turtle",
+      "research_status": "retired_owner_decision_20261214",
+      "authorized_research_scopes": [],
+      "pause_reason": "Owner retirement 2026-12-14. All six fixed variants lagged SPY. The selected ADV variant returned 60.59% out of sample versus 84.79% for SPY, with no point-in-time sector control. ARC and ADX retain their shared Turtle routes.",
+      "is_archived": true,
+      "archived_at": "2026-12-14",
       "display_name": "Stock Turtle",
       "code": "TUR",
       "market": "US",
       "asset_class": "Equity",
-      "summary": "Trend strategy with a point-in-time S&P 500 universe, breakout entry, and liquidity filters.",
+      "summary": "Owner retirement 2026-12-14. All six fixed variants lagged SPY. The selected ADV variant returned 60.59% out of sample versus 84.79% for SPY, with no point-in-time sector control. ARC and ADX retain their shared Turtle routes.",
       "thesis_md": "Opens positions only during effective historical membership. Enters on a price-channel breakout and exits on a shorter channel. ATR, gross exposure, and per-position caps control risk. Complete delisting proceeds and point-in-time industry classifications are pending.",
-      "status": "Robustness research",
+      "status": "Retired",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/stock-turtle-research.md",
       "version": "turtle-55-20-top5-adv25m",
@@ -76,7 +81,8 @@
       "progress": [
         {"stage": "data", "title": "Point-in-time membership and liquidity data", "detail": "Price, volume, and dollar volume exported for 1,301 requested symbols.", "status": "done"},
         {"stage": "robustness", "title": "Six fixed candidates", "detail": "In-sample ranking and OOS evaluation are separate.", "status": "done"},
-        {"stage": "data-gap", "title": "Delistings and historical industry constraints", "detail": "Rerun fixed validation once the inputs are complete.", "status": "current"}
+        {"stage": "data-gap", "title": "Delistings and historical industry constraints", "detail": "Rerun fixed validation once the inputs are complete.", "status": "current"},
+        {"stage": "retirement", "title": "Owner retirement 2026-12-14", "detail": "Owner retirement 2026-12-14. All six fixed variants lagged SPY. The selected ADV variant returned 60.59% out of sample versus 84.79% for SPY, with no point-in-time sector control. ARC and ADX retain their shared Turtle routes.", "status": "done"}
       ]
     },
     {
@@ -214,14 +220,18 @@
     },
     {
       "id": "csi300_opening_auction",
-      "authorized_research_scopes": ["csi300_auction_falsification_v1"],
+      "research_status": "retired_owner_decision_20261214",
+      "authorized_research_scopes": [],
+      "pause_reason": "Owner retirement 2026-12-14. The reported 6-9 bp gross spread fell short of 20 bp costs. The state-strength comparison showed no improvement. E1 lacked point-in-time float shares. The unused Capital attempt is withdrawn.",
+      "is_archived": true,
+      "archived_at": "2026-12-14",
       "display_name": "CSI 300 Opening Auction",
       "code": "AUC",
       "market": "CN",
       "asset_class": "Equity",
-      "summary": "Short-horizon ranking of CSI 300 constituents using opening auction results, evaluated in forward simulation.",
+      "summary": "Owner retirement 2026-12-14. The reported 6-9 bp gross spread fell short of 20 bp costs. The state-strength comparison showed no improvement. E1 lacked point-in-time float shares. The unused Capital attempt is withdrawn.",
       "thesis_md": "Before 09:30, rank point-in-time CSI 300 members using daily data through the prior session and today's auction features. Simulate entries at the 09:31 VWAP of the first continuous minute and exit at the next trading day's close.",
-      "status": "Forward simulation",
+      "status": "Retired",
       "execution_status": "research_only_no_orders",
       "spec_path": ".agent/workflows/csi300-opening-auction.md",
       "version": "auction_context_v1_frozen_20260829",
@@ -237,7 +247,8 @@
         {"stage": "backfill", "title": "September 09:31 label backfill", "detail": "8 of 21 complete at the time of this record. Continue under the two-request daily quota.", "status": "current"},
         {"stage": "forward", "title": "Forward-simulation robustness", "detail": "20 cohorts complete, with a minimum target of 60.", "status": "current"},
         {"stage": "notebook_study", "title": "Independent prior-day state and auction-strength diagnostic", "detail": "auction_state_strength_v1 uses three fixed comparison arms. No improvement appeared across 56 common historical sessions, and four failed coverage. The baseline continues. The variant remains a separate forward diagnostic.", "status": "current"},
-        {"stage": "execution", "title": "Broker execution", "detail": "No A-share broker route is available.", "status": "blocked"}
+        {"stage": "execution", "title": "Broker execution", "detail": "No A-share broker route is available.", "status": "blocked"},
+        {"stage": "retirement", "title": "Owner retirement 2026-12-14", "detail": "Owner retirement 2026-12-14. The reported 6-9 bp gross spread fell short of 20 bp costs. The state-strength comparison showed no improvement. E1 lacked point-in-time float shares. The unused Capital attempt is withdrawn.", "status": "done"}
       ]
     }
   ]
