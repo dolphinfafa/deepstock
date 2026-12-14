@@ -94,6 +94,10 @@ December8 owner approves the separate historical study
 `us_sec_event_history_v1` (EDGAR archive with conservative lag, PIT S&P500,
 AI budget USD100, French factors and Loughran-McDonald allowed). Evidence only;
 the pilot and its replay rule are unchanged. Read us-sec-event-history.md.
+December14 owner approves Phase 1 of the shared monthly portfolio kit
+(`deepstock.research.portfolio`, synthetic validation only; A-share long-only,
+ChiNext/STAR/BSE excluded; real-market studies wait for review and data
+admission). Read portfolio-research-kit.md.
 
 ### Think Before Act
 

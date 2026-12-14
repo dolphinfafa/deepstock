@@ -1,0 +1,65 @@
+# Monthly portfolio research kit (`deepstock.research.portfolio`)
+
+## Status
+
+- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. It is pending Codex review, server integration and Windows verification.
+- The kit is research evidence only. It has no signals, no plans, no orders and no broker access.
+- **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
+- Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
+
+## Modules
+
+| Module | Purpose |
+| --- | --- |
+| `panel.py` | Immutable dates x symbols matrices (raw open/close, adjustment factor, share volume, traded value, optional limit/ST flags and float cap), per-symbol list/delist dates and board. `.npz` plus a JSON manifest with the SHA-256; loading refuses a changed file. No forward fill of prices. |
+| `asof.py` | `AsOf(panel, t)`: a signal may read rows up to its signal session only. Reading later rows raises `LeakageError`. `Fundamentals.as_of(field, cutoff)` returns the latest period announced strictly before the cutoff. A row with no announcement time is refused, never inferred from the report date. |
+| `universe.py` | Ordered filters with per-step exclusion counts: present (has a close, not delisted), listed days, not ST, boards excluded, price floor, ADV floor, size percentile (relative to the names still in), lot affordability. |
+| `construct.py` | Deterministic top-N ranking (ties by symbol), hold buffer (`exit_rank`), equal weights with an optional cap. A short book holds cash. Long-only only. |
+| `costs.py` | `CNCost` (commission rate and minimum, dated stamp duty and transfer fee, slippage tiers) and `USCost` (IBKR Pro Fixed by default: USD 0.005/share, USD 1 minimum, 1% cap, SEC fee and FINRA TAF on sells). `lot_shares` handles whole-lot sizing. |
+| `execution.py` | Daily cash-account simulator, detailed below. |
+| `book.py` | Month-end rebalance rows and the signal, universe and selection loop. Every rebalance's eligible mask is kept for benchmarks and nulls. |
+| `evaluate.py` | Equal-weight eligible-universe benchmark; annualised return, risk, drawdown; excess with Newey-West t; beta and alpha; yearly excess and positive-year share; turnover; cost drag by type; `stage1_gate` for a preregistered gate dict. |
+| `nulls.py` | Fast rebalance-period path (open to next execution open on the total-return price, minus a round-trip cost on replaced names) and the constrained random-portfolio null: the same rows, eligible masks, N and buffer, with random scores. |
+| `synthetic.py` | Generator with a known premium, a past-price-only signal, and a zero-cost model. For validation only. |
+
+### Execution simulator (`execution.py`)
+
+- **Timing.** A book decided at the close of signal session `t` is sized with `close[t]` and NAV at that close, then traded at the open of `t+1`. Sells run before buys.
+- **Lots and cash.** Buys are whole lots, constrained by cash including costs.
+- **Blocked fills.** An order is blocked if there is no open, the open is at the limit (up for buys, down for sells), the shares were bought that day (T+1), or it exceeds capacity (1% of prior-session share volume). A blocked order is retried at later opens for up to `max_retry_sessions`, then dropped. Every block is logged.
+- **Corporate actions.** These apply through the adjustment-factor ratio, so cash dividends are reinvested as fractional shares. Dividend tax is not modelled in Phase 1.
+- **Delisting.** A delisted holding closes at its last valid close, less `terminal_haircut` (0 base, 0.3 stress).
+
+## A-share cost and universe assumptions
+
+- **Commission is PROVISIONAL.** It is 0.025% with a CNY 5 minimum per order, the common retail terms. The owner will confirm the real rate and minimum. Both are `CNCost` parameters and are listed in `CNCost.provisional`. Any study report must print the values used.
+- **Stamp duty (seller unless stated):**
+
+  | From | Rate | Charged on |
+  | --- | --- | --- |
+  | 2005-01-24 | 0.1% | both sides |
+  | 2007-05-30 | 0.3% | both sides |
+  | 2008-04-24 | 0.1% | both sides |
+  | 2008-09-19 | 0.1% | sell only |
+  | 2023-08-28 | 0.05% | sell only |
+
+  Earlier dates raise an error.
+- **Transfer fee:** 0.002% of value on both sides from 2015-08-01, and 0.001% from 2022-04-29. Before 2015-08-01, Shanghai charged CNY 0.6 per 1,000 shares (minimum CNY 1) and Shenzhen charged nothing.
+- **Slippage:** 10 bp a side base, 20 bp stress.
+- **Boards (owner, 2026-12-14).** The account has no ChiNext permission, and STAR and BSE need CNY 500k in assets. `universe.boards_excluded()` therefore drops ChiNext (300/301/302.SZ), STAR (688/689.SH) and BSE (.BJ). `cn_board` classifies codes.
+- **Capital and lots.** Capital is CNY 200,000 and long-only. Lots are 100 shares, and the owner's lot rule is that one lot costs at most 25% of the target position (`universe.lot_affordable`). The random null applies the same rule, so a low-price tilt can't pass as a factor effect.
+
+## Phase 1 validation (`tests/test_portfolio_kit.py`, synthetic only)
+
+1. **Injected premium.** Across 20 seeds with a known premium (gamma 0.03), the standardised error of the measured excess has mean |z| < 0.5 and SD in (0.5, 1.5). With no premium and a past-price signal, 600 simulations reject at 3.5-7.5% (nominal 5%).
+2. **Point-in-time.** Future rows, leaky signals and same-time announcements are refused. Rows without an announcement time are refused. Restated older periods don't override a newer period.
+3. **Costs and execution.** Covers the minimum commission, the stamp-duty switches in 2008 and 2023, the pre-2015 Shanghai transfer fee, US minimum and cap, lot rounding, a limit-up buy retried the next session, an unfillable order dropped after its retries, a delisting haircut, and a cash account that never goes negative.
+4. **Null invariance.** With the lot rule, random portfolios hold only affordable names, their mean price matches the eligible universe within 10%, and it is below half the unconstrained mean. A real premium ranks at or above the 95th null percentile, and the null median is near zero.
+
+Also tested: the fast path tracks the exact simulator (log total return within 0.02 over 3 years); panel round-trip and hash refusal; panel validation; board rules; universe reports; buffer behaviour.
+
+## Next phases
+
+- **P2 (CN):** an adapter from Tushare/QMT after the read-only availability probes; fundamentals with announcement times; admission report.
+- **P3 (US):** a Norgate adapter, the integration test against a recorded Defensive ETF result, and a performance test.
+- **Long-short and borrow costs:** P3, only for US studies.
