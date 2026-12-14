@@ -541,3 +541,21 @@ def test_membership_requires_full_development_scope(tmp_path, monkeypatch):
     manifest["membership_contract"] = None
     with pytest.raises(build.IncompleteInput, match="effective membership"):
         build.load_membership(tmp_path)
+
+
+def test_filings_before_calendar_start_are_counted_not_crashing():
+    rows = [
+        # Before the XNYS calendar (2014-01-02): previously raised DateOutOfBounds.
+        {"cik": 1, "accession": "0000000001-13-000001", "form": "8-K", "filing_date": "2013-10-29",
+         "acceptance_bulk": "2013-10-29T16:05:00.000Z", "items_raw": "2.02"},
+        # Public before the first session's 09:00 ET cutoff: its prior session is outside the calendar.
+        {"cik": 1, "accession": "0000000001-14-000001", "form": "8-K", "filing_date": "2014-01-02",
+         "acceptance_bulk": "2014-01-02T07:30:00.000Z", "items_raw": "5.02"},
+        # First admissible: public after the first cutoff, decision session 2014-01-03.
+        {"cik": 1, "accession": "0000000001-14-000002", "form": "8-K", "filing_date": "2014-01-02",
+         "acceptance_bulk": "2014-01-02T10:00:00.000Z", "items_raw": "4.02"},
+    ]
+    events, audit = history.history_events(pd.DataFrame(rows), lag_minutes=30, acceptance_mode="eastern_labelled_utc")
+    assert audit["before_calendar_start"] == 2 and audit["events"] == 1
+    assert events["accession"].tolist() == ["0000000001-14-000002"]
+    assert events["session"].iloc[0] == pd.Timestamp("2014-01-03")

@@ -18,7 +18,7 @@ Rules:
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import math
 import re
@@ -198,7 +198,12 @@ def history_events(filings: pd.DataFrame, *, lag_minutes: int, acceptance_mode: 
     if acceptance_mode not in ACCEPTANCE_MODES:
         raise ValueError("Calibrated acceptance mode required")
     audit = {"rows": int(len(filings)), "amendments": 0, "unparsed": 0, "non_event": 0, "events": 0,
-             "duplicate_rows": 0, "lag_minutes": int(lag_minutes), "acceptance_mode": acceptance_mode}
+             "duplicate_rows": 0, "before_calendar_start": 0, "lag_minutes": int(lag_minutes),
+             "acceptance_mode": acceptance_mode}
+    # Filings public before the first XNYS session's cutoff cannot be assigned a decision
+    # session and prior session inside the study calendar; they precede the study scope
+    # (index and membership start 2014-01-02, development 2015) and are counted, not dropped silently.
+    calendar_floor = sessions.decision_cutoff(date.fromisoformat(sessions.CALENDAR_START))
     frame = filings[filings["form"].isin(EVENT_FORMS)].copy()
     before = len(frame)
     frame = frame.drop_duplicates(["accession", "cik"])
@@ -219,6 +224,9 @@ def history_events(filings: pd.DataFrame, *, lag_minutes: int, acceptance_mode: 
             continue
         accepted = bulk_acceptance_to_utc(record["acceptance_bulk"], acceptance_mode)
         public = sessions.sec_public_at(accepted, record["form"])
+        if public < calendar_floor:
+            audit["before_calendar_start"] += 1
+            continue
         available = max(public, accepted + lag)
         session, prior, timing = sessions.assign_session(available)
         public_session, _, _ = sessions.assign_session(public)
