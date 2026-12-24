@@ -242,6 +242,23 @@ def test_leakage_guards_fail_on_deliberate_leak():
         pit.assert_members(pd.DataFrame({"symbol": ["A"], "session": ["2020-01-02"]}), membership)
 
 
+@pytest.mark.parametrize("day", [
+    pd.Timestamp("2019-01-01"), pd.Timestamp("2019-12-31 22:00", tz="America/New_York"),
+    np.datetime64("2019-12-31"), datetime(2019, 6, 3), datetime(2019, 6, 3).date(), "2019-06-03",
+])
+def test_inclusive_membership_preserves_session_label(day):
+    assert pit.is_member([{"start": "2019-01-01", "end": "2019-12-31"}], day)
+
+
+def test_event_frame_uses_real_timestamp_dtype_and_missing_membership_fails():
+    members = {"A": [{"start": "2019-01-01", "end": "2019-12-31"}]}
+    frame = pd.DataFrame({"symbol": ["A", "A"], "session": pd.to_datetime(["2019-01-01", "2019-12-31"])})
+    pit.assert_members(frame, members)
+    for bad in (pd.Timestamp("2020-01-01"), pd.NaT, None, "NaT"):
+        with pytest.raises(pit.LeakageError):
+            pit.assert_members(frame.assign(session=bad), members)
+
+
 # ---------- gates and calendar time ----------
 
 def test_stage1_gate_passes_strong_effect_and_kills_none():
