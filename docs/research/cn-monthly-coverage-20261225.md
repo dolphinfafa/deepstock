@@ -159,6 +159,11 @@ at month-ends at least one year after listing, three were confirmed halts
 and five had quotes. Neither trading activity nor a same-day publication
 resolves the unknown status at the cutoff.
 
+The [filing comparison](cn-filing-review-20261225.md) checks the two
+former listings behind the 71 missing publication slots. It compares 47
+original documents to the archive. Some updates reverse the sign of the
+earlier amount. No later amount may inherit an earlier publication date.
+
 ## Reproduction
 
 Run on the input host in the `deepstock` Conda environment. The first three
@@ -183,6 +188,7 @@ conda run -n deepstock python -m scripts.report_cn_panel_admission --scope devel
 | Supplemental disclosure table, LF | `8d2cd73e7bb83b27919feebc070292161a84067ea57a433e19a2ebae243e7bb4` |
 | Opening notices, LF | `ec723f6780b6d9962f59da7ee34c993d97a8c1523697ebb17a47fa53d43d4bd9` |
 | Gap report with final LF at `404afe1` | `2e6432aa8e1d39d26cd1f5dd07d92f8ddd96e4db8e59d9dd51e350b9e3200127` |
+| Opening report with final LF at `62c69c0` | `afc7f7df52b4d861b411cbcdeecbf2eab19f99450d938b2990687aa796a90d22` |
 | September 17 notice 2020-081 | `d402347cc26e327d6bb18e4eea30e85d2fc20a4c0f8d44d3405fa546f9f7b5b2` |
 
 The isolated and production gap checks each reread 5,354 versions and

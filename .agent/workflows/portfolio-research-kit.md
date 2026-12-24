@@ -138,6 +138,12 @@ explain 28,915 missing quotes retrospectively. The 58 opening notices for
 existing listings cannot remove audit failures, set intraday trading
 permissions or establish point-in-time completeness.
 
+Use `scripts.report_cn_filing_checks` for the [former-listing and income review](../../docs/research/cn-filing-review-20261225.md).
+Its two later-code lookups are limited to checking dated public filings.
+Keep them out of the continuous code-change table and every panel join.
+Do not splice prices across a delisting or backdate a restatement to
+fill a gap in the earnings history.
+
 ## Next phases
 
 The fixed synthetic capacity check is
