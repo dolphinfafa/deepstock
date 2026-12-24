@@ -1,0 +1,97 @@
+{
+  "policy_id": "cn_monthly_c1_v1",
+  "preregistered_on": "2026-12-24",
+  "market": "CN",
+  "purpose": "independent_research_only",
+  "windows": {
+    "inputs_start": "2010-01-01",
+    "development": ["2012-01-01", "2020-12-31"],
+    "holdout": ["2021-01-01", "2026-11-30"],
+    "holdout_locked": true,
+    "first_signal": "last_session_before_window",
+    "last_valuation": "last_session_in_window"
+  },
+  "universe": {
+    "exchanges": ["SSE", "SZSE"],
+    "boards": ["main"],
+    "excluded": ["chinext", "star", "bse", "st", "suspended"],
+    "listed_calendar_days": 365,
+    "exclude_float_cap_percentile_through": 0.30,
+    "max_lot_share_of_initial_target": 0.25,
+    "common_finite_factors_required": true
+  },
+  "signal": {
+    "cutoff": "15:00 Asia/Shanghai on the last session of each month",
+    "announcement": "actual f_ann_date, strictly earlier local date",
+    "earnings": "n_income_attr_p consolidated YTD, latest visible period plus prior annual less prior matched YTD, annual direct",
+    "ep": "earnings_ttm_cny / total_mcap_cny",
+    "turnover": "mean(turnover_rate, 20) / mean(turnover_rate, 250)",
+    "turnover_sessions": [20, 250],
+    "turnover_halts": "zero only on independently confirmed full-session suspension",
+    "combination": "ascending midrank(ep) + ascending midrank(-turnover) within common eligible set",
+    "preference": "higher score, then symbol ascending"
+  },
+  "variants": {
+    "primary": "combined",
+    "diagnostics": ["ep_only", "turnover_only"],
+    "reserved_inactive": "combined_sector_cap",
+    "max_variants": 4,
+    "diagnostics_can_rescue_primary": false
+  },
+  "book": {
+    "frequency": "monthly",
+    "long_only": true,
+    "capital_cny": 200000,
+    "weighting": "equal_with_unfilled_slots_in_cash",
+    "n": 20,
+    "exit_rank": 40,
+    "lot_shares": 100,
+    "execution": "next_open_sell_first",
+    "max_retry_sessions": 5,
+    "capacity_fraction_prior_volume": 0.01,
+    "sizing_cost_buffer": 0.003,
+    "terminal_haircut": {"base": 0.0, "stress": 0.30}
+  },
+  "costs": {
+    "schedule": "CNCost",
+    "commission_rate": 0.00025,
+    "commission_min_cny": 5.0,
+    "commission_confirmed": false,
+    "slippage_per_side_bp": {"base": 10, "stress": 20},
+    "adjustment": "reinvested dividends without dividend tax"
+  },
+  "benchmark": "same eligible mask, monthly equal weights at next open, blocked legs cash, gross",
+  "context_indices": ["CSI 500", "CSI 1000"],
+  "null": {
+    "method": "full simulator with identical universe, buffer, lot, execution and cost rules",
+    "draws": 1000,
+    "seed": 20261224,
+    "statistic": "annualized arithmetic net excess",
+    "percentile_comparison": "strictly greater than the linear 95th percentile"
+  },
+  "stage1": {
+    "excess_t_min": 2.0,
+    "net_excess_positive": true,
+    "gross_over_cost_multiple": 2.0,
+    "null_percentile_min": 0.95,
+    "positive_year_share_min": 0.70,
+    "require_stress": true,
+    "development_years": 9,
+    "require_all": true,
+    "failure": "retire_without_retuning"
+  },
+  "holdout_gate": {"net_excess_positive": true, "null_percentile_min": 0.50, "max_runs": 1},
+  "admission": {
+    "require_reviewed_framework": true,
+    "require_complete_venue_calendars": true,
+    "require_historical_and_delisted_master": true,
+    "require_evidence_for_missing_sessions": true,
+    "require_point_in_time_st": true,
+    "require_explicit_price_limit_status": true,
+    "require_point_in_time_earnings_vintages": true,
+    "require_verified_versions": true,
+    "require_separate_sealed_coverage": true,
+    "unknown_blocks_admission": true
+  },
+  "trial_ledger": "artifacts/research/cn-monthly-c1-v1/trial-ledger.jsonl"
+}
