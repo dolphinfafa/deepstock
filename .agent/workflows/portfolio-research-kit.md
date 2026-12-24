@@ -103,6 +103,11 @@ a conflict from the latest-extract flag. The aggregate month-end breakdown
 does not change the all-input gate. Sealed evidence has no decision dates,
 rankings or returns.
 
+The [listing suspension cross-check](../../docs/research/cn-anchor-suspensions-20261224.md)
+is retrospective and development-only. Keep the manual disclosure table out
+of all panel inputs and preserve the original admission report. A separate
+status investigation uses the [supervised QMT diagnostic](qmt-vip-data-evaluation.md).
+
 ## Next phases
 
 - **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.
