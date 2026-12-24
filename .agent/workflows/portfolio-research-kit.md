@@ -93,6 +93,13 @@ hash mismatches and failed provider contracts stop processing. A zero exit
 still requires review of the full evidence and the frozen policy. No capture
 or audit can grant strategy admission or open the holdout.
 
+Both windows completed collection on December 25 China time at capture
+revision `ac4f307`. The [joint coverage review](../../docs/research/cn-monthly-coverage-20261225.md)
+identifies nine development and six sealed blockers by category. The
+30,412 distinct versions share only master files and name histories.
+Use aggregate integrity checks only in the sealed window. Preserve the
+historical version sets, failed reports and absence of a C1 trial.
+
 Issuer audits classify every unknown treatment day and reconcile the
 counts to the blocking total. For development only, report announcement
 coverage at the 108 month-ends before January 2012 through December 2020.
@@ -167,6 +174,6 @@ cash simulations in 419.858 seconds with peak RSS of 3,339,685,888
 bytes. This includes fixture construction. It exercises all nine checks
 without measuring any actual market performance.
 
-- **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.
+- **P2 (CN)** needs independent historical status and publication evidence before a fresh input review. No issuer exclusions based on current security status.
 - **P3 (US):** a Norgate adapter, the integration test against a recorded Defensive ETF result, and a performance test.
 - **Long-short and borrow costs:** P3, only for US studies.

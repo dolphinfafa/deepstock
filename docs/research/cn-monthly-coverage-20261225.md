@@ -6,6 +6,72 @@ of source data. It constructs no investable universe and evaluates no
 market returns. The original reports, receipts, policy and four-date
 sample stay unchanged.
 
+## Admission decision across both archives
+
+**Both collections finished. Both failed input admission.** The time
+windows cover 4,105 common exchange sessions and 10,841,969 expected
+security-days in total. The development window includes 2010 and 2011
+for warm-up. The sealed archive permits integrity and coverage checks
+only. The audit evaluated zero sealed decision dates. It produced no
+scores, positions, return estimates or trial ledger.
+
+| Measure | Development with warm-up | Sealed coverage only |
+| --- | ---: | ---: |
+| Source window | Jan 2010 to Dec 2020 | Jan 2021 to Nov 2026 |
+| Common sessions | 2,674 | 1,431 |
+| Listings intersecting the window | 3,086 | 3,370 |
+| Delistings in scope | 53 | 176 |
+| Issuer requests | 6,172 | 6,740 |
+| Session requests | 13,370 | 7,155 |
+| Verified versions including six references | 19,548 | 13,901 |
+| Expected security-days | 6,313,226 | 4,528,743 |
+| Quoted | 5,977,679 | 4,515,377 |
+| Confirmed full halt without a quote | 306,632 | 12,601 |
+| Missing quote without adequate evidence | 28,915 | 765 |
+| Blocking categories | 9 | 6 |
+
+All 32 development anchor versions matched the full capture. The two
+request maps shared the same four security master versions and 3,033
+name histories. No daily or income request key or version was shared.
+The union contains 30,412 distinct versions. Name histories span dates
+beyond each window. They still require the historical notice date,
+effective interval and coverage checks on every use.
+
+### Outstanding defects
+
+| Audit category | Unit | Development | Sealed |
+| --- | --- | ---: | ---: |
+| Unexplained absence | security-day | 28,915 | 765 |
+| Quoted during an untimed halt | security-day | 2,011 | 0 |
+| Ambiguous halt interval | security-day | 101 | 36 |
+| Invalid daily indicator record | security-day | 15 | 40 |
+| Open outside the supplied band | security-day | 395 | 0 |
+| Uncertain special treatment | security-day | 1,496 | 382 |
+| Conflicting profit versions | filing key | 11 | 9 |
+| Rejected income history | issuer | 3 | 0 |
+| No usable earnings history | issuer | 4 | 10 |
+
+The categories can overlap. The 251 withheld sealed opens comprise 36
+ambiguous intervals and 215 known delays. The 382 unresolved treatment
+observations comprise 376 same-day notices and six overlapping intervals.
+The nine profit conflicts involve eight issuers. Two income responses
+were empty. The audit does not infer eligibility from these counts.
+
+### Next evidence needed
+
+1. Establish a dated listing and trading status history independently
+   of the observed gaps. Distinguish a listing suspension, a full halt,
+   a delayed open and a resumption. Match the dated band rules and share
+   changes before making any previously withheld price executable.
+2. Reconcile publication times, original statements and later revisions
+   in development. Keep distinct listings separate. A current name, a
+   later comparison or the order of provider rows cannot resolve a
+   historical conflict.
+3. Test any correction against synthetic cases and the full development
+   window. Review input coverage independently in the sealed archive.
+   Preserve the original versions. Require separate data and framework
+   review before any real portfolio calculation.
+
 ## Development evidence
 
 The server completed the offline audit at 17:40:09 UTC on December 24
@@ -166,17 +232,25 @@ earlier amount. No later amount may inherit an earlier publication date.
 
 ## Reproduction
 
-Run on the input host in the `deepstock` Conda environment. The first three
+Run on the input host in the `deepstock` Conda environment. The first four
 checks read only the pinned development archive and report to standard
-output. The admission command writes a new timestamped report and updates
-the latest pointer. Exit 5 indicates that the completed audit found
+output. Each admission command writes a new timestamped report and updates
+its latest pointer. Exit 5 indicates that the completed audit found
 blockers. Preserve earlier reports.
+
+An isolated checkout at `12f62f5` repeated the complete offline audits
+in memory. After excluding only the code revision and creation time,
+every field matched the original reports. Both report digests were
+unchanged. The development replay took 126.23 seconds and the sealed
+coverage replay took 104.38 seconds.
 
 ```bash
 conda run -n deepstock python -m scripts.report_cn_anchor_suspensions
 conda run -n deepstock python -m scripts.report_cn_listing_gaps
 conda run -n deepstock python -m scripts.report_cn_opening_checks
+conda run -n deepstock python -m scripts.report_cn_filing_checks
 conda run -n deepstock python -m scripts.report_cn_panel_admission --scope development --mode complete
+conda run -n deepstock python -m scripts.report_cn_panel_admission --scope sealed --mode complete
 ```
 
 | Evidence | SHA-256 |
@@ -184,6 +258,10 @@ conda run -n deepstock python -m scripts.report_cn_panel_admission --scope devel
 | Development issuer versions | `bc4564809e9a6cb2510bc58510768c33ff2cc6705d17ae0f8de157fc2908361f` |
 | Development session versions | `79a42128c1630dea3efffc836863e3399920fa119486b19eaf7f9dbd2af6c571` |
 | Complete development report | `44ba0c1a42b8779252d3d148d2a8c781497f4ef5b80e1e1cabff1ba7901f9f25` |
+| Sealed issuer versions | `06383941c8b86a7df1d69ec97cc7fbedcceb4db8f2dcfa9b76a47ae623f5ed17` |
+| Sealed session versions | `1f9b6c09912aa3fc0211c8fb68ef36c5d2269d9224bdebb8e722d44f6b904b59` |
+| Complete sealed report | `083622393e0796059f6d0117145a68482837c86ea86be92308e6f180496d97ad` |
+| Combined request key to version mapping, sorted Python JSON | `8f9dd3ce6e95d9ffb12a7f4b00a54236d8c165899e0e10629159df5c55fe6864` |
 | Original disclosure table, LF | `06f07de883d7ee980fac842d17a2c2e32ff200ac196dfc015a94aa1cb255d169` |
 | Supplemental disclosure table, LF | `8d2cd73e7bb83b27919feebc070292161a84067ea57a433e19a2ebae243e7bb4` |
 | Opening notices, LF | `ec723f6780b6d9962f59da7ee34c993d97a8c1523697ebb17a47fa53d43d4bd9` |

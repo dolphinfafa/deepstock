@@ -1,19 +1,40 @@
 # TODO
 
-## Active work from December 24, 2026
+## Active work from December 25, 2026
+
+Codex leads development and research on the MacBook Pro. Use the server
+for jobs and the [dashboard](https://dev-cn-01.yios.cn/deepstock/system).
+The quantitative computer owns collection and licensed inputs. Its native
+work stays local. The server hosts the existing Tushare credential and
+private monthly archive. London Mac is available for independent review.
+Run Python in the `deepstock` Conda environment on each host.
+
+### Next verification
 
 - Verify the next original Norgate schedule after the December 23 recovery.
   Check fresh inputs, catalog acknowledgements and receipts. Preserve gaps.
 - Require 126 settled sessions and four switches for an ADX human review.
   Defensive governance requires 30 observations over at least 42 calendar
   days, all quantitative gates and an explicit risk review.
+- Verify the December 24 Nasdaq window after the New York date closes.
+  Use the [SEC closure notice and calendar review](docs/research/sec-edgar-calendar-20261225.md).
+
+### Research priorities
+
+- Both [C1 coverage checks](docs/research/cn-monthly-coverage-20261225.md)
+  finished with blockers. First verify historical listing status, halt
+  intervals, price limits and dated share changes in development. In
+  parallel, reconcile original publication times, conflicting income
+  statements and previous annual reports. Retain all rejected records.
+- Use the [registered C1 rules](docs/research/cn-monthly-c1-preregistration-20261224.md)
+  for any subsequent input review. Confirm the commission assumption
+  separately. Limit performance work to synthetic controls until review
+  and data admission. Keep the sealed period restricted to coverage.
 - The [SEC development run](docs/research/sec-m3-development-20261224.md)
   has two failed Stage 1 evaluations and two descriptive families. Keep the
   four-evaluation review incomplete and the 2025-2026 holdout locked.
-  No fresh trial, tuning or family-level decision follows from these results.
-- Finish the separate input coverage audits for the [registered C1 study](docs/research/cn-monthly-c1-preregistration-20261224.md).
-  Resolve conflicting disclosures and incomplete history before review.
-  Restrict performance work to the synthetic portfolio controls.
+  Keep the H2 calendar caveat with the original null statistics. No
+  fresh trial, tuning or family-level decision follows from these results.
 - Keep retired strategies and the former study computer inactive.
 
 ## Historical research backlog
