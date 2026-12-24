@@ -218,6 +218,26 @@ admission. Official VIP limits describe300instruments, up to five quote levels,
 three years of minutes and one year of tick history; only the dates above were
 tested, not full-history/account-wide entitlements.
 
+## December 24 CN status diagnostic
+
+`scripts/probe_cn_status.py` uses a separate development-only evidence
+contract. Prepare the query once with `--prepare <private-path>` on the
+Tushare host. Its exact SHA-256 is pinned in `data/qmt_status.py`. Preserve
+all input versions locally. On Windows the `--probe <private-path>` action
+uses the same native lock, pinned SDK, start gate, local RPC endpoint,
+Job Object, verified receipt and bounded shutdown as the original worker.
+Do not run during another capture or repeat a native login on failure.
+
+Group A is the 66 missing bars on the four development anchors, group B
+the five disputed halts, and the 12 references provide a diagnostic
+baseline. Inspect only historical treatment intervals and exact unfilled
+daily suspension flags. Empty, missing, out-of-range and boundary results
+remain distinct. The [SDK fields](https://dict.thinktrader.net/nativeApi/xtdata.html)
+and [history ranges](https://dict.thinktrader.net/innerApi/data_function.html)
+do not supply original announcement times. This check cannot fill a Tushare
+bar, grant C1 admission, register a dataset, change an auction source or
+reach a broker.
+
 References:
 
 - https://dict.thinktrader.net/dictionary/

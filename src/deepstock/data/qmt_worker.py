@@ -13,6 +13,7 @@ import pandas as pd
 
 from deepstock.massive import load_env_value
 from .qmt_runtime import PORT
+from .qmt_status import SCHEMA as STATUS_SCHEMA, check_cases, collect_status
 from .store import digest, write_json
 
 
@@ -27,8 +28,10 @@ def main():
     token = ""
     stage = "configuration"
     try:
-        if request["schema"] not in ("qmt-readonly-v1", "qmt-capital-v1"):
+        if request["schema"] not in ("qmt-readonly-v1", "qmt-capital-v1", STATUS_SCHEMA):
             raise ValueError("Unknown worker request schema")
+        if request["schema"] == STATUS_SCHEMA and request["symbols"] != check_cases(request["cases"]):
+            raise ValueError("Invalid status sample")
         token = load_env_value(str(Path(request["root"]) / ".env"), "QMT_VIP_TOKEN") or ""
         if not token:
             raise ValueError("Missing local token")
@@ -74,7 +77,9 @@ def main():
             return {"requested_stocks": len(codes), "metadata_stocks": len(result) if isinstance(result, dict) else None,
                     "finished": progress[-1].get("finished") if progress else None}
 
-        if request["schema"] == "qmt-capital-v1":
+        if request["schema"] == STATUS_SCHEMA:
+            operation("status_coverage", lambda: collect_status(xd, request["cases"], run))
+        elif request["schema"] == "qmt-capital-v1":
             def read_capital():
                 result = {}
                 progress_log = []

@@ -14,6 +14,7 @@ import time
 import uuid
 import zipfile
 
+from .qmt_status import SCHEMA as STATUS_SCHEMA, check_cases
 from .store import DataQualityError, digest, write_json
 
 SDK_VERSION = "250807.1.2"
@@ -116,7 +117,8 @@ class WorkerJob:
 
 def verify_receipt(run: Path, request_hash: str) -> dict:
     receipt = json.loads((run / "receipt.json").read_text("utf-8"))
-    if receipt.get("request_sha256") != request_hash or receipt.get("status") != "complete":
+    if (digest(run / "request.json") != request_hash or receipt.get("request_sha256") != request_hash
+            or receipt.get("status") != "complete"):
         raise DataQualityError("QMT capture did not complete the requested operations")
     files = receipt.get("files")
     if not isinstance(files, list) or not files:
@@ -143,6 +145,9 @@ def verify_receipt(run: Path, request_hash: str) -> dict:
     elif request.get("schema") == "qmt-capital-v1":
         if not {"capital.json", "capital-download.json"}.issubset(names):
             raise DataQualityError("QMT receipt omits Capital evidence")
+    elif request.get("schema") == STATUS_SCHEMA:
+        if "status-evidence.json" not in names or request.get("symbols") != check_cases(request.get("cases")):
+            raise DataQualityError("QMT receipt omits status evidence or changes the sample")
     return receipt
 
 
@@ -192,7 +197,8 @@ def supervise(command: list[str], root: Path, run: Path, *, timeout: float) -> d
     return outcome
 
 
-def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=(), watch_seconds=0, timeout=180, history_start: date | None = None, capital: bool = False) -> tuple[Path, dict]:
+def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=(), watch_seconds=0, timeout=180,
+            history_start: date | None = None, capital: bool = False, status_cases: dict | None = None) -> tuple[Path, dict]:
     import re
     if os.name != "nt":
         raise DataQualityError("Native QMT capture runs only on the quantitative Windows node")
@@ -201,6 +207,9 @@ def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=()
         raise DataQualityError("Require 1–300 distinct SH/SZ symbols")
     if capital and (len(symbols) != 366 or history_start is not None or tick_symbols or watch_seconds):
         raise DataQualityError("Capital probe requires exactly the frozen 366-symbol universe and no other data")
+    if status_cases is not None and (capital or history_start is not None or tick_symbols or watch_seconds
+                                     or trade_date != date(2020, 12, 31) or symbols != check_cases(status_cases)):
+        raise DataQualityError("Status probe requires the fixed development sample alone")
     if len(tick_symbols) > 30 or len(set(tick_symbols)) != len(tick_symbols) or not set(tick_symbols).issubset(symbols):
         raise DataQualityError("Tick sample must be a distinct subset of at most 30 symbols")
     if not 0 <= watch_seconds <= 60 or not 15 <= timeout <= 300:
@@ -227,8 +236,12 @@ def capture(root: Path, symbols: list[str], trade_date: date, *, tick_symbols=()
                    "code_commit": head}
         if history_start is not None:
             request["history_start"] = history_start.isoformat()
+        if status_cases is not None:
+            request.update(schema=STATUS_SCHEMA, cases=status_cases)
         write_json(run / "request.json", request)
-        result = supervise([sys.executable, "-m", "deepstock.data.qmt_worker", str((run / "request.json").resolve())], root, run, timeout=timeout)
+        flags = ["-I", "-B"] if status_cases is not None else []
+        result = supervise([sys.executable, *flags, "-m", "deepstock.data.qmt_worker",
+                            str((run / "request.json").resolve())], root, run, timeout=timeout)
         with socket.socket() as check:
             try:
                 check.bind(("127.0.0.1", PORT))
