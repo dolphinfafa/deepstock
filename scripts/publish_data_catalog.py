@@ -7,7 +7,7 @@ import hashlib
 import sqlite3
 import httpx
 from deepstock.data.store import DataStore
-from deepstock.data.publication import canonical_json, publication_batches, publication_manifest
+from deepstock.data.publication import canonical_json, publication_batches, publication_manifest, valid_publication_contract
 from deepstock.web.config import settings
 
 
@@ -53,6 +53,19 @@ def publish(manifests, state_path):
     return {'published': published, 'already_acknowledged': skipped}
 
 
+def wire_manifests(store, since):
+    """Stream immutable versions so a large backlog fits in bounded memory."""
+    for path in store.manifests():
+        value = json.loads(path.read_bytes())
+        if since is not None and datetime.fromisoformat(value["imported_at_utc"]) < since:
+            continue
+        wire = publication_manifest(value)
+        if not valid_publication_contract(wire):
+            tag = hashlib.sha256(canonical_json(wire)).hexdigest()[:16]
+            raise ValueError(f"Unsupported metadata contract, projection sha256 prefix={tag}")
+        yield wire
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", help="Publish only versions imported since this timezone-aware ISO UTC time")
@@ -60,14 +73,9 @@ def main():
     since = datetime.fromisoformat(args.since) if args.since else None
     if since is not None and since.tzinfo is None:
         raise ValueError("Metadata publishing start time must include a timezone")
-    manifests = []
-    for path in DataStore().manifests():
-        value = json.loads(path.read_text(encoding="utf-8"))
-        if since is not None and datetime.fromisoformat(value["imported_at_utc"]) < since:
-            continue
-        manifests.append(publication_manifest(value))
     if not settings.node_token:
         raise RuntimeError("DEEPSTOCK_NODE_TOKEN missing")
+    manifests = wire_manifests(DataStore(), since)
     print(json.dumps(publish(manifests, settings.project_root / 'artifacts/data-publication/acknowledged.sqlite3')))
 
 

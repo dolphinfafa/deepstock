@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import date, datetime
 import hashlib
 import json
 import re
@@ -9,6 +10,55 @@ import re
 MAX_MANIFEST_CHARS = 100_000
 MAX_BATCH_BYTES = 512 * 1024
 MAX_BATCH_ITEMS = 500
+
+GENERAL_CONTRACT_KEYS = frozenset({
+    "market", "provider", "restricted", "adjustment", "price_adjustment", "total_return_adjustment",
+    "retrieved_at_utc", "volume_unit", "amount_unit", "timezone", "license_note", "origin",
+    "upstream_versions", "endpoint", "kind", "index_name", "padding", "unknown_policy",
+    "reused_verified_price_only",
+})
+
+
+def valid_publication_contract(manifest: dict) -> bool:
+    """Only explicitly reviewed capture contracts can carry QMT diagnostics."""
+    c = manifest.get("contract", {})
+    if not isinstance(c, dict):
+        return False
+    if c.keys() <= GENERAL_CONTRACT_KEYS:
+        return True
+    if manifest.get("provider") != "QMT" or manifest.get("market") != "CN":
+        return False
+    fixed = {"provider": "QMT", "market": "CN", "origin": "provider_response"}
+    if any(c.get(k) != v for k, v in fixed.items()) or c.get("restricted") is not True:
+        return False
+    if c.get("strategy_input_approved") is not False:
+        return False
+    common = fixed.keys() | {"endpoint", "restricted", "strategy_input_approved", "request_sha256",
+                             "code_commit", "retrieved_at_utc"}
+    def digest(key, size):
+        return isinstance(c.get(key), str) and bool(re.fullmatch(f"[0-9a-f]{{{size}}}", c[key]))
+
+    if not digest("request_sha256", 64) or not digest("code_commit", 40):
+        return False
+    try:
+        if datetime.fromisoformat(c["retrieved_at_utc"]).utcoffset() is None:
+            return False
+        if c.get("endpoint") in ("qmt_tick_snapshots", "qmt_subscribed_snapshots"):
+            return c.keys() == common
+        if c.get("endpoint") != "qmt_native_minutes" or date.fromisoformat(c["trade_date"]).isoformat() != c["trade_date"]:
+            return False
+    except (TypeError, KeyError, ValueError):
+        return False
+    minute = {"normalizer": "qmt-native-minute-v1", "boundary": "left_closed_right_open",
+              "volume_unit": "lots_100_shares", "amount_unit": "CNY", "adjustment": "none",
+              "timezone": "Asia/Shanghai", "sdk_version": "250807.1.2"}
+    expected = common | minute.keys() | {"trade_date", "normalizer_code_commit", "fill_data"}
+    if "minute_window" in c:
+        if c["minute_window"] != "exact_0931_v1":
+            return False
+        expected.add("minute_window")
+    return (c.keys() == expected and c.get("fill_data") is False and digest("normalizer_code_commit", 40)
+            and all(c.get(k) == v for k, v in minute.items()))
 
 
 def canonical_json(value):

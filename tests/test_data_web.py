@@ -49,6 +49,35 @@ def test_licensed_node_metadata_cannot_preview_or_publish_rows(client):
     assert response.status_code == 200 and response.json()["rows"] == []
 
 
+def test_qmt_diagnostic_contracts_are_price_free_immutable_and_endpoint_specific(client):
+    endpoint = "/api/agent/research/data-versions"
+    headers = {"Authorization": "Bearer test-node-token"}
+    common = {"provider": "QMT", "market": "CN", "origin": "provider_response", "restricted": True,
+              "request_sha256": "c" * 64, "code_commit": "b" * 40, "strategy_input_approved": False,
+              "retrieved_at_utc": "2026-11-05T05:09:04+00:00"}
+    minute = {**common, "endpoint": "qmt_native_minutes", "normalizer": "qmt-native-minute-v1",
+              "boundary": "left_closed_right_open", "volume_unit": "lots_100_shares", "amount_unit": "CNY",
+              "adjustment": "none", "fill_data": False, "timezone": "Asia/Shanghai", "sdk_version": "250807.1.2",
+              "normalizer_code_commit": "d" * 40, "trade_date": "2026-09-23"}
+    base = {"node": "quant-computer", "market": "CN", "provider": "QMT", "source_name": "synthetic.csv",
+            "preview_allowed": False, "status": "ready", "quality": {"issues": []}}
+    contracts = [minute, {**minute, "minute_window": "exact_0931_v1"},
+                 {**common, "endpoint": "qmt_tick_snapshots"}, {**common, "endpoint": "qmt_subscribed_snapshots"}]
+    items = [{**base, "id": str(i) * 64, "contract": c} for i, c in enumerate(contracts, 1)]
+    for _ in range(2):
+        assert client.post(endpoint, headers=headers, json=items).json() == {"published": 4}
+    for update in ({"minute_window": [[5]]}, {"request_sha256": "private"}, {"code_commit": ["1" * 40]},
+                   {"trade_date": "2026-02-31"}, {"fill_data": 0}, {"strategy_input_approved": True},
+                   {"endpoint": "qmt_tick_snapshots"}, {"sdk_version": {"raw": []}}, {"bars": []},
+                   {"retrieved_at_utc": "2026-11-05"}, {"normalizer_code_commit": None}, {"restricted": False}):
+        item = {**base, "id": "e" * 64, "contract": {**minute, **update}}
+        assert client.post(endpoint, headers=headers, json=[item]).status_code == 422
+    wrong = {**items[0], "id": "e" * 64, "provider": "other"}
+    assert client.post(endpoint, headers=headers, json=[wrong]).status_code == 422
+    changed = {**items[0], "contract": {**minute, "trade_date": "2026-09-24"}}
+    assert client.post(endpoint, headers=headers, json=[changed]).status_code == 422
+
+
 def test_all_strategy_annualized_slots_and_cohorts_never_fake_cagr(client):
     headers, _ = _login(client)
     result = client.get("/api/strategies", headers=headers).json()

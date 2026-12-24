@@ -35,6 +35,17 @@ def test_metadata_publication_rejects_ambiguous_naive_cutoff(monkeypatch):
         publisher.main()
 
 
+def test_stream_stops_on_unreviewed_contract_without_disclosing_it(tmp_path):
+    good, bad = tmp_path / "good.json", tmp_path / "bad.json"
+    write_json(good, {"id": "a" * 64, "contract": {"padding": "NONE"}})
+    write_json(bad, {"id": "b" * 64, "contract": {"raw": ["sensitive price"]}})
+    stream = publisher.wire_manifests(SimpleNamespace(manifests=lambda: [good, bad]), None)
+    assert next(stream)["id"] == "a" * 64
+    with pytest.raises(ValueError, match="sha256 prefix=") as error:
+        next(stream)
+    assert "sensitive" not in str(error.value)
+
+
 def test_large_upstream_projection_keeps_full_native_manifest_and_order():
     import hashlib
     import json
