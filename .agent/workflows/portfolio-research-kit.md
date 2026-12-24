@@ -115,6 +115,15 @@ may recategorize these observations using a later announcement.
 
 ## Next phases
 
+The fixed synthetic capacity check is
+`conda run -n deepstock python scripts/benchmark_monthly_kit.py`. Run in a
+fresh process. It builds 5,500 names over 16 artificial weekday years,
+an integer-lot simulation with the provisional commission and dated fees,
+an eligible benchmark and 1,000 fast diagnostic controls. Include panel
+creation in the 600-second limit and use a 4,000,000,000-byte peak resident
+limit. The small `--smoke` mode checks plumbing only. Neither mode uses
+actual market data. Keep the C1 decision tied to the exact simulator.
+
 - **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.
 - **P3 (US):** a Norgate adapter, the integration test against a recorded Defensive ETF result, and a performance test.
 - **Long-short and borrow costs:** P3, only for US studies.

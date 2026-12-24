@@ -53,6 +53,13 @@ explicitly later interruption alone leaves the observed open intact.
 The five conflicts remain in the audit. No row depends on the names or
 dates in this document.
 
+An additional error would be invisible if a resumption row automatically
+cancelled a suspension on the same day. The January 31, 2012 feed for
+600252.SH had both flags and neither time. The [contemporary bulletin](https://msn.finance.sina.com.cn/stock/s/20120131/065311277347.shtml)
+reports a one-hour halt. Keep this separate from the five original cases
+and the frozen QMT query. With three further explicit opening interruptions,
+the updated adapter withheld nine executable opens across the four anchors.
+
 ## Reproduction and limits
 
 Run `conda run -n deepstock python -m scripts.report_cn_anchor_suspensions`

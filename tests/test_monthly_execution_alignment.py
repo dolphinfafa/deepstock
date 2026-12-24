@@ -7,6 +7,14 @@ from deepstock.research.portfolio import construct, evaluate, execution, nulls, 
 from deepstock.research.portfolio.panel import Panel
 
 
+def test_size_probe_exercises_only_synthetic_data():
+    from scripts.benchmark_monthly_kit import run
+    result = run(smoke=True)
+    assert result["smoke"] and result["synthetic"] and result["real_returns_evaluated"] is False
+    assert result["monthly_decisions"] == 5 and result["fast_controls"] == 3
+    assert result["peak_resident_bytes"] > 0 and result["fills"] > 0
+
+
 def market(**changes):
     dates = pd.bdate_range("2018-04-24", periods=7)
     names = pd.Index(["600000.SH", "600001.SH"])

@@ -42,10 +42,13 @@ def make_panel(n_symbols: int = 200, n_days: int = 1008, *, gamma: float = 0.0, 
     # the premium earned on day d uses the characteristic published at the previous close
     z_prev = np.vstack([z[:1], z[:-1]])
     log_r = beta * market[:, None] + gamma / 252 * z_prev + idio
+    del z_prev, idio
     first = rng.uniform(*price_range, n_symbols)
     close = first * np.exp(np.cumsum(log_r, axis=0))
+    del log_r
     gap = rng.standard_normal((n_days, n_symbols)) * 0.002
     open_ = np.vstack([first[None, :], close[:-1]]) * np.exp(gap)
+    del gap
     volume = np.full((n_days, n_symbols), 1e9)
     fields = {"open": open_, "close": close, "adj": np.ones_like(close), "volume": volume,
               "amount": volume * close, "z": z, "float_mcap": np.tile(rng.lognormal(22, 1, n_symbols), (n_days, 1))}
