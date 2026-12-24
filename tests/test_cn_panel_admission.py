@@ -13,6 +13,7 @@ from deepstock.research.portfolio.asof import Fundamentals
 from deepstock.research.portfolio.fundamentals import EARNINGS_TTM, earnings_vintages
 from deepstock.research.portfolio.adapters.cn import exchange_symbol, status_history, normalize_session
 from deepstock.research.portfolio.adapters.cn_coverage import annual_index, income_details, name_details
+from scripts import report_cn_opening_checks as opening
 
 
 SYMBOL = "600000.SH"
@@ -104,6 +105,57 @@ def test_market_units_and_observed_price_limits():
     data["stk_limit"].clear()
     _, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
     assert audit["missing_limits"] == 1
+
+
+def test_opening_check_accounts_for_overlaps_without_admitting_fields():
+    day, data = native()
+    data["stk_limit"][0]["up_limit"] = 9.9
+    data["suspend_d"].append(dict(ts_code=SYMBOL, trade_date=day, suspend_type="S", suspend_timing=None))
+    stats, mature = opening.inspect_day(day, [SYMBOL], ["20140112"], np.array([True]), data)
+    assert stats["withheld_opens"] == stats["outside_limits"] == stats["both"] == stats["either"] == 1
+    assert not stats["listing_date"] and mature == {(SYMBOL, day)}
+    stats, mature = opening.inspect_day(day, [SYMBOL], [day], np.array([True]), data)
+    assert stats["listing_date"] == 1 and not mature
+    with pytest.raises(DataQualityError, match="anniversary"):
+        opening.inspect_day(day, [SYMBOL], ["20140113"], np.array([True]), data)
+    assert data["daily"][0]["open"] == 10 and data["stk_limit"][0]["up_limit"] == 9.9
+    data["stk_limit"].clear()
+    with pytest.raises(DataQualityError, match="Unreconciled"):
+        opening.inspect_day(day, [SYMBOL], [day], np.array([True]), data)
+
+
+def test_reviewed_opening_disclosures_are_date_specific_and_separate_same_day(tmp_path, monkeypatch):
+    notices = opening.reviewed_notices()
+    assert {(s, d) for (s, d), p in notices.items() if d == p} == {
+        ("000509.SZ", "20140114"), ("000520.SZ", "20151218")}
+    restores = {(r["symbol"], r["stop_exclusive"])
+                for r in opening.merge(opening.disclosures(), opening.supplement()) if r["stop_type"] == "resumption"}
+    observed = set(notices)
+    assert opening.match_notices(observed, notices, restores) == {
+        "matched": 58, "symbols": 57, "sessions": 42, "on_restoration": 43,
+        "earlier_publication": 56, "same_day_publication": 2}
+    observed.remove(("000509.SZ", "20140114"))
+    observed.add(("000509.SZ", "20140109"))
+    with pytest.raises(DataQualityError, match="do not match"):
+        opening.match_notices(observed, notices, restores)
+    path = tmp_path / "changed.csv"
+    path.write_bytes(opening.NOTICES.read_bytes().replace(b"20140114", b"20140109"))
+    monkeypatch.setattr(opening, "NOTICES", path)
+    with pytest.raises(DataQualityError, match="Unreviewed"):
+        opening.reviewed_notices()
+
+
+def test_opening_checks_only_label_dated_development_calendar_slots():
+    days = pd.bdate_range("2011-12-20", "2020-12-31").strftime("%Y%m%d").tolist()
+    slots = opening.calendar_slots(days)
+    assert Counter(slots.values()) == {"month_end": 108, "first_session": 108, "sessions_2_to_5": 432}
+    assert slots[days.index("20111230")] == "month_end"
+    assert slots[days.index("20120102")] == "first_session"
+    assert slots[days.index("20120106")] == "sessions_2_to_5"
+    assert days.index("20120109") not in slots
+    for changed in (days[20:], days + ["20210101"], days[:-21], days[::-1]):
+        with pytest.raises(DataQualityError):
+            opening.calendar_slots(changed)
 
 
 @pytest.mark.parametrize("timing,reason", [

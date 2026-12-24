@@ -128,6 +128,16 @@ counts and documents why a proposed name change cannot prove treatment.
 Distinguish active trading, a suspension of trading and a suspension of
 listing. Keep any historical explanations outside the input archive.
 
+The [complete development checks](../../docs/research/cn-monthly-coverage-20261225.md)
+replay the pinned development archive. Run `scripts.report_cn_listing_gaps`
+to compare every date with the two listing tables and
+`scripts.report_cn_opening_checks` to count problems at month-end and on
+the next five sessions. Both are offline Python modules in the same Conda
+environment. The checks are restricted to development. The 74 intervals
+explain 28,915 missing quotes retrospectively. The 58 opening notices for
+existing listings cannot remove audit failures, set intraday trading
+permissions or establish point-in-time completeness.
+
 ## Next phases
 
 The fixed synthetic capacity check is
@@ -143,7 +153,13 @@ At `937ba1e` the fresh Windows process completed the full synthetic
 benchmark in 67.351 seconds. Peak resident memory was 2,639,532,032 bytes.
 It used 4,174 weekdays, 191 monthly decisions, 5,119 simulated fills and
 1,000 fast controls. This meets both capacity targets for this test.
-The full-size exact 1,000-draw runtime has not been measured.
+The separate full-size C1 synthetic check at `404afe1` used
+`scripts.validate_cn_monthly_controls.fixture(size=5500, seed=20261224)`
+and `validate_controls` on the isolated server. A single process used
+2,870 artificial weekdays, 108 monthly decisions and 1,000 complete
+cash simulations in 419.858 seconds with peak RSS of 3,339,685,888
+bytes. This includes fixture construction. It exercises all nine checks
+without measuring any actual market performance.
 
 - **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.
 - **P3 (US):** a Norgate adapter, the integration test against a recorded Defensive ETF result, and a performance test.

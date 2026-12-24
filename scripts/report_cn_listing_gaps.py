@@ -84,23 +84,32 @@ def reconcile_days(days, original, extra, observed):
             "strategy_input_approved": False, "holdout_locked": True}
 
 
-def report(root):
-    original, extra = disclosures(), supplement()
+def pinned_sessions(root):
+    """Share the read-only development archive and exact version checks across diagnostics."""
     archive = Archive(root)
     days, names, refs = reference(archive, "development")
     versions, pins = verified_manifests(root, "development", ["sessions"], days, names, refs)
     if pins["sessions"]["versions_sha256"] != SESSION_SHA:
         raise DataQualityError("Changed development sessions archive")
-    symbols = [r["ts_code"] for r in names]
-    master = set(symbols)
-    starts, stops = listing_bounds(names, days)
 
     def read(day, api):
         req = Request(api, {"trade_date": day})
+        if req.key not in versions:
+            raise DataQualityError("Unexpected development request")
         records, version = archive.read(req)
         if version != versions[req.key]:
             raise DataQualityError("Unpinned development session")
         return records
+
+    return archive, days, names, read
+
+
+def report(root):
+    original, extra = disclosures(), supplement()
+    archive, days, names, read = pinned_sessions(root)
+    symbols = [r["ts_code"] for r in names]
+    master = set(symbols)
+    starts, stops = listing_bounds(names, days)
 
     def observed():
         for i, day in enumerate(days):
