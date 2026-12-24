@@ -1,5 +1,13 @@
 # Deepstock Project Overview
 
+As of December 24, 2026, Codex leads research and development on the MacBook
+Pro. The development server runs tasks and the authenticated dashboard.
+Windows collects data and runs work tied to its SDKs and licensed datasets.
+London Mac advises on complex questions. The study computer is retired.
+Historical entries below describe the original deployments. The December 14
+retirement of standalone Stock Turtle and CSI 300 Opening Auction including E1
+remains in force.
+
 October25 notebook-inspired auction research adds a fixed A/B/C daily-state
 interaction study beside the frozen auction model. Existing commands share
 inputs, minute fills and exits into an independent diagnostic SQLite; no new
@@ -293,12 +301,12 @@ stock result.
 The server-side paper boundary is `scripts/generate_paper_plan.py`. It reads
 local research data, emits deterministic target weights and a `plan_id`, and
 supports a kill switch. It has no broker dependency and never submits an order;
-the laptop is the only paper TWS connection point.
+any separately authorized paper TWS check stays on the quantitative computer.
 
 The separately connected **London Mac** uses SSH user `jay`, destination port 20009 via
 `root@frps.yios.cn`. Existing local identity authentication succeeded and the
 read-only hostname/user check exited 0. The owner keeps projects under
-`/Users/jay/workspace`. London Mac is the strategy development workspace.
+`/Users/jay/workspace`. London Mac is available for independent review.
 The quantitative Windows node owns scheduled collection and local licensed-data
 runs. Codex coordinates work and communicates with Claude in English. See
 project-index.md for the route and the noninteractive Claude readiness check.

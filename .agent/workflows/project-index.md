@@ -275,6 +275,19 @@ control plane. New major infrastructure still requires user confirmation.
 
 ## 7. Project Configuration
 
+### Operating roles from 2026-12-24
+
+- Codex on the owner's MacBook Pro leads development, research design,
+  independent strategy evaluation, review and release. The owner retains
+  decisions on risk, amendments and trading.
+- The development server runs jobs, isolated verification, the application
+  database and the authenticated dashboard. Keep its local notebooks intact.
+- The Windows quantitative computer collects data. Run native SDK checks,
+  licensed studies and existing prospective observations where authorized.
+  Keep raw files local and share approved metadata and aggregate evidence.
+- London Mac advises on complex questions and independent reviews as needed.
+  The former study computer is outside the active topology.
+
 ### London Mac
 
 The owner calls the machine reached through FRPS port 20009 **London Mac**.
@@ -295,11 +308,9 @@ can open Claude locally. The December 3 SSH check still returned
 assigning development work. All Codex–Claude communication is in English.
 Codex owns the repository translation and does not delegate it to Claude.
 
-London Mac develops strategies and runs tests and backtests with authorized
-local inputs. Windows runs scheduled scripts and collectors and executes
-backtest commands that need Windows SDKs or licensed Windows-local data. Codex
-coordinates task handoffs, review, verification, and release. Use Git to
-exchange code and share only permitted summaries and evidence references.
+When consulting London Mac, use Git for specific reviewed changes and share
+only permitted summaries and evidence references. No review task is implied
+by a successful connection.
 
 ### Windows Node Synchronization
 
@@ -335,8 +346,8 @@ US-market work. Its Deepstock tasks are disabled; its FRP startup task remains
 enabled for administration and historical-data recovery.
 Use this sequence for every project change:
 
-1. Verify the change in this server workspace. Review London Mac changes from
-   a separate development branch before applying this step.
+1. Work on a MacBook development branch and verify the exact revision in an
+   isolated server checkout. Review any London Mac changes before integration.
 2. Commit and push the verified change to GitHub.
 3. On the quantitative computer, confirm a clean worktree and fast-forward it by
    pulling the pushed commit.

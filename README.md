@@ -3,6 +3,18 @@
 Multi-market quantitative research, governance, and fail-closed automated
 trading control plane.
 
+## Working setup
+
+Codex leads research and development on the MacBook Pro. The development
+server runs jobs, verification and the dashboard. Windows collects data and
+retains native SDKs and licensed datasets. London Mac provides independent
+advice on request. See the [project index](.agent/workflows/project-index.md)
+and [project guide](.agent/workflows/PROJECT.md) before working on a change.
+
+Use the `deepstock` Conda environment for every Python command. In the
+owner's project-local Mac installation, run `source .conda/activate-deepstock.sh`
+from the checkout root first. This ignored local helper also selects Node 22.
+
 ## Research Library
 
 Strategies are independent peers, grouped into US equities (`US`), A-shares (`CN`) and
@@ -165,9 +177,9 @@ conda run -n deepstock python scripts/run_arc_adx_backtest.py \
 ```
 
 For the long-history gate, first export licensed total-return OHLC locally on
-the Windows Norgate node, then transfer the ignored CSV and manifest to the
-server research workspace and rerun the same fixed diagnostic without changing
-the ADX parameters:
+the Windows Norgate node and rerun the fixed diagnostic there. Keep the
+licensed CSV on Windows and publish only approved summaries. Leave the ADX
+parameters unchanged.
 
 ```bash
 conda run -n deepstock python scripts/download_norgate_daily_ohlc.py \

@@ -80,8 +80,8 @@ events audit and every M3 ledger row's `data_versions`.
    proposal is never edited: a wording or evidence change means a new
    proposal file and a new review, not an edit.
 3. **Owner approval.** The owner approves the exact wording in writing,
-   citing `wording_sha256`. Claude, as project lead, then issues the
-   approval instruction; Codex makes one approval-only commit that changes
+   citing `wording_sha256`. Codex verifies the written instruction and
+   makes one approval-only commit that changes
    `status` to `approved_by_owner` and sets `owner_approval` to
    `{"date": "<ISO date>", "approved_by": "owner", "reference": "<where the
    written approval is>"}`, and nothing else.
@@ -162,9 +162,18 @@ D:\workspace\conda-envs\deepstock\python.exe -m scripts.fetch_french_factors
 `documents` fetches the primary document of each original 8-K with Item
 4.02, 5.02 or 2.06 accepted from 2014-10-01 (about 2 hours at 2 requests per
 second for the S&P 500 set), stores the text as filed, and is resumable; H2
-is not run while its manifest is incomplete. Everything up to and including
-the price and benchmark exports can run now; `events` waits for 10 complete
-live pilot sessions (earliest 2026-12-21).
+is not run while its manifest is incomplete. Recheck at least ten complete
+live sessions on the run day. Read both existing pilot databases in SQLite
+read-only mode. Index only a process-private snapshot for A4 calibration.
+The December 24 preflight counted 13 complete sessions through December 23.
+Preflight output cannot replace the same-commit replay and its receipt.
+
+### December 24 power decision
+
+Apply [the pre-return classification](../../docs/research/sec-power-decision-20261224.md)
+before evaluating outcomes. H1 and H5 are descriptive only. H2 and H3 require
+adequate final counts on the locked development window. A partial run cannot
+issue a formal week-6 decision. No holdout or expanded universe is authorized.
 
 ## M3 week-6 kill tests (Windows)
 

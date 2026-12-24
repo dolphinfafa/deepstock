@@ -1,5 +1,23 @@
 # TODO
 
+## Active work from December 24, 2026
+
+- Check fresh Norgate inputs, catalog acknowledgements and scheduled receipts.
+  Preserve missing sessions and any blocked decisions in the audit trail.
+- Require 126 settled sessions and four switches for an ADX human review.
+  Defensive governance requires 30 observations over at least 42 calendar
+  days, all quantitative gates and an explicit risk review.
+- Record SEC power classifications before any event returns. Require the
+  same-day A4 replay, calibrated lag and study-specific inventory admission.
+  Keep the 2025-2026 holdout closed.
+- Review the monthly portfolio kit, admit mainland point-in-time inputs
+  independently and freeze C1 before computing outcomes.
+- Keep retired strategies and the former study computer inactive.
+
+## Historical research backlog
+
+These notes confer no authority to run broker, retired or frozen studies.
+
 - Preserve the fixed ADX 14 + 5/10/20 anti-churn controller as an unselected
   research candidate. Validate it only on a new independent holdout or a
   prospective shadow period; do not choose it from the completed OOS report or
@@ -12,10 +30,6 @@
 - Add a market-regime comparison and assess whether low-beta defensive behavior
   is acceptable despite material `SPY` underperformance; do not begin
   paper-order work before that review.
-- Define the laptop runtime schedule and alert channel before implementing an
-  unattended paper-execution agent.
-- Start the laptop paper observation period. Record daily plan IDs, TWS health,
-  and reconciliation results for eight weeks before enabling paper orders.
 - Resolve historical ticker mappings such as `FB` -> `META`, then build a
   point-in-time stock universe including delisted names. The current 15-stock
   result is exploratory and survivor-prone.
@@ -42,10 +56,7 @@
 - Design and run a staged, resumable Norgate Platinum download of current and
   delisted US equities. Record data provenance, update timestamps, symbol
   coverage, and failed symbols; do not include unlicensed redistribution.
-- Keep the frozen ETF configuration unchanged while starting the eight-week
-  order-free observation and risk review.
-- Run the Windows Norgate exporter after each completed session and preserve
-  eight weeks of unique ETF observation records. Exercise stale-data,
-  duplicate-plan, and kill-switch paths before considering paper orders.
+- Keep the frozen ETF configuration unchanged. Exercise stale-data,
+  duplicate-plan and kill-switch paths during the order-free observation.
 - Run the Windows local read-only TWS probe after confirming the trusted-IP
   allowlist remains `127.0.0.1`; never forward port 7497.

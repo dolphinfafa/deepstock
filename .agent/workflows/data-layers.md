@@ -13,6 +13,14 @@ SQLite. See csi300-opening-auction.md for selection and blocked-input behavior.
 
 ## Storage and contracts
 
+The December 24 metadata publisher streams the immutable wire projections.
+The server accepts the two exact QMT native minute schemas from 41b9229 and
+7017bcc, plus the two diagnostic snapshot endpoints. The request and code
+digests, fixed normalizer, units, clock and false strategy admission flag
+remain mandatory where applicable. Never fabricate missing pins for the
+original schema. Reject unknown fields, nested data in these extensions and
+mixed schema versions. No QMT market rows or native paths leave Windows.
+
 `artifacts/datasets/<version>/` holds immutable raw bytes, clean CSV/GZip or
 JSON, manifest and quarantined rows. Versions include source/content, node,
 declared contract and cleaning revision. Application SQLite stores version

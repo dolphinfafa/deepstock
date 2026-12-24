@@ -46,10 +46,10 @@ Run only after Norgate Data Updater has completed its end-of-day refresh on the
 Windows data node:
 
 ```bash
-conda run -n deepstock python scripts/download_norgate_defensive_etfs.py
-conda run -n deepstock python scripts/generate_defensive_etf_plan.py \
+conda run -n deepstock python scripts/download_norgate_defensive_etfs.py --require-current
+conda run -n deepstock python scripts/generate_defensive_etf_plan.py --require-current \
   --prices artifacts/research/norgate/defensive_etf_prices.csv
-conda run -n deepstock python scripts/record_paper_observation.py \
+conda run -n deepstock python scripts/record_paper_observation.py --require-current \
   --plan artifacts/paper/defensive-etf/latest.json
 conda run -n deepstock python scripts/run_defensive_etf_backtest.py \
   --profile adaptive \
@@ -72,14 +72,17 @@ conda run -n deepstock python scripts/evaluate_strategy_registry.py \
 conda run -n deepstock python scripts/publish_defensive_observation.py
 ```
 
-The first command runs only on the Windows Norgate node. The following commands
-run on the host holding the downloaded file. The final four commands use the
+Run this sequence on the Windows quantitative computer. The exporter, generator
+and recorder each require the most recent completed XNYS date before the next
+open. Stop on an SDK exit, stale price or cross-symbol date mismatch. The
+snapshot checks the exchange calendar for the Shanghai decision date. Publish
+the current observation before the independent metadata backlog. Use the
 same frozen Defensive ETF configuration to refresh the research report,
 Walk-Forward evidence, governance snapshot, and append-only decision ledger.
 The risk-review field defaults to false, so this process cannot promote the
 strategy. Licensed Norgate data and all artifacts remain local and must not be
-committed. Do not rerun the record command for an unchanged plan: duplicate
-plan IDs are rejected by design.
+committed. Duplicate plan IDs are rejected by design. Preserve the original
+same-day decision and retain recovery evidence separately.
 
 ## Windows Scheduling
 
