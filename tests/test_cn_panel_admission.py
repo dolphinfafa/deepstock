@@ -10,7 +10,7 @@ import pytest
 from deepstock.data.store import DataQualityError
 from deepstock.research.portfolio.asof import Fundamentals
 from deepstock.research.portfolio.fundamentals import EARNINGS_TTM, earnings_vintages
-from deepstock.research.portfolio.adapters.cn import status_history, normalize_session
+from deepstock.research.portfolio.adapters.cn import exchange_symbol, status_history, normalize_session
 
 
 SYMBOL = "600000.SH"
@@ -131,3 +131,32 @@ def test_ambiguous_join_invalid_units_and_historical_master_gaps_block():
     data["adj_factor"].append(data["adj_factor"][0])
     with pytest.raises(DataQualityError, match="duplicate"):
         normalize_session(day, [SYMBOL], np.array([True]), data)
+
+
+@pytest.mark.parametrize("old,current,effective", [
+    ("000022.SZ", "001872.SZ", "20181226"),
+    ("000043.SZ", "001914.SZ", "20191216"),
+])
+def test_code_change_requires_documented_date_and_identical_overlapping_records(old, current, effective):
+    day, data = native()
+    assert exchange_symbol(current, day) == old
+    assert exchange_symbol(current, effective) == current
+    for source, rows in data.items():
+        for row in rows:
+            row["ts_code"] = old if source == "stk_limit" else current
+    data["daily"].append({**data["daily"][0], "ts_code": old})
+    f, audit = normalize_session(day, [current], np.array([True]), data)
+    assert f["limit_up_open"][0] and audit["matched_alias_pairs"] == 1
+    assert audit["quoted"] == 1 and audit["outside_master"] == 0 and audit["missing_limits"] == 0
+    with pytest.raises(DataQualityError, match="Both sides"):
+        normalize_session(day, [old, current], np.array([True, True]), data)
+    data["daily"][1]["close"] = 9.7
+    with pytest.raises(DataQualityError, match="duplicate"):
+        normalize_session(day, [current], np.array([True]), data)
+    data["daily"].pop()
+    for rows in data.values():
+        for row in rows:
+            row["trade_date"] = effective
+    f, audit = normalize_session(effective, [current], np.array([True]), data)
+    assert audit["obsolete_code"] == 1 and audit["missing_limits"] == 1
+    assert not f["limit_known"][0]

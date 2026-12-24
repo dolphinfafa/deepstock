@@ -17,6 +17,20 @@ from ..fundamentals import local_date
 FLOATS = ("open", "close", "volume", "amount", "adj", "turnover", "total_mcap", "float_mcap")
 FLAGS = ("limit_up_open", "limit_down_open", "limit_known", "suspended")
 _ST = re.compile(r"^(?:XD|XR|DR)?S?\*?ST")
+# The current master key is an internal join key only. The listed security
+# kept its identity on the documented effective dates. See the issuer notices
+# linked in docs/research/cn-monthly-identity-20261224.md.
+CODE_CHANGES = {"000022.SZ": ("001872.SZ", "20181226"),
+                "000043.SZ": ("001914.SZ", "20191216")}
+
+
+def exchange_symbol(symbol: str, day: str) -> str:
+    """Resolve the historic exchange code for point-in-time display and ties."""
+    local_date(day)
+    for old, (current, effective) in CODE_CHANGES.items():
+        if symbol == current and day < effective:
+            return old
+    return symbol
 
 
 def status_history(symbol: str, days: list[str], rows: list[dict]) -> tuple[np.ndarray, np.ndarray]:
@@ -56,23 +70,46 @@ def _valid(value, *, zero=False) -> bool:
             and (value >= 0 if zero else value > 0))
 
 
-def _join(day: str, data: dict):
+def _join(day: str, data: dict, master: set[str], audit: Counter):
     indexed = {}
     halts = defaultdict(list)
     for source in DAILY:
         indexed[source] = {}
+        raw_seen = set()
         for row in data[source]:
             code = row["ts_code"]
             if row["trade_date"] != day:
                 raise DataQualityError(f"{source} session mismatch")
             if not MAINLAND.fullmatch(code):
                 continue
+            if source != "suspend_d" and code in raw_seen:
+                raise DataQualityError(f"Ambiguous duplicate in {source}")
+            raw_seen.add(code)
+            if code in CODE_CHANGES:
+                current, effective = CODE_CHANGES[code]
+                if day < effective and current in master:
+                    if code in master:
+                        raise DataQualityError("Both sides of a security code change appear in the master")
+                    code = current
+                    audit["alias_rows"] += 1
+                elif day >= effective:
+                    audit["obsolete_code"] += 1
             if source == "suspend_d":
                 halts[code].append(row)
             elif code in indexed[source]:
-                raise DataQualityError(f"Ambiguous duplicate in {source}")
+                prior = indexed[source][code]
+                if prior["ts_code"] == row["ts_code"] or {**prior, "ts_code": row["ts_code"]} != row:
+                    raise DataQualityError(f"Ambiguous duplicate in {source}")
+                audit["matched_alias_pairs"] += 1
             else:
                 indexed[source][code] = row
+    for code, rows in halts.items():
+        if len({row["ts_code"] for row in rows}) > 1:
+            by_alias = defaultdict(set)
+            for row in rows:
+                by_alias[row["ts_code"]].add((row["suspend_type"], row.get("suspend_timing")))
+            if len({frozenset(v) for v in by_alias.values()}) > 1:
+                raise DataQualityError("Inconsistent historical halt aliases")
     return indexed, halts
 
 
@@ -85,9 +122,10 @@ def normalize_session(day: str, symbols: list[str], active: np.ndarray,
         raise DataQualityError("Invalid mainland symbol axis")
     f = {k: np.full(n, np.nan) for k in FLOATS}
     f.update({k: np.zeros(n, dtype=bool) for k in FLAGS})
-    indexed, halts = _join(day, data)
+    audit = Counter(expected=int(active.sum()))
+    indexed, halts = _join(day, data, set(symbols), audit)
     daily = indexed["daily"]
-    audit = Counter(expected=int(active.sum()), outside_master=len(daily.keys() - set(symbols)))
+    audit["outside_master"] = len(daily.keys() - set(symbols))
     for j, symbol in enumerate(symbols):
         bar = daily.get(symbol)
         if not active[j]:
