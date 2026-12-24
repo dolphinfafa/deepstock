@@ -393,6 +393,18 @@ def password_change(
     return {"status": "password_changed", "reauthenticate": "true"}
 
 
+@app.get("/api/operations")
+def operations_status(
+    response: Response,
+    session: Session = Depends(get_session),
+    _auth: AuthSession = Depends(_auth_dependency),
+) -> dict[str, Any]:
+    from deepstock.web.operations import overview
+
+    response.headers["Cache-Control"] = "private, no-store"
+    return overview(settings.project_root, session)
+
+
 @app.get("/api/dashboard")
 def dashboard(
     session: Session = Depends(get_session),

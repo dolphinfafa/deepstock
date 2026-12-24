@@ -98,6 +98,11 @@ December14 owner approves Phase 1 of the shared monthly portfolio kit
 (`deepstock.research.portfolio`, synthetic validation only; A-share long-only,
 ChiNext/STAR/BSE excluded; real-market studies wait for review and data
 admission). Read portfolio-research-kit.md.
+December24 integration adds the C1 registration and an isolated CN input
+archive. The authenticated System page distinguishes observed task completion,
+data dates and research admission. Review `portfolio-research-kit.md` and
+`project-overview.md` before changing those contracts. No real C1 returns
+or holdout evaluation are authorized by successful capture alone.
 
 ### Think Before Act
 

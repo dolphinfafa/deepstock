@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-12-24T12:05:38Z",
+  "pilot_through": "2026-12-23",
+  "complete_sessions": 13,
+  "lag_minutes": 30,
+  "development_events": 40519,
+  "evaluations": 0,
+  "stage": "events_verified",
+  "holdout_locked": true
+}

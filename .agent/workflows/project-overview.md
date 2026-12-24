@@ -231,6 +231,23 @@ copy and known display labels. Research reports, source text, and raw data
 retain their original content. The interface formats dates and numbers without
 changing their underlying values or data contracts.
 
+The authenticated System page reads `GET /api/operations` with a user
+session and no shared caching. It compares validated Defensive ETF and ADX
+bundles with the most recently completed XNYS session. The task list projects
+only four allowlisted scheduled receipts from a read-only SQLite connection.
+The quant catalog count measures server metadata. It cannot establish that
+every upstream version has been published. The SEC checkpoint is a reviewed
+aggregate with its own verification time in
+`docs/research/sec-event-progress.json`. Update it only after native checks.
+CN input capture and audit counts come from private study manifests. A stale
+incomplete capture is labeled with the time of its last update. The visible
+page refreshes once per minute and on existing live events. No scheduled job,
+execution action, raw preview or new node permission is involved.
+
+Catalog ingestion reads all local version manifests, comparing the full
+immutable metadata with the stored JSON in batches of 400. This bounds the
+SQL parameter count and avoids a separate lookup per existing version.
+
 Archived strategies are retained in the database with freeze timestamp/reason
 but excluded from the homepage and default strategy API. The authenticated
 `/frozen-strategies` page uses `/api/strategies?archived=true`. Freeze status

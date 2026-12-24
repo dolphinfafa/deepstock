@@ -169,6 +169,28 @@ def _strategy_hash(strategy_id: str = "adaptive_defensive_etf") -> str:
         return version.config_hash
 
 
+def test_operations_requires_user_and_never_exposes_raw_receipts(client, tmp_path, monkeypatch):
+    from test_observation_reporting import valid_bundle
+    from deepstock.data.store import write_json
+
+    endpoint = "/api/operations"
+    assert client.get(endpoint).status_code == 401
+    assert client.get(endpoint, headers={"Authorization": "Bearer test-node-token"}).status_code == 401
+    headers, _ = _login(client)
+    monkeypatch.setattr(importlib.import_module("deepstock.web.app"), "settings",
+                        replace(settings, project_root=tmp_path))
+    empty = client.get(endpoint, headers=headers).json()
+    assert empty["observations"]["defensive"]["state"] == "unavailable"
+    assert not (tmp_path / "artifacts").exists()
+    raw = valid_bundle()
+    raw["plan"]["private_key"] = "must-stay-private"
+    write_json(tmp_path / "artifacts/defensive_node/latest.json", raw)
+    response = client.get(endpoint, headers=headers)
+    assert response.status_code == 200 and "no-store" in response.headers["cache-control"]
+    assert response.json()["observations"]["defensive"]["sessions"] == 2
+    assert not any(x in response.text for x in ("must-stay-private", "target_weights", "plan_id", "daily_sha256"))
+
+
 def _authorize_paper(client: TestClient, headers: dict[str, str], csrf: str) -> str:
     expires = date.today() + timedelta(days=5)
     response = client.post(

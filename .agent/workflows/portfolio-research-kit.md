@@ -2,7 +2,7 @@
 
 ## Status
 
-- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. It is pending Codex review, server integration and Windows verification.
+- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. Codex reviewed and integrated it on December 24, including synthetic corrections to as-of timing, fills, immutability and evidence. Server verification passed. Keep Windows on the clean SEC study revision until its native run ends.
 - The kit is research evidence only. It has no signals, no plans, no orders and no broker access.
 - **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
 - Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
@@ -58,8 +58,37 @@
 
 Also tested: the fast path tracks the exact simulator (log total return within 0.02 over 3 years); panel round-trip and hash refusal; panel validation; board rules; universe reports; buffer behaviour.
 
+## December 24 CN inputs and admission
+
+Read the [C1 registration](../../docs/research/cn-monthly-c1-preregistration-20261224.md)
+before working with the monthly archive. The recorded commission remains
+provisional. The fast random path and the original close-to-close benchmark
+are synthetic diagnostics. The C1 decision requires next-open alignment and
+the same simulator in every null draw.
+
+The Tushare credential remains on the development server. Use its dedicated
+`deepstock` Conda environment and a clean revision. Keep private evidence in
+`artifacts/research/cn-monthly-inputs-v1`. Requests are rate-limited and
+resumable. Status, version IDs and checksums are recorded independently of
+ordinary dashboard datasets. An offline replay never downloads inputs.
+
+```bash
+conda run -n deepstock python -m scripts.capture_cn_panel_inputs --stage anchors
+conda run -n deepstock python -m scripts.capture_cn_panel_inputs --stage anchors --offline
+conda run -n deepstock python -m scripts.report_cn_panel_admission --mode anchors
+```
+
+The full capture uses stages `issuers` and `sessions` sequentially.
+The audit supports the corresponding modes and `complete`. Default scope
+`development` includes warm-up from 2010. The separate `sealed` scope
+allows coverage verification only, with no return calculations. Audit exit 5
+means a coverage report was written with blockers. Missing manifests,
+hash mismatches and failed provider contracts stop processing. A zero exit
+still requires review of the full evidence and the frozen policy. No capture
+or audit can grant strategy admission or open the holdout.
+
 ## Next phases
 
-- **P2 (CN):** an adapter from Tushare/QMT after the read-only availability probes; fundamentals with announcement times; admission report.
+- **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.
 - **P3 (US):** a Norgate adapter, the integration test against a recorded Defensive ETF result, and a performance test.
 - **Long-short and borrow costs:** P3, only for US studies.

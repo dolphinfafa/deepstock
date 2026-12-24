@@ -1,4 +1,5 @@
 from __future__ import annotations
+from itertools import batched
 import json
 from pathlib import Path
 from sqlalchemy import select
@@ -6,14 +7,18 @@ from deepstock.data.store import DataStore
 from deepstock.web.models import DataVersion, ResearchDataInput, ResearchRun
 
 
-def register_manifest(session, manifest: dict):
-    row = session.get(DataVersion, manifest["id"])
+def _new_version(manifest: dict) -> DataVersion:
     values = {"node": manifest["node"], "market": manifest["market"], "provider": manifest["provider"],
               "source_name": manifest["source_name"], "status": manifest["status"], "data_start": manifest.get("data_start"),
               "data_end": manifest.get("data_end"), "row_count": manifest.get("rows", 0),
               "preview_allowed": bool(manifest.get("preview_allowed")), "details": manifest}
+    return DataVersion(id=manifest["id"], **values)
+
+
+def register_manifest(session, manifest: dict):
+    row = session.get(DataVersion, manifest["id"])
     if row is None:
-        row = DataVersion(id=manifest["id"], **values)
+        row = _new_version(manifest)
         session.add(row)
     elif row.details != manifest:
         raise ValueError("Immutable dataset metadata changed")
@@ -21,11 +26,24 @@ def register_manifest(session, manifest: dict):
 
 
 def ingest_datasets(session, root: Path):
+    """Keep full immutable metadata comparisons, with one lookup per bounded batch."""
     count = 0
-    for path in DataStore(root).manifests():
-        register_manifest(session, json.loads(path.read_text(encoding="utf-8")))
-        count += 1
     session.flush()
+    for paths in batched(DataStore(root).manifests(), 400):
+        manifests = [json.loads(path.read_bytes()) for path in paths]
+        ids = [m["id"] for m in manifests]
+        prior = dict(session.execute(
+            select(DataVersion.id, DataVersion.details).where(DataVersion.id.in_(ids))
+        ).tuples().all())
+        for manifest in manifests:
+            key = manifest["id"]
+            if key not in prior:
+                session.add(_new_version(manifest))
+                prior[key] = manifest
+            elif prior[key] != manifest:
+                raise ValueError("Immutable dataset metadata changed")
+            count += 1
+        session.flush()
     for run in session.scalars(select(ResearchRun)):
         for ref in run.details.get("data_versions", []):
             version = ref["version"] if isinstance(ref, dict) else ref
