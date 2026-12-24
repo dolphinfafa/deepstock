@@ -8,9 +8,10 @@ from zoneinfo import ZoneInfo
 
 from deepstock.defensive import require_frozen_config
 from deepstock.strategy_governance import POLICY_EFFECTIVE_DATE
+from deepstock.us_observation_clock import expected_observation_date
 
 
-def validate_bundle(bundle: dict[str, Any]) -> None:
+def validate_bundle(bundle: dict[str, Any], *, new_publication: bool = False) -> None:
     captured = datetime.fromisoformat(bundle["captured_at_utc"])
     if captured.tzinfo is None or captured.utcoffset() is None:
         raise ValueError("Capture timestamp must include a timezone")
@@ -38,6 +39,9 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
     as_of = date.fromisoformat(snapshot["as_of_date"])
     if data_date > as_of or as_of > datetime.now(ZoneInfo("Asia/Shanghai")).date():
         raise ValueError("Observation dates are future-dated")
+    if new_publication and (snapshot.get("data_fresh") is not True
+                            or plan["data_date"] != expected_observation_date(as_of)):
+        raise ValueError("Observation evidence is stale for its XNYS decision date")
     if summary.get("end") != plan["data_date"] or manifest.get("actual_to") != plan["data_date"] or snapshot.get("data_date") != plan["data_date"]:
         raise ValueError("Observation report dates differ")
     records = {}

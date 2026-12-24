@@ -29,7 +29,7 @@ def build_bundle(root: Path) -> dict:
             for row in [json.loads(line)]
         ],
     }
-    validate_bundle(bundle)
+    validate_bundle(bundle, new_publication=True)
     return bundle
 
 

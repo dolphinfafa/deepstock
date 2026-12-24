@@ -10,6 +10,7 @@ from pathlib import Path
 from deepstock.data.capture import capture_response, provider_versions
 from deepstock.data.store import DataStore
 from deepstock.data.inventory import metadata_for
+from deepstock.us_observation_clock import require_current_session
 
 import pandas as pd
 
@@ -22,12 +23,21 @@ def main() -> int:
     parser.add_argument("--start", default="1990-01-01")
     parser.add_argument("--end", default="2999-01-01")
     parser.add_argument("--output", default="artifacts/research/norgate/defensive_etf_prices.csv")
+    parser.add_argument("--require-current", action="store_true", help="Require the last completed XNYS session")
     args = parser.parse_args()
+    try:
+        return export(args)
+    except SystemExit as error:
+        # An unavailable updater can cause even the SDK import to exit with code zero.
+        raise RuntimeError("Norgate SDK exited before the export completed") from error
+
+
+def export(args: argparse.Namespace) -> int:
 
     try:
         import norgatedata
     except ImportError as error:
-        raise SystemExit("norgatedata is required on the Windows Norgate node.") from error
+        raise RuntimeError("norgatedata is required on the Windows Norgate node.") from error
 
     frames: list[pd.DataFrame] = []
     coverage: dict[str, dict[str, object]] = {}
@@ -35,6 +45,7 @@ def main() -> int:
         series = norgatedata.price_timeseries(
             symbol,
             stock_price_adjustment_setting=norgatedata.StockPriceAdjustmentType.TOTALRETURN,
+            padding_setting=norgatedata.PaddingType.NONE,
             start_date=args.start,
             end_date=args.end,
         )
@@ -52,6 +63,11 @@ def main() -> int:
         }
 
     prices = pd.concat(frames, ignore_index=True).sort_values(["date", "symbol"])
+    if args.require_current:
+        latest = {item["actual_to"] for item in coverage.values()}
+        if len(latest) != 1:
+            raise ValueError("Defensive ETF symbols do not share a completed session")
+        require_current_session(latest.pop())
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".tmp")

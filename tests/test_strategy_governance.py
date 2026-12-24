@@ -158,7 +158,7 @@ def test_registry_script_accepts_one_snapshot_object(tmp_path, monkeypatch) -> N
 
 
 def test_defensive_snapshot_uses_fixed_reports_and_defaults_risk_review_to_false(tmp_path) -> None:
-    dates = pd.date_range("2025-08-01", periods=252, freq="B")
+    dates = pd.date_range(end="2026-08-31", periods=252, freq="B")
     prices = pd.DataFrame(
         {
             "date": list(dates) * 2,
@@ -189,6 +189,11 @@ def test_defensive_snapshot_uses_fixed_reports_and_defaults_risk_review_to_false
     )
 
     assert snapshot["data_fresh"] is True
+    stale = build_snapshot(
+        paths["prices.csv"], paths["daily.csv"], paths["walkforward.csv"], paths["manifest.json"],
+        paths["plan.json"], paths["observations.jsonl"], as_of_date="2026-09-02"
+    )
+    assert stale["data_fresh"] is False
     assert snapshot["parameters_frozen"] is True
     assert snapshot["oos_parameter_selection_prohibited"] is True
     assert snapshot["risk_review_passed"] is False

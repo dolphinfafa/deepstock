@@ -30,6 +30,15 @@ def test_bundle_deduplicates_and_excludes_pre_policy_records():
     validate_bundle(bundle)
 
 
+def test_no_false_freshness_on_new_publications_and_history_remains_readable():
+    bundle = valid_bundle()
+    validate_bundle(bundle, new_publication=True)
+    bundle["snapshot"].update(as_of_date="2026-09-03", shadow_observation_calendar_days=4)
+    validate_bundle(bundle)
+    with pytest.raises(ValueError, match="stale"):
+        validate_bundle(bundle, new_publication=True)
+
+
 @pytest.mark.parametrize("mutation", [
     lambda b: b["summary"]["config"].update(top_k_assets=None),
     lambda b: b["summary"].update(end="2026-08-31"),
@@ -53,4 +62,5 @@ def test_windows_wrapper_uses_adaptive_and_publishes_without_broker():
     source = (root / "scripts/run_defensive_etf_observation_core.cmd").read_text(encoding="utf-8")
     assert "run_defensive_etf_backtest.py --profile adaptive" in source
     assert "publish_defensive_observation.py" in source
+    assert source.count("--require-current") == 3
     assert "ibkr_execution_agent" not in source

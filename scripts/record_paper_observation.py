@@ -8,11 +8,13 @@ import json
 from pathlib import Path
 
 from deepstock.observation import record_observation
+from deepstock.us_observation_clock import require_current_session
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", required=True)
+    parser.add_argument("--require-current", action="store_true")
     parser.add_argument("--records", default="artifacts/paper/defensive-etf/observations.jsonl")
     parser.add_argument(
         "--skip-duplicate",
@@ -22,6 +24,8 @@ def main() -> int:
     args = parser.parse_args()
 
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    if args.require_current:
+        require_current_session(plan["data_date"])
     try:
         record = record_observation(plan, Path(args.records))
     except ValueError as error:

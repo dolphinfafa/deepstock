@@ -18,19 +18,19 @@ if not exist "%PYTHON_EXE%" (
 )
 
 echo [%date% %time%] observation started>>%LOG%
-"%PYTHON_EXE%" scripts\download_norgate_defensive_etfs.py >>%LOG% 2>&1
+"%PYTHON_EXE%" scripts\download_norgate_defensive_etfs.py --require-current >>%LOG% 2>&1
 if errorlevel 1 (
   echo [%date% %time%] export failed>>%LOG%
   exit /b 1
 )
 "%PYTHON_EXE%" scripts\clean_existing_data.py >>%LOG% 2>&1
 if errorlevel 1 exit /b 1
-"%PYTHON_EXE%" scripts\generate_defensive_etf_plan.py --prices artifacts\research\norgate\defensive_etf_prices.csv >>%LOG% 2>&1
+"%PYTHON_EXE%" scripts\generate_defensive_etf_plan.py --require-current --prices artifacts\research\norgate\defensive_etf_prices.csv >>%LOG% 2>&1
 if errorlevel 1 (
   echo [%date% %time%] plan generation failed>>%LOG%
   exit /b 1
 )
-"%PYTHON_EXE%" scripts\record_paper_observation.py --skip-duplicate --plan artifacts\paper\defensive-etf\latest.json >>%LOG% 2>&1
+"%PYTHON_EXE%" scripts\record_paper_observation.py --require-current --skip-duplicate --plan artifacts\paper\defensive-etf\latest.json >>%LOG% 2>&1
 if errorlevel 1 (
   echo [%date% %time%] observation recording failed>>%LOG%
   exit /b 1

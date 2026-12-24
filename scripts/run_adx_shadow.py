@@ -5,7 +5,6 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-from zoneinfo import ZoneInfo
 
 import exchange_calendars as xcals
 import numpy as np
@@ -15,25 +14,9 @@ from deepstock.adx_shadow import POLICY, SettlementBlocked, advance, build_targe
 from deepstock.data.capture import capture_response
 from deepstock.data.store import DataStore, read_clean_csv, write_json
 from deepstock.web.config import settings
+from deepstock.us_observation_clock import PlanCutoffMissed, completed_session, require_before_next_open
 from scripts.rerun_clean_research import capture_code_provenance
 from deepstock.strategies.cn.auction.forward import _command_lock
-
-
-class PlanCutoffMissed(ValueError):
-    pass
-
-
-def completed_session(now):
-    cal=xcals.get_calendar('XNYS',start=POLICY['source_start'],end=str(now.date()))
-    sessions=cal.sessions
-    return next(s for s in sessions[::-1] if cal.session_close(s)<pd.Timestamp(now))
-
-
-def require_before_next_open(day, now):
-    cal=xcals.get_calendar('XNYS',start=day,end=str((pd.Timestamp(day)+pd.Timedelta(days=15)).date()))
-    following=cal.sessions[cal.sessions>pd.Timestamp(day)]
-    if pd.Timestamp(now)>=cal.session_open(following[0]):
-        raise PlanCutoffMissed('Plan finished after next session open; no backdated prospective plan')
 
 
 def capture(folder, day, code):
@@ -144,7 +127,10 @@ def run(args, root):
         input_hash=hashlib.sha256(json.dumps({'day':day,'code':code},sort_keys=True).encode()).hexdigest()
         try:
             require_before_next_open(day,now)
-            inputs,input_hash,failures=capture(folder,day,code)
+            try:
+                inputs,input_hash,failures=capture(folder,day,code)
+            except SystemExit as error:
+                raise RuntimeError('Norgate SDK exited before capture completed') from error
             if inputs:
                 prices,members,turnover,ohlc=inputs
                 targets=build_targets(prices,members,turnover,ohlc)

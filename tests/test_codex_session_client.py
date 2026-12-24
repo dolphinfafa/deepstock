@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import os
+from pathlib import Path
 import socket
 import struct
 import threading
@@ -22,8 +23,10 @@ def test_regular_file_rejected_before_connect(tmp_path):
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Unix control socket is server-only')
-def test_rpc_masking_handshake_notifications_ping_and_fragmented_response(tmp_path):
-    path = tmp_path / 'ws'
+def test_rpc_masking_handshake_notifications_ping_and_fragmented_response(tmp_path, monkeypatch):
+    # macOS temporary roots can exceed the AF_UNIX sun_path limit.
+    monkeypatch.chdir(tmp_path)
+    path = Path('ws')
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     server.bind(str(path)); server.listen(1); server.settimeout(5)
     errors, observed = [], []

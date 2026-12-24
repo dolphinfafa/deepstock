@@ -6,7 +6,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,7 @@ from deepstock.data.store import read_clean_csv, read_clean_json, complete_panel
 
 from deepstock.strategy_governance import POLICY_EFFECTIVE_DATE
 from deepstock.defensive import require_frozen_config
+from deepstock.us_observation_clock import expected_observation_date
 
 def _completed_price_date(prices_path: Path) -> str:
     raw = read_clean_csv(prices_path)
@@ -96,7 +98,7 @@ def build_snapshot(
         and POLICY_EFFECTIVE_DATE <= pd.Timestamp(entry["data_date"]).date() <= date.fromisoformat(data_date)
     ]
     unique_plan_ids = {entry.get("plan_id") for entry in effective_observations if entry.get("plan_id")}
-    decision_date = date.fromisoformat(as_of_date or date.today().isoformat())
+    decision_date = date.fromisoformat(as_of_date) if as_of_date else datetime.now(ZoneInfo("Asia/Shanghai")).date()
     effective_dates = sorted(
         {pd.Timestamp(entry["data_date"]).date() for entry in effective_observations if entry.get("plan_id")}
     )
@@ -112,7 +114,7 @@ def build_snapshot(
         "parameters_frozen": "fixed" in selection_policy.lower(),
         "oos_parameter_selection_prohibited": "no rolling test result selected parameters" in selection_policy.lower(),
         "costs_included": metrics.pop("costs_included"),
-        "data_fresh": data_date == completed_date,
+        "data_fresh": data_date == completed_date == expected_observation_date(decision_date),
         "risk_review_passed": risk_review_passed,
         "walk_forward_windows": int(len(walkforward)),
         "negative_walk_forward_windows": int((walkforward["total_return"] < 0).sum()),

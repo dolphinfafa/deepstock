@@ -11,14 +11,12 @@ from deepstock.norgate_health import MARKER, ProviderResult, read_provider_resul
 
 def query_provider() -> ProviderResult:
     try:
-        import exchange_calendars as xcals
+        from deepstock.us_observation_clock import completed_session
         import pandas as pd
 
         now = datetime.now(timezone.utc)
         start = now.date() - timedelta(days=14)
-        calendar = xcals.get_calendar("XNYS", start=start.isoformat(), end=now.date().isoformat())
-        expected = next(session.date() for session in reversed(calendar.sessions)
-                        if calendar.session_close(session) < pd.Timestamp(now))
+        expected = completed_session(now).date()
 
         import norgatedata as n
 

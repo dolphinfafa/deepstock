@@ -1391,7 +1391,7 @@ def publish_defensive_research(
 ) -> dict[str, Any]:
     bundle = payload.model_dump(mode="json")
     try:
-        validate_bundle(bundle)
+        validate_bundle(bundle, new_publication=True)
     except (ValueError, KeyError, TypeError) as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
     path = settings.project_root / "artifacts/defensive_node/latest.json"
