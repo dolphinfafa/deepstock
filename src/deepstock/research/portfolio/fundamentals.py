@@ -81,6 +81,8 @@ def earnings_vintages(symbol: str, rows: list[dict], through: str) -> tuple[list
         unresolved.update(period for period in updates[actual] if (actual, period) in conflicts)
         latest = max(visible)
         components = _components(latest)
+        missing = tuple(name for name, period in zip(("current", "prior_annual", "prior_period"), components)
+                        if period not in visible)
         ttm = visible[latest]
         if len(components) > 1:
             ttm = ttm + visible.get(components[1], math.nan) - visible.get(components[2], math.nan)
@@ -89,5 +91,5 @@ def earnings_vintages(symbol: str, rows: list[dict], through: str) -> tuple[list
         stats["available_ttm" if math.isfinite(ttm) else "missing_component"] += 1
         records.append({"symbol": symbol, "field": EARNINGS_TTM, "period_end": local_date(latest),
                         "announced_at": datetime.combine(local_date(actual), time.max), "value": ttm,
-                        "conflicting_input": bool(unresolved.intersection(components))})
+                        "conflicting_input": bool(unresolved.intersection(components)), "missing_inputs": missing})
     return records, stats

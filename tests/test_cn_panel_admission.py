@@ -12,7 +12,7 @@ from deepstock.data.store import DataQualityError
 from deepstock.research.portfolio.asof import Fundamentals
 from deepstock.research.portfolio.fundamentals import EARNINGS_TTM, earnings_vintages
 from deepstock.research.portfolio.adapters.cn import exchange_symbol, status_history, normalize_session
-from deepstock.research.portfolio.adapters.cn_coverage import income_details, name_details
+from deepstock.research.portfolio.adapters.cn_coverage import annual_index, income_details, name_details
 
 
 SYMBOL = "600000.SH"
@@ -225,3 +225,22 @@ def test_unknown_st_explanations_partition_all_days_but_never_clear_a_blocker():
     assert name_details(days, days[0], (1, 3), rows, known, {}, sealed, invalid=True) == {
         "unknown_st_reason_invalid_history": 2}
     assert not sealed
+
+
+def test_late_annual_diagnostics_cannot_repair_an_earlier_quarter():
+    rows = [income("20190331", "20190430", 10), income("20200331", "20200420", 15),
+            income("20191231", "20200630", 40, ann_date="20200331"),
+            income("20201231", "20210301", 50, ann_date="20201231")]
+    records, _ = earnings_vintages(SYMBOL, rows, "20201231")
+    dates = ["20200430", "20200630", "20200731"]
+    annual = annual_index(rows, "20201231")
+    assert set(annual) == {2019} and np.isnan(records[1]["value"])
+    assert records[1]["missing_inputs"] == ("prior_annual",)
+    counts = income_details(dates, (0, 3), records, range(3), defaultdict(Counter),
+                            listed="20180430", annual=annual)
+    assert counts["prior_annual_earlier_nominal_date"] == counts["prior_annual_later_in_window"] == 2
+    assert counts["incomplete_after_year_prior_annual"] == 2 and counts["income_after_year_available"] == 1
+    assert counts["prior_annual_absent_in_window"] == 0
+    early = income_details(dates, (0, 2), records[:2], range(2), defaultdict(Counter),
+                           listed="20180430", annual=annual_index(rows, "20200531"))
+    assert early["prior_annual_absent_in_window"] == 2 and not early["prior_annual_later_in_window"]

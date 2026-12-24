@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from deepstock.data.store import DataQualityError
 from ..fundamentals import local_date
 
 
@@ -47,7 +48,27 @@ def name_details(days, listed, bounds, rows, known, cutoffs, monthly, *, invalid
     return counts
 
 
-def income_details(days, bounds, records, cutoffs, monthly):
+def annual_index(rows, through):
+    """Retrospective coverage metadata only. Never pass this index to a signal."""
+    result = {}
+    for row in rows:
+        actual = row.get("f_ann_date")
+        if (str(row["report_type"]) != "1" or not actual or actual > through
+                or not row["end_date"].endswith("1231")):
+            continue
+        year = int(row["end_date"][:4])
+        # This field can help diagnose delayed revisions. It cannot establish
+        # the original value or make a record tradable on an earlier date.
+        nominal = row.get("ann_date")
+        try:
+            local_date(nominal)
+        except DataQualityError:
+            nominal = "99991231"
+        result[year] = min(result.get(year, ("99991231", "99991231")), (actual, nominal))
+    return result
+
+
+def income_details(days, bounds, records, cutoffs, monthly, *, listed=None, annual=None, invalid=False):
     """Partition development issuer-months by the vintage visible before that day."""
     counts = Counter()
     left, right = bounds
@@ -57,7 +78,9 @@ def income_details(days, bounds, records, cutoffs, monthly):
             continue
         day = days[i]
         j = bisect_left(published, local_date(day)) - 1
-        if j < 0:
+        if invalid:
+            reason = "invalid_history"
+        elif j < 0:
             reason = "not_yet_available"
         elif records[j]["conflicting_input"]:
             reason = "conflicting_input"
@@ -68,4 +91,22 @@ def income_details(days, bounds, records, cutoffs, monthly):
         counts["income_at_cutoff_" + reason] += 1
         if reason != "available":
             monthly[day]["income_" + reason] += 1
+        if listed is None or (local_date(day) - local_date(listed)).days < 365:
+            continue
+        counts["income_after_year_" + reason] += 1
+        if reason != "incomplete":
+            continue
+        missing = records[j]["missing_inputs"]
+        counts["incomplete_after_year_" + ("_and_".join(missing) or "missing_value")] += 1
+        if "prior_annual" in missing and annual is not None:
+            year = records[j]["period_end"].year - 1
+            if year not in annual:
+                counts["prior_annual_absent_in_window"] += 1
+                continue
+            actual, nominal = annual[year]
+            if actual < day:
+                raise DataQualityError("Annual coverage disagrees with the visible financial vintage")
+            counts["prior_annual_later_in_window"] += 1
+            if nominal < day:
+                counts["prior_annual_earlier_nominal_date"] += 1
     return counts

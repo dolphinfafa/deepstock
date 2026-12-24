@@ -103,6 +103,15 @@ a conflict from the latest-extract flag. The aggregate month-end breakdown
 does not change the all-input gate. Sealed evidence has no decision dates,
 rankings or returns.
 
+For income, `income_rows_received` includes every returned row. The
+`income_rows` count excludes histories rejected as a whole. Separate the
+rows in those histories from the specific invalid records. Account for
+every listed issuer-month, including invalid histories, in development.
+The nominal announcement date is diagnostic only. A later actual
+publication within development can explain a missing annual component
+without changing the earlier available history. Never use a publication
+outside that window to explain these development counts.
+
 The [listing suspension cross-check](../../docs/research/cn-anchor-suspensions-20261224.md)
 is retrospective and development-only. Keep the manual disclosure table out
 of all panel inputs and preserve the original admission report. A separate

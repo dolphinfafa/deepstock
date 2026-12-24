@@ -16,7 +16,7 @@ import numpy as np
 from deepstock.data.cn_panel import Archive, DAILY, Request
 from deepstock.data.store import DataQualityError, ROOT, write_json
 from deepstock.research.portfolio.adapters.cn import normalize_session, status_history
-from deepstock.research.portfolio.adapters.cn_coverage import income_details, name_details
+from deepstock.research.portfolio.adapters.cn_coverage import annual_index, income_details, name_details
 from deepstock.research.portfolio.fundamentals import earnings_vintages, local_date
 from deepstock.research.provenance import text_sha256
 from scripts.capture_cn_panel_inputs import ANCHORS, DEFAULT, WINDOWS, reference, requests_for
@@ -126,15 +126,27 @@ def audit(root: Path, scope: str, mode: str, *, commit: str, show_progress=False
                                            monthly, invalid=invalid))
             else:
                 totals["income_histories_checked"] += 1
+                totals["income_rows_received"] += len(rows)
+                totals["income_empty_responses"] += int(not rows)
+                if cutoffs:
+                    totals["income_cutoff_slots"] += sum(1 for i in cutoffs if starts[j] <= i < stops[j])
                 try:
                     records, stats = earnings_vintages(code, rows, WINDOWS[scope][1])
                 except DataQualityError:
                     totals["invalid_income"] += 1
+                    totals["rows_in_invalid_histories"] += len(rows)
+                    totals.update(income_details(days, bounds, [], cutoffs, monthly,
+                                                 listed=names[j]["list_date"], invalid=True))
                     continue
                 totals.update(stats)
                 totals["no_earnings_history"] += int(not stats["available_ttm"])
                 totals["issuers_with_conflicting_vintages"] += int(bool(stats["conflicting_vintages"]))
-                totals.update(income_details(days, bounds, records, cutoffs, monthly))
+                annual = annual_index(rows, WINDOWS[scope][1]) if cutoffs else None
+                totals.update(income_details(days, bounds, records, cutoffs, monthly,
+                                             listed=names[j]["list_date"], annual=annual))
+        if (totals["income_rows_received"] != totals["income_rows"] + totals["rows_in_invalid_histories"]
+                or totals["income_cutoff_slots"] != sum(v for k, v in totals.items() if k.startswith("income_at_cutoff_"))):
+            raise DataQualityError("Income history reconciliation failed")
         if totals["unknown_st"] != sum(v for k, v in totals.items() if k.startswith("unknown_st_reason_")):
             raise DataQualityError("Unknown status reconciliation failed")
         if mode != "anchors" and not totals["st_issuers"]:

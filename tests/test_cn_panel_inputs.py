@@ -143,3 +143,26 @@ def test_sealed_issuer_coverage_has_no_cutoff_or_performance_output(tmp_path):
     assert result["holdout_locked"] and not result["returns_evaluated"] and not result["strategy_input_approved"]
     assert not any("cutoff" in key for key in result["coverage"])
     assert result["blockers"]["unknown_st"] == result["coverage"]["unknown_st_reason_uncovered"] > 0
+
+
+def test_rejected_income_history_remains_in_both_denominators(tmp_path):
+    from scripts.report_cn_panel_admission import audit
+
+    def feed(req):
+        if req.api == "namechange":
+            return packet(req)
+        if req.api == "income":
+            code = req.params["ts_code"]
+            return packet(req, [{"ts_code": code, "report_type": "1", "end_date": period,
+                                 "n_income_attr_p": 10, "f_ann_date": "20110401"}
+                                for period in ("20100831", "20101231")])
+        return synthetic(req)
+
+    collect(Archive(tmp_path, feed), "development", "issuers", commit="a" * 40)
+    report = audit(tmp_path, "development", "issuers", commit="b" * 40)
+    c = report["coverage"]
+    assert report["blockers"]["invalid_income"] == 2
+    assert c["income_rows_received"] == c["rows_in_invalid_histories"] == 4
+    assert c["income_cutoff_slots"] == c["income_at_cutoff_invalid_history"] > 0
+    assert report["coverage_status"] == "blocked" and not report["returns_evaluated"]
+    json.dumps(report, allow_nan=False)
