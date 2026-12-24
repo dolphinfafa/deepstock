@@ -107,6 +107,11 @@ The [listing suspension cross-check](../../docs/research/cn-anchor-suspensions-2
 is retrospective and development-only. Keep the manual disclosure table out
 of all panel inputs and preserve the original admission report. A separate
 status investigation uses the [supervised QMT diagnostic](qmt-vip-data-evaluation.md).
+When a daily quote conflicts with an untimed suspension, keep the original
+bar and refuse a 09:30 fill. A known partial halt covering that time also
+withholds the executable open. An ambiguous interval blocks admission.
+Keep the close and turnover if independently available. No diagnostic
+may recategorize these observations using a later announcement.
 
 ## Next phases
 

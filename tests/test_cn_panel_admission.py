@@ -106,6 +106,31 @@ def test_market_units_and_observed_price_limits():
     assert audit["missing_limits"] == 1
 
 
+@pytest.mark.parametrize("timing,reason", [
+    (None, "halt_quote_conflict"), ("09:30-10:00", "delayed_open"), ("9:30-10:30", "delayed_open"),
+    ("09:15:00-09:45:00", "delayed_open"), ("10:15-10:00", "unknown_halt_timing"),
+    ("unknown", "unknown_halt_timing"), ("09:30-99:30", "unknown_halt_timing"),
+])
+def test_daily_first_print_cannot_fill_an_uncertain_or_delayed_open(timing, reason):
+    day, data = native()
+    data["suspend_d"].append(dict(ts_code=SYMBOL, trade_date=day, suspend_type="S", suspend_timing=timing))
+    f, counts = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert counts[reason] == 1 and np.isnan(f["open"][0]) and not f["limit_up_open"][0]
+    assert f["close"][0] == 9.8 and f["volume"][0] == 25000 and data["daily"][0]["open"] == 10
+    assert not f["suspended"][0] and f["turnover"][0] > 0
+
+
+def test_a_later_intraday_halt_does_not_erase_an_observed_open():
+    day, data = native()
+    data["suspend_d"].append(dict(ts_code=SYMBOL, trade_date=day, suspend_type="S", suspend_timing="09:59-10:09"))
+    f, counts = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert f["open"][0] == 10 and f["limit_up_open"][0] and not counts["delayed_open"]
+    data["suspend_d"].append(dict(ts_code=SYMBOL, trade_date=day, suspend_type="S", suspend_timing=None))
+    data["suspend_d"].append(dict(ts_code=SYMBOL, trade_date=day, suspend_type="R", suspend_timing=None))
+    f, counts = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert counts["unknown_halt_timing"] and np.isnan(f["open"][0])
+
+
 def test_absence_does_not_imply_a_halt_or_zero_turnover_and_no_forward_fill():
     day, data = native()
     data["daily"].clear()

@@ -26,7 +26,7 @@ POLICY_SHA = "d8a742a4d235eeada40a65a46e6b3e070242f241958f1d16e19b9a6ef452b81f"
 MODES = ("anchors", "issuers", "sessions", "complete")
 ISSUES = (
     "outside_master", "outside_lifetime", "obsolete_code", "unexplained_absence", "invalid_bar",
-    "halt_quote_conflict", "invalid_adjustment", "invalid_basic", "missing_limits",
+    "halt_quote_conflict", "unknown_halt_timing", "invalid_adjustment", "invalid_basic", "missing_limits",
     "outside_limits", "ambiguous_session", "unknown_st", "invalid_names", "missing_actual",
     "conflicting_vintages", "invalid_income", "no_earnings_history", "no_st_treatment_observed",
 )

@@ -32,6 +32,27 @@ year-end, so checking stops on January 1. Never interpret those boundaries
 as real corporate events. Examples include the [2015 disclosure follow-up](https://static.cninfo.com.cn/finalpage/2016-01-09/1201902930.PDF)
 and the [2020 suspension case](https://www.sse.com.cn/disclosure/announcement/listing/stock/c/c_20210305_80770476.shtml).
 
+## The five intraday discrepancies
+
+All five dates had daily activity and a suspension entry without intraday
+timing in the archived feed. Contemporary public notices or reports give a
+consistent explanation. The following sources include press reproductions.
+They are corroboration only.
+
+| Session | Exchange code then | Public evidence |
+| --- | --- | --- |
+| 2011-01-31 | 600116.SH and 600699.SH | [Shanghai Securities News market bulletin](https://finance.sina.com.cn/stock/s/20110131/07119334259.shtml) lists one-hour halts for both. |
+| 2011-01-31 | 000935.SZ | [Industry report reproducing the notice](https://www.cbminfo.com/BMI/sn/469673/469675/1288680/index.html) gives 13:00 for resumption. |
+| 2012-01-31 | 000043.SZ | [Shenzhen market bulletin](https://jingji.cntv.cn/20120130/123379.shtml) gives a one-hour opening halt ending at 10:30. Use the [historical code](cn-monthly-identity-20261224.md). |
+| 2012-01-31 | 600275.SH | [Securities Times daily bulletin](https://epaper.stcn.com/paper/zqsb/page/1/2012-01-31/D001/6471327954882086.pdf) and the [daily summary](https://msn.finance.sina.com.cn/stock/s/20120131/065311277347.shtml) give a one-hour halt. |
+
+Never substitute an intraday first print for a 09:30 execution price. The
+normalizer retains a valid close and activity. It withholds the executable
+open for an unresolved session or a dated interval spanning 09:30. An
+explicitly later interruption alone leaves the observed open intact.
+The five conflicts remain in the audit. No row depends on the names or
+dates in this document.
+
 ## Reproduction and limits
 
 Run `conda run -n deepstock python -m scripts.report_cn_anchor_suspensions`

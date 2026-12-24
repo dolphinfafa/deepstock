@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
+from datetime import time
 import math
 import re
 import unicodedata
@@ -68,6 +69,31 @@ def status_history(symbol: str, days: list[str], rows: list[dict]) -> tuple[np.n
 def _valid(value, *, zero=False) -> bool:
     return (type(value) in (float, int) and math.isfinite(value)
             and (value >= 0 if zero else value > 0))
+
+
+def _opening_issue(notices, suspended, resumed):
+    """Any quoted session needs positive evidence that a 09:30 open is possible."""
+    if suspended:
+        return "unknown_halt_timing" if resumed else "halt_quote_conflict"
+    opening = time(9, 30)
+    delayed = False
+    for row in notices:
+        timing = row.get("suspend_timing")
+        if row["suspend_type"] == "R" and not timing:
+            continue
+        if row["suspend_type"] != "S" or not isinstance(timing, str):
+            return "unknown_halt_timing"
+        parts = [s.strip() for s in timing.split("-")]
+        if len(parts) != 2 or any(not re.fullmatch(r"[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?", s) for s in parts):
+            return "unknown_halt_timing"
+        try:
+            start, stop = (time(*map(int, s.split(":"))) for s in parts)
+        except ValueError:
+            return "unknown_halt_timing"
+        if start >= stop:
+            return "unknown_halt_timing"
+        delayed |= start <= opening < stop
+    return "delayed_open" if delayed else None
 
 
 def _join(day: str, data: dict, master: set[str], audit: Counter):
@@ -146,8 +172,9 @@ def normalize_session(day: str, symbols: list[str], active: np.ndarray,
                 audit["unexplained_absence"] += 1
             continue
         audit["quoted"] += 1
-        if suspended and not resumed:
-            audit["halt_quote_conflict"] += 1
+        opening_issue = _opening_issue(notices, suspended, resumed)
+        if opening_issue:
+            audit[opening_issue] += 1
         if not _valid(factor):
             audit["invalid_adjustment"] += 1
         if (not all(_valid(bar.get(k)) for k in ("open", "close", "high", "low", "vol", "amount"))
@@ -156,11 +183,10 @@ def normalize_session(day: str, symbols: list[str], active: np.ndarray,
             continue
         f["open"][j], f["close"][j] = bar["open"], bar["close"]
         f["volume"][j], f["amount"][j] = bar["vol"] * 100, bar["amount"] * 1000
-        if any(r["suspend_type"] == "S" and str(r.get("suspend_timing")).startswith("09:30")
-               for r in notices):
-            # The first observed print after a delayed open is not a 09:30 fill.
+        if opening_issue:
+            # Keep the observed close and activity, withholding only the unverified entry.
             f["open"][j] = np.nan
-            audit["delayed_open"] += 1
+            audit["withheld_opens"] += 1
         basic = indexed["daily_basic"].get(symbol, {})
         if (_valid(basic.get("total_mv")) and _valid(basic.get("circ_mv"))
                 and basic["total_mv"] >= basic["circ_mv"] and _valid(basic.get("turnover_rate"), zero=True)):

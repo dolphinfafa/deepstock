@@ -28,6 +28,19 @@ def test_first_overnight_excluded_and_previous_book_receives_the_rebalance_gap()
     assert returns.to_numpy() == pytest.approx([.1, 0., 1.5 * 1.25 - 1, 0., 0.])
 
 
+def test_missing_open_with_a_valid_close_cannot_fund_a_benchmark_or_strategy_fill():
+    opens, closes = np.full((7, 2), 10.), np.full((7, 2), 10.)
+    opens[1, 0], closes[1, 0] = np.nan, 25.
+    panel = market(open=opens, close=closes)
+    b = evaluate.equal_weight_benchmark(panel, {0: np.array([True, False])}, 2)
+    result = execution.simulate(panel, [(0, np.array([1., 0.]))], execution.ExecConfig(10000),
+                                synthetic.ZeroCost(), end=2)
+    assert b.attrs["blocked_entries"] == 1 and not b.any()
+    assert result.cash.loc[panel.dates[1]] == 10000
+    assert result.blocked.iloc[0]["reason"] == "no_open"
+    assert result.trades["date"].tolist() == [panel.dates[2]]
+
+
 def test_monthly_eligible_benchmark_holds_units_and_unfilled_entries_stay_in_cash():
     closes = np.full((7, 2), 10.)
     closes[1, 0] = 20
