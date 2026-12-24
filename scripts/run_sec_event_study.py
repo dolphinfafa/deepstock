@@ -46,6 +46,10 @@ VARIANT = "v1_horizon"
 LAG_AMENDMENT = ROOT / "config/us_sec_event_lag_calibration_a4.json"
 PRICE_INVENTORY_STATUS = "captured_inventory_not_backtest_input"
 PRICE_INVENTORY_MEMBERSHIP_STATUS = "required_scope_observed"
+# Section 5.4, frozen before any historical return in the Dec 24 study.
+POWER_MEMBERSHIP = "009dbb8ca1591269a0d03e628442a92e261ebe1a1ee1fe1be0f85256a7482557"
+POWER_SHA256 = "a0f52d7ed757f168bee0e4ee2037b1e78e5c974413550f718331adc53ef27f6e"
+POWER_MINIMUM = 225  # (3 * 0.045 / 0.009) ** 2, inclusive at twice stress cost
 
 
 class Refused(ValueError):
@@ -218,6 +222,28 @@ def prior_runs(ledger_path: Path, hypothesis: str, policy_sha: str) -> int:
                and row.get("policy_sha256") == policy_sha)
 
 
+def power_state(history_root: Path, audit: dict, config: study.StudyConfig, dev_count: int) -> dict | None:
+    """Bind the December classifications to their exact universe before reading prices."""
+    if audit.get("membership_capture_version") != POWER_MEMBERSHIP:
+        return None
+    source = history_root / "power-20261224/power-counts.json"
+    if not source.is_file() or sha256_file(source) != POWER_SHA256:
+        raise Refused("Missing or changed pre-return power evidence for this membership capture")
+    evidence = json.loads(source.read_bytes())
+    block = evidence["results"].get(f"lag{audit.get('lag_minutes')}")
+    if (not block or block["member_events_dev"] != dev_count or config.draws != 1000
+            or evidence["membership"]["membership_capture_version"] != POWER_MEMBERSHIP
+            or evidence["development_window"] != [config.dev_start.date().isoformat(), config.dev_end.date().isoformat()]
+            or evidence["reads_prices"] is not False):
+        raise Refused("Event count, lag, draws or development scope differs from the pre-return power evidence")
+    rows = {r["hypothesis"]: r for r in block["rows"]}
+    names = {"H1": "H1", "H2": "H2_abrupt_rule", "H3": "H3_upper_bound_20pct_of_2.02", "H5": "H5"}
+    counts = {h: rows[label]["events"] for h, label in names.items()}
+    return {"criteria": "section 5.4", "sha256": POWER_SHA256, "counts": counts,
+            "h3_is_upper_bound": True, "minimum_selected": POWER_MINIMUM,
+            "descriptive_only": [h for h, n in counts.items() if n < POWER_MINIMUM]}
+
+
 def run(args, code_commit: str | None = None) -> dict:
     policy_raw = lf_bytes(args.policy.read_bytes())  # same policy hash on CRLF (Windows) checkouts
     policy = json.loads(policy_raw)
@@ -241,15 +267,17 @@ def run(args, code_commit: str | None = None) -> dict:
     price_inventory = price_inventory_state(args.prices, events.attrs["audit"])
     dev = study.development_events(events, config)
     study.assert_development_only(dev, config)
+    power = power_state(history_root, events.attrs["audit"], config, len(dev))
     prices, missing_symbols = load_prices(args.prices, args.benchmarks, dev["symbol"].dropna().unique())
     prices = study.window_prices(prices, config)
-    factors = load_factors(args.factors)
+    factors = load_factors(args.factors).loc[:config.dev_end]
     documents = documents_state(history_root)
     data_versions = {
         "events": sha256_file(args.events),
         "events_audit": sha256_file(args.events.with_name(args.events.name.replace(".csv.gz", "-audit.json"))),
         "lag_amendment_a4": lag_amendment["sha256"],
         "replay_record": lag_amendment["replay_record_sha256"],
+        **({"pre_return_power": power["sha256"]} if power else {}),
         "factors": sha256_file(args.factors),
         "spy": sha256_file(args.benchmarks / "prices" / "SPY.csv.gz"),
         **{f"{name}_manifest": sha256_file(folder / "manifest.json")
@@ -263,6 +291,9 @@ def run(args, code_commit: str | None = None) -> dict:
     family = study.development_events(events, config)
     evaluations, selection, skipped = {}, {}, {}
     for hypothesis in hypotheses:
+        if power and hypothesis in power["descriptive_only"]:
+            skipped[hypothesis] = f"descriptive only per section 5.4 ({power['counts'][hypothesis]} events)"
+            continue
         family_events = study.with_item(family, hypothesis)
         if hypothesis in ("H1", "H5"):
             selected = study.select_simple(family, hypothesis)
@@ -276,10 +307,16 @@ def run(args, code_commit: str | None = None) -> dict:
             selected, selection[hypothesis] = study.select_h3(family, prices, config.beta, config)
         selected, dropped = study.restrict_to_window(selected, prices["SPY"].index, config)
         selection[hypothesis]["dropped_outside_window"] = dropped
+        if power and len(selected) < power["minimum_selected"]:
+            skipped[hypothesis] = f"descriptive only per section 5.4 ({len(selected)} selected events)"
+            continue
         if len(selected) < 30:
             skipped[hypothesis] = f"only {len(selected)} selected events (minimum 30)"
             continue
         evaluation = study.evaluate(hypothesis, selected, family_events, prices, factors, config)
+        if power and evaluation["stage1"]["n_events"] < power["minimum_selected"]:
+            evaluation["stage1"].update(complete=False, passes_before_family_control=False)
+            evaluation["stage1"]["checks"]["power_after_attrition"] = False
         evaluation["selection"] = selection[hypothesis]
         evaluations[hypothesis] = evaluation
         study.run_study(selected, prices, config).to_csv(out / f"{hypothesis}-{VARIANT}-events.csv.gz", index=False)
@@ -296,12 +333,13 @@ def run(args, code_commit: str | None = None) -> dict:
 
     complete = all(h in evaluations and evaluations[h]["stage1"]["complete"] for h in study.WEEK6_HYPOTHESES)
     decision = study.week6_decision(evaluations) if complete else {
-        "decision": "incomplete", "missing": [h for h in study.WEEK6_HYPOTHESES if h not in evaluations]}
+        "decision": "incomplete", "missing": [h for h in study.WEEK6_HYPOTHESES
+                                               if h not in evaluations or not evaluations[h]["stage1"]["complete"]]}
     report = {"policy_id": policy["policy_id"], "policy_sha256": policy_sha, "code_commit": code_commit,
               "written_at_utc": datetime.now(timezone.utc), "development_window": [config.dev_start, config.dev_end],
               "draws": config.draws, "data_versions": data_versions, "development_events": int(len(dev)),
               "price_inventory": price_inventory,
-              "missing_price_symbols": missing_symbols, "selection": selection, "skipped": skipped,
+              "missing_price_symbols": missing_symbols, "selection": selection, "skipped": skipped, "power": power,
               "evaluations": evaluations, "week6": decision, "trial_count": ledger.trial_count(ledger_path)}
     (out / "report.json").write_text(json.dumps(report, indent=2, default=_json_default), encoding="utf-8")
     (out / "report.md").write_text(markdown(report), encoding="utf-8")
@@ -323,11 +361,13 @@ def markdown(report: dict) -> str:
     family = report["week6"].get("family", {})
     for name, ev in report["evaluations"].items():
         s1 = ev["stage1"]
-        passed = family.get(name, {}).get("passes", s1["passes_before_family_control"])
+        verdict = "pass" if family.get(name, {}).get("passes") else "fail"
+        if name not in family and s1["passes_before_family_control"]:
+            verdict = "family review pending"
         lines.append(f"| {name} | {s1['n_events']} | {_fmt(s1['net_base']['mean'])} | {_fmt(s1['net_base']['t'], '{:.2f}')} | "
                      f"{_fmt(s1['gross']['mean'])} | {_fmt(s1['cost_hurdle'])} | {_fmt(ev['null'].get('empirical_p'), '{:.3f}')} | "
                      f"{_fmt(ev['calendar_time'].get('alpha_t'), '{:.2f}')} | {_fmt(s1['fold_sign_share'], '{:.2f}')} | "
-                     f"{'pass' if passed else 'fail'} |")
+                     f"{verdict} |")
     for name, reason in report["skipped"].items():
         lines.append(f"| {name} | skipped: {reason} | | | | | | | | |")
     lines += ["", "Selection:", ""]

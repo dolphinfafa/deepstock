@@ -31,7 +31,14 @@ def assert_prices_not_before(price_dates, entry_session) -> None:
 
 def is_member(intervals: list[dict], day) -> bool:
     """True if ``day`` lies in one of the inclusive ``{'start','end'}`` intervals."""
-    day = pd.Timestamp(day).date() if not isinstance(day, date) else day
+    # datetime and pandas.Timestamp subclass date but do not compare to
+    # date-only interval endpoints. Session labels use the local date.
+    if pd.isna(day):
+        return False
+    if type(day) is not date:
+        day = pd.Timestamp(day).date()
+        if pd.isna(day):
+            return False
     for interval in intervals:
         if date.fromisoformat(interval["start"]) <= day <= date.fromisoformat(interval["end"]):
             return True

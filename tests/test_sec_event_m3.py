@@ -335,6 +335,43 @@ def _args(tmp_path, history_root, out="run1", extra=()):
             "--ledger", str(tmp_path / "ledger.jsonl"), "--out", str(tmp_path / out), "--draws", "20", *extra]
 
 
+def test_pre_return_counts_are_pinned_and_boundary_is_inclusive(tmp_path, monkeypatch):
+    from scripts import run_sec_event_study as runner
+    cfg = study.StudyConfig.from_policy(json.loads(runner.POLICY.read_bytes()))
+    audit = {"lag_minutes": 30, "membership_capture_version": runner.POWER_MEMBERSHIP}
+    with pytest.raises(runner.Refused, match="power evidence"):
+        runner.power_state(tmp_path, audit, cfg, 500)
+    path = tmp_path / "power-20261224/power-counts.json"
+    path.parent.mkdir()
+    rows = [{"hypothesis": name, "events": n} for name, n in
+            [("H1", 20), ("H2_abrupt_rule", 225), ("H3_upper_bound_20pct_of_2.02", 500), ("H5", 224)]]
+    path.write_text(json.dumps({"membership": audit, "development_window": ["2015-01-01", "2024-12-31"],
+                                "reads_prices": False, "results": {"lag30": {"member_events_dev": 500, "rows": rows}}}))
+    monkeypatch.setattr(runner, "POWER_SHA256", runner.sha256_file(path))
+    assert runner.power_state(tmp_path, audit, cfg, 500)["descriptive_only"] == ["H1", "H5"]
+    with pytest.raises(runner.Refused, match="pre-return"):
+        runner.power_state(tmp_path, audit, cfg, 499)
+    with pytest.raises(runner.Refused, match="pre-return"):
+        runner.power_state(tmp_path, {**audit, "lag_minutes": 120}, cfg, 500)
+    path.write_text("{}")
+    with pytest.raises(runner.Refused, match="power evidence"):
+        runner.power_state(tmp_path, audit, cfg, 500)
+
+
+def test_power_exclusions_never_evaluate_or_count_as_completed_trials(tmp_path, monkeypatch):
+    from scripts import run_sec_event_study as runner
+    history_root = _study_inputs(tmp_path)
+    decision = {"descriptive_only": ["H1", "H5"], "minimum_selected": 100000,
+                "counts": {"H1": 20, "H5": 167}, "sha256": "9" * 64}
+    monkeypatch.setattr(runner, "power_state", lambda *a: decision)
+    monkeypatch.setattr(study, "evaluate", lambda *a: pytest.fail("Underpowered sample reached evaluation"))
+    code = runner.main(_args(tmp_path, history_root), code_commit="d" * 40)
+    report = json.loads((tmp_path / "run1/report.json").read_text())
+    assert code == 5 and report["week6"]["decision"] == "incomplete"
+    assert set(report["skipped"]) == {"H1", "H2", "H3", "H5"}
+    assert report["trial_count"] == 0 and report["data_versions"]["pre_return_power"] == "9" * 64
+
+
 def test_runner_end_to_end_ledger_report_and_rerun_guard(tmp_path):
     from scripts import run_sec_event_study as runner
     history_root = _study_inputs(tmp_path)
