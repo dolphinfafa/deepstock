@@ -112,6 +112,15 @@ class DataStore:
                   "origin": metadata.get("origin", "legacy_import"), "imported_at_utc": datetime.now(timezone.utc).isoformat(),
                   "rules": RULE_VERSION, "contract": metadata, "raw_file": raw.name,
                   "preview_allowed": not metadata.get("restricted", False), "status": "blocked"}
+        if (source.name.endswith(".json.gz") and metadata.get("origin") == "provider_response"
+                and metadata.get("kind") == "tushare_panel_response_v1" and metadata.get("provider") == "Tushare"):
+            # Preserve the compressed native response. Only the panel adapter
+            # can validate its request, completeness and point-in-time schema.
+            result.update(kind="provider_response", status="evidence", rows=0, preview_allowed=False,
+                          quality={"issues": [], "blocking": True, "strategy_input_approved": False})
+            write_json(folder / "manifest.json", result)
+            write_json(self._alias(source), {"version": version})
+            return result
         try:
             if source.suffix == ".json":
                 value = json.loads(raw.read_text(encoding="utf-8"))
