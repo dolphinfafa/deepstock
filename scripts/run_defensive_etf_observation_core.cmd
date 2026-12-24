@@ -57,14 +57,14 @@ if errorlevel 1 (
 )
 rem Local evidence is committed before either independent network publication.
 set "PUBLICATION_FAILED=0"
-"%PYTHON_EXE%" scripts\publish_data_catalog.py >>%LOG% 2>&1
-if errorlevel 1 (
-  echo [%date% %time%] metadata publishing failed; retry publisher only>>%LOG%
-  set "PUBLICATION_FAILED=1"
-)
 "%PYTHON_EXE%" scripts\publish_defensive_observation.py >>%LOG% 2>&1
 if errorlevel 1 (
   echo [%date% %time%] observation publishing failed; retry publisher only>>%LOG%
+  set "PUBLICATION_FAILED=1"
+)
+"%PYTHON_EXE%" scripts\publish_data_catalog.py >>%LOG% 2>&1
+if errorlevel 1 (
+  echo [%date% %time%] metadata publishing failed; retry publisher only>>%LOG%
   set "PUBLICATION_FAILED=1"
 )
 if "%PUBLICATION_FAILED%"=="1" (

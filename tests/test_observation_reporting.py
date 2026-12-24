@@ -62,5 +62,6 @@ def test_windows_wrapper_uses_adaptive_and_publishes_without_broker():
     source = (root / "scripts/run_defensive_etf_observation_core.cmd").read_text(encoding="utf-8")
     assert "run_defensive_etf_backtest.py --profile adaptive" in source
     assert "publish_defensive_observation.py" in source
+    assert source.index("publish_defensive_observation.py") < source.index("publish_data_catalog.py")
     assert source.count("--require-current") == 3
     assert "ibkr_execution_agent" not in source

@@ -45,20 +45,27 @@ def valid_publication_contract(manifest: dict) -> bool:
             return False
         if c.get("endpoint") in ("qmt_tick_snapshots", "qmt_subscribed_snapshots"):
             return c.keys() == common
-        if c.get("endpoint") != "qmt_native_minutes" or date.fromisoformat(c["trade_date"]).isoformat() != c["trade_date"]:
+        if c.get("endpoint") != "qmt_native_minutes":
+            return False
+        if "trade_date" in c and date.fromisoformat(c["trade_date"]).isoformat() != c["trade_date"]:
             return False
     except (TypeError, KeyError, ValueError):
         return False
     minute = {"normalizer": "qmt-native-minute-v1", "boundary": "left_closed_right_open",
               "volume_unit": "lots_100_shares", "amount_unit": "CNY", "adjustment": "none",
               "timezone": "Asia/Shanghai", "sdk_version": "250807.1.2"}
-    expected = common | minute.keys() | {"trade_date", "normalizer_code_commit", "fill_data"}
+    if c.get("fill_data") is not False or any(c.get(k) != v for k, v in minute.items()):
+        return False
+    original = common | minute.keys() | {"fill_data"}
+    # The original 41b9229 capture predates the separate normalizer and date pins.
+    if c.keys() == original:
+        return True
+    expected = original | {"trade_date", "normalizer_code_commit"}
     if "minute_window" in c:
         if c["minute_window"] != "exact_0931_v1":
             return False
         expected.add("minute_window")
-    return (c.keys() == expected and c.get("fill_data") is False and digest("normalizer_code_commit", 40)
-            and all(c.get(k) == v for k, v in minute.items()))
+    return c.keys() == expected and digest("normalizer_code_commit", 40)
 
 
 def canonical_json(value):

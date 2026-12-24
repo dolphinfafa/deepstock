@@ -61,11 +61,16 @@ def test_qmt_diagnostic_contracts_are_price_free_immutable_and_endpoint_specific
               "normalizer_code_commit": "d" * 40, "trade_date": "2026-09-23"}
     base = {"node": "quant-computer", "market": "CN", "provider": "QMT", "source_name": "synthetic.csv",
             "preview_allowed": False, "status": "ready", "quality": {"issues": []}}
-    contracts = [minute, {**minute, "minute_window": "exact_0931_v1"},
+    original = {k: v for k, v in minute.items() if k not in {"normalizer_code_commit", "trade_date"}}
+    contracts = [minute, {**minute, "minute_window": "exact_0931_v1"}, original,
                  {**common, "endpoint": "qmt_tick_snapshots"}, {**common, "endpoint": "qmt_subscribed_snapshots"}]
     items = [{**base, "id": str(i) * 64, "contract": c} for i, c in enumerate(contracts, 1)]
     for _ in range(2):
-        assert client.post(endpoint, headers=headers, json=items).json() == {"published": 4}
+        assert client.post(endpoint, headers=headers, json=items).json() == {"published": 5}
+    for update in ({"trade_date": "2026-09-23"}, {"normalizer_code_commit": "d" * 40},
+                   {"minute_window": "exact_0931_v1"}):
+        item = {**base, "id": "e" * 64, "contract": {**original, **update}}
+        assert client.post(endpoint, headers=headers, json=[item]).status_code == 422
     for update in ({"minute_window": [[5]]}, {"request_sha256": "private"}, {"code_commit": ["1" * 40]},
                    {"trade_date": "2026-02-31"}, {"fill_data": 0}, {"strategy_input_approved": True},
                    {"endpoint": "qmt_tick_snapshots"}, {"sdk_version": {"raw": []}}, {"bars": []},
