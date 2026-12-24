@@ -93,6 +93,16 @@ hash mismatches and failed provider contracts stop processing. A zero exit
 still requires review of the full evidence and the frozen policy. No capture
 or audit can grant strategy admission or open the holdout.
 
+Issuer audits classify every unknown treatment day and reconcile the
+counts to the blocking total. For development only, report announcement
+coverage at the 108 month-ends before January 2012 through December 2020.
+Separate listing-day unknowns and issues after a year of listing. A profit
+conflict affects a trailing value only while an unresolved component is
+needed. A later dated correction is visible on the next day. Never resolve
+a conflict from the latest-extract flag. The aggregate month-end breakdown
+does not change the all-input gate. Sealed evidence has no decision dates,
+rankings or returns.
+
 ## Next phases
 
 - **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.

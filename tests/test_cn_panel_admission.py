@@ -1,4 +1,5 @@
 """Synthetic PIT and market-status checks. No historical signal or book is evaluated."""
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ from deepstock.data.store import DataQualityError
 from deepstock.research.portfolio.asof import Fundamentals
 from deepstock.research.portfolio.fundamentals import EARNINGS_TTM, earnings_vintages
 from deepstock.research.portfolio.adapters.cn import exchange_symbol, status_history, normalize_session
+from deepstock.research.portfolio.adapters.cn_coverage import income_details, name_details
 
 
 SYMBOL = "600000.SH"
@@ -160,3 +162,41 @@ def test_code_change_requires_documented_date_and_identical_overlapping_records(
     f, audit = normalize_session(effective, [current], np.array([True]), data)
     assert audit["obsolete_code"] == 1 and audit["missing_limits"] == 1
     assert not f["limit_known"][0]
+
+
+def test_vintage_conflicts_affect_only_visible_components_until_a_public_revision():
+    rows = [income("20190331", "20190420", 20), income("20191231", "20200320", 80),
+            income("20200331", "20200415", 30),
+            income("20190331", "20200430", 21, update_flag="0"),
+            income("20190331", "20200430", 25, update_flag="1"),
+            income("20190331", "20200630", 28),
+            income("20180331", "20200701", 7), income("20180331", "20200701", 8)]
+    records, stats = earnings_vintages(SYMBOL, rows, "20201231")
+    assert stats["conflicting_vintages"] == 2 and stats["conflicts_with_both_update_flags"] == 1
+    days = ["20190131", "20190430", "20200430", "20200529", "20200630", "20200731", "20200831"]
+    monthly = defaultdict(Counter)
+    counts = income_details(days, (0, 6), records, range(len(days)), monthly)
+    assert counts == {"income_at_cutoff_not_yet_available": 1, "income_at_cutoff_incomplete": 1,
+                      "income_at_cutoff_conflicting_input": 2, "income_at_cutoff_available": 2}
+    assert [k for k, d in monthly.items() if d["income_conflicting_input"]] == ["20200529", "20200630"]
+    assert records[-1]["value"] == 82 and not records[-1]["conflicting_input"]
+    assert not income_details(days, (0, 6), records, {}, defaultdict(Counter))
+
+
+def test_unknown_st_explanations_partition_all_days_but_never_clear_a_blocker():
+    days = ["20110131", "20120131", "20120229", "20120330", "20120430", "20120531"]
+    rows = [{"ts_code": SYMBOL, "name": "Issuer", "start_date": day, "end_date": day, "ann_date": ann}
+            for day, ann in zip(days, [days[0], days[1], None, "20120402", "20120429"])]
+    rows.append({**rows[-1], "name": "*ST Issuer"})
+    _, known = status_history(SYMBOL, days, rows)
+    monthly = defaultdict(Counter)
+    counts = name_details(days, days[0], (0, 6), rows, known, {0, 1, 5}, monthly)
+    assert counts["unknown_st_listing_day"] == 1 and counts["unknown_st_at_cutoff_after_year"] == 2
+    assert counts["unknown_st_reason_same_day_notice"] == 2 and not known.any()
+    assert all(counts["unknown_st_reason_" + k] == 1
+               for k in ("missing_notice", "future_notice", "overlap", "uncovered"))
+    assert monthly[days[0]] == {"unknown_st": 1} and monthly[days[1]]["unknown_st_after_year"] == 1
+    sealed = defaultdict(Counter)
+    assert name_details(days, days[0], (1, 3), rows, known, {}, sealed, invalid=True) == {
+        "unknown_st_reason_invalid_history": 2}
+    assert not sealed

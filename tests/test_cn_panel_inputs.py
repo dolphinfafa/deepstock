@@ -108,6 +108,10 @@ def test_admission_is_aggregate_and_refuses_manifest_or_native_drift(tmp_path):
     report = audit(tmp_path, "development", "anchors", commit="b" * 40)
     assert report["coverage_status"] == "blocked" and report["blockers"]["invalid_bar"] == 4
     assert report["coverage"]["sessions_checked"] == 4 and report["verified_versions"] == 28
+    assert report["development_cutoffs_checked"] == 108
+    assert report["coverage"]["unknown_st_at_cutoff"] == 108
+    assert len(report["development_monthly_gaps"]) == 108
+    assert all(g["unknown_st"] == 1 for g in report["development_monthly_gaps"].values())
     assert report["strategy_input_approved"] is report["returns_evaluated"] is False
     assert report["holdout_locked"] and "600000.SH" not in json.dumps(report)
     with pytest.raises(DataQualityError, match="scope"):
@@ -123,3 +127,19 @@ def test_admission_is_aggregate_and_refuses_manifest_or_native_drift(tmp_path):
     next((tmp_path / "native/daily").glob("*.gz")).write_bytes(b"changed")
     with pytest.raises(DataQualityError, match="receipt"):
         audit(tmp_path, "development", "anchors", commit="b" * 40)
+
+
+def test_sealed_issuer_coverage_has_no_cutoff_or_performance_output(tmp_path):
+    from scripts.report_cn_panel_admission import audit
+
+    def feed(req):
+        if req.api in ("income", "namechange"):
+            return packet(req)
+        return synthetic(req)
+
+    collect(Archive(tmp_path, feed), "sealed", "issuers", commit="e" * 40)
+    result = audit(tmp_path, "sealed", "issuers", commit="a" * 40)
+    assert result["development_cutoffs_checked"] == 0 and result["development_monthly_gaps"] == {}
+    assert result["holdout_locked"] and not result["returns_evaluated"] and not result["strategy_input_approved"]
+    assert not any("cutoff" in key for key in result["coverage"])
+    assert result["blockers"]["unknown_st"] == result["coverage"]["unknown_st_reason_uncovered"] > 0

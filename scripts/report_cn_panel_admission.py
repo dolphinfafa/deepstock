@@ -16,6 +16,7 @@ import numpy as np
 from deepstock.data.cn_panel import Archive, DAILY, Request
 from deepstock.data.store import DataQualityError, ROOT, write_json
 from deepstock.research.portfolio.adapters.cn import normalize_session, status_history
+from deepstock.research.portfolio.adapters.cn_coverage import income_details, name_details
 from deepstock.research.portfolio.fundamentals import earnings_vintages, local_date
 from deepstock.research.provenance import text_sha256
 from scripts.capture_cn_panel_inputs import ANCHORS, DEFAULT, WINDOWS, reference, requests_for
@@ -90,7 +91,15 @@ def audit(root: Path, scope: str, mode: str, *, commit: str, show_progress=False
     starts, stops = listing_bounds(names, days)
     totals = Counter()
     by_year = defaultdict(Counter)
+    monthly = defaultdict(Counter)
+    cutoffs = {}
     if mode in ("anchors", "issuers", "complete"):
+        if scope == "development":
+            first, last = (d.replace("-", "") for d in json.loads(POLICY.read_bytes())["windows"]["development"])
+            cutoffs = {i: day for i, day in enumerate(days[:-1])
+                       if first <= days[i + 1] <= last and day[:6] != days[i + 1][:6]}
+            if len(cutoffs) != 108:
+                raise DataQualityError("Incomplete development month-end coverage")
         issuer_stage = "anchors" if mode == "anchors" else "issuers"
         for req in requests_for(issuer_stage, scope, days, names):
             if req.api not in ("income", "namechange"):
@@ -98,11 +107,14 @@ def audit(root: Path, scope: str, mode: str, *, commit: str, show_progress=False
             rows = read(req)
             code = req.params["ts_code"]
             j = lookup[code]
+            bounds = starts[j], stops[j]
             if req.api == "namechange":
                 totals["name_histories_checked"] += 1
+                invalid = False
                 try:
                     st, known = status_history(code, days, rows)
                 except DataQualityError:
+                    invalid = True
                     totals["invalid_names"] += 1
                     known = st = np.zeros(len(days), dtype=bool)
                 window = slice(starts[j], stops[j])
@@ -110,15 +122,21 @@ def audit(root: Path, scope: str, mode: str, *, commit: str, show_progress=False
                 totals["st_sessions"] += int(st[window].sum())
                 totals["st_issuers"] += int(st[window].any())
                 totals["unknown_st_issuers"] += int(not known[window].all())
+                totals.update(name_details(days, names[j]["list_date"], bounds, rows, known, cutoffs,
+                                           monthly, invalid=invalid))
             else:
                 totals["income_histories_checked"] += 1
                 try:
-                    _, stats = earnings_vintages(code, rows, WINDOWS[scope][1])
+                    records, stats = earnings_vintages(code, rows, WINDOWS[scope][1])
                 except DataQualityError:
                     totals["invalid_income"] += 1
                     continue
                 totals.update(stats)
                 totals["no_earnings_history"] += int(not stats["available_ttm"])
+                totals["issuers_with_conflicting_vintages"] += int(bool(stats["conflicting_vintages"]))
+                totals.update(income_details(days, bounds, records, cutoffs, monthly))
+        if totals["unknown_st"] != sum(v for k, v in totals.items() if k.startswith("unknown_st_reason_")):
+            raise DataQualityError("Unknown status reconciliation failed")
         if mode != "anchors" and not totals["st_issuers"]:
             totals["no_st_treatment_observed"] += 1
     if mode in ("anchors", "sessions", "complete"):
@@ -143,6 +161,8 @@ def audit(root: Path, scope: str, mode: str, *, commit: str, show_progress=False
         "delisted": sum(bool(r["delist_date"] and r["delist_date"] <= WINDOWS[scope][1]) for r in names),
         "manifests": manifests, "verified_versions": len(seen),
         "coverage": dict(totals), "by_year": {k: dict(v) for k, v in by_year.items()},
+        "development_cutoffs_checked": len(cutoffs),
+        "development_monthly_gaps": {k: dict(monthly[k]) for k in sorted(monthly)},
         "blockers": blockers, "coverage_status": "blocked" if blockers else (
             "review_required" if mode == "complete" else "partial"),
         "strategy_input_approved": False, "holdout_locked": True, "returns_evaluated": False,
@@ -164,7 +184,8 @@ def main(argv=None):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     write_json(folder / f"{args.mode}-{stamp}.json", result)
     write_json(folder / f"{args.mode}-latest.json", result)
-    print(json.dumps({k: v for k, v in result.items() if k not in ("manifests", "by_year")}))
+    print(json.dumps({k: v for k, v in result.items()
+                      if k not in ("manifests", "by_year", "development_monthly_gaps")}))
     return 5 if result["blockers"] else 0
 
 

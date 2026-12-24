@@ -22,12 +22,11 @@ def local_date(raw: str) -> date:
     raise DataQualityError("Invalid mainland calendar date")
 
 
-def _ttm(visible: dict[str, float], period: str) -> float:
-    current = visible[period]
+def _components(period: str) -> tuple[str, ...]:
     if period.endswith("1231"):
-        return current
+        return (period,)
     prior = str(int(period[:4]) - 1)
-    return current + visible.get(prior + "1231", math.nan) - visible.get(prior + period[4:], math.nan)
+    return period, prior + "1231", prior + period[4:]
 
 
 def earnings_vintages(symbol: str, rows: list[dict], through: str) -> tuple[list[dict], Counter]:
@@ -39,6 +38,7 @@ def earnings_vintages(symbol: str, rows: list[dict], through: str) -> tuple[list
     local_date(through)
     stats = Counter(income_rows=len(rows))
     versions = defaultdict(set)
+    flags = defaultdict(set)
     for row in rows:
         if row["ts_code"] != symbol:
             raise DataQualityError("Statement belongs to a different issuer")
@@ -62,21 +62,32 @@ def earnings_vintages(symbol: str, rows: list[dict], through: str) -> tuple[list
         if raw in versions[key]:
             stats["identical_duplicates"] += 1
         versions[key].add(raw)
+        flags[key].add(str(row.get("update_flag")))
     updates = defaultdict(dict)
+    conflicts = set()
     for (actual, period), values in versions.items():
         if len(values) > 1:
             stats["conflicting_vintages"] += 1
+            conflicts.add((actual, period))
+            if flags[actual, period] == {"0", "1"}:
+                stats["conflicts_with_both_update_flags"] += 1
         value = next(iter(values)) if len(values) == 1 else None
         updates[actual][period] = math.nan if value is None else float(value)
-    records, visible = [], {}
+    records, visible, unresolved = [], {}, set()
     for actual in sorted(updates):
         stats["revisions"] += len(visible.keys() & updates[actual].keys())
         visible.update(updates[actual])
+        unresolved.difference_update(updates[actual])
+        unresolved.update(period for period in updates[actual] if (actual, period) in conflicts)
         latest = max(visible)
-        ttm = _ttm(visible, latest)
+        components = _components(latest)
+        ttm = visible[latest]
+        if len(components) > 1:
+            ttm = ttm + visible.get(components[1], math.nan) - visible.get(components[2], math.nan)
         if math.isinf(ttm):
             raise DataQualityError("Trailing income overflow")
         stats["available_ttm" if math.isfinite(ttm) else "missing_component"] += 1
         records.append({"symbol": symbol, "field": EARNINGS_TTM, "period_end": local_date(latest),
-                        "announced_at": datetime.combine(local_date(actual), time.max), "value": ttm})
+                        "announced_at": datetime.combine(local_date(actual), time.max), "value": ttm,
+                        "conflicting_input": bool(unresolved.intersection(components))})
     return records, stats
