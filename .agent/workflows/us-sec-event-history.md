@@ -175,6 +175,14 @@ before evaluating outcomes. H1 and H5 are descriptive only. H2 and H3 require
 adequate final counts on the locked development window. A partial run cannot
 issue a formal week-6 decision. No holdout or expanded universe is authorized.
 
+The [verified development run](../../docs/research/sec-m3-development-20261224.md)
+at `b93b656` recorded two Stage 1 rows. Both H2 and H3 failed their
+individual checks. The formal four-evaluation review remains incomplete.
+Preserve both trials and the original report. Do not rerun, tune, invert
+directions or open the holdout. The H3 source key includes the historical
+label `upper_bound`. Its 20% estimate cannot cap selections against
+expanding, embargoed historical deciles.
+
 ## M3 week-6 kill tests (Windows)
 
 ```text

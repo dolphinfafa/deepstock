@@ -215,6 +215,22 @@ def _h3_events(symbols, dates, rng, n=700):
     return pd.DataFrame(rows).drop_duplicates(["symbol", "session"]).sort_values("session").reset_index(drop=True)
 
 
+def test_h3_expanding_deciles_do_not_cap_selection_at_twenty_percent(monkeypatch):
+    dates = pd.bdate_range("2017-01-03", periods=400)
+    events = pd.DataFrame({"session": dates[5:355], "symbol": "AAA", "items": "2.02",
+                           "timing": "overnight", "accession": [str(i) for i in range(350)]})
+    panel = {symbol: pd.DataFrame(index=dates) for symbol in ("SPY", "AAA")}
+    monkeypatch.setattr(study, "shrunk_beta", lambda *args: (1., None))
+    # Every successive reaction exceeds the full prior sample.
+    monkeypatch.setattr(study, "window_abnormal_return",
+                        lambda prices, symbol, start, end, beta, market: dates.get_loc(end) / 10000)
+    config = _config()
+    selected, counts = study.select_h3(events, panel, config.beta, config)
+    assert counts["insufficient_history"] == 203
+    assert len(selected) == 147 > len(events) * 0.20
+    assert selected["leg"].eq("top").all()
+
+
 def test_h3_breakpoints_use_only_embargoed_earlier_events():
     panel, symbols, dates = synthetic_panel(n_symbols=30, n_days=600, seed=7)
     events = _h3_events(symbols, dates, np.random.default_rng(3))
@@ -348,7 +364,10 @@ def test_pre_return_counts_are_pinned_and_boundary_is_inclusive(tmp_path, monkey
     path.write_text(json.dumps({"membership": audit, "development_window": ["2015-01-01", "2024-12-31"],
                                 "reads_prices": False, "results": {"lag30": {"member_events_dev": 500, "rows": rows}}}))
     monkeypatch.setattr(runner, "POWER_SHA256", runner.sha256_file(path))
-    assert runner.power_state(tmp_path, audit, cfg, 500)["descriptive_only"] == ["H1", "H5"]
+    decision = runner.power_state(tmp_path, audit, cfg, 500)
+    assert decision["descriptive_only"] == ["H1", "H5"]
+    assert decision["h3_is_upper_bound"] is False and decision["counts"]["H3"] == 500
+    assert decision["h3_count_basis"] == "20pct_planning_estimate"
     with pytest.raises(runner.Refused, match="pre-return"):
         runner.power_state(tmp_path, audit, cfg, 499)
     with pytest.raises(runner.Refused, match="pre-return"):

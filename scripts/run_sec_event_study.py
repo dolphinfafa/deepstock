@@ -237,10 +237,13 @@ def power_state(history_root: Path, audit: dict, config: study.StudyConfig, dev_
             or evidence["reads_prices"] is not False):
         raise Refused("Event count, lag, draws or development scope differs from the pre-return power evidence")
     rows = {r["hypothesis"]: r for r in block["rows"]}
+    # Keep the original evidence key. Its 20% planning figure is not a bound
+    # on selections against prior, embargoed EAR distributions.
     names = {"H1": "H1", "H2": "H2_abrupt_rule", "H3": "H3_upper_bound_20pct_of_2.02", "H5": "H5"}
     counts = {h: rows[label]["events"] for h, label in names.items()}
     return {"criteria": "section 5.4", "sha256": POWER_SHA256, "counts": counts,
-            "h3_is_upper_bound": True, "minimum_selected": POWER_MINIMUM,
+            "h3_is_upper_bound": False, "h3_count_basis": "20pct_planning_estimate",
+            "minimum_selected": POWER_MINIMUM,
             "descriptive_only": [h for h, n in counts.items() if n < POWER_MINIMUM]}
 
 

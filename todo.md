@@ -2,16 +2,18 @@
 
 ## Active work from December 24, 2026
 
-- Check fresh Norgate inputs, catalog acknowledgements and scheduled receipts.
-  Preserve missing sessions and any blocked decisions in the audit trail.
+- Verify the next original Norgate schedule after the December 23 recovery.
+  Check fresh inputs, catalog acknowledgements and receipts. Preserve gaps.
 - Require 126 settled sessions and four switches for an ADX human review.
   Defensive governance requires 30 observations over at least 42 calendar
   days, all quantitative gates and an explicit risk review.
-- Record SEC power classifications before any event returns. Require the
-  same-day A4 replay, calibrated lag and study-specific inventory admission.
-  Keep the 2025-2026 holdout closed.
-- Review the monthly portfolio kit, admit mainland point-in-time inputs
-  independently and freeze C1 before computing outcomes.
+- The [SEC development run](docs/research/sec-m3-development-20261224.md)
+  has two failed Stage 1 evaluations and two descriptive families. Keep the
+  four-evaluation review incomplete and the 2025-2026 holdout locked.
+  No fresh trial, tuning or family-level decision follows from these results.
+- Finish the separate input coverage audits for the [registered C1 study](docs/research/cn-monthly-c1-preregistration-20261224.md).
+  Resolve conflicting disclosures and incomplete history before review.
+  Restrict performance work to the synthetic portfolio controls.
 - Keep retired strategies and the former study computer inactive.
 
 ## Historical research backlog

@@ -1,5 +1,13 @@
 # SEC development power classification, December 24, 2026
 
+**Correction after verification, 15:34 UTC.** The original H3 label
+"upper bound" overstated what a pre-price count can establish. Twenty
+percent is a planning estimate. Earlier observations set the breakpoints
+for each new event, with no fixed quota. See the [independent count
+check](sec-m3-development-20261224.md). The original counts, decisions,
+evidence keys, hashes and minimum sample size below remain as registered.
+The original text is available in Git at `bf50b74`.
+
 This decision precedes the historical event file, return evaluation and
 trial ledger. It implements section 5.4 of the approved December 8 plan.
 The Windows counts-only run used commit `9c38d47`, the registered effective
@@ -10,14 +18,14 @@ databases. The development window is 2015-01-01 through 2024-12-31.
 | --- | ---: | ---: | ---: | --- |
 | H1, Item 4.02 | 20 | 20 | 301.87 | Descriptive only, also below 30 |
 | H2, abrupt departure rule | 1,283 | 1,283 | 37.69 | Eligible subject to final checks |
-| H3, EAR tails | at most 4,229 | at most 4,227 | 20.76 at the upper bound | Check actual selected count before evaluation |
+| H3, EAR tails | about 4,229 | about 4,227 | 20.76 at the assumed count | Check actual selected count before evaluation |
 | H5, Item 2.06 | 167 | 167 | 104.47 | Descriptive only |
 
 Both lag settings yield 40,519 mapped development events. The counts cover
 the family before price, holding-window and eligibility attrition. The H2
 rule selected 1,283 of 12,773 Item 5.02 filings at 30 minutes, with no missing
 documents and 101 missing sections. H3 counts use 20% of Item 2.02 filings
-as a ceiling. Do not use that ceiling as an observed sample size.
+as a planning assumption. Final power checks use the actual counts.
 
 The predeclared five-day standard deviation is 4.5% and the t hurdle is 3.
 The minimum detectable effect is 0.135 divided by the square root of the
