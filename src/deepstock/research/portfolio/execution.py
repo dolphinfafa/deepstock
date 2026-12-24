@@ -34,6 +34,13 @@ class ExecConfig:
     terminal_haircut: float = 0.0       # adverse haircut on delisting (stress: 0.3)
     sizing_cost_buffer: float = 0.003   # cash kept for costs when sizing buys
 
+    def __post_init__(self):
+        if (not np.isfinite(self.capital) or self.capital <= 0 or type(self.lot) is not int or self.lot < 1
+                or type(self.max_retry_sessions) is not int or self.max_retry_sessions < 1
+                or not 0 < self.capacity_fraction <= 1 or not 0 <= self.terminal_haircut <= 1
+                or not 0 <= self.sizing_cost_buffer < 1 or self.tier not in ("base", "stress")):
+            raise ValueError("Invalid execution capital, lot, tier, capacity, retry or haircut")
+
 
 @dataclass
 class SimResult:
@@ -61,7 +68,7 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
         raise ValueError("Rebalance rows must be strictly increasing")
     T, N = panel.shape
     end = T - 1 if end is None else end
-    if rows[-1] + 1 > end:
+    if rows[0] < 0 or end >= T or rows[-1] + 1 > end:
         raise ValueError("The last rebalance has no execution session inside the run")
     open_, close, volume = panel["open"], panel["close"], panel["volume"]
     close_ff = last_valid(close)
@@ -90,13 +97,10 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
 
     for d in range(start, end + 1):
         if d > start:
-            ratio = adj_ff[d] / adj_ff[d - 1]
-            ok = np.isfinite(ratio) & (shares > 0)
-            shares[ok] *= ratio[ok]
             # terminal events: holdings past their delisting date
-            gone = (shares > 0) & ~np.isnat(delist) & (delist < np.datetime64(dates[d].to_datetime64()))
-            for j in np.flatnonzero(gone):
-                price = close_ff[d, j]
+            gone = ~np.isnat(delist) & (delist < np.datetime64(dates[d].to_datetime64()))
+            for j in np.flatnonzero(gone & (shares > 0)):
+                price = close_ff[d - 1, j]
                 proceeds = shares[j] * price * (1.0 - cfg.terminal_haircut)
                 cash += proceeds
                 trades.append({"date": dates[d], "symbol": symbols[j], "side": SELL, "shares": shares[j],
@@ -104,6 +108,24 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                                "fees": 0.0, "slippage": 0.0, "reason": "terminal"})
                 shares[j] = 0.0
                 pending.pop(j, None)
+            ratio = adj_ff[d] / adj_ff[d - 1]
+            ok = np.isfinite(ratio) & (shares > 0)
+            shares[ok] *= ratio[ok]
+            for j in list(pending):
+                qty, tries = pending[j]
+                if gone[j]:
+                    blocked.append({"date": dates[d], "symbol": symbols[j], "side": BUY if qty > 0 else SELL,
+                                    "shares": abs(qty), "reason": "delisted", "attempt": tries + 1})
+                    pending.pop(j)
+                elif np.isfinite(ratio[j]) and ratio[j] != 1.0:
+                    # Pending quantities use signal-date share units, including a full exit.
+                    adjusted = qty * ratio[j]
+                    if qty > 0:
+                        adjusted = np.floor(adjusted / cfg.lot) * cfg.lot
+                    if adjusted:
+                        pending[j] = (adjusted, tries)
+                    else:
+                        pending.pop(j)
             # execute orders at this open
             bought_today = np.zeros(N, dtype=bool)
             cap = cfg.capacity_fraction * np.nan_to_num(volume[d - 1], nan=0.0)
@@ -157,10 +179,16 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                         bought_today[j] = True
                     log_trade(d, j, side, fill, price, cb, "rebalance" if tries == 0 else "retry")
                     remaining = want - fill
-                    if remaining > 1e-9 and side == SELL and shares[j] > 0:
-                        pending[j] = (-remaining, tries + 1)
-                    elif remaining >= cfg.lot and side == BUY:
-                        pending[j] = (remaining, tries + 1)
+                    if ((remaining > 1e-9 and side == SELL and shares[j] > 0)
+                            or (remaining >= cfg.lot and side == BUY)):
+                        expired = tries + 1 >= cfg.max_retry_sessions
+                        blocked.append({"date": dates[d], "symbol": symbols[j], "side": side,
+                                        "shares": remaining, "attempt": tries + 1,
+                                        "reason": "dropped_after_retries" if expired else "partial_fill"})
+                        if expired:
+                            pending.pop(j)
+                        else:
+                            pending[j] = (remaining if side == BUY else -remaining, tries + 1)
                     else:
                         pending.pop(j, None)
         nav = mark(d)
@@ -168,7 +196,8 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
         cash_values.append(cash)
         if d in by_row and d < end:
             weights = np.asarray(by_row[d], dtype=float)
-            if weights.shape != (N,) or (weights < 0).any() or weights.sum() > 1.0 + 1e-9:
+            if (weights.shape != (N,) or not np.isfinite(weights).all()
+                    or (weights < 0).any() or weights.sum() > 1.0 + 1e-9):
                 raise ValueError("Weights must be a non-negative vector summing to at most 1")
             pending = {}
             ref = close_ff[d]

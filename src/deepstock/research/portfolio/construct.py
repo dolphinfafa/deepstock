@@ -23,6 +23,8 @@ class BookRule:
             raise ValueError("Book size must be positive")
         if self.exit_rank is not None and self.exit_rank < self.n:
             raise ValueError("exit_rank must be at least n")
+        if self.max_weight is not None and not 0 < self.max_weight <= 1:
+            raise ValueError("A maximum weight must be in (0, 1]")
 
 
 def ranks(scores: np.ndarray, eligible: np.ndarray, symbols) -> np.ndarray:

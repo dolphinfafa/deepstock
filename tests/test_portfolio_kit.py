@@ -104,6 +104,44 @@ def test_fundamentals_visible_only_after_announcement():
         Fundamentals(table.assign(announced_at=[None, "2020-04-28", "2020-06-01"]))
 
 
+def test_asof_rejects_negative_absolute_indexes_and_evening_filings():
+    panel = synthetic.make_panel(3, 12, start="2024-01-02")
+    with pytest.raises(LeakageError):
+        AsOf(panel, 0).at("close", -1)
+    with pytest.raises(LeakageError):
+        AsOf(panel, 0, cutoff=pd.Timestamp("2024-01-03 09:00"))
+    table = pd.DataFrame({"symbol": panel.symbols, "field": "income", "period_end": "2023-12-31",
+                          "announced_at": ["2024-01-02 14:59", "2024-01-02 15:00", "2024-01-02 18:30"],
+                          "value": [1., 2., 3.]})
+    filings = Fundamentals(table)
+    got = AsOf(panel, 0, filings).fundamental("income")
+    assert got[0] == 1 and np.isnan(got[1:]).all()
+    assert AsOf(panel, 1, filings).fundamental("income").tolist() == [1., 2., 3.]
+    with pytest.raises(LeakageError):
+        Fundamentals(pd.concat([table, table.iloc[:1].assign(value=4.)]))
+
+
+def test_newer_blank_statement_cannot_resurrect_an_older_profit():
+    table = pd.DataFrame({"symbol": "A", "field": "np", "period_end": ["2022-12-31", "2023-03-31"],
+                          "announced_at": ["2023-04-01 15:01", "2023-04-15 15:01"], "value": [2., np.nan]})
+    store = Fundamentals(table)
+    assert np.isnan(store.as_of("np", pd.Timestamp("2023-05-01")).loc["A"])
+    table.loc[0, "value"] = 9.
+    assert store.as_of("np", pd.Timestamp("2023-04-15")).loc["A"] == 2.
+
+
+def test_signal_cannot_modify_data_or_forge_month_end():
+    panel = synthetic.make_panel(5, 50, start="2024-01-02")
+    view = AsOf(panel, 5)
+    with pytest.raises(ValueError):
+        view.row("close")[0] = 20.
+    with pytest.raises(TypeError):
+        panel.fields["close"] = panel["open"]
+    assert book.month_end_rows(panel.dates, end="2024-01-22") == []
+    with pytest.raises(ValueError):
+        book.build_targets(panel, synthetic.z_signal, STEPS, RULE, [10, 2])
+
+
 # ---------- 3. cost arithmetic and execution rules ----------
 
 def test_cn_costs_minimum_commission_and_dated_stamp_duty():
@@ -176,6 +214,42 @@ def test_unfillable_order_is_dropped_after_retries():
     sim = execution.simulate(panel, [(1, np.array([0.0, 0.5]))], cfg, costs.CNCost())
     assert sim.trades.empty
     assert list(sim.blocked["reason"]) == ["no_open", "no_open", "no_open", "dropped_after_retries"]
+
+
+def test_partial_fills_expire_and_nonfinite_weights_are_refused():
+    panel = _tiny_panel()
+    cfg = execution.ExecConfig(capital=100_000, max_retry_sessions=2, capacity_fraction=0.00001)
+    sim = execution.simulate(panel, [(1, np.array([0.5, 0.0]))], cfg, costs.CNCost())
+    assert sim.trades["shares"].tolist() == [100., 100.]
+    assert sim.blocked.iloc[-1]["reason"] == "dropped_after_retries"
+    assert sim.blocked.iloc[-1]["shares"] == 4700
+    with pytest.raises(ValueError):
+        execution.simulate(panel, [(1, np.array([np.nan, 0.]))], cfg, costs.CNCost())
+    with pytest.raises(ValueError):
+        execution.ExecConfig(capital=100_000, lot=0)
+
+
+def test_no_post_delisting_fills_or_terminal_future_quotes():
+    panel = _tiny_panel(delist=(4, 0))
+    close = panel["close"].copy()
+    close[5:, 0] = 100.
+    panel = Panel(panel.dates, panel.symbols, dict(panel.fields, close=close), panel.list_date,
+                  panel.delist_date, panel.board)
+    cfg = execution.ExecConfig(capital=100_000)
+    terminal = execution.simulate(panel, [(1, np.array([0.5, 0.]))], cfg, costs.CNCost())
+    assert terminal.trades.iloc[-1]["price"] == 10.
+    late = execution.simulate(panel, [(4, np.array([0.5, 0.]))], cfg, costs.CNCost())
+    assert late.trades.empty
+
+
+def test_gate_fails_closed_when_cost_or_stress_evidence_is_missing():
+    summary = {"excess_t_hac": 3., "excess_mean_annual": .04, "positive_year_share": .9}
+    gate = {"excess_t_min": 2., "null_percentile_min": .95, "positive_year_share_min": .7,
+            "gross_over_cost_multiple": 2., "require_stress": True}
+    assert not evaluate.stage1_gate(summary, .99, gate)["passed"]
+    summary["cost_drag_annual"] = {"total": .01}
+    assert not evaluate.stage1_gate(summary, .99, gate)["passed"]
+    assert evaluate.stage1_gate(summary, .99, gate, stress_summary=summary)["passed"]
 
 
 def test_delisted_holding_closes_at_last_close_with_haircut():

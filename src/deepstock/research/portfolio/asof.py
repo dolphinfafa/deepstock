@@ -3,8 +3,8 @@
 A signal receives an ``AsOf`` for its signal session ``t`` (the session whose
 close it may use). Reading any later session raises ``LeakageError``.
 Fundamentals are visible only when announced strictly before the cutoff,
-which defaults to the end of the signal session (15:00 Asia/Shanghai or
-16:00 America/New_York is the caller's choice of ``cutoff``).
+which defaults to the local exchange close. US panels use the XNYS
+calendar, including short sessions. Timestamps are exchange-local.
 """
 from __future__ import annotations
 
@@ -32,7 +32,18 @@ class AsOf:
         self.date = panel.dates[t]
         self.symbols = panel.symbols
         self._fundamentals = fundamentals
-        self.cutoff = pd.Timestamp(cutoff) if cutoff is not None else self.date + pd.Timedelta(days=1)
+        market = panel.manifest.get("market", "CN")
+        if market == "CN":
+            close = self.date.replace(hour=15)
+        elif market == "US":
+            import exchange_calendars as xcals
+            calendar = xcals.get_calendar("XNYS", start=panel.dates[0], end=panel.dates[-1])
+            close = calendar.session_close(self.date).tz_convert("America/New_York").tz_localize(None)
+        else:
+            raise ValueError("Specify a single CN or US panel market")
+        self.cutoff = pd.Timestamp(cutoff) if cutoff is not None else close
+        if self.cutoff.tz is not None or self.cutoff.normalize() != self.date or self.cutoff > close:
+            raise LeakageError("Cutoff must be exchange-local on the signal day, no later than the close")
 
     def history(self, name: str, lookback: int) -> np.ndarray:
         """Rows ``t-lookback+1..t`` of a field (fewer at the panel start)."""
@@ -50,8 +61,8 @@ class AsOf:
 
     def at(self, name: str, index: int) -> np.ndarray:
         """Absolute row access, refused beyond the signal session."""
-        if index > self.t:
-            raise LeakageError(f"Row {index} is after signal row {self.t}")
+        if not 0 <= index <= self.t:
+            raise LeakageError(f"Row {index} is outside the visible history through row {self.t}")
         return self._panel[name][index]
 
     def listed_days(self) -> np.ndarray:
@@ -81,9 +92,21 @@ class Fundamentals:
         missing = [c for c in FUNDAMENTAL_COLUMNS if c not in self.table.columns]
         if missing:
             raise ValueError(f"Fundamentals lack columns {missing}")
-        announced = pd.to_datetime(self.table["announced_at"], errors="coerce")
-        if announced.isna().any():
-            raise LeakageError(f"{int(announced.isna().sum())} fundamentals rows have no announcement time")
+        table = self.table.loc[:, list(FUNDAMENTAL_COLUMNS)].copy()
+        for key in ("announced_at", "period_end"):
+            table[key] = pd.to_datetime(table[key], errors="coerce", format="mixed")
+            if table[key].isna().any() or table[key].dt.tz is not None:
+                raise LeakageError(f"Missing or non-local {key} in fundamentals")
+        if table[["symbol", "field"]].isna().any().any() or (table.period_end > table.announced_at).any():
+            raise LeakageError("Fundamentals need an identity and a valid period before announcement")
+        table["value"] = pd.to_numeric(table["value"], errors="raise")
+        if np.isinf(table["value"]).any():
+            raise ValueError("Infinite fundamental value")
+        keys = ["symbol", "field", "period_end", "announced_at"]
+        table = table.drop_duplicates()
+        if table.duplicated(keys).any():
+            raise LeakageError("Conflicting values for one statement at the same announcement time")
+        object.__setattr__(self, "table", table.sort_values(keys))
 
     def as_of(self, field: str, cutoff: pd.Timestamp) -> pd.Series:
         """Per symbol, the value of the latest period announced strictly before ``cutoff``.
@@ -94,9 +117,8 @@ class Fundamentals:
         latest announcement wins.
         """
         frame = self.table[self.table["field"] == field]
-        frame = frame[pd.to_datetime(frame["announced_at"]) < pd.Timestamp(cutoff)]
+        frame = frame[frame["announced_at"] < pd.Timestamp(cutoff)]
         if frame.empty:
             return pd.Series(dtype=float)
-        frame = frame.assign(_p=pd.to_datetime(frame["period_end"]), _a=pd.to_datetime(frame["announced_at"]))
-        frame = frame.sort_values(["symbol", "_p", "_a"])
-        return frame.groupby("symbol")["value"].last().astype(float)
+        # GroupBy.last skips missing values and can revive a superseded report.
+        return frame.drop_duplicates("symbol", keep="last").set_index("symbol")["value"].astype(float)

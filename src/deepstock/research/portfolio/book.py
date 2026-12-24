@@ -21,13 +21,12 @@ Signal = Callable[[AsOf], np.ndarray]
 
 def month_end_rows(dates: pd.DatetimeIndex, start=None, end=None) -> list[int]:
     """Rows of the last session of each month inside [start, end] that have a following session."""
-    frame = pd.Series(np.arange(len(dates)), index=dates)
-    if start is not None:
-        frame = frame[frame.index >= pd.Timestamp(start)]
-    if end is not None:
-        frame = frame[frame.index <= pd.Timestamp(end)]
-    rows = frame.groupby([frame.index.year, frame.index.month]).max().tolist()
-    return [r for r in rows if r + 1 < len(dates)]
+    # Find the calendar boundary first. Truncating the input at a mid-month
+    # cutoff would incorrectly create an extra rebalance on that date.
+    months = dates.to_period("M")
+    rows = np.flatnonzero(months[1:] != months[:-1])
+    return [int(r) for r in rows if (start is None or dates[r] >= pd.Timestamp(start))
+            and (end is None or dates[r] <= pd.Timestamp(end))]
 
 
 @dataclass
@@ -42,6 +41,8 @@ class Plan:
 def build_targets(panel: Panel, signal: Signal, steps: list[universe.Step], rule: construct.BookRule,
                   rows: list[int], *, fundamentals: Fundamentals | None = None,
                   cutoff: Callable[[pd.Timestamp], pd.Timestamp] | None = None) -> Plan:
+    if list(rows) != sorted(set(rows)) or any(t < 0 or t + 1 >= len(panel.dates) for t in rows):
+        raise ValueError("Each signal needs an increasing row and a following execution session")
     held = np.zeros(len(panel.symbols), dtype=bool)
     plan = Plan(list(rows), [], {}, {}, {})
     for t in rows:

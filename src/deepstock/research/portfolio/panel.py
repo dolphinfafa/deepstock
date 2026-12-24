@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 import numpy as np
 import pandas as pd
@@ -51,6 +52,17 @@ class Panel:
 
     def __post_init__(self):
         self.validate()
+        fields = {}
+        for name, values in self.fields.items():
+            owned = np.array(values, copy=True)
+            owned.setflags(write=False)
+            fields[name] = owned
+        object.__setattr__(self, "fields", MappingProxyType(fields))
+        object.__setattr__(self, "manifest", MappingProxyType(dict(self.manifest)))
+        for name in ("list_date", "delist_date", "board"):
+            series = getattr(self, name).copy(deep=True)
+            series.values.setflags(write=False)
+            object.__setattr__(self, name, series)
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -69,7 +81,10 @@ class Panel:
     def validate(self) -> None:
         if not isinstance(self.dates, pd.DatetimeIndex) or not self.dates.is_monotonic_increasing or self.dates.has_duplicates:
             raise PanelError("Dates must be a strictly increasing DatetimeIndex")
-        if self.symbols.has_duplicates:
+        if (self.dates.empty or self.dates.hasnans or self.dates.tz is not None
+                or not self.dates.equals(self.dates.normalize())):
+            raise PanelError("Panel sessions must be nonempty local trading dates")
+        if self.symbols.empty or self.symbols.hasnans or self.symbols.has_duplicates:
             raise PanelError("Symbols must be unique")
         missing = [f for f in PRICE_FIELDS if f not in self.fields]
         if missing:
@@ -83,6 +98,8 @@ class Panel:
                 continue
             if np.isinf(values).any():
                 raise PanelError(f"Field {name} contains infinities")
+            if name in ("amount", "volume", "float_mcap") and (values < 0).any():
+                raise PanelError(f"Field {name} contains negative values")
         for name in ("open", "close", "adj"):
             values = self.fields[name]
             if (values[np.isfinite(values)] <= 0).any():

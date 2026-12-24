@@ -40,10 +40,12 @@ def max_drawdown(nav: pd.Series) -> float:
 
 def summarise(nav: pd.Series, benchmark: pd.Series, *, trades: pd.DataFrame | None = None) -> dict:
     """Annualised return, risk and excess versus the benchmark with HAC t-statistics."""
-    r = nav.pct_change().dropna()
+    if not np.isfinite(nav).all() or (nav <= 0).any() or not nav.index.is_monotonic_increasing or nav.index.has_duplicates:
+        raise ValueError("NAV must be finite, positive and ordered by unique session")
+    r = nav.pct_change(fill_method=None).iloc[1:]
     b = benchmark.reindex(r.index)
-    keep = b.notna()
-    r, b = r[keep], b[keep]
+    if not np.isfinite(b).all():
+        raise ValueError("Benchmark coverage is incomplete")
     if len(r) < stats.MIN_OBSERVATIONS:
         raise ValueError("Too few sessions to evaluate")
     excess = r - b
@@ -51,7 +53,7 @@ def summarise(nav: pd.Series, benchmark: pd.Series, *, trades: pd.DataFrame | No
     mean_test = stats.ols(excess.to_numpy(), np.empty((len(r), 0)), hac_lags=lags)
     beta_fit = stats.ols(r.to_numpy(), b.to_numpy(), names=("benchmark",), hac_lags=lags)
     years = (nav.index[-1] - nav.index[0]).days / 365.25
-    yearly = excess.groupby(excess.index.year).apply(lambda x: float((1 + x).prod() - 1))
+    yearly = (1 + r).groupby(r.index.year).prod() - (1 + b).groupby(b.index.year).prod()
     out = {
         "sessions": int(len(r)),
         "cagr": float((nav.iloc[-1] / nav.iloc[0]) ** (1 / years) - 1) if years > 0 else float("nan"),
@@ -87,9 +89,13 @@ def stage1_gate(summary: dict, null_percentile: float, gate: dict, *, stress_sum
         "null_percentile": null_percentile >= gate["null_percentile_min"],
         "positive_years": summary["positive_year_share"] >= gate["positive_year_share_min"],
     }
-    if "gross_over_cost_multiple" in gate and "cost_drag_annual" in summary:
-        gross = summary["excess_mean_annual"] + summary["cost_drag_annual"]["total"]
-        checks["gross_over_cost"] = gross >= gate["gross_over_cost_multiple"] * summary["cost_drag_annual"]["total"]
-    if stress_summary is not None:
-        checks["stress_excess_positive"] = stress_summary["excess_mean_annual"] > 0
+    if "gross_over_cost_multiple" in gate:
+        drag = summary.get("cost_drag_annual", {}).get("total", math.nan)
+        gross = summary["excess_mean_annual"] + drag
+        checks["gross_over_cost"] = math.isfinite(drag) and drag >= 0 and gross >= gate["gross_over_cost_multiple"] * drag
+    if stress_summary is not None or gate.get("require_stress"):
+        stress = (stress_summary or {}).get("excess_mean_annual", math.nan)
+        checks["stress_excess_positive"] = math.isfinite(stress) and stress > 0
+    checks["valid_statistics"] = (0 <= null_percentile <= 1 and 0 <= summary["positive_year_share"] <= 1
+                                  and math.isfinite(summary["excess_mean_annual"]) and math.isfinite(summary["excess_t_hac"]))
     return {"checks": checks, "passed": all(checks.values())}

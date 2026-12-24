@@ -54,6 +54,8 @@ def listed_at_least(days: int) -> Filter:
 
 
 def not_st(view: AsOf) -> np.ndarray:
+    if not view._panel.has("st"):
+        raise ValueError("ST exclusion needs explicit point-in-time flags")
     return ~view.row("st")
 
 
@@ -80,6 +82,8 @@ def min_adv(floor: float, lookback: int = 20) -> Filter:
 
 def size_percentile_above(pct: float, field: str = "float_mcap") -> Filter:
     """Drop the smallest ``pct`` share of the symbols that pass the earlier steps (see ``apply``)."""
+    if not 0 <= pct < 1:
+        raise ValueError("Size percentile must be in [0, 1)")
     def rule(view: AsOf) -> np.ndarray:
         return np.nan_to_num(view.row(field), nan=-np.inf)
     rule.relative_percentile = pct  # type: ignore[attr-defined]
@@ -100,12 +104,17 @@ def apply(view: AsOf, steps: list[Step]) -> tuple[np.ndarray, list[dict]]:
     report = []
     for step in steps:
         before = int(mask.sum())
-        values = step.rule(view)
+        values = np.asarray(step.rule(view))
+        if values.shape != mask.shape:
+            raise ValueError(f"Filter {step.name} must return one value per symbol")
         pct = getattr(step.rule, "relative_percentile", None)
         if pct is not None:
-            candidates = values[mask]
-            threshold = np.quantile(candidates, pct) if len(candidates) else np.inf
-            values = values > threshold
+            valid = np.isfinite(values) & (values > 0)
+            candidates = values[mask & valid]
+            threshold = np.quantile(candidates, pct) if len(candidates) and pct else 0
+            values = valid & (values > threshold)
+        elif values.dtype != bool:
+            raise ValueError(f"Filter {step.name} must return a boolean mask")
         mask &= np.asarray(values, dtype=bool)
         report.append({"step": step.name, "removed": before - int(mask.sum()), "remaining": int(mask.sum())})
     return mask, report
