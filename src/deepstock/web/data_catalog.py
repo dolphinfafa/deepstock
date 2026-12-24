@@ -44,11 +44,15 @@ def ingest_datasets(session, root: Path):
                 raise ValueError("Immutable dataset metadata changed")
             count += 1
         session.flush()
-    for run in session.scalars(select(ResearchRun)):
-        for ref in run.details.get("data_versions", []):
-            version = ref["version"] if isinstance(ref, dict) else ref
-            if session.get(DataVersion, version) and not session.get(ResearchDataInput, (run.id, version)):
-                session.add(ResearchDataInput(run_id=run.id, version_id=version))
+    for run_id, details in session.execute(select(ResearchRun.id, ResearchRun.details)):
+        needed = {ref["version"] if isinstance(ref, dict) else ref for ref in details.get("data_versions", [])}
+        if not needed:
+            continue
+        linked = session.scalars(select(ResearchDataInput.version_id).where(ResearchDataInput.run_id == run_id))
+        needed.difference_update(linked)
+        for version_ids in batched(sorted(needed), 400):
+            available = session.scalars(select(DataVersion.id).where(DataVersion.id.in_(version_ids)))
+            session.add_all(ResearchDataInput(run_id=run_id, version_id=version) for version in available)
     session.commit()
     return {"local_versions": count}
 

@@ -247,6 +247,15 @@ execution action, raw preview or new node permission is involved.
 Catalog ingestion reads all local version manifests, comparing the full
 immutable metadata with the stored JSON in batches of 400. This bounds the
 SQL parameter count and avoids a separate lookup per existing version.
+Each run's existing links are checked as a set and new links require a
+registered version. On the development server the dashboard user service
+uses the override in `config/deepstock-dashboard-migrate.conf`. It replaces
+the single original pre-start invocation with `--migrate-only`. The FastAPI
+lifespan initializes the user and performs one full import before accepting
+requests. The standalone initialization command still performs all steps.
+Back up the database, service and frontend before installing the override.
+Check both health URLs after startup because systemd reports an active
+process before Uvicorn starts answering requests.
 
 Archived strategies are retained in the database with freeze timestamp/reason
 but excluded from the homepage and default strategy API. The authenticated
