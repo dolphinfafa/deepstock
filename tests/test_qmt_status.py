@@ -21,6 +21,34 @@ def pin(monkeypatch):
     monkeypatch.setattr(status, "CASES_SHA256", hashlib.sha256(value).hexdigest())
 
 
+def test_offline_cache_does_not_backdate_or_reclassify_an_empty_read(monkeypatch):
+    from scripts.audit_qmt_status_cache import count_flags
+    pin(monkeypatch)
+    a, b, c = SYMBOLS
+    body = (f"{a},{a},20110101,2,\n{a},{a},20120131,0,\n"
+            f"{b},{b},20111201,1,\n{b},{b},20120201,2,\n{c},{c},20120201,3,\n").encode()
+    counts = count_flags(CASES, body)
+    assert counts["changes"] == 3 and counts["symbols_with_changes"] == 2
+    assert counts["by_group"] == {"a": {"ambiguous_boundary": 1}, "b": {"st": 1},
+                                  "reference": {"no_record_by_session": 1}}
+    assert not any(s in json.dumps(counts) for s in SYMBOLS)
+    zero = count_flags(CASES, f"{a},{a},20120130,0,\n".encode())
+    assert zero["by_group"]["a"] == {"zero_flag": 1}
+
+
+def test_status_cache_requires_the_sample_and_ordered_unambiguous_changes(monkeypatch):
+    from scripts.audit_qmt_status_cache import count_flags
+    pin(monkeypatch)
+    a = SYMBOLS[0]
+    row = f"{a},{a},20120101,1,\n"
+    for extra in (row, row.replace("20120101", "20111230"), row.replace("20120101", "20111301"),
+                  f"{a},{a},20120102,4,\n", f"{a},{a},20120103,0\n"):
+        with pytest.raises(DataQualityError):
+            count_flags(CASES, (row + extra).encode())
+    with pytest.raises(DataQualityError, match="exact"):
+        count_flags({}, b"")
+
+
 def frame(day=DAY, flag=1):
     stamp = int(pd.Timestamp(day, tz="Asia/Shanghai").timestamp() * 1000)
     return pd.DataFrame({"time": [stamp], "suspendFlag": [flag], "close": [4321]})
@@ -83,6 +111,41 @@ def test_minimal_evidence_replays_and_is_hash_bound(tmp_path, monkeypatch):
     write_json(request, {"schema": "other"})
     with pytest.raises(DataQualityError, match="requested"):
         verify_receipt(tmp_path, receipt["request_sha256"])
+
+
+def test_post_capture_cache_cannot_replace_original_empty_evidence(tmp_path, monkeypatch):
+    from scripts import audit_qmt_status_cache as offline
+
+    pin(monkeypatch)
+    feed = Feed()
+    monkeypatch.setattr(feed, "get_his_st_data", lambda code: {})
+    summary = status.collect_status(feed, CASES, tmp_path)
+    evidence = tmp_path / "status-evidence.json"
+    request = tmp_path / "request.json"
+    write_json(request, {"schema": status.SCHEMA, "symbols": SYMBOLS, "cases": CASES})
+    receipt = {"status": "complete", "request_sha256": digest(request), "finished_at_utc": "2026-12-24T10:00:00Z",
+               "files": [{"path": evidence.name, "bytes": evidence.stat().st_size, "sha256": digest(evidence)}],
+               "strategy_input_approved": False, "operations": [{"name": "status_coverage", "result": summary}]}
+    write_json(tmp_path / "receipt.json", receipt)
+    write_json(tmp_path / "supervisor.json", {"receipt": receipt, "status": "complete",
+                                            "worker_returncode": 1, "local_port_released": True})
+    cache = tmp_path / offline.CACHE
+    cache.parent.mkdir(parents=True)
+    cache.write_bytes(b"600001.SH,600001.SH,20111103,2,\n600002.SH,600002.SH,20111212,3,\n")
+    for name in offline.PINS:
+        monkeypatch.setitem(offline.PINS, name, digest(tmp_path / name))
+    result = offline.audit(tmp_path)
+    assert result["worker_symbols_with_ranges"] == 0 and result["cache"]["symbols_with_changes"] == 2
+    assert result["cache"]["by_group"]["a"] == {"star_st": 1}
+    assert result["cache"]["by_group"]["b"] == {"pt": 1}
+    assert result["holdout_locked"] and not result["strategy_input_approved"] and not result["returns_evaluated"]
+    assert all(digest(tmp_path / k) == v for k, v in offline.PINS.items())
+    cache.write_bytes(b"")
+    with pytest.raises(DataQualityError, match="post-capture"):
+        offline.audit(tmp_path)
+    write_json(tmp_path / "supervisor.json", {})
+    with pytest.raises(DataQualityError, match="receipt"):
+        offline.audit(tmp_path)
 
 
 def test_no_unknown_or_boundary_is_treated_as_a_clear_negative():

@@ -238,6 +238,45 @@ do not supply original announcement times. This check cannot fill a Tushare
 bar, grant C1 admission, register a dataset, change an auction source or
 reach a broker.
 
+### Frozen diagnostic result
+
+The Windows capture at `937ba1e` completed once on December 24. The
+supervisor verified the receipt, terminated the worker and confirmed port
+release. The original SDK call returned 53 empty dictionaries for treatment
+history. At the daily frequency, all 66 missing bars remained absent.
+All five disputed records and all 12 references returned the normal flag.
+That flag gives no assurance of an executable 09:30 opening print.
+
+Keep the original receipt unchanged. The same run's retained local
+status-change file is separate evidence. It was hashed after the worker
+stopped. Check it only on the quantitative node, without the native client,
+using the existing Conda environment.
+
+```text
+D:\workspace\conda-envs\deepstock\python.exe -B -m scripts.audit_qmt_status_cache
+```
+
+The offline check binds the original receipt, supervisor, sample and
+worker evidence, and pins the cache independently. It filters to the 53
+codes and the last development sample date. A record on the sample day
+is ambiguous. A zero flag or an empty history does not establish ordinary
+treatment. This is a retrospective comparison of the last recorded change.
+It does not resolve the timing of the worker read or establish availability
+to a historical investor.
+
+| Cohort | Last `*ST` flag | Last `ST` flag | Last zero flag | No record by session |
+| --- | ---: | ---: | ---: | ---: |
+| Missing bar | 63 | 0 | 3 | 0 |
+| Disputed halt | 1 | 1 | 1 | 2 |
+| References | 1 | 0 | 3 | 8 |
+
+Within development the cache has 186 change rows across 49 of the 53 codes.
+This discrepancy precludes interpreting an empty SDK result as evidence of
+no history. A local read exception can also produce an empty mapping in
+this pinned implementation. File availability at the exact read time
+was not independently logged. No second login, source switch, production
+registration or automatic retry is warranted.
+
 References:
 
 - https://dict.thinktrader.net/dictionary/

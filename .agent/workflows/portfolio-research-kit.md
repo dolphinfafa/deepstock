@@ -2,7 +2,7 @@
 
 ## Status
 
-- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. Codex reviewed and integrated it on December 24, including synthetic corrections to as-of timing, fills, immutability and evidence. Server verification passed. Keep Windows on the clean SEC study revision until its native run ends.
+- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. Codex reviewed and integrated it on December 24, including synthetic corrections to as-of timing, fills, immutability and evidence. Server and Windows verification passed. The independent data gate remains closed.
 - The kit is research evidence only. It has no signals, no plans, no orders and no broker access.
 - **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
 - Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
@@ -138,6 +138,12 @@ an eligible benchmark and 1,000 fast diagnostic controls. Include panel
 creation in the 600-second limit and use a 4,000,000,000-byte peak resident
 limit. The small `--smoke` mode checks plumbing only. Neither mode uses
 actual market data. Keep the C1 decision tied to the exact simulator.
+
+At `937ba1e` the fresh Windows process completed the full synthetic
+benchmark in 67.351 seconds. Peak resident memory was 2,639,532,032 bytes.
+It used 4,174 weekdays, 191 monthly decisions, 5,119 simulated fills and
+1,000 fast controls. This meets both capacity targets for this test.
+The full-size exact 1,000-draw runtime has not been measured.
 
 - **P2 (CN):** complete historical coverage and resolve any admission blockers. No issuer exclusions based on current security status.
 - **P3 (US):** a Norgate adapter, the integration test against a recorded Defensive ETF result, and a performance test.
