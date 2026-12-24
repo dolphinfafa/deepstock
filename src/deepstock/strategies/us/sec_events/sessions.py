@@ -1,10 +1,8 @@
 """EDGAR business days, SEC public times and XNYS decision-session assignment.
 
-All rules here are deterministic and use no network. EDGAR business days are
-weekdays that are not US federal holidays (with observed-date rules). XNYS
+All rules here are deterministic and use no network. EDGAR follows regular
+observed federal holidays plus documented one-off full-day closures. XNYS
 sessions, early closes and exchange holidays come from exchange_calendars.
-Ad-hoc federal closures (for example a national day of mourning) are not
-modelled and must be added explicitly if one occurs.
 """
 from __future__ import annotations
 
@@ -20,6 +18,21 @@ DECISION_CUTOFF = time(9, 0)
 AFTER_HOURS_8K = time(17, 30)
 NEXT_DAY_DISSEMINATION = time(6, 0)
 CALENDAR_START = "2014-01-02"
+
+# Source notices and archive evidence in docs/research/sec-edgar-calendar-20261225.md.
+# Keep these dates explicit. Christmas Eve can be a filing day in other years.
+EDGAR_SPECIAL_CLOSURES = frozenset({
+    date(2014, 12, 26),
+    date(2018, 12, 5),
+    date(2018, 12, 24),
+    date(2019, 12, 24),
+    date(2020, 12, 24),
+    date(2024, 12, 24),
+    date(2025, 1, 9),
+    date(2025, 12, 24),
+    date(2025, 12, 26),
+    date(2026, 12, 24),
+})
 
 
 def _nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
@@ -71,8 +84,13 @@ def federal_holidays(year: int) -> frozenset[date]:
     return frozenset(day for day in candidates if day.year == year)
 
 
-def is_edgar_business_day(day: date) -> bool:
+def is_regular_federal_workday(day: date) -> bool:
+    """Baseline weekdays for archive checks, before one-off closures."""
     return day.weekday() < 5 and day not in federal_holidays(day.year)
+
+
+def is_edgar_business_day(day: date) -> bool:
+    return is_regular_federal_workday(day) and day not in EDGAR_SPECIAL_CLOSURES
 
 
 def next_edgar_business_day(day: date) -> date:

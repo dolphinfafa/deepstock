@@ -7,8 +7,8 @@
 - Milestone: `m1_event_logs_only`
 - Execution status: research only, no orders. `paper_authorized=false`,
   `live_authorized=false`. IBKR is an optional later step and is not used.
-- Development branch: `research/us-sec-event-shadow` on London Mac.
-  Milestone 1 release uses the reviewed commits `35ff92b` and `f160b16` on `main`.
+- Codex on the MacBook Pro owns development. London Mac is advisory.
+  The original Milestone 1 release used `35ff92b` and `f160b16` on `main`.
 - Registry/catalog: not registered yet. Adding a strategy changes the fixed
   strategy counts asserted by `tests/test_web_platform.py`, so registration is
   deferred to the reviewed change that first publishes results.
@@ -145,9 +145,10 @@ window is verified; otherwise the report says `missing_coverage` or
 
 ## Timing rules
 
-- EDGAR business day: weekday that is not a US federal holiday, with
-  Saturday-to-Friday and Sunday-to-Monday observed dates (including New Year's
-  Day observed on December 31). Ad-hoc federal closures are not modelled.
+- EDGAR follows regular observed federal holidays, including Saturday-to-Friday
+  and Sunday-to-Monday observance across New Year. Also exclude the documented
+  [one-off full-day closures](../../docs/research/sec-edgar-calendar-20261225.md).
+  Verify each new notice separately. Keep XNYS and Nasdaq coverage independent.
 - `sec_public_at` = acceptance time, except an 8-K or 8-K/A accepted after
   17:30:00 ET (or on a non-EDGAR business day) is public at 06:00 ET on the next
   EDGAR business day.

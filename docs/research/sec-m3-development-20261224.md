@@ -6,6 +6,12 @@ decision](sec-power-decision-20261224.md). The required four evaluations
 are incomplete. No formal week-6 continuation or retirement decision,
 family pass, holdout test, new variant or trading authorization follows.
 
+The [December 25 calendar review](sec-edgar-calendar-20261225.md) identified
+two mapped events with different decision dates under the corrected EDGAR
+calendar. Neither accession was in the selected H2 or H3 files. One H2
+random control window has different eligible dates. The null statistics
+below describe the original run only. No new draws or trials were made.
+
 ## Development results
 
 The window is January 2015 through December 2024. The clean quantitative

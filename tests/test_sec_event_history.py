@@ -90,6 +90,23 @@ def test_history_events_rules():
         history.history_events(frame, lag_minutes=30, acceptance_mode="guess")
 
 
+def test_history_uses_next_open_edgar_day_even_when_filing_date_uses_closure():
+    rows = [{"cik": 1, "accession": f"0000000001-18-00000{i}", "form": "8-K", "filing_date": day,
+             "acceptance_bulk": f"{accepted}.000Z", "items_raw": "5.02"}
+            for i, (day, accepted) in enumerate([
+                ("2018-12-19", "2018-12-19T10:00:00"),
+                ("2018-12-24", "2018-12-21T18:00:00"),
+                ("2018-12-27", "2018-12-27T10:00:00"),
+            ])]
+    events, _ = history.history_events(pd.DataFrame(rows), lag_minutes=30, acceptance_mode="eastern_labelled_utc")
+    late = events.iloc[1]
+    assert late["filing_date"] == "2018-12-24"
+    assert late["sec_public_at"] == datetime(2018, 12, 26, 11, 0, tzinfo=timezone.utc)
+    assert late["session"] == pd.Timestamp("2018-12-26")
+    assert late["prior_session"] == pd.Timestamp("2018-12-24")
+    assert events["cluster_first"].tolist() == [True, False, True]
+
+
 def test_cluster_flag_anchors_at_first_filing():
     rows = []
     for i, day in enumerate(["2020-03-02", "2020-03-04", "2020-03-06", "2020-03-12"]):
@@ -393,6 +410,20 @@ def test_listed_closure_404_is_accepted(tmp_path):
     from scripts import build_sec_event_history as build
     client = ScriptedClient(index={date(2018, 12, 5): (404, "")})
     assert build.main(["index", "--root", str(tmp_path), "--start", "2018-12-05", "--end", "2018-12-05"], client=client) == 0
+    assert client.calls == 1
+    record = json.loads((tmp_path / "index/2018/form.20181205.json").read_text())
+    assert record["status"] == "not_found_closure" and record["http_status"] == 404
+
+
+@pytest.mark.parametrize("day, http, code", [("2019-12-24", 404, 0), ("2019-12-24", 500, 4),
+                                             ("2026-12-24", 404, 4)])
+def test_live_closure_cannot_waive_archive_checks(tmp_path, day, http, code):
+    from scripts import build_sec_event_history as build
+    client = ScriptedClient(index={date.fromisoformat(day): (http, "")})
+    assert build.main(["index", "--root", str(tmp_path), "--start", day, "--end", day], client=client) == code
+    manifest = json.loads((tmp_path / "index-manifest.json").read_text())
+    assert client.calls == manifest["days"] == 1
+    assert manifest["missing_days"] == ([day] if code else [])
 
 
 def test_unlisted_index_is_only_accepted_on_registered_closure(tmp_path):

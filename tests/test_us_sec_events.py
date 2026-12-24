@@ -5,7 +5,7 @@ from base64 import b64decode
 import gzip
 import json
 import sqlite3
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -206,6 +206,38 @@ def test_federal_holidays_apply_observed_date_rules():
     assert sessions.is_edgar_business_day(date(2026, 4, 3))        # Good Friday: EDGAR open
     assert sessions.is_edgar_business_day(date(2026, 11, 27))      # Day after Thanksgiving
     assert sessions.edgar_business_days_between(date(2026, 10, 9), date(2026, 10, 14)) == 2
+
+
+@pytest.mark.parametrize("day, following", [
+    ("2014-12-26", "2014-12-29"), ("2018-12-05", "2018-12-06"),
+    ("2018-12-24", "2018-12-26"), ("2019-12-24", "2019-12-26"),
+    ("2020-12-24", "2020-12-28"), ("2024-12-24", "2024-12-26"),
+    ("2025-01-09", "2025-01-10"), ("2025-12-24", "2025-12-29"),
+    ("2025-12-26", "2025-12-29"), ("2026-12-24", "2026-12-28"),
+])
+def test_edgar_special_closures_are_separate_from_regular_holidays(day, following):
+    day = date.fromisoformat(day)
+    assert sessions.is_regular_federal_workday(day)
+    assert not sessions.is_edgar_business_day(day)
+    assert sessions.next_edgar_business_day(day) == date.fromisoformat(following)
+
+
+def test_partial_filing_day_is_not_a_full_edgar_closure():
+    assert sessions.is_edgar_business_day(date(2015, 12, 24))  # Partial filing day
+
+
+def test_2026_christmas_rolls_after_hours_filings_past_an_xnys_session():
+    eve, monday = date(2026, 12, 24), date(2026, 12, 28)
+    assert sessions.is_xnys_session(eve)
+    assert sessions.session_close(eve) == et(2026, 12, 24, 13)
+    assert sessions.edgar_business_days_between(date(2026, 12, 23), monday) == 1
+    cutoff = et(2026, 12, 23, 17, 30)
+    assert sessions.sec_public_at(cutoff, "8-K") == cutoff
+    assert sessions.assign_session(cutoff) == (eve, date(2026, 12, 23), "overnight")
+    public = sessions.sec_public_at(cutoff + timedelta(seconds=1), "8-K")
+    assert public == et(2026, 12, 28, 6)
+    assert sessions.sec_public_at(et(2026, 12, 24, 8), "8-K/A") == public
+    assert sessions.assign_session(public) == (monday, eve, "overnight")
 
 
 def test_after_hours_8k_rule_including_friday_and_federal_holiday_monday():
@@ -592,6 +624,26 @@ def _fill_polls(connection, table, day, start, end, skip=()):
     connection.commit()
 
 
+def test_edgar_closure_still_requires_full_nasdaq_window_and_finished_day(tmp_path):
+    from scripts import report_us_event_logs as report
+
+    eve, christmas = date(2026, 12, 24), date(2026, 12, 25)
+    store.open_disclosure_store(tmp_path).close()
+    with open_halt_store(tmp_path) as halt:
+        _fill_polls(halt, "halt_poll", eve, time(3, 58), time(13, 0))
+        early = report.build_report(tmp_path, eve, eve, today=christmas)["sessions"][0]
+        assert early["status"] == "incomplete"
+        assert early["incomplete_reasons"] == ["nasdaq_coverage_below_threshold"]
+        assert early["halts"]["window_minutes"] == 960
+        assert early["sec"]["feed_coverage"] is None
+        assert early["sec"]["daily_index_reconciliation"] == "not_required"
+        _fill_polls(halt, "halt_poll", eve, time(13, 1), time(20, 2))
+        assert report.build_report(tmp_path, eve, eve, today=eve)["sessions"][0]["status"] == "in_progress"
+        final = report.build_report(tmp_path, eve, eve, today=christmas)
+        assert final["consecutive_complete_sessions"] == 1
+        assert final["sessions"][0]["halts"]["verified_minutes"] == 960
+
+
 def test_report_counts_consecutive_complete_sessions(tmp_path):
     from datetime import time as clock_time
     from scripts import report_us_event_logs as report
@@ -775,6 +827,26 @@ def test_scheduled_index_outside_window(tmp_path, instant):
     client, seen = make_client({}, clock)
     with store.open_disclosure_store(tmp_path) as connection:
         assert scheduled_index(client, connection, clock)["status"] == "outside_window"
+    assert not seen
+
+
+def test_special_closure_skips_feed_and_reuses_previous_index_after_weekend(tmp_path):
+    from scripts.collect_sec_disclosures import previous_edgar_day, scheduled_index
+
+    clock = Clock(et(2026, 12, 24, 5, 25))
+    client, seen = make_client({}, clock)
+    with store.open_disclosure_store(tmp_path) as connection:
+        assert scheduled_index(client, connection, clock)["status"] == "outside_window"
+        clock.advance(hours=1)
+        run = collector.run_loop(client, connection, until_et=time(22, 5), now=clock,
+                                 sleep=lambda _: pytest.fail("unexpected polling"), max_cycles=1)
+        assert run["status"] == "outside_window" and not run["edgar_business_day"]
+        connection.execute("INSERT INTO sec_daily_index_run (index_date, run_id, status) "
+                           "VALUES ('2026-12-23', 'existing', 'ok')")
+        clock.value = et(2026, 12, 28, 5, 25)
+        assert previous_edgar_day(clock()) == date(2026, 12, 23)
+        result = scheduled_index(client, connection, clock)
+        assert result["status"] == "already_recorded" and result["index_date"] == "2026-12-23"
     assert not seen
 
 

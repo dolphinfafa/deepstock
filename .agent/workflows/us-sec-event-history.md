@@ -183,6 +183,13 @@ directions or open the holdout. The H3 source key includes the historical
 label `upper_bound`. Its 20% estimate cannot cap selections against
 expanding, embargoed historical deciles.
 
+The [calendar review](../../docs/research/sec-edgar-calendar-20261225.md)
+found two development timestamps that differ under the documented EDGAR
+closures. Neither filing appears in the selected H2 or H3 files. One H2
+control window has different eligible dates. Keep the original run and
+its timing caveat together. The read-only `scripts.audit_sec_event_calendar`
+checks identifiers and dates against the pinned files without any draws.
+
 ## M3 week-6 kill tests (Windows)
 
 ```text
@@ -304,6 +311,9 @@ remains enforced.
 Archive amendment A2 is recorded in
 `config/us_sec_event_archive_gap_recovery_v1.json`. The seven registered
 federal closures require a confirmed absence in the daily listing or a 404.
+The index stage checks every regular federal workday even when the live
+calendar excludes a special closure. An additional live closure cannot
+waive the registered archive evidence rule.
 For the ten registered missing dates, validate a listed SEC `master.zip`
 and select rows with the exact filing date. Keep the daily absence, official
 quarter listing, archive capture and recovery-config digest in the index

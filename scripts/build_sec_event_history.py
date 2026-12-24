@@ -112,7 +112,9 @@ def stage_index(root: Path, start: date, end: date, client) -> dict:
     stopped = None
     day = start
     while day <= end:
-        if sessions.is_edgar_business_day(day):
+        # A2 requires evidence of an absent index even on a special closure.
+        # A live calendar entry alone cannot authorize an archive gap.
+        if sessions.is_regular_federal_workday(day):
             counts["days"] += 1
             path = root / "index" / f"{day:%Y}" / f"form.{day:%Y%m%d}.json"
             if path.exists() and read_json(path)["status"] in ("ok", "not_found_closure"):
