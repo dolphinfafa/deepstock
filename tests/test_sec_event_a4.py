@@ -111,6 +111,34 @@ def feed_filings(connection, n=5, day="2026-12-08"):
 
 # ---------- lag calibration (A4 tests 1-4, 7) ----------
 
+def test_read_only_report_never_initializes_missing_pilot(tmp_path):
+    from scripts import report_us_event_logs as report
+    with pytest.raises(sqlite3.OperationalError):
+        report.build_report(tmp_path, COMPLETE[0], COMPLETE[-1], COMPLETE[-1])
+    assert not list(tmp_path.iterdir())
+
+
+def test_calibration_index_only_on_private_copy_and_same_result(tmp_path, monkeypatch):
+    from scripts import build_sec_event_history as build, report_us_event_logs as report
+    connection = live_db(tmp_path)
+    feed_filings(connection)
+    connection.commit()
+    expected = history.lag_from_live(connection, COMPLETE, replay=[])
+    connection.close()
+    path = tmp_path / "events.sqlite3"
+    before = digest(path)
+    monkeypatch.setattr(report, "build_report", lambda *a: {
+        "sessions": [{"session": day.isoformat(), "status": "complete"} for day in COMPLETE]
+    })
+    assert build.live_lag(tmp_path, COMPLETE[-1], []) == expected
+    reader = report._read_only(path)
+    assert not reader.execute("SELECT name FROM sqlite_master WHERE name='lag_observations'").fetchall()
+    with pytest.raises(sqlite3.OperationalError):
+        reader.execute("CREATE TABLE forbidden(n)")
+    reader.close()
+    assert digest(path) == before
+
+
 def test_pre_start_backfill_is_excluded_and_listed(tmp_path):
     connection = live_db(tmp_path)
     feed_filings(connection)

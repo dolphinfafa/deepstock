@@ -11,6 +11,7 @@ EDGAR business days (for example Columbus Day) need no SEC coverage.
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import json
 import sqlite3
 import sys
@@ -18,7 +19,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 from deepstock.data import nasdaq_halts as halts
-from deepstock.data.disclosure_store import DEFAULT_ROOT, open_disclosure_store
+from deepstock.data.disclosure_store import DEFAULT_ROOT
 from deepstock.strategies.us.sec_events import sessions
 
 COVERAGE_THRESHOLD = 0.95
@@ -61,10 +62,10 @@ def sec_section(connection: sqlite3.Connection, session: date) -> dict:
     lags = [(datetime.fromisoformat(r[0]) - datetime.fromisoformat(r[2])).total_seconds() for r in rows]
     details_lags = [(datetime.fromisoformat(r[1]) - datetime.fromisoformat(r[0])).total_seconds() for r in rows]
     discovered = (
-        "SELECT f.status, COUNT(*) FROM sec_filing f WHERE (SELECT MIN(o.first_observed_at_utc) FROM sec_observation o "
-        "WHERE o.accession = f.accession AND o.channel != 'header') > ? AND "
-        "(SELECT MIN(o.first_observed_at_utc) FROM sec_observation o WHERE o.accession = f.accession "
-        "AND o.channel != 'header') <= ? GROUP BY f.status")
+        "SELECT f.status, COUNT(*) FROM sec_filing f JOIN "
+        "(SELECT accession, MIN(first_observed_at_utc) AS first_seen FROM sec_observation "
+        "WHERE channel != 'header' GROUP BY accession) AS o ON o.accession = f.accession "
+        "WHERE o.first_seen > ? AND o.first_seen <= ? GROUP BY f.status")
     statuses = _grouped(connection, discovered, window)
     edgar_day = sessions.is_edgar_business_day(session)
     result = {
@@ -141,10 +142,18 @@ def collector_errors(connections: list[sqlite3.Connection], session: date) -> li
     return rows[:MAX_GAPS]
 
 
+def _read_only(path: Path) -> sqlite3.Connection:
+    """A missing collector must fail closed. Never initialize or migrate the pilot."""
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only = ON")
+    db.execute("BEGIN")
+    return db
+
+
 def build_report(root: Path, start: date, end: date, today: date, threshold: float = COVERAGE_THRESHOLD) -> dict:
-    sec = open_disclosure_store(root)
-    halt = halts.open_halt_store(root)
-    try:
+    with (closing(_read_only(Path(root) / "events.sqlite3")) as sec,
+          closing(_read_only(Path(root) / "halts.sqlite3")) as halt):
         days, streak, best = [], 0, 0
         for session in sessions.sessions_between(start, end):
             entry = {"session": session.isoformat(), "sec": sec_section(sec, session), "halts": halt_section(halt, session),
@@ -175,9 +184,6 @@ def build_report(root: Path, start: date, end: date, today: date, threshold: flo
             "target_met": streak >= TARGET_SESSIONS,
             "sessions": days,
         }
-    finally:
-        sec.close()
-        halt.close()
 
 
 def main(argv=None, *, now=None) -> int:

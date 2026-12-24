@@ -29,6 +29,7 @@ Exit codes: 0 done, 2 SEC gate closed, 3 stopped by SEC fair access,
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import gzip
 import hashlib
 import re
@@ -735,12 +736,16 @@ def live_lag(live_root: Path, today: date, replay_records: list[dict] | None = N
     complete = [d["session"] for d in report["sessions"] if d["status"] == "complete"]
     floor = policy()["availability"]["lag_minutes_floor"]
     minimum = policy()["availability"]["min_complete_live_sessions"]
-    connection = replay.open_live_read_only(live_root)
-    try:
-        return history.lag_from_live(connection, complete, floor_minutes=floor, min_sessions=minimum,
+    # Preserve A4 first_observation ordering without running a full live-table
+    # scan for every accession. Only the private copy ever gets an index.
+    with closing(sqlite3.connect(":memory:")) as snapshot:
+        with closing(replay.open_live_read_only(live_root)) as connection:
+            connection.backup(snapshot, pages=512)
+        snapshot.execute("CREATE INDEX IF NOT EXISTS lag_observations ON "
+                         "sec_observation(accession, first_observed_at_utc, channel)")
+        snapshot.execute("PRAGMA query_only = ON")
+        return history.lag_from_live(snapshot, complete, floor_minutes=floor, min_sessions=minimum,
                                      replay=replay_records)
-    finally:
-        connection.close()
 
 
 # ---------- stage: events ----------
