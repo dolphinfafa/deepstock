@@ -122,6 +122,12 @@ withholds the executable open. An ambiguous interval blocks admission.
 Keep the close and turnover if independently available. No diagnostic
 may recategorize these observations using a later announcement.
 
+The [development input review](../../docs/research/cn-monthly-input-review-20261224.md)
+records actual and nominal filing dates separately, reconciles issuer-month
+counts and documents why a proposed name change cannot prove treatment.
+Distinguish active trading, a suspension of trading and a suspension of
+listing. Keep any historical explanations outside the input archive.
+
 ## Next phases
 
 The fixed synthetic capacity check is
