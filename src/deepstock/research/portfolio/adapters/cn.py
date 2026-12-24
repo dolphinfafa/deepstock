@@ -139,6 +139,24 @@ def _join(day: str, data: dict, master: set[str], audit: Counter):
     return indexed, halts
 
 
+def status_exceptions(day, master, alive, daily, suspensions):
+    """Separate absent quotes from quoted halt disputes for offline diagnostics."""
+    local_date(day)
+    if not alive <= master:
+        raise DataQualityError("Unknown listed security")
+    data = {api: [] for api in DAILY}
+    data.update(daily=daily, suspend_d=suspensions)
+    audit = Counter()
+    indexed, halts = _join(day, data, master, audit)
+    quotes = indexed["daily"].keys()
+    if audit["obsolete_code"] or quotes - alive:
+        raise DataQualityError("Quote outside the historical listing interval")
+    flagged = {s for s, rows in halts.items()
+               if any(r["suspend_type"] == "S" and not r.get("suspend_timing") for r in rows)
+               and not any(r["suspend_type"] == "R" for r in rows)}
+    return alive - quotes - flagged, alive & quotes & flagged
+
+
 def normalize_session(day: str, symbols: list[str], active: np.ndarray,
                       data: dict[str, list[dict]]) -> tuple[dict[str, np.ndarray], Counter]:
     """Join by identity, never by row order. Keep unverified fields missing."""

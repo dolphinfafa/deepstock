@@ -24,14 +24,19 @@ def disclosures():
         return list(csv.DictReader(stream))
 
 
-def reconcile(cases, rows):
+def listing_periods(rows, *, extended=False):
+    allowed = {"resumption", "delisting", "coverage_limit"}
+    if extended:
+        allowed.add("delisting_trading")
     periods = defaultdict(list)
     kinds = Counter()
     for row in rows:
+        if (set(row) != {"symbol", "suspended_from", "stop_exclusive", "stop_type", "source", "follow_up"}
+                or any(not isinstance(v, str) or v != v.strip() for v in row.values())):
+            raise DataQualityError("Malformed disclosure row")
         symbol, start, stop = row["symbol"], row["suspended_from"], row["stop_exclusive"]
         if (not MAINLAND.fullmatch(symbol) or local_date(start) >= local_date(stop) or stop > "20210101"
-                or row["stop_type"] not in {"resumption", "delisting", "coverage_limit"}
-                or not row["source"]):
+                or row["stop_type"] not in allowed or not row["source"]):
             raise DataQualityError("Invalid development disclosure")
         for url in (row["source"], row["follow_up"]):
             if url and (urlsplit(url).scheme != "https" or not urlsplit(url).hostname):
@@ -40,7 +45,11 @@ def reconcile(cases, rows):
             raise DataQualityError("Overlapping listing suspension records")
         periods[symbol].append((start, stop))
         kinds[row["stop_type"]] += 1
+    return periods, kinds
 
+
+def reconcile(cases, rows):
+    periods, kinds = listing_periods(rows)
     covered = set()
     summary = {}
     for day, groups in sorted(cases.items()):

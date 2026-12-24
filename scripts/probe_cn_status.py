@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 from datetime import date
 import json
 from pathlib import Path
@@ -16,7 +15,7 @@ def prepare():
     """Only public code/date queries with anonymous cohort labels leave the input host."""
     import numpy as np
     from deepstock.data.cn_panel import Archive, DAILY, Request
-    from deepstock.research.portfolio.adapters.cn import _join, exchange_symbol, normalize_session
+    from deepstock.research.portfolio.adapters.cn import exchange_symbol, normalize_session, status_exceptions
     from scripts.capture_cn_panel_inputs import ANCHORS, DEFAULT, reference
     from scripts.report_cn_panel_admission import verified_manifests
 
@@ -36,14 +35,10 @@ def prepare():
             if version != versions[request.key]:
                 raise DataQualityError("Unexpected development anchor version")
         _, counts = normalize_session(day, symbols, active, data)
-        indexed, halts = _join(day, data, set(symbols), Counter())
-        quotes = set(indexed["daily"])
-        flagged = {s for s, rows in halts.items()
-                   if any(r["suspend_type"] == "S" and not r.get("suspend_timing") for r in rows)
-                   and not any(r["suspend_type"] == "R" for r in rows)}
         alive = set(np.array(symbols)[active].tolist())
-        group_a = sorted(exchange_symbol(s, day) for s in alive - quotes - flagged)
-        group_b = sorted(exchange_symbol(s, day) for s in alive & quotes & flagged)
+        missing, disputed = status_exceptions(day, set(symbols), alive, data["daily"], data["suspend_d"])
+        group_a = sorted(exchange_symbol(s, day) for s in missing)
+        group_b = sorted(exchange_symbol(s, day) for s in disputed)
         if len(group_a) != counts["unexplained_absence"] or len(group_b) != counts["halt_quote_conflict"]:
             raise DataQualityError("Status sample disagrees with anchor audit")
         cases[day] = {"a": group_a, "b": group_b, "reference": ["000001.SZ", "600000.SH", "600599.SH"]}
