@@ -23,6 +23,7 @@ as ``.npz`` plus a JSON manifest carrying those versions and the file hash.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 import hashlib
 import json
 from pathlib import Path
@@ -32,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 PRICE_FIELDS = ("open", "close", "adj", "volume", "amount")
-FLAG_FIELDS = ("limit_up_open", "limit_down_open", "st")
+FLAG_FIELDS = ("limit_up_open", "limit_down_open", "st", "st_known", "limit_known", "suspended")
 OPTIONAL_FIELDS = ("float_mcap",)
 
 
@@ -104,6 +105,11 @@ class Panel:
             values = self.fields[name]
             if (values[np.isfinite(values)] <= 0).any():
                 raise PanelError(f"Field {name} must be positive where present")
+        observed = np.isfinite(self.fields["open"]) | np.isfinite(self.fields["close"])
+        if np.any(observed & ~np.isfinite(self.fields["adj"])):
+            raise PanelError("Observed prices require an adjustment factor")
+        if "suspended" in self.fields and np.any(observed & self.fields["suspended"]):
+            raise PanelError("Full-session suspension conflicts with observed prices")
         for name, series in (("list_date", self.list_date), ("delist_date", self.delist_date), ("board", self.board)):
             if not series.index.equals(self.symbols):
                 raise PanelError(f"{name} must be indexed by the panel symbols")
@@ -117,6 +123,24 @@ class Panel:
 
     def total_return_price(self) -> np.ndarray:
         return self.fields["close"] * self.fields["adj"]
+
+    @cached_property
+    def marking_adjustment(self) -> np.ndarray:
+        raw = self["adj"]
+        if np.isfinite(raw).all():
+            return raw
+        values = last_valid(raw)
+        values.setflags(write=False)
+        return values
+
+    @cached_property
+    def valuation_close(self) -> np.ndarray:
+        """Prior marked value in today's share units. Never use this for a fill or signal."""
+        if np.isfinite(self["close"]).all():
+            return self["close"]
+        marks = last_valid(self.total_return_price()) / self.marking_adjustment
+        marks.setflags(write=False)
+        return marks
 
     def save(self, path: Path) -> dict:
         """Write ``<path>.npz`` and ``<path>.json``; returns the manifest with the npz SHA-256."""

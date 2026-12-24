@@ -19,7 +19,7 @@
 | `execution.py` | Daily cash-account simulator, detailed below. |
 | `book.py` | Month-end rebalance rows and the signal, universe and selection loop. Every rebalance's eligible mask is kept for benchmarks and nulls. |
 | `evaluate.py` | Equal-weight eligible-universe benchmark; annualised return, risk, drawdown; excess with Newey-West t; beta and alpha; yearly excess and positive-year share; turnover; cost drag by type; `stage1_gate` for a preregistered gate dict. |
-| `nulls.py` | Fast rebalance-period path (open to next execution open on the total-return price, minus a round-trip cost on replaced names) and the constrained random-portfolio null: the same rows, eligible masks, N and buffer, with random scores. |
+| `nulls.py` | Diagnostic fast path for fully available execution windows and a separate exact constrained null using the same simulator, rebalance dates, eligibility, size, buffer, fees and fill restrictions. |
 | `synthetic.py` | Generator with a known premium, a past-price-only signal, and a zero-cost model. For validation only. |
 
 ### Execution simulator (`execution.py`)
@@ -27,7 +27,7 @@
 - **Timing.** A book decided at the close of signal session `t` is sized with `close[t]` and NAV at that close, then traded at the open of `t+1`. Sells run before buys.
 - **Lots and cash.** Buys are whole lots, constrained by cash including costs.
 - **Blocked fills.** An order is blocked if there is no open, the open is at the limit (up for buys, down for sells), the shares were bought that day (T+1), or it exceeds capacity (1% of prior-session share volume). A blocked order is retried at later opens for up to `max_retry_sessions`, then dropped. Every block is logged.
-- **Corporate actions.** These apply through the adjustment-factor ratio, so cash dividends are reinvested as fractional shares. Dividend tax is not modelled in Phase 1.
+- **Corporate actions.** These apply through the adjustment-factor ratio, so cash dividends are reinvested as fractional shares. Value suspended holdings from their last adjusted close in current share units. Do not mark a split twice. Preserve fractional residuals until full liquidation. Dividend tax is not modelled in Phase 1.
 - **Delisting.** A delisted holding closes at its last valid close, less `terminal_haircut` (0 base, 0.3 stress).
 
 ## A-share cost and universe assumptions
@@ -62,9 +62,15 @@ Also tested: the fast path tracks the exact simulator (log total return within 0
 
 Read the [C1 registration](../../docs/research/cn-monthly-c1-preregistration-20261224.md)
 before working with the monthly archive. The recorded commission remains
-provisional. The fast random path and the original close-to-close benchmark
-are synthetic diagnostics. The C1 decision requires next-open alignment and
-the same simulator in every null draw.
+provisional. The eligible benchmark rebalances at the next open and holds
+units until the following execution. The prior book earns the overnight
+move. Failed entries leave cash, locked sales retain exposure and a sale
+can fund other purchases only after it fills. The fast control path refuses
+missing execution prices. The C1 decision uses the full cash-account simulator
+in every null draw and requires a strict win over the linear 95th percentile.
+Run `conda run -n deepstock python -m scripts.validate_cn_monthly_controls`
+for the synthetic validation with 108 decision dates and 1,000 seeded draws.
+No trial or decision is published. The fixture uses generic weekdays.
 
 The Tushare credential remains on the development server. Use its dedicated
 `deepstock` Conda environment and a clean revision. Keep private evidence in

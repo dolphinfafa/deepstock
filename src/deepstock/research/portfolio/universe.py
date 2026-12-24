@@ -56,7 +56,10 @@ def listed_at_least(days: int) -> Filter:
 def not_st(view: AsOf) -> np.ndarray:
     if not view._panel.has("st"):
         raise ValueError("ST exclusion needs explicit point-in-time flags")
-    return ~view.row("st")
+    normal = ~view.row("st")
+    if view._panel.has("st_known"):
+        normal &= view.row("st_known")
+    return normal
 
 
 def boards_excluded(boards=CN_EXCLUDED_BOARDS) -> Filter:
