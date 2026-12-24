@@ -25,6 +25,7 @@ def synthetic(req):
     if req.api == "stock_basic":
         code = {"L": "600000.SH", "D": "000002.SZ"}.get(params["list_status"])
         return packet(req, [{"ts_code": code, "list_date": "20090101", "list_status": params["list_status"],
+                             "exchange": "SSE" if code.endswith("SH") else "SZSE",
                              "delist_date": None if code.endswith("SH") else "20151210"}] if code else [])
     return packet(req, [{**params, "ts_code": "600000.SH"}])
 
@@ -93,3 +94,32 @@ def test_low_free_space_stops_before_network(tmp_path):
     archive = Archive(tmp_path, lambda r: pytest.fail("Unexpected request"), min_free_bytes=10**25)
     with pytest.raises(DataQualityError, match="space"):
         archive.read(Request("daily", {"trade_date": "20120131"}))
+
+
+def test_admission_is_aggregate_and_refuses_manifest_or_native_drift(tmp_path):
+    from scripts.report_cn_panel_admission import audit
+
+    def feed(req):
+        if req.api == "suspend_d":
+            return packet(req)
+        return synthetic(req)
+
+    collect(Archive(tmp_path, feed), "development", "anchors", commit="a" * 40)
+    report = audit(tmp_path, "development", "anchors", commit="b" * 40)
+    assert report["coverage_status"] == "blocked" and report["blockers"]["invalid_bar"] == 4
+    assert report["coverage"]["sessions_checked"] == 4 and report["verified_versions"] == 28
+    assert report["strategy_input_approved"] is report["returns_evaluated"] is False
+    assert report["holdout_locked"] and "600000.SH" not in json.dumps(report)
+    with pytest.raises(DataQualityError, match="scope"):
+        audit(tmp_path, "sealed", "anchors", commit="a" * 40)
+    manifest = tmp_path / "manifests/development/anchors.json"
+    original = manifest.read_bytes()
+    content = json.loads(original)
+    content["versions"].popitem()
+    manifest.write_text(json.dumps(content), encoding="utf-8")
+    with pytest.raises(DataQualityError, match="manifest"):
+        audit(tmp_path, "development", "anchors", commit="b" * 40)
+    manifest.write_bytes(original)
+    next((tmp_path / "native/daily").glob("*.gz")).write_bytes(b"changed")
+    with pytest.raises(DataQualityError, match="receipt"):
+        audit(tmp_path, "development", "anchors", commit="b" * 40)

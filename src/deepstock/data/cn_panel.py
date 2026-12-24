@@ -128,10 +128,17 @@ class Archive:
             ref = json.loads(receipt.read_bytes())
             manifest = self.store.get(ref["version"])
             contract = manifest["contract"]
+            source = self.root / "native" / req.api / (req.key + ".json.gz")
+            identity = {"source": str(source.resolve()), "sha256": ref["raw_sha256"],
+                        "rules": manifest["rules"], "metadata": contract, "node": manifest["node"]}
             if (ref["request"] != req.body or manifest["id"] != ref["version"]
+                    or _hash(json.dumps(identity, sort_keys=True).encode()) != ref["version"]
+                    or manifest["source_sha256"] != ref["raw_sha256"] or manifest["raw_file"] != "raw.json.gz"
+                    or manifest["source_path"] != str(source.resolve()) or digest(source) != ref["raw_sha256"]
                     or manifest["status"] != "evidence" or manifest["preview_allowed"] is not False
                     or manifest["source_name"] != req.key + ".json.gz" or contract.get("kind") != KIND
                     or contract.get("endpoint") != req.api or contract.get("restricted") is not True
+                    or contract.get("market") != "CN" or contract.get("origin") != "provider_response"
                     or contract.get("provider") != "Tushare" or manifest["raw_sha256"] != ref["raw_sha256"]):
                 raise DataQualityError(f"{req.api} receipt mismatch")
             payload = gzip.decompress(self.store.verified_path(manifest, "raw").read_bytes())

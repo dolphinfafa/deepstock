@@ -1,0 +1,133 @@
+"""Synthetic PIT and market-status checks. No historical signal or book is evaluated."""
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from deepstock.data.store import DataQualityError
+from deepstock.research.portfolio.asof import Fundamentals
+from deepstock.research.portfolio.fundamentals import EARNINGS_TTM, earnings_vintages
+from deepstock.research.portfolio.adapters.cn import status_history, normalize_session
+
+
+SYMBOL = "600000.SH"
+
+
+def income(period, announced, value, **changes):
+    return {"ts_code": SYMBOL, "report_type": "1", "end_date": period,
+            "ann_date": announced, "f_ann_date": announced, "n_income_attr_p": value, **changes}
+
+
+def test_registration_precedes_admission_and_is_pinned():
+    config = Path(__file__).parents[1] / "config/cn_monthly_c1_v1.json"
+    raw = config.read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(raw).hexdigest() == "d8a742a4d235eeada40a65a46e6b3e070242f241958f1d16e19b9a6ef452b81f"
+    policy = json.loads(raw)
+    assert policy["windows"]["holdout_locked"] is True
+    assert policy["book"]["capital_cny"] == 200000 and policy["variants"]["primary"] == "combined"
+    assert policy["null"]["draws"] == 1000 and policy["admission"]["unknown_blocks_admission"]
+
+
+def test_ttm_preserves_vintages_of_every_component_and_intraday_cutoff():
+    initial = income("20191231", "20200330", 100)
+    rows = [income("20190331", "20190428", 23), initial, initial,
+            income("20200331", "20200410", 30, ann_date="20200406"),
+            income("20190331", "20200512", 20), income("20191231", "20200602", 95),
+            income("20200630", "20200729", 64), income("20190630", "20200801", 45),
+            income("20190630", "20200805", None)]
+    records, stats = earnings_vintages(SYMBOL, list(reversed(rows)), "20201231")
+    store = Fundamentals(pd.DataFrame(records))
+    def profit(day):
+        return store.as_of(EARNINGS_TTM, pd.Timestamp(day).replace(hour=15))[SYMBOL]
+    assert stats["identical_duplicates"] == 1
+    assert profit("2020-04-10") == 100 and profit("2020-04-11") == 107
+    assert profit("2020-05-12") == 107 and profit("2020-05-13") == 110
+    assert profit("2020-06-03") == 105
+    assert np.isnan(profit("2020-07-30"))
+    assert profit("2020-08-02") == 114 and np.isnan(profit("2020-08-06"))
+
+
+def test_ttm_never_infers_publication_or_silently_uses_an_ambiguous_statement():
+    rows = [income("20191231", None, 120, ann_date="20200111"),
+            income("20191231", "20200112", 130, report_type="2"),
+            income("20191231", "20210104", 200)]
+    result, stats = earnings_vintages(SYMBOL, rows, "20201231")
+    assert not result and stats["missing_actual"] == stats["outside_window"] == stats["other_type"] == 1
+    a = income("20191231", "20200410", 120)
+    records, stats = earnings_vintages(SYMBOL, [a, {**a, "n_income_attr_p": 122}], "20201231")
+    assert stats["conflicting_vintages"] == 1 and np.isnan(records[0]["value"])
+    for bad in ({"ts_code": "000001.SZ"}, {"end_date": "20191301"}, {"n_income_attr_p": float("inf")},
+                {"f_ann_date": "20191010"}):
+        with pytest.raises(DataQualityError):
+            earnings_vintages(SYMBOL, [{**a, **bad}], "20201231")
+
+
+def test_st_history_requires_an_effective_and_public_interval():
+    days = ["20110103", "20110104", "20110105", "20110106", "20110107", "20110110"]
+    def dated(name, start, end, announced):
+        return {"ts_code": SYMBOL, "name": name, "start_date": start, "end_date": end, "ann_date": announced}
+    rows = [dated("Normal", "20100101", "20110103", "20091230"),
+            dated(" S*ST Name", "20110104", "20110106", "20110104"),
+            dated("Normal", "20110106", "20110107", "20101230"),
+            dated("Normal", "20110110", None, None)]
+    st, known = status_history(SYMBOL, days, rows)
+    assert known.tolist() == [True, False, True, False, True, False]
+    assert st.tolist() == [False, False, True, False, False, False]
+    assert not status_history(SYMBOL, days, [])[1].any()
+    assert not status_history(SYMBOL, days, [dated("ST", None, None, "20100101")])[1].any()
+
+
+def native():
+    day = "20150112"
+    base = {"ts_code": SYMBOL, "trade_date": day}
+    return day, {
+        "daily": [dict(base, open=10, close=9.8, high=10, low=9, vol=250, amount=245)],
+        "daily_basic": [dict(base, total_mv=100, circ_mv=90, turnover_rate=1.2)],
+        "adj_factor": [dict(base, adj_factor=1.25)],
+        "stk_limit": [dict(base, up_limit=10, down_limit=8.20)],
+        "suspend_d": []}
+
+
+def test_market_units_and_observed_price_limits():
+    day, data = native()
+    fields, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert fields["volume"][0] == 25000 and fields["amount"][0] == 245000
+    assert fields["total_mcap"][0] == 1000000 and fields["float_mcap"][0] == 900000
+    assert fields["turnover"][0] == pytest.approx(0.012) and fields["adj"][0] == 1.25
+    assert fields["limit_up_open"][0] and not fields["limit_down_open"][0]
+    assert audit["quoted"] == 1 and not audit["missing_limits"]
+    data["stk_limit"].clear()
+    _, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert audit["missing_limits"] == 1
+
+
+def test_absence_does_not_imply_a_halt_or_zero_turnover_and_no_forward_fill():
+    day, data = native()
+    data["daily"].clear()
+    fields, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert audit["unexplained_absence"] == 1
+    assert np.isnan(fields["turnover"][0]) and np.isnan(fields["close"][0])
+    data["suspend_d"].append(dict(ts_code=SYMBOL, trade_date=day, suspend_type="S", suspend_timing=None))
+    fields, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert fields["turnover"][0] == 0 and np.isnan(fields["open"][0])
+    assert audit["confirmed_halt"] == 1 and not audit["unexplained_absence"]
+    data["suspend_d"][0]["suspend_timing"] = "10:00:00"
+    _, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert audit["unexplained_absence"] == 1
+
+
+def test_ambiguous_join_invalid_units_and_historical_master_gaps_block():
+    day, data = native()
+    _, audit = normalize_session(day, ["000001.SZ"], np.array([True]), data)
+    assert audit["outside_master"] == 1
+    _, audit = normalize_session(day, [SYMBOL], np.array([False]), data)
+    assert audit["outside_lifetime"] == 1
+    data["daily_basic"][0]["circ_mv"] = -1
+    fields, audit = normalize_session(day, [SYMBOL], np.array([True]), data)
+    assert audit["invalid_basic"] == 1 and np.isnan(fields["float_mcap"][0])
+    data["adj_factor"].append(data["adj_factor"][0])
+    with pytest.raises(DataQualityError, match="duplicate"):
+        normalize_session(day, [SYMBOL], np.array([True]), data)
