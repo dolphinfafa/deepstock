@@ -12,7 +12,7 @@ from deepstock.data.store import DataQualityError
 from scripts.report_cn_status_evidence import (
     CALENDAR, HALT, HOUR, STATUS, adjacent_parts, calendar_page, check_keys, compare_notice, day_label, describe,
     PAST, coverage_by_listing, ended_evidence, evidence_tables, intervals, known_intervals, memo_labels,
-    memo_match, published, summarize,
+    FOCUS, memo_match, published, summarize, supplemental_evidence,
 )
 
 
@@ -112,6 +112,13 @@ def test_historical_memo_requires_exact_code_day_and_content(tmp_path):
     row = {"symbol": "000018.SZ", "session": "20120229", "memo_source": source,
            "memo_sha256": info["sha256"], "memo_text_sha256": sha256(label.encode()).hexdigest()}
     memo_match(row, tmp_path)
+    with pytest.raises(DataQualityError):
+        memo_match(dict(row, assessment="repeated_intraday"), tmp_path)
+    with pytest.raises(DataQualityError):
+        memo_match(row, tmp_path, "../past")
+    (tmp_path / "past").rename(tmp_path / "focus")
+    memo_match(row, tmp_path, "focus")
+    (tmp_path / "focus").rename(tmp_path / "past")
     for delta in ({"memo_source": source.replace("000018", "000019")}, {"session": "20120228"},
                   {"memo_text_sha256": "0" * 64}, {"memo_sha256": "0" * 64}):
         with pytest.raises(DataQualityError):
@@ -132,6 +139,40 @@ def test_ended_review_needs_all_disputed_dates_including_early_years():
         ended_evidence(gaps[1:], ended)
     with pytest.raises(DataQualityError):
         ended_evidence(gaps + [dict(gaps[0], day="20100311")], ended)
+
+
+def test_supplement_uses_original_codes_without_double_counting_ended_or_timed_dates(tmp_path):
+    def load_rows(table):
+        with table.open(encoding="ascii", newline="") as stream:
+            return [dict(orig=r["symbol"], code="001914.SZ" if r["symbol"] == "000043.SZ" else r["symbol"],
+                         day=r["session"], slot=r["slot"]) for r in csv.DictReader(stream)]
+
+    rows, past = load_rows(FOCUS), load_rows(PAST)
+    ended = {r["code"] for r in past}
+    unrelated = dict(rows[0], day="20120228", slot="other")
+    timed = dict(rows[0], day="20120229", slot="month_end")
+    gaps = rows + past + [unrelated, timed]
+    calendar = {(r["orig"], r["day"]): HOUR if r is timed else () for r in gaps}
+    report = supplemental_evidence(gaps, ended, calendar)
+    assert report["all_priority_misses"] == 67
+    assert report["previously_reviewed_ended"] == 20
+    assert report["by_slot"] == {"first_session": 3, "month_end": 7, "sessions_2_to_5": 37}
+    assert report["support"] == {"issuer_documents": 38, "dated_memos": 47, "press_references": 10}
+    assert report["assessment"] == {
+        "one_hour": 22, "opening_hour": 17, "resumed_1030": 2, "afternoon_1300": 1, "morning_unclear": 1,
+        "afternoon": 1, "repeated_intraday": 1, "intraday_0936": 1, "intraday_1000": 1}
+    for altered in [gaps[1:], gaps + rows[:1], [dict(rows[0], slot="other")] + gaps[1:]]:
+        with pytest.raises(DataQualityError):
+            supplemental_evidence(altered, ended, calendar)
+    with pytest.raises(DataQualityError):
+        supplemental_evidence(gaps, ended | {"001914.SZ"}, calendar)
+    changed = tmp_path / "focus.csv"
+    changed.write_bytes(FOCUS.read_bytes().replace(b"one_hour", b"opening_hour", 1))
+    with pytest.raises(DataQualityError):
+        supplemental_evidence(gaps, ended, calendar, path=changed)
+    calendar[rows[0]["orig"], rows[0]["day"]] = HOUR
+    with pytest.raises(DataQualityError):
+        supplemental_evidence(gaps, ended, calendar)
 
 
 def test_listing_coverage_keeps_unmatched_ended_and_alias_records():

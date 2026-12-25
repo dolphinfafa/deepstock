@@ -16,7 +16,11 @@ checks selected original, adjustment and revised columns. The
 matches historical codes, public notices and independently dated intervals.
 The first retrospective calendar missed all 67 disputed dates on 21
 listings that ended by the cutoff. A second source locates a same-day
-entry for each, with limited precision. Keep the initial misses.
+entry for each, with limited precision. A further 47 dates complete
+the check of all unmatched month-ends and sessions one through five.
+The two sets of 67 dates overlap by 20. Of the 67 missing near monthly
+decisions, 31 specify only a duration and two only a resumption time
+in the issuer notice. Keep the initial misses.
 Keep each publication, effective date and observed time separate. All four
 evidence types are diagnostic. They supply no replacement income, status,
 share count, tradable open, fee evidence or panel admission. Reproduce

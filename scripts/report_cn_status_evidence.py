@@ -265,6 +265,8 @@ def calendars(evidence, gaps, controls):
 
 PAST = TABLE.with_name("cn-delisted-halts-20261225.csv")
 PAST_SHA = "240266707ff18eb283594f4c18842195bede167e269fb3541c24016c213402b1"
+FOCUS = TABLE.with_name("cn-halt-supplement-20261225.csv")
+FOCUS_SHA = "53f487263da9786b0a932bea1d7f4f3aa13200a7e1975d9a5ae29ba61b8b0694"
 MEMO = "https://q.stock.sohu.com/cn/"
 
 
@@ -278,46 +280,70 @@ def memo_labels(page, symbol, day):
             if dt.strip() == local_date(day).isoformat()]
 
 
-def memo_match(row, evidence):
+def memo_match(row, evidence, group="past"):
+    require(group in {"past", "focus"}, "Invalid memo group")
     code = row["symbol"][:6]
     page = row["memo_source"].removeprefix(MEMO + code + "/")
     match = re.fullmatch(r"bw_([1-9]\d*)\.shtml", page)
     require(match and row["memo_source"] == MEMO + code + "/" + page, "Invalid memo page")
     if evidence is None:
         return
-    directory = evidence / "past" / "memo" / code
+    directory = evidence / group / "memo" / code
     info = json.loads((directory / (match[1] + ".json")).read_bytes())
     body = gzip.decompress((directory / (match[1] + ".gz")).read_bytes())
     require(info["url"] == row["memo_source"] and info["http"] == 200 and len(body) == info["size"]
             and sha256(body).hexdigest() == info["sha256"] == row["memo_sha256"], "Changed memo")
     texts = memo_labels(body.decode("gb18030", errors="replace"), row["symbol"], row["session"])
+    if row.get("assessment") == "repeated_intraday":
+        for number in ("\u4e00", "\u4e8c"):
+            clause = "\u4e34\u65f6\u505c\u724c\u7684\u516c\u544a\uff08" + number + "\uff09"
+            require(any(clause in text for text in texts), "Missing numbered halt notice")
     require(any("\u505c\u724c" in t and sha256(t.encode()).hexdigest() == row["memo_text_sha256"] for t in texts),
             "No matching halt record")
 
 
-def ended_evidence(gaps, ended, evidence=None, path=PAST):
-    require(text_sha256(path) == PAST_SHA, "Changed ended-listing review")
-    keys = {(r["orig"], r["day"]): r["slot"] for r in gaps if r["code"] in ended}
-    results = Counter()
-    sources = Counter()
+def memo_review(gaps, evidence, path, expected, group):
+    """Match each retrospective observation once, using the symbol in force on the day."""
+    require(text_sha256(path) == expected, "Changed halt review")
+    keys = {(r["orig"], r["day"]): r["slot"] for r in gaps}
+    require(len(keys) == len(gaps), "Duplicate halt observation")
+    results, sources = Counter(), Counter()
     with path.open(encoding="ascii", newline="") as stream:
         for row in csv.DictReader(stream):
             key = row["symbol"], row["session"]
-            require(keys.pop(key, None) == row["slot"], "Duplicate or unexpected ended-listing date")
+            require(keys.pop(key, None) == row["slot"], "Duplicate or unexpected halt date")
             if row["source"]:
-                require(published(row["source"]) >= row["session"], "Wrong dated issuer evidence")
+                require(published(row["source"]) >= row["session"] and row["issuer_evidence"]
+                        and re.fullmatch(r"[1-9]\d*", row["issuer_page"])
+                        and re.fullmatch("[0-9a-f]{64}", row["document_sha256"]), "Wrong dated issuer evidence")
                 if evidence is not None:
                     verify_pdf(row, evidence)
                 sources["issuer_documents"] += 1
-            memo_match(row, evidence)
+            memo_match(row, evidence, group)
             sources["dated_memos"] += 1
             if row["news_source"]:
                 require(row["news_source"].startswith("https://"), "Invalid supplemental source")
                 sources["press_references"] += 1
             require(row["source"] or row["news_source"], "Missing second source")
             results[row["assessment"]] += 1
-    require(not keys, "Missing ended-listing date")
+    require(not keys, "Missing halt date")
     return {"support": dict(sources), "assessment": dict(results)}
+
+
+def ended_evidence(gaps, ended, evidence=None, path=PAST):
+    return memo_review([r for r in gaps if r["code"] in ended], evidence, path, PAST_SHA, "past")
+
+
+def supplemental_evidence(gaps, ended, summary, evidence=None, path=FOCUS):
+    """Exclude both prior calendar matches and the separately checked ended listings."""
+    missed = [r for r in gaps if r["slot"] in TARGET | {"sessions_2_to_5"}
+              and not summary[r["orig"], r["day"]]]
+    extra = [r for r in missed if r["code"] not in ended]
+    result = memo_review(extra, evidence, path, FOCUS_SHA, "focus")
+    result["by_slot"] = dict(Counter(r["slot"] for r in extra))
+    result["previously_reviewed_ended"] = len(missed) - len(extra)
+    result["all_priority_misses"] = len(missed)
+    return result
 
 
 def coverage_by_listing(gaps, summary, ended):
@@ -381,7 +407,7 @@ def summarize(gaps, rows, summary, known, controls):
             "timed_controls": len(controls), "same_symbol_controls": dict(exact), "first_minute": dict(starts)}
 
 
-def report(root, evidence, *, status=STATUS, halts=HALT, past=PAST):
+def report(root, evidence, *, status=STATUS, halts=HALT, past=PAST, focus=FOCUS):
     st, uncertain, controls, ended = development(root)
     serial = [[s, d, [[a.isoformat(), b.isoformat()] for a, b in periods]]
               for (s, d), periods in sorted(controls.items())]
@@ -392,6 +418,7 @@ def report(root, evidence, *, status=STATUS, halts=HALT, past=PAST):
     assessment = summarize(uncertain, times, summary, known, controls)
     assessment["coverage_by_listing"] = coverage_by_listing(uncertain, summary, ended)
     assessment["ended_review"] = ended_evidence(uncertain, ended, evidence, past)
+    assessment["supplemental_review"] = supplemental_evidence(uncertain, ended, summary, evidence, focus)
     return {"unresolved_names_beyond_listing": len(st), "unresolved_times": len(uncertain),
             "notice_pdfs_verified": files, "public_references": pages, "calendar_pages": coverage,
             "names": dict(Counter(r["assessment"] for r in names.values())),

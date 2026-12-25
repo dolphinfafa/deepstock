@@ -158,13 +158,63 @@ halt. Require the additional source for timing where needed. These are
 67 of the previous 383 gaps. They include four of the focused 66, and
 do not add 67 new observations. No original mask or entry price changes.
 
+## Missing dates around the monthly decision
+
+The original calendar lacked 67 of 307 disputed dates at month-end or
+in the following first five sessions. This set overlaps the 67 dates
+on ended listings above by exactly 20. The [47 remaining dates](cn-halt-supplement-20261225.csv)
+span 31 historical codes and 25 sessions. They include seven month-ends,
+three first sessions and 37 dates in sessions two through five. The
+ten at month-end or the first session already appear in the focused
+review. Retain the original results alongside the new evidence.
+
+| Evidence for a missed date | Ended by cutoff | Other listings | Total |
+| --- | ---: | ---: | ---: |
+| Explicit hour from the open | 9 | 17 | 26 |
+| One-hour duration without a verified start | 9 | 22 | 31 |
+| Resumption at 10:30 without a direct start | 0 | 2 | 2 |
+| Different, repeated or uncertain interval | 2 | 6 | 8 |
+| Misses in the monthly window | 20 | 47 | 67 |
+
+The 47 additional cases each have a dated memo on one of 39 pages.
+38 have issuer documents and ten have press references, with one
+overlap. Three documents and seven of those references were also used
+for the focused review. A volatility filing may confirm only the event.
+
+- In one example, the [January 31 entry for 600275](https://q.stock.sohu.com/cn/600275/bw_15.shtml)
+  adds an explicit time to a duration in the original review. The
+  [June 4 notice](https://static.cninfo.com.cn/finalpage/2012-06-04/61079719.PDF)
+  and the [August 2 notice](https://static.cninfo.com.cn/finalpage/2012-08-02/61359119.PDF)
+  specify the opening hour directly. Two filings for 000585 give only
+  a resumption time on page two, on [May 4](https://static.cninfo.com.cn/finalpage/2012-05-04/60950844.PDF)
+  and [August 2](https://static.cninfo.com.cn/finalpage/2012-08-02/61359014.PDF).
+  Keep the two endpoints from different sources separate.
+- For 002260, the [same-day notice](https://static.cninfo.com.cn/finalpage/2013-04-01/62311183.PDF)
+  and the [April 22 report](https://finance.sina.com.cn/stock/s/20130422/170815237321.shtml)
+  describe an immediate morning suspension. The [April 23 publication](https://epaper.stcn.com/paper/zqsb/page/1/2013-04/23/B041/20130423B041_pdf.pdf#page=1)
+  instead specifies the open. Keep the start unresolved.
+- A [report on two resuming securities](https://msn.finance.sina.com.cn/stock/t/20120703/100812464615.shtml)
+  assigns 09:36 to 600634 and 09:46 to a different security. Another
+  [memo page](https://q.stock.sohu.com/cn/600385/bw_26.shtml) lists
+  two numbered halt announcements for 600385. The [follow-up account](https://finance.people.com.cn/stock/n/2014/0812/c67815-25449134.html)
+  describes two interruptions. Do not merge them or infer an exact
+  interval from rounded times. Other checks include
+  [10:00](https://www.p5w.net/kuaixun/201204/t4225016.htm),
+  [an afternoon start](https://static.cninfo.com.cn/finalpage/2013-04-02/62312419.PDF)
+  and [13:00](https://static.cninfo.com.cn/finalpage/2013-08-07/62912835.PDF).
+
+Together the two memo reviews cover 114 distinct dates among the
+original 383 misses. The other 269 are outside these decision windows.
+All 383 remain missing from the first calendar. The new records do not
+alter any session flag, timestamp, original price or execution assumption.
+
 ## Offline verification
 
 On the development host in the deepstock conda environment, run
 `python -B -m scripts.report_cn_status_evidence --evidence artifacts/research/cn-issuer-evidence-20261225`.
 The [reader](../../scripts/report_cn_status_evidence.py) regenerates
 all gap keys and the timed control population from the pinned manifests.
-It checks three CSV digests, the original 97 issuer PDFs and their
+It checks four CSV digests, the original 97 issuer PDFs and their
 receipts, the calendar dates, and the additional documents and memo
 entries. The secondary press URLs are reviewed references. They are
 never requested at runtime. The reader does not construct prices or
