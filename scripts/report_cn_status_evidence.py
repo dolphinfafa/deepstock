@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 import csv
 from datetime import date, time
 import gzip
+from html import unescape
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -262,6 +263,63 @@ def calendars(evidence, gaps, controls):
     return summary, known, {"pages": dict(statuses), "unmatched_dates": dict(absent)}
 
 
+PAST = TABLE.with_name("cn-delisted-halts-20261225.csv")
+PAST_SHA = "240266707ff18eb283594f4c18842195bede167e269fb3541c24016c213402b1"
+MEMO = "https://q.stock.sohu.com/cn/"
+
+
+def memo_labels(page, symbol, day):
+    """Require the same code in the title and an explicit calendar day on each row."""
+    title = re.search("<title>(.*?)</title>", page, re.I)
+    require(title and "(" + symbol[:6] + ")" in title[1] and "\u91cd\u5927\u4e8b\u9879\u5907\u5fd8" in title[1],
+            "Memo security mismatch")
+    pairs = re.findall(r'<td class="e1">(.+?)</td>\s*<td class="e2">(.+?)</td>', page, re.S | re.I)
+    return [unescape(re.sub("<[^>]+>", "", text)).strip() for dt, text in pairs
+            if dt.strip() == local_date(day).isoformat()]
+
+
+def memo_match(row, evidence):
+    code = row["symbol"][:6]
+    page = row["memo_source"].removeprefix(MEMO + code + "/")
+    match = re.fullmatch(r"bw_([1-9]\d*)\.shtml", page)
+    require(match and row["memo_source"] == MEMO + code + "/" + page, "Invalid memo page")
+    if evidence is None:
+        return
+    directory = evidence / "past" / "memo" / code
+    info = json.loads((directory / (match[1] + ".json")).read_bytes())
+    body = gzip.decompress((directory / (match[1] + ".gz")).read_bytes())
+    require(info["url"] == row["memo_source"] and info["http"] == 200 and len(body) == info["size"]
+            and sha256(body).hexdigest() == info["sha256"] == row["memo_sha256"], "Changed memo")
+    texts = memo_labels(body.decode("gb18030", errors="replace"), row["symbol"], row["session"])
+    require(any("\u505c\u724c" in t and sha256(t.encode()).hexdigest() == row["memo_text_sha256"] for t in texts),
+            "No matching halt record")
+
+
+def ended_evidence(gaps, ended, evidence=None, path=PAST):
+    require(text_sha256(path) == PAST_SHA, "Changed ended-listing review")
+    keys = {(r["orig"], r["day"]): r["slot"] for r in gaps if r["code"] in ended}
+    results = Counter()
+    sources = Counter()
+    with path.open(encoding="ascii", newline="") as stream:
+        for row in csv.DictReader(stream):
+            key = row["symbol"], row["session"]
+            require(keys.pop(key, None) == row["slot"], "Duplicate or unexpected ended-listing date")
+            if row["source"]:
+                require(published(row["source"]) >= row["session"], "Wrong dated issuer evidence")
+                if evidence is not None:
+                    verify_pdf(row, evidence)
+                sources["issuer_documents"] += 1
+            memo_match(row, evidence)
+            sources["dated_memos"] += 1
+            if row["news_source"]:
+                require(row["news_source"].startswith("https://"), "Invalid supplemental source")
+                sources["press_references"] += 1
+            require(row["source"] or row["news_source"], "Missing second source")
+            results[row["assessment"]] += 1
+    require(not keys, "Missing ended-listing date")
+    return {"support": dict(sources), "assessment": dict(results)}
+
+
 def coverage_by_listing(gaps, summary, ended):
     """Measure retrospective coverage bias. A later delisting cannot be a candidate filter."""
     groups = defaultdict(Counter)
@@ -323,7 +381,7 @@ def summarize(gaps, rows, summary, known, controls):
             "timed_controls": len(controls), "same_symbol_controls": dict(exact), "first_minute": dict(starts)}
 
 
-def report(root, evidence, *, status=STATUS, halts=HALT):
+def report(root, evidence, *, status=STATUS, halts=HALT, past=PAST):
     st, uncertain, controls, ended = development(root)
     serial = [[s, d, [[a.isoformat(), b.isoformat()] for a, b in periods]]
               for (s, d), periods in sorted(controls.items())]
@@ -333,6 +391,7 @@ def report(root, evidence, *, status=STATUS, halts=HALT):
     summary, known, coverage = calendars(evidence, uncertain, controls)
     assessment = summarize(uncertain, times, summary, known, controls)
     assessment["coverage_by_listing"] = coverage_by_listing(uncertain, summary, ended)
+    assessment["ended_review"] = ended_evidence(uncertain, ended, evidence, past)
     return {"unresolved_names_beyond_listing": len(st), "unresolved_times": len(uncertain),
             "notice_pdfs_verified": files, "public_references": pages, "calendar_pages": coverage,
             "names": dict(Counter(r["assessment"] for r in names.values())),

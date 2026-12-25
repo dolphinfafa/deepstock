@@ -1,5 +1,6 @@
 """Timing and identity controls for retrospective C1 evidence."""
 from collections import Counter
+import csv
 from datetime import time
 import gzip
 from hashlib import sha256
@@ -10,7 +11,8 @@ import pytest
 from deepstock.data.store import DataQualityError
 from scripts.report_cn_status_evidence import (
     CALENDAR, HALT, HOUR, STATUS, adjacent_parts, calendar_page, check_keys, compare_notice, day_label, describe,
-    coverage_by_listing, evidence_tables, intervals, known_intervals, published, summarize,
+    PAST, coverage_by_listing, ended_evidence, evidence_tables, intervals, known_intervals, memo_labels,
+    memo_match, published, summarize,
 )
 
 
@@ -90,6 +92,46 @@ def test_calendar_requires_proper_exchange_and_pinned_content(tmp_path):
     file.write_bytes(gzip.compress(raw + b"changed"))
     with pytest.raises(DataQualityError):
         calendar_page(tmp_path, code + ".SZ")
+
+
+def test_historical_memo_requires_exact_code_day_and_content(tmp_path):
+    source = "https://q.stock.sohu.com/cn/000018/bw_9.shtml"
+    label = "\u505c\u724c\u4e00\u5c0f\u65f6"
+    text = ('<title>ABC(000018) - \u91cd\u5927\u4e8b\u9879\u5907\u5fd8</title>'
+            '<td class="e1">2012-02-28</td><td class="e2">Other</td>'
+            f'<td class="e1">2012-02-29</td><td class="e2"><span>{label}</span></td>')
+    assert memo_labels(text, "000018.SZ", "20120229") == [label]
+    with pytest.raises(DataQualityError):
+        memo_labels(text, "000019.SZ", "20120229")
+    raw = text.encode("gb18030")
+    folder = tmp_path / "past/memo/000018"
+    folder.mkdir(parents=True)
+    info = {"size": len(raw), "sha256": sha256(raw).hexdigest(), "http": 200, "url": source}
+    (folder / "9.gz").write_bytes(gzip.compress(raw))
+    (folder / "9.json").write_text(json.dumps(info))
+    row = {"symbol": "000018.SZ", "session": "20120229", "memo_source": source,
+           "memo_sha256": info["sha256"], "memo_text_sha256": sha256(label.encode()).hexdigest()}
+    memo_match(row, tmp_path)
+    for delta in ({"memo_source": source.replace("000018", "000019")}, {"session": "20120228"},
+                  {"memo_text_sha256": "0" * 64}, {"memo_sha256": "0" * 64}):
+        with pytest.raises(DataQualityError):
+            memo_match(dict(row, **delta), tmp_path)
+
+
+def test_ended_review_needs_all_disputed_dates_including_early_years():
+    with PAST.open(encoding="ascii", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    gaps = [dict(orig=r["symbol"], code=r["symbol"], day=r["session"], slot=r["slot"]) for r in rows]
+    ended = {r["code"] for r in gaps}
+    assert len(ended) == 21 and len(gaps) == 67
+    counts = ended_evidence(gaps, ended)
+    assert counts["support"] == {"issuer_documents": 65, "dated_memos": 67, "press_references": 4}
+    assert counts["assessment"]["opening_hour"] == 17
+    assert counts["assessment"]["one_hour"] == 45
+    with pytest.raises(DataQualityError):
+        ended_evidence(gaps[1:], ended)
+    with pytest.raises(DataQualityError):
+        ended_evidence(gaps + [dict(gaps[0], day="20100311")], ended)
 
 
 def test_listing_coverage_keeps_unmatched_ended_and_alias_records():

@@ -117,12 +117,46 @@ identifiers cannot establish identity. No accepted page mixed codes.
 | No end by the cutoff | 883 | 1,729 of 2,045 | 52 of 62 |
 
 All 67 dates in the first row lack verified page identity. Both dates
-under a superseded symbol in the second row lack a page. The group
-labels use later information solely to quantify omissions. They can
-never screen historical candidates. This is evidence of uneven coverage
-in the dispute sample, with no conclusion about why each page is absent.
-Prioritize original notices for the 67 dates. Retain missing rows and
-preserve the controls even when a contemporary page cannot be matched.
+under a superseded symbol in the second row lack a page.
+The group labels use later information solely to quantify omissions.
+They can never screen historical candidates. This is evidence of
+uneven coverage in the dispute sample, with no conclusion about why
+each page is absent.
+
+### Follow-up on all 67 dates
+
+A separate [review of the 21 ended listings](cn-delisted-halts-20261225.csv)
+found a dated halt entry on the Sohu securities site for every disputed
+date in this group. The reader checks the historical code in the page
+title, the session in the same table row, the document hash and the
+hash of the selected entry. The 40 pages contain repeated entries.
+Count a date once. They establish what a retrospective page says about
+that date. They cannot substitute for a historical delivery timestamp.
+
+- 45 dates have a one-hour duration without a verified start. These
+  include the four month-end or first-session observations reviewed
+  above. The [February 29 memo](https://q.stock.sohu.com/cn/000018/bw_9.shtml)
+  and the [same-day issuer notice](https://static.cninfo.com.cn/finalpage/2012-02-29/60599698.PDF)
+  illustrate the difference between duration and a start time.
+- 17 specify an hour from the open. Three are explicit in issuer
+  documents, for example [002143.SZ](https://static.cninfo.com.cn/finalpage/2011-05-31/59494041.PDF).
+  In 14 cases a memo supplies the interval. See the
+  [May 7 entry](https://q.stock.sohu.com/cn/600074/bw_15.shtml).
+- The other five include a [morning suspension](https://msn.finance.sina.com.cn/stock/t/20120716/121812577079.shtml),
+  a [halt starting in the afternoon](https://static.cninfo.com.cn/finalpage/2012-12-05/61876093.PDF)
+  and an [hour during trading](https://jingji.cntv.cn/20120605/111079.shtml).
+  For the last two, press accounts specify
+  [14:04:01](https://jingji.cntv.cn/20101123/107969.shtml) and
+  [10:36](https://finance.sina.com.cn/stock/s/2018-08-30/doc-ihiixzkm2314762.shtml).
+  The [August 29 clarification](https://static.cninfo.com.cn/finalpage/2018-08-29/1205350915.PDF)
+  confirms a halt during August 28 and the next day's resumption. It
+  does not give the start minute. Preserve each source's precision.
+
+The follow-up checks 65 issuer documents and four press references.
+Many issuer documents explain price movements without specifying the
+halt. Require the additional source for timing where needed. These are
+67 of the previous 383 gaps. They include four of the focused 66, and
+do not add 67 new observations. No original mask or entry price changes.
 
 ## Offline verification
 
@@ -130,8 +164,9 @@ On the development host in the deepstock conda environment, run
 `python -B -m scripts.report_cn_status_evidence --evidence artifacts/research/cn-issuer-evidence-20261225`.
 The [reader](../../scripts/report_cn_status_evidence.py) regenerates
 all gap keys and the timed control population from the pinned manifests.
-It checks both CSV digests, 97 issuer PDFs and their receipts, and the
-calendar pages and extracted dates. The 23 distinct secondary URLs are
-reviewed references, not live dependencies. It never constructs prices
-or calls an external service. The next useful evidence is historical
+It checks three CSV digests, the original 97 issuer PDFs and their
+receipts, the calendar dates, and the additional documents and memo
+entries. The secondary press URLs are reviewed references. They are
+never requested at runtime. The reader does not construct prices or
+call an external service. The next useful evidence is historical
 effective-time data, specifically for unmatched and ambiguous decisions.
