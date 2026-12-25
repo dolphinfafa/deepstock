@@ -1,0 +1,117 @@
+# C1 public name and halt evidence, December 25, 2026
+
+**Keep all existing masks and withheld opens.** These public records
+explain historical anomalies. They do not establish historical receipt,
+a fill at the official open, or admission of the C1 research panel.
+The result extends the [existing coverage check](cn-monthly-coverage-20261225.md)
+and complements the [statement review](cn-statement-evidence-20261225.md).
+It uses only development issuer data and dates, without any candidate
+ranking, portfolio, price return or holdout run.
+
+## Name and risk designations
+
+The original name-history rule needs a specific effective interval and
+a public date strictly before the session. It left 1,496 statuses unknown,
+including 1,424 on listing days. The [72 remaining observations](cn-status-notices-20261225.csv)
+all have same-day filings. They include 42 effective abbreviation changes,
+18 board decisions or proposals, three company-name votes, two statements
+that the abbreviation stayed unchanged and seven risk or resumption
+notices. An abbreviation can itself retain an existing risk prefix.
+The current title or a board vote cannot determine removal of a warning.
+
+Five decisions have a separately dated effective change in this search.
+For 600339.SH, compare the [February 8 proposal](https://static.cninfo.com.cn/finalpage/2017-02-08/1203068191.PDF)
+with the [February 11 implementation notice](https://static.cninfo.com.cn/finalpage/2017-02-11/1203076682.PDF).
+The approved abbreviation took effect on February 17 and retained the
+risk designation.
+
+Of the 72 issues, eight fell on month-end dates.
+
+| What the filing establishes | Same-day sources |
+| --- | --- |
+| New abbreviation effective on the date | [002033](https://static.cninfo.com.cn/finalpage/2020-03-31/1207430562.PDF), [002400](https://static.cninfo.com.cn/finalpage/2018-03-30/1204543439.PDF), [002929](https://static.cninfo.com.cn/finalpage/2019-04-30/1206163058.PDF) |
+| A decision requiring further action | [002411](https://static.cninfo.com.cn/finalpage/2020-10-30/1208649410.PDF), [002568](https://static.cninfo.com.cn/finalpage/2015-07-31/1201370084.PDF) |
+| A warning and a continuing or same-day suspension | [000958](https://static.cninfo.com.cn/finalpage/2013-04-26/62431919.PDF), [600074](https://static.cninfo.com.cn/finalpage/2013-04-26/62431778.PDF), [600090](https://static.cninfo.com.cn/finalpage/2020-06-30/1207969792.PDF) |
+
+For 600090.SH the warning date was June 30, but trading under the
+warning began July 1. Effective status, first public availability and
+the first possible trade are separate questions.
+
+## Focused timing check
+
+The [66 reviewed halt cases](cn-halt-times-20261225.csv) cover all 35
+month-end and 31 first-session disputed times. They exclude the 87
+already known delays at those two slots. There are 20 issuer documents
+and 48 secondary references with two overlaps. The alternative links
+address historical security names, publisher precision and statements
+about the actual trading day. The February 1, 2012 [newspaper](https://epaper.stcn.com/paper/zqsb/page/1/2012-02-01/D001/19301328035702781.pdf)
+was checked through indexed page text. The server did not obtain a
+binary copy of that issue.
+
+- 31 specify a halt from the open for one hour. 26 specify an hour
+  without sufficient independent support for a start time. See the
+  [January 31 newspaper](https://epaper.stcn.com/paper/zqsb/page/1/2012-01-31/D001/6471327954882086.pdf) and the
+  [contemporaneous exchange bulletin](https://jingji.cntv.cn/20120130/123379.shtml). For that date the
+  historical code for the latter was 000043.SZ. Using its later 001914.SZ
+  label would wrongly credit an additional calendar match.
+- Four start at 13:00 or the afternoon open. Four other intraday starts
+  include [09:30:03](https://cs.com.cn/ssgs/gsxw/201304/t20130426_3964496.html), [09:34:48](https://www.chinanews.com/stock/2012/07-31/4070489.shtml),
+  [10:00](https://www.p5w.net/kuaixun/201204/t4225016.htm) and [13:55](https://finance.sina.com.cn/stock/s/20140103/071917831988.shtml).
+  Rounding the first to a minute would conceal an important distinction.
+- One [morning notice](https://static.cninfo.com.cn/finalpage/2013-04-01/62311183.PDF)
+  lacks a reliable precise start. For 002455.SZ the [company document](https://static.cninfo.com.cn/finalpage/2012-03-30/60761572.PDF)
+  states the wrong year. The [exchange bulletin](https://www.p5w.net/stock/ssgsyj/zqgg/201203/t4166380.htm) ties the
+  March 30, 2012 event to an hour from the open. Preserve both sources.
+
+## Independent public calendar check
+
+Inspect [public stock calendars](https://data.eastmoney.com/stockcalendar/002455.html)
+for the 904 historical codes, requiring a matching security and exchange
+on the page. Extract only event 023 clauses mentioning an audited
+development day. Require valid same-day start and end times, keeping
+each interval. A calendar seen today can be corrected retrospectively
+and can share upstream sources with another provider. The comparison
+does not establish independence of vendors.
+
+790 pages confirmed the identifier. Of the 383 unmatched issuer-dates,
+355 lack verified page identity, two correspond to an unavailable page
+and 26 have no matched interval for the date. The 1,729 matches include
+1,680 single intervals, 45 pairs and four triples. 2,034 of the 2,112
+disputes occurred in 2010-2012. A missing page, delisting or symbol
+change cannot be treated as uninterrupted trading.
+
+| Calendar category | Month-end | First session | Sessions 2-5 | Other | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 09:30 to 10:30 only | 24 | 22 | 164 | 1,344 | 1,554 |
+| Other first interval at 09:30 | 1 | 0 | 4 | 40 | 45 |
+| First interval after 09:30 | 2 | 3 | 20 | 105 | 130 |
+| Missing or unverified | 8 | 6 | 53 | 316 | 383 |
+| Total | 35 | 31 | 241 | 1,805 | 2,112 |
+
+Across the 66 focused cases, 26 intervals agree with an explicit
+opening hour and four agree at the stated start. Another 20 agree only
+in duration, two only to the minute, and 14 lack a calendar match.
+No minute record proves liquidity or an executable price.
+
+Compare the same historical codes against 201 of the 878 already timed
+delays. No additional symbols were added to the control group. 179 of
+the 201 controls occurred in 2012. Among the 167 matched controls all
+first halt minutes agree. Exactly 147 complete sets of intervals agree.
+19 Shenzhen cases end at 11:30 in one source and 13:00 in the other,
+the endpoints of the break in [the exchange rules](https://www.szse.cn/disclosure/notice/t20060515_499577.html)
+and [the 2013 revision](https://docs.static.szse.cn/www/disclosure/notice/W020180328432928783546.pdf#page=4).
+One further case represents a single continuous period as two adjacent
+intervals. Keep those 20 differences explicit. The 34 missing controls
+and the concentration by year preclude assuming uniform coverage.
+
+## Offline verification
+
+On the development host in the deepstock conda environment, run
+`python -B -m scripts.report_cn_status_evidence --evidence artifacts/research/cn-issuer-evidence-20261225`.
+The [reader](../../scripts/report_cn_status_evidence.py) regenerates
+all gap keys and the timed control population from the pinned manifests.
+It checks both CSV digests, 97 issuer PDFs and their receipts, and the
+calendar pages and extracted dates. The 23 distinct secondary URLs are
+reviewed references, not live dependencies. It never constructs prices
+or calls an external service. The next useful evidence is historical
+effective-time data, specifically for unmatched and ambiguous decisions.
