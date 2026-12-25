@@ -21,7 +21,15 @@ from scripts.build_sec_event_history import document_url
 DOCS = ROOT / "docs/research"
 CLOCKS = "us-issuer-clocks-20261225.csv"
 READING = "us-guidance-reading-20261225.csv"
+WIRES = "us-news-releases-20261225.csv"
+MATCHES = {1, 6, 10, 16, 20, 25, 27, 33, 50, 55, 56, 64, 84, 86, 91}
+FILING_SEARCH = "33efa2b0de3ad6f82cef1085c6adc165b248a3f6f89aa802143b4d6d65a38796"
+MARKERS = "us-filing-markers-20261225.csv"
+CALLS = "us-call-materials-20261225.csv"
 FILES = {
+    CALLS: "433ddeb1f984f2f0729f798967adf4470d13be7525d5b744158eb732cc5858c9",
+    MARKERS: "634fda043a9e7d2434d1458362030f50f4c54a64cc818738b16f415dff2e78fb",
+    WIRES: "b5f2be94d55b36d2147c3e0c6ff0c718690b5cc1914764504d22ad983f75b0e3",
     CLOCKS: "e22e2d037afd802a48213666cab092384fcd228dbb1719df396c2a054248f338",
     READING: "06eaa6b1d171487ee7db38d35d3704a5c4f32b57917ae97c7c8558f5cfcc51b8",
 }
@@ -159,8 +167,69 @@ def local_document(root, version, record, name):
     return " ".join(html_to_text(response["body"]).split())
 
 
-def verify_archive(root, history, reading, clocks):
+def matched_clocks(wires, clocks):
+    """Count once per confirmed issuer release. The targeted public review has overlapping names."""
+    overlap = wires.keys() & clocks.keys()
+    fields = ("accession", "publication_day", "clock_et", "recorded_session", "acceptance_utc")
+    require(all(wires[n][f] == clocks[n][f] for n in overlap for f in fields),
+            "Overlapping public clocks differ")
+    result = [check_clock(row) for row in wires.values()]
+    return {"matches": len(result), "also_in_targeted_review": len(overlap),
+            "relative_to_acceptance": dict(Counter(r["relation"] for r in result)),
+            "relative_to_session": dict(Counter(r["decision"] for r in result))}
+
+
+ITEM_202 = re.compile(r"\bitem\s*2\.02\b", re.I)
+
+
+def document_markers(n, record, primary, release):
+    """Only public filing identifiers and same-text rule flags leave this reader."""
+    return {"index": n, "accession": record["accession"], "item_heading": int(bool(ITEM_202.search(primary))),
+            "primary_rule": int(bool(phrase_hits(primary))), "has_exhibit": int(bool(release)),
+            "exhibit_rule": int(bool(phrase_hits(release)))}
+
+
+def call_bounds(calls, clocks):
+    """A scheduled start gives an optimistic lower bound. It is never a text receipt."""
+    status = Counter()
+    timing, complete, after_wire = Counter(), Counter(), Counter()
+    for n, r in calls.items():
+        base = clocks[n]
+        state = r["coverage"]
+        require(state in {"qa", "indexed_qa", "prepared", "schedule", "different_event"}
+                and r["accession"] == base["accession"] and r["schedule"].startswith("https://")
+                and r["source"].startswith("https://"), "Incorrect call material")
+        require((state in {"qa", "indexed_qa", "prepared"}) == bool(r["evidence_page"]),
+                "Missing or unexpected page")
+        status[state] += 1
+        if state == "different_event":
+            continue
+        start = datetime.strptime(r["call_day"] + r["clock_et"], "%Y-%m-%d%H:%M").replace(tzinfo=sessions.NEW_YORK)
+        earliest = sessions.assign_session(start + LAG)[0].isoformat()
+        decision = base["recorded_session"]
+        require(start.year == 2024 and r["call_day"] >= base["publication_day"], "Wrong call date")
+        possible = earliest <= decision
+        timing["start_possible" if possible else "start_too_late"] += 1
+        if state not in {"qa", "indexed_qa"}:
+            continue
+        complete["start_possible" if possible else "start_too_late"] += 1
+        if r["scheduled_end_et"]:
+            end = datetime.strptime(r["call_day"] + r["scheduled_end_et"], "%Y-%m-%d%H:%M").replace(
+                tzinfo=sessions.NEW_YORK)
+            require(end > start, "Invalid scheduled end")
+            possible = sessions.assign_session(end + LAG)[0].isoformat() <= decision
+        complete["not_ruled_out" if possible else "ruled_out"] += 1
+        check = check_clock(base)
+        if check["decision"] == "earlier":
+            after_wire["start_possible" if earliest <= check["candidate_session"] else "start_too_late"] += 1
+    return {"material": dict(status), "start_only": dict(timing), "with_questions": dict(complete),
+            "also_earlier_wire": dict(after_wire), "historical_receipt_verified": False}
+
+
+def verify_archive(root, history, reading, clocks, wires, markers, calls):
     selected = select(history / EVENTS)
+    inputs = [[i, r["cik"], r["accession"], r["filing_date"]] for i, r in enumerate(selected)]
+    require(sha256(canonical(inputs)).hexdigest() == FILING_SEARCH, "Changed filing search inputs")
     require((root / "sample.json").read_bytes() == canonical(selected) and
             digest(root / "public-search.json") == COVER, "Different search or sampling evidence")
     decoded = json.loads(gzip.decompress((root / "text-01.json.gz").read_bytes()))
@@ -178,7 +247,7 @@ def verify_archive(root, history, reading, clocks):
         if local.hour < 16 and local.date().isoformat() < record["session"]:
             late.add(n)
         receipt = json.loads((root / "receipts" / (acc + ".json")).read_bytes())
-        local_document(root, receipt["primary"], record, record["primary_document"])
+        primary = local_document(root, receipt["primary"], record, record["primary_document"])
         files = receipt["exhibits"]
         extra = root / "extra" / (acc + ".json")
         if extra.exists():
@@ -188,14 +257,25 @@ def verify_archive(root, history, reading, clocks):
         texts = {k: local_document(root, v, record, k) for k, v in files.items()}
         require(item["exhibits"] == len(texts) and
                 item["text"] == (texts[item["exhibit"]] if texts else ""), "Different selected exhibit")
+        marks = document_markers(n, record, primary, item["text"])
+        require({k: str(v) for k, v in marks.items()} == markers[n], "Incorrect primary or exhibit evidence")
         exhibits += len(files)
         missing += int(not files)
+        if n in wires:
+            w = wires[n]
+            require(w["accession"] == acc and w["recorded_session"] == record["session"] and
+                    w["filed"] == record["filing_date"] and datetime.fromisoformat(w["acceptance_utc"]) == accepted
+                    and w["filing_source"] == document_url(record["cik"], acc, item["exhibit"]),
+                    "Mismatched issuer release")
         if n in clocks:
             r = clocks[n]
             require(r["accession"] == acc and r["recorded_session"] == record["session"] and
                     r["filed"] == record["filing_date"] and datetime.fromisoformat(r["acceptance_utc"]) == accepted
                     and r["filing_source"] == document_url(record["cik"], acc, record["primary_document"]),
                     "Public clock and SEC evidence disagree")
+        if n in calls and calls[n]["schedule"].startswith("https://www.sec.gov/"):
+            require(calls[n]["schedule"] == document_url(record["cik"], acc, item["exhibit"]),
+                    "Wrong call announcement")
         if n in reading:
             r = reading[n]
             require(r["accession"] == acc and r["exhibit"] == item["exhibit"] and
@@ -213,10 +293,16 @@ def verify_archive(root, history, reading, clocks):
 def report(archive=None, history=None):
     clocks, reading = table(CLOCKS, GUIDANCE | LATE), table(READING, GUIDANCE)
     require(all(clocks[i]["accession"] == r["accession"] for i, r in reading.items()), "Different review keys")
+    wires = table(WIRES, MATCHES)
+    markers = table(MARKERS, range(200))
+    calls = table(CALLS, GUIDANCE)
     results = {"clocks": clock_counts(clocks), "guidance": compare_reading(reading.values()),
+               "matched_wires": matched_clocks(wires, clocks), "calls": call_bounds(calls, clocks),
+               "document_markers": {k: sum(int(r[k]) for r in markers.values()) for k in
+                                    ("item_heading", "primary_rule", "has_exhibit", "exhibit_rule")},
                "historical_delivery_verified": False, "trials_run": 0, "orders_authorized": False}
     if archive is not None:
-        results["native"] = verify_archive(archive, history, reading, clocks)
+        results["native"] = verify_archive(archive, history, reading, clocks, wires, markers, calls)
     return results
 
 

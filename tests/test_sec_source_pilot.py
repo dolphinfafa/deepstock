@@ -5,7 +5,8 @@ import pytest
 
 from deepstock.data.store import DataQualityError
 from scripts.report_sec_source_pilot import (
-    CLOCKS, GUIDANCE, LATE, PHRASE, check_clock, compare_reading, phrase_hits, report, table,
+    CALLS, CLOCKS, GUIDANCE, LATE, MATCHES, PHRASE, WIRES, call_bounds, check_clock, compare_reading,
+    matched_clocks, phrase_hits, report, table,
 )
 
 
@@ -18,6 +19,29 @@ def test_frozen_public_check():
     assert result["guidance"]["unscored"] == 2
     assert not result["orders_authorized"] and not result["historical_delivery_verified"]
     assert result["trials_run"] == 0 and "native" not in result
+    assert result["document_markers"] == {"item_heading": 200, "primary_rule": 0,
+                                         "has_exhibit": 198, "exhibit_rule": 27}
+    assert result["matched_wires"]["relative_to_acceptance"] == {"earlier": 8, "later": 1, "same_minute": 6}
+    assert result["matched_wires"]["also_in_targeted_review"] == 5
+    assert result["matched_wires"]["relative_to_session"] == {"same": 15}
+
+
+def test_call_start_is_a_bound_and_earlier_news_can_remove_a_call():
+    checks = report()["calls"]
+    assert checks["material"] == dict(schedule=19, qa=8, indexed_qa=2, prepared=2, different_event=1)
+    assert checks["start_only"] == {"start_too_late": 15, "start_possible": 16}
+    assert checks["with_questions"] == {"start_possible": 6, "not_ruled_out": 5,
+                                        "start_too_late": 4, "ruled_out": 5}
+    assert checks["also_earlier_wire"] == {"start_too_late": 1}
+    assert not checks["historical_receipt_verified"]
+    clocks = table(CLOCKS, GUIDANCE | LATE)
+    calls = table(CALLS, GUIDANCE)
+    with pytest.raises(DataQualityError):
+        call_bounds({150: dict(calls[150], scheduled_end_et="07:30")}, clocks)
+    with pytest.raises(DataQualityError):
+        call_bounds({155: dict(calls[155], evidence_page="")}, clocks)
+    with pytest.raises(DataQualityError):
+        matched_clocks({1: dict(table(WIRES, MATCHES)[1], clock_et="00:00")}, clocks)
 
 
 @pytest.mark.parametrize("index", [118, 169])
