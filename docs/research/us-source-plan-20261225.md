@@ -67,3 +67,29 @@ guidance subset. This is a targeted examination of 37 events. Report
 missing clocks, exact sources and precision. Keep the 200-event provider
 comparison and these direct searches separate. No extrapolation from
 this selection or assumption about historical API delivery is justified.
+
+## Additional source availability review
+
+The permission and ordinary-news checks motivated two more descriptive
+questions. Reuse the 32 fixed guidance cases without replacements. This
+is a source inventory. No new trial, score, label tuning or return check
+is part of this step.
+
+- Look for original issuer relations pages and public filing links for
+  a call for the specific announcement. Count a full transcript only when
+  there is evidence of both presentation and questions or a clearly
+  identified complete call. Keep prepared remarks, event invitations,
+  webcasts and unverified links separate. A recorded call time cannot
+  establish when a transcript first became available. Retain the
+  non-earnings announcement and any unsuccessful searches. Do not use
+  paywalled transcript copies or log in to an additional service.
+- Inspect the archived ordinary news for the literal word consensus,
+  case insensitive, in a headline or description. Count event coverage
+  for all 200, then isolate the 32 and check only strictly pre-publication
+  mentions where a displayed issuer minute exists. Keep comparisons
+  before the earlier of that minute and SEC acceptance. Include title
+  and description only, without article bodies. A mention can concern
+  another issuer or period. Require the right issuer, fiscal period,
+  metric definition, estimate, vintage and a reproducible first receipt
+  to use any expectation as a historical model input. Do not derive
+  an earnings surprise from this test.
