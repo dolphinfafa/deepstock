@@ -96,6 +96,43 @@ fixed. This isolates the endpoint effect without attributing differences
 to vendor corrections. The 20 historical windows are still internally
 consistent with their own saved report.
 
+### Calendar and extension check
+
+Four actual XNYS month-ends fall inside the observation interval. Use
+the calendar's next scheduled session to test a month boundary even when
+the price file stops today. This comparison reads no future price.
+
+| Month-end | Plan recorded in the clock window | Linked original export |
+| --- | --- | --- |
+| August 31 | Yes | No |
+| September 30 | Yes | No |
+| October 30 | Yes | Yes |
+| November 30 | Missing | Missing |
+
+Only October 30 has both the on-time observation and its original file
+at a scheduled monthly decision. Across all dates, nine on-time,
+version-linked plans agree with the monthly report. One of the nine is
+the December 24 endpoint, leaving eight matches where a later row was
+available. Neither count replaces the existing governance total.
+
+The [synthetic checks](../../tests/test_defensive_observations.py) compare
+all 252 daily prefixes of the 2024 schedule with the month boundaries on
+the full calendar. Use [the existing boundary rule](../../src/deepstock/research/portfolio/book.py)
+with one additional scheduled date and no price for that date. A separate
+fixture uses constant artificial prices with three single-day changes.
+For all 42 prefixes from October 31 through December 31, the targets
+calculated only on scheduled month-ends and carried between them stay
+unchanged when more rows are appended. November 29 is an early close
+and a month-end. December 24 is an early close inside a month. A spike on
+November 27 or December 24 affects the truncated endpoint calculation
+but leaves the calendar-based monthly target unchanged.
+
+These examples isolate a timing difference under a fixed calendar. They
+do not simulate a schedule revision after an unexpected exchange closure.
+A later calendar change would require a new dated record. The calendar
+check is confined to the offline audit and its synthetic tests. The
+current generator, observation history and policy remain unchanged.
+
 ### Recording and versions
 
 From the effective August 31 policy through December 24 the XNYS calendar

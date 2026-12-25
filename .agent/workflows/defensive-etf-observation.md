@@ -24,6 +24,11 @@ observations fall outside the current clock. Treat the historical daily
 records and monthly report as different evidence. Preserve the existing
 series. Before any implementation change, require an explicit rebalance
 calendar, an extension test and review of prospective evidence.
+The [calendar check](../../docs/research/defensive-attribution-20261225.md#calendar-and-extension-check)
+finds four scheduled month-ends through December 24. Only October 30
+has an on-time observation with a linked original file. The synthetic
+append test uses one more scheduled session without its price and carries
+targets between month-ends. It has no effect on the daily procedure.
 
 ## Frozen Configuration
 

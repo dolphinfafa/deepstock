@@ -12,6 +12,7 @@ from deepstock.defensive import frozen_defensive_config
 from deepstock.strategies.us.backtest import _month_end_dates
 from scripts.report_defensive_observations import (
     ID, at_endpoint, compare, fingerprint, gaps, instant, logged_plans, original_plans, price_panel,
+    scheduled_month_ends,
 )
 
 
@@ -52,6 +53,46 @@ def test_only_the_unique_original_attempt_supplies_a_record():
         instant("2026-11-02T22:00:00")
 
 
+def test_schedule_keeps_completed_months_when_every_session_is_appended():
+    cal = xcals.get_calendar("XNYS", start="2023-12-20", end="2025-01-15")
+    index = cal.sessions_in_range("2024-01-02", "2024-12-31")
+    expected = _month_end_dates(index)
+    assert len(expected) == 12
+    assert pd.Timestamp("2024-11-29") in expected and pd.Timestamp("2024-12-24") not in expected
+    for n, day in enumerate(index, start=1):
+        planned = scheduled_month_ends(cal, index[:n])
+        assert planned.equals(expected[expected <= day])
+    for invalid in (index[:0], index[::-1], index.delete(20), index.insert(2, index[1]), cal.sessions):
+        with pytest.raises(DataQualityError):
+            scheduled_month_ends(cal, invalid)
+
+
+def test_synthetic_monthly_target_is_unchanged_by_appending_new_sessions():
+    cal = xcals.get_calendar("XNYS", start="2023-01-01", end="2025-01-15")
+    index = cal.sessions_in_range("2023-01-03", "2024-12-31")
+    frame = pd.DataFrame(100., index=index, columns=frozen_defensive_config().symbols)
+    frame.loc["2024-11-27", "GLD"] = 150.
+    frame.loc["2024-11-29", "QQQ"] = 150.
+    frame.loc["2024-12-24", "SPY"] = 150.
+
+    def monthly(prices):
+        ends = scheduled_month_ends(cal, prices.index)
+        points = [at_endpoint(prices, d) for d in ends if d >= pd.Timestamp("2024-10-31")]
+        return pd.DataFrame(points, index=ends[-len(points):]).reindex(prices.loc["2024-10-31":].index, method="ffill")
+
+    whole = monthly(frame)
+    for day in whole.index:
+        pd.testing.assert_frame_equal(monthly(frame.loc[:day]), whole.loc[:day])
+    assert whole.loc["2024-11-27", "GLD"] == 0.
+    assert whole.loc["2024-11-29", "QQQ"] == pytest.approx(.2)
+    assert whole.loc["2024-12-24", "QQQ"] == pytest.approx(.2)
+    assert whole.loc["2024-12-31", "SHY"] == pytest.approx(1.)
+    for day, shock in (("2024-11-27", "GLD"), ("2024-12-24", "SPY")):
+        day = pd.Timestamp(day)
+        assert at_endpoint(frame, day)[shock] == pytest.approx(.2)
+        assert whole.loc[day, shock] == 0.
+
+
 def test_completed_month_and_clipped_history_can_assign_different_targets():
     cal, frame = panel()
     day = pd.Timestamp("2026-11-02")
@@ -87,6 +128,28 @@ def test_monitored_session_respects_early_close_and_next_session_boundary():
         info = compare([r], [p], frame, report, cal, None)
         assert info["outside_window"] == ["2026-11-27"]
 
+
+def test_recorded_month_end_needs_timely_version_link(monkeypatch):
+    cal, frame = panel()
+    report = frame * 0.
+    report["SHY"] = 1.
+    row, plan = observation(frame, "2026-10-30")
+    # The isolated 11/2 spike is outside this plan's prefix.
+    without = compare([row], [plan], frame, report, cal, None)
+    assert without["calendar_check"] == {
+        "scheduled": ["2026-08-31", "2026-09-30", "2026-10-30", "2026-11-30"],
+        "missing": ["2026-08-31", "2026-09-30", "2026-11-30"],
+        "on_time_linked": [], "on_time_unlinked": ["2026-10-30"], "late_or_early": []}
+    monkeypatch.setattr("scripts.report_defensive_observations.price_panel",
+                        lambda source, store, original: frame.loc[:original["data_date"]])
+    plan = dict(plan, data_versions=[{}])
+    linked = compare([row], [plan], frame, report, cal, None)
+    assert linked["calendar_check"]["on_time_linked"] == ["2026-10-30"]
+    assert linked["linked_in_window_matching"] == linked["matching_before_export_endpoint"] == 1
+    late = dict(row, recorded_at_utc="2026-11-02T14:30:00+00:00")
+    result = compare([late], [plan], frame, report, cal, None)
+    assert result["calendar_check"]["late_or_early"] == ["2026-10-30"]
+    assert not result["calendar_check"]["on_time_linked"]
 
 def test_gap_counts_use_sessions_and_do_not_bridge_weekends():
     cal, _ = panel()

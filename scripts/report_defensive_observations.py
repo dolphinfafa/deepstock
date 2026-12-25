@@ -15,6 +15,7 @@ import pandas as pd
 
 from deepstock.data.store import ROOT, DataQualityError, DataStore, complete_panel, digest
 from deepstock.defensive import frozen_defensive_config, require_frozen_config
+from deepstock.research.portfolio.book import month_end_rows
 from deepstock.strategies.us.backtest import _month_end_dates, _target_for_date, validate_prices
 from deepstock.strategy_governance import POLICY_EFFECTIVE_DATE
 from scripts.report_defensive_attribution import DEFAULT, PINS, verify
@@ -132,11 +133,24 @@ def gaps(sessions, observed):
     return groups
 
 
+def scheduled_month_ends(cal, sessions):
+    """Use one extra scheduled session, without reading or assuming its price."""
+    require(len(sessions) > 0 and sessions.is_unique and sessions.is_monotonic_increasing
+            and sessions[-1] < cal.last_session, "Missing or unordered exchange calendar")
+    require(cal.sessions_in_range(sessions[0], sessions[-1]).equals(sessions), "Missing exchange session")
+    extended = sessions.append(pd.DatetimeIndex([cal.next_session(sessions[-1])]))
+    return sessions[month_end_rows(extended)]
+
+
 def compare(rows, plans, frame, targets, cal, store):
     config = frozen_defensive_config()
     sessions = cal.sessions_in_range(FIRST, LAST)
     observed = {pd.Timestamp(r["data_date"]) for r in rows}
     absent = gaps(sessions, observed)
+    due = scheduled_month_ends(cal, sessions)
+    calendar_check = {"scheduled": list(due.strftime("%Y-%m-%d")),
+                      "missing": list(due.difference(pd.DatetimeIndex(list(observed))).strftime("%Y-%m-%d")),
+                      "on_time_linked": [], "on_time_unlinked": [], "late_or_early": []}
     cols = list(config.symbols)
     require(len(observed) == len(rows) and targets.index.equals(frame.index)
             and set(targets.columns) == set(cols), "Missing or duplicated comparison rows")
@@ -145,7 +159,8 @@ def compare(rows, plans, frame, targets, cal, store):
     for row, plan in zip(rows, plans, strict=True):
         day = pd.Timestamp(row["data_date"])
         following = cal.next_session(day)
-        month_end = day.month != following.month
+        month_end = day in due
+        require(month_end == (day.month != following.month), "Disagreement on scheduled month-end")
         generated, recorded = instant(plan["generated_at_utc"]), instant(row["recorded_at_utc"])
         on_time = cal.session_close(day) < generated < recorded < cal.session_open(following)
         if not on_time:
@@ -171,6 +186,12 @@ def compare(rows, plans, frame, targets, cal, store):
         require(np.isfinite(targets.loc[day, cols]).all(), "Missing historical target")
         distance = 0.5 * float((saved - targets.loc[day, cols]).abs().sum())
         require(np.isfinite(distance), "Incomplete historical target")
+        if month_end:
+            category = "late_or_early" if not on_time else "on_time_linked" if sources else "on_time_unlinked"
+            calendar_check[category].append(row["data_date"])
+        if sources and on_time and distance <= 1e-10:
+            counts["linked_in_window_matching"] += 1
+            counts["matching_before_export_endpoint"] += int(day < frame.index[-1])
         if distance > 1e-10:
             different.append(row["data_date"])
             sizes.append(distance)
@@ -180,7 +201,8 @@ def compare(rows, plans, frame, targets, cal, store):
     return {"sessions": len(sessions), "recorded": len(rows), "absent": len(sessions) - len(rows),
             "gaps": absent, "outside_window": clocks, "dates_different": different,
             "min_half_l1": min(sizes, default=0.), "max_half_l1": max(sizes, default=0.),
-            **counts, "diagnostic_only": True, "governance_changed": False, "orders_authorized": False}
+            "calendar_check": calendar_check, **counts, "diagnostic_only": True,
+            "governance_changed": False, "orders_authorized": False}
 
 
 def audit(folder=OBS, root=DEFAULT):
