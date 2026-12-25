@@ -104,6 +104,26 @@ One further case represents a single continuous period as two adjacent
 intervals. Keep those 20 differences explicit. The 34 missing controls
 and the concentration by year preclude assuming uniform coverage.
 
+### Coverage and delisting
+
+The verified matches exclude an entire historical subgroup. Group the
+2,112 disputed dates by the end of each listing interval through
+December 31, 2020, the development cutoff. A page with multiple security
+identifiers cannot establish identity. No accepted page mixed codes.
+
+| Historical listings in the disputes | Codes | Dates with intervals | Month-end or first session with intervals |
+| --- | ---: | ---: | ---: |
+| Listing ended by the cutoff | 21 | 0 of 67 | 0 of 4 |
+| No end by the cutoff | 883 | 1,729 of 2,045 | 52 of 62 |
+
+All 67 dates in the first row lack verified page identity. Both dates
+under a superseded symbol in the second row lack a page. The group
+labels use later information solely to quantify omissions. They can
+never screen historical candidates. This is evidence of uneven coverage
+in the dispute sample, with no conclusion about why each page is absent.
+Prioritize original notices for the 67 dates. Retain missing rows and
+preserve the controls even when a contemporary page cannot be matched.
+
 ## Offline verification
 
 On the development host in the deepstock conda environment, run

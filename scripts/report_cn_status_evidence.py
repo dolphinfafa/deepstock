@@ -94,7 +94,8 @@ def development(root):
         rows.sort(key=lambda r: (r["day"], r["code"]))
     require(pin(st) == ST_KEYS and pin(uncertain) == HALT_KEYS and listings == 1424 and len(controls) == 878,
             "Different gap population")
-    return st, uncertain, controls
+    ended = {r["ts_code"] for r in names if r["delist_date"] and r["delist_date"] <= days[-1]}
+    return st, uncertain, controls, ended
 
 
 def published(source):
@@ -229,7 +230,9 @@ def calendar_page(folder, symbol):
     require(sha256(raw).hexdigest() == metadata["sha256"] and len(raw) == metadata["size"],
             "Calendar content changed")
     page = raw.decode(metadata["encoding"])
-    identified = bool(re.search(r'"SECUCODE"\s*:\s*"' + re.escape(symbol) + '"', page))
+    identifiers = set(re.findall(r'"SECUCODE"\s*:\s*"([^"]+)"', page))
+    require(symbol not in identifiers or len(identifiers) == 1, "Mixed identifiers on calendar page")
+    identified = identifiers == {symbol}
     return metadata, identified, EVENT.findall(page) if identified else []
 
 
@@ -257,6 +260,29 @@ def calendars(evidence, gaps, controls):
                 known[code, day] = intervals([s for s in events if day_label(day) in s], day)
     require(pin(records) == CALENDAR_HASH, "Calendar matches changed")
     return summary, known, {"pages": dict(statuses), "unmatched_dates": dict(absent)}
+
+
+def coverage_by_listing(gaps, summary, ended):
+    """Measure retrospective coverage bias. A later delisting cannot be a candidate filter."""
+    groups = defaultdict(Counter)
+    codes = {}
+    for gap in gaps:
+        symbol, day = gap["orig"], gap["day"]
+        code = gap["code"]
+        require(codes.setdefault(symbol, code) == code, "Ambiguous historical code")
+        group = "ended_by_cutoff" if code in ended else "not_ended_by_cutoff"
+        totals = groups[group]
+        found = bool(summary[symbol, day])
+        totals["dates"] += 1
+        totals["with_interval"] += int(found)
+        totals["focus_dates"] += int(gap["slot"] in TARGET)
+        totals["focus_with_interval"] += int(gap["slot"] in TARGET and found)
+        totals["alias_dates"] += int(symbol != code)
+        totals["alias_with_interval"] += int(symbol != code and found)
+    for code in codes.values():
+        group = "ended_by_cutoff" if code in ended else "not_ended_by_cutoff"
+        groups[group]["historical_codes"] += 1
+    return dict(groups)
 
 
 def adjacent_parts(original, candidate):
@@ -298,7 +324,7 @@ def summarize(gaps, rows, summary, known, controls):
 
 
 def report(root, evidence, *, status=STATUS, halts=HALT):
-    st, uncertain, controls = development(root)
+    st, uncertain, controls, ended = development(root)
     serial = [[s, d, [[a.isoformat(), b.isoformat()] for a, b in periods]]
               for (s, d), periods in sorted(controls.items())]
     require(pin(serial) == CONTROL_HASH, "Different explicitly timed intervals")
@@ -306,6 +332,7 @@ def report(root, evidence, *, status=STATUS, halts=HALT):
     check_keys(st, uncertain, names, times)
     summary, known, coverage = calendars(evidence, uncertain, controls)
     assessment = summarize(uncertain, times, summary, known, controls)
+    assessment["coverage_by_listing"] = coverage_by_listing(uncertain, summary, ended)
     return {"unresolved_names_beyond_listing": len(st), "unresolved_times": len(uncertain),
             "notice_pdfs_verified": files, "public_references": pages, "calendar_pages": coverage,
             "names": dict(Counter(r["assessment"] for r in names.values())),

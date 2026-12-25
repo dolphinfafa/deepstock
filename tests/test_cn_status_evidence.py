@@ -10,7 +10,7 @@ import pytest
 from deepstock.data.store import DataQualityError
 from scripts.report_cn_status_evidence import (
     CALENDAR, HALT, HOUR, STATUS, adjacent_parts, calendar_page, check_keys, compare_notice, day_label, describe,
-    evidence_tables, intervals, known_intervals, published, summarize,
+    coverage_by_listing, evidence_tables, intervals, known_intervals, published, summarize,
 )
 
 
@@ -81,9 +81,34 @@ def test_calendar_requires_proper_exchange_and_pinned_content(tmp_path):
     file.write_bytes(gzip.compress(raw))
     assert calendar_page(tmp_path, code + ".SZ")[1:] == (True, ["test"])
     assert calendar_page(tmp_path, code + ".SH")[1:] == (False, [])
+    other = raw + b'{"SECUCODE":"000043.SH"}'
+    file.write_bytes(gzip.compress(other))
+    meta = dict(info, sha256=sha256(other).hexdigest(), size=len(other))
+    (tmp_path / (code + ".json")).write_text(json.dumps(meta))
+    with pytest.raises(DataQualityError, match="Mixed identifiers"):
+        calendar_page(tmp_path, code + ".SZ")
     file.write_bytes(gzip.compress(raw + b"changed"))
     with pytest.raises(DataQualityError):
         calendar_page(tmp_path, code + ".SZ")
+
+
+def test_listing_coverage_keeps_unmatched_ended_and_alias_records():
+    rows = [
+        {"orig": "000043.SZ", "code": "001914.SZ", "day": "20120131", "slot": "month_end"},
+        {"orig": "000001.SZ", "code": "000001.SZ", "day": "20120131", "slot": "month_end"},
+        {"orig": "000001.SZ", "code": "000001.SZ", "day": "20120201", "slot": "first_session"},
+        {"orig": "000001.SZ", "code": "000001.SZ", "day": "20120202", "slot": "other"},
+    ]
+    intervals_by_day = {(r["orig"], r["day"]): v for r, v in zip(rows, ((), HOUR, None, HOUR), strict=True)}
+    groups = coverage_by_listing(rows, intervals_by_day, {"001914.SZ"})
+    assert groups["ended_by_cutoff"] == {
+        "dates": 1, "with_interval": 0, "focus_dates": 1, "focus_with_interval": 0,
+        "alias_dates": 1, "alias_with_interval": 0, "historical_codes": 1}
+    assert groups["not_ended_by_cutoff"] == {
+        "dates": 3, "with_interval": 2, "focus_dates": 2, "focus_with_interval": 1,
+        "alias_dates": 0, "alias_with_interval": 0, "historical_codes": 1}
+    with pytest.raises(DataQualityError):
+        coverage_by_listing(rows + [dict(rows[0], code="000001.SZ")], intervals_by_day, set())
 
 
 def test_notice_linkage_needs_exact_historical_security_and_slot():
