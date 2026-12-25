@@ -10,6 +10,11 @@ import re
 MAX_MANIFEST_CHARS = 100_000
 MAX_BATCH_BYTES = 512 * 1024
 MAX_BATCH_ITEMS = 500
+PUBLISHED_FIELDS = frozenset({
+    "id", "node", "market", "provider", "source_name", "source_sha256", "raw_sha256", "origin",
+    "imported_at_utc", "rules", "contract", "preview_allowed", "status", "kind", "rows", "raw_rows",
+    "quality", "data_start", "data_end", "clean_sha256",
+})
 
 GENERAL_CONTRACT_KEYS = frozenset({
     "market", "provider", "restricted", "adjustment", "price_adjustment", "total_return_adjustment",

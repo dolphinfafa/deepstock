@@ -7,7 +7,8 @@ import hashlib
 import sqlite3
 import httpx
 from deepstock.data.store import DataStore
-from deepstock.data.publication import canonical_json, publication_batches, publication_manifest, valid_publication_contract
+from deepstock.data.publication import (PUBLISHED_FIELDS, canonical_json, publication_batches,
+                                        publication_manifest, valid_publication_contract, valid_upstream)
 from deepstock.web.config import settings
 
 
@@ -20,9 +21,9 @@ def publish(manifests, state_path):
         db.execute('CREATE TABLE IF NOT EXISTS acknowledgements '
                    '(endpoint TEXT, version TEXT, wire_sha256 TEXT NOT NULL, PRIMARY KEY(endpoint, version))')
         db.commit()
-        def pending():
+        def pending(values):
             nonlocal skipped
-            for value in manifests:
+            for value in values:
                 wire_hash = hashlib.sha256(canonical_json(value)).hexdigest()
                 row = db.execute('SELECT wire_sha256 FROM acknowledgements WHERE endpoint=? AND version=?',
                                  (endpoint, value['id'])).fetchone()
@@ -33,7 +34,15 @@ def publish(manifests, state_path):
                 else:
                     yield value
 
-        for batch in publication_batches(pending()):
+        for batch in publication_batches(pending(manifests)):
+            # The full inventory and the capture publisher can overlap. A batch
+            # may have been acknowledged by the other writer as we built it.
+            # Reserve the writer only for this batch, never the inventory scan.
+            db.execute('BEGIN IMMEDIATE')
+            batch = list(pending(batch))
+            if not batch:
+                db.commit()
+                continue
             try:
                 response = httpx.post(endpoint, headers={'Authorization': f'Bearer {settings.node_token}'},
                                       json=batch, timeout=60)
@@ -53,17 +62,22 @@ def publish(manifests, state_path):
     return {'published': published, 'already_acknowledged': skipped}
 
 
+def wire_manifest(value):
+    wire = publication_manifest(value)
+    if (not wire.keys() <= PUBLISHED_FIELDS or not valid_publication_contract(wire)
+            or not valid_upstream(wire.get("contract", {}).get("upstream_versions", []))):
+        tag = hashlib.sha256(canonical_json(wire)).hexdigest()[:16]
+        raise ValueError(f"Unsupported metadata contract, projection sha256 prefix={tag}")
+    return wire
+
+
 def wire_manifests(store, since):
     """Stream immutable versions so a large backlog fits in bounded memory."""
     for path in store.manifests():
         value = json.loads(path.read_bytes())
         if since is not None and datetime.fromisoformat(value["imported_at_utc"]) < since:
             continue
-        wire = publication_manifest(value)
-        if not valid_publication_contract(wire):
-            tag = hashlib.sha256(canonical_json(wire)).hexdigest()[:16]
-            raise ValueError(f"Unsupported metadata contract, projection sha256 prefix={tag}")
-        yield wire
+        yield wire_manifest(value)
 
 
 def main():

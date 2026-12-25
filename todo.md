@@ -11,8 +11,10 @@ Run Python in the `deepstock` Conda environment on each host.
 
 ### Next verification
 
-- Verify the next original Norgate schedule after the December 23 recovery.
-  Check fresh inputs, catalog acknowledgements and receipts. Preserve gaps.
+- The two original Norgate tasks completed on December 25 China time.
+  Verify the [scoped ADX publication](.agent/workflows/adx-prospective.md)
+  on the next new capture. Compare its ordered versions and aggregate
+  receipts. Preserve gaps and use only the relevant delivery retry.
 - Require 126 settled sessions and four switches for an ADX human review.
   Defensive governance requires 30 observations over at least 42 calendar
   days, all quantitative gates and an explicit risk review.

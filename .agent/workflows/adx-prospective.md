@@ -30,7 +30,31 @@ and idempotent retry. Dates/segments cannot move backwards. Reports/progress
 augment ARC without replacing old headline metrics.126settled sessions and4
 ADXstate switches permit human review only, never automatic promotion.
 
-October22 background recovery uses the shared
+## Capture metadata delivery, December 25
+
+Keep the original 07:45 China task, ledger, cutoff and aggregate endpoint.
+The 07:30 Defensive inventory can take its snapshot before this capture.
+After saving and publishing a successful observation, the existing ADX
+command now verifies the saved plan, capture digest, ordered upstream IDs
+and combined export. It publishes only metadata for those exact versions
+through the existing data catalog. No prices, positions, capture records,
+file paths or account data cross nodes. Failed or late plans produce only
+the existing observation report.
+
+To retry a failed catalog publication for the latest recorded plan, run
+`conda run -n deepstock python -m scripts.run_adx_shadow --catalog-only`
+on the quantitative computer. The retry reads the plan database in
+read-only mode. It cannot call the SDK, recompute targets, settle a
+second time or publish a second observation. The separate
+`--publish-only` option continues to send the saved observation alone.
+The full inventory remains available to recover older missing metadata.
+Use the task exit code and both publication receipts when checking a
+run. An observation can have reached the server before its catalog
+publication fails.
+
+## October 22 background recovery
+
+The installation uses the shared
 `python -m scripts.install_observation_tasks` installer (or --task
 Deepstock_ADX_Shadow). A real temporary S4U probe must pass before replacing any
 existing task. Preserve07:45China and its original action; keep backups and

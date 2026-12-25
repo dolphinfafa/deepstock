@@ -13,6 +13,16 @@ SQLite. See csi300-opening-auction.md for selection and blocked-input behavior.
 
 ## Storage and contracts
 
+The December 25 ADX publication uses the same metadata endpoint, batch
+limits, projections and acknowledgement database as the full Windows
+inventory. The two writers may overlap. After assembling a pending
+batch, reserve the SQLite writer with `BEGIN IMMEDIATE` and recheck the
+endpoint, version and wire digest before posting. Release the reservation
+after acknowledging that batch. A failed request leaves the batch
+unacknowledged for idempotent recovery. The inventory scan and file
+verification run outside the write transaction. See the
+[ADX recovery steps](adx-prospective.md).
+
 The December 24 metadata publisher streams the immutable wire projections.
 The server accepts the two exact QMT native minute schemas from 41b9229 and
 7017bcc, plus the two diagnostic snapshot endpoints. The request and code

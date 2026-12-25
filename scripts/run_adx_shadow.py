@@ -1,21 +1,24 @@
 """Windows-local daily full-input capture, fixed targets and prospective ledger."""
 import argparse
+from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-import sys
+import sqlite3
 
 import exchange_calendars as xcals
 import numpy as np
 import pandas as pd
 
-from deepstock.adx_shadow import POLICY, SettlementBlocked, advance, build_targets, bundle, open_state
+from deepstock.adx_shadow import POLICY, SettlementBlocked, advance, build_targets, bundle, open_state, validate_bundle
 from deepstock.data.capture import capture_response
+from deepstock.data.publication import valid_upstream
 from deepstock.data.store import DataStore, read_clean_csv, write_json
 from deepstock.web.config import settings
 from deepstock.us_observation_clock import PlanCutoffMissed, completed_session, require_before_next_open
 from scripts.rerun_clean_research import capture_code_provenance
+from scripts import publish_data_catalog as catalog
 from deepstock.strategies.cn.auction.forward import _command_lock
 
 
@@ -107,7 +110,82 @@ def publish(value):
     response.raise_for_status()
 
 
+def recorded_capture(root: Path, value: dict):
+    """Bind the aggregate to the saved plan and its exact native input, including on retries."""
+    report = validate_bundle(value)
+    if report.status not in ("recorded", "already_recorded") or report.coverage_failures:
+        raise ValueError("Only a recorded ADX plan can publish its input catalog")
+    uri = (root / "state.sqlite3").resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        row = db.execute("SELECT payload FROM plans WHERE date=? AND segment=?",
+                         (report.data_date, report.segment)).fetchone()
+    if not row or json.loads(row[0])["input_hash"] != report.input_hash:
+        raise ValueError("ADX capture differs from the saved plan")
+    # The latest directory can belong to a failed attempt. Only a hash match counts.
+    for path in sorted((root / "captures").glob("*/capture.json"), reverse=True):
+        data = json.loads(path.read_bytes())
+        if hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest() != report.input_hash:
+            continue
+        versions = data["versions"]
+        if (data["day"] != report.data_date or data["failures"] != [] or not versions
+                or not isinstance(versions, list) or not valid_upstream(versions)
+                or len(set(versions)) != len(versions) or data["combined_version"] in versions):
+            raise ValueError("Incomplete or ambiguous ADX capture")
+        return path.parent / "prices.csv.gz", data
+    raise ValueError("Saved ADX capture is unavailable")
+
+
+def catalog_manifests(root: Path, value: dict, store: DataStore):
+    """Verify the complete ordered input set before sending any metadata."""
+    source, data = recorded_capture(root, value)
+    combined = store.resolve_pinned(source, data["combined_version"])
+    if (combined["contract"].get("upstream_versions") != data["versions"]
+            or Path(combined["source_path"]).resolve() != source.resolve()):
+        raise ValueError("ADX combined export does not match the capture")
+    result = []
+    for version in [*data["versions"], data["combined_version"]]:
+        derived = version == data["combined_version"]
+        native = combined if derived else store.get(version)
+        contract = native["contract"]
+        identity = {"source": native["source_path"], "sha256": native["source_sha256"],
+                    "rules": native["rules"], "metadata": contract, "node": native["node"]}
+        origin = "derived_provider_export" if derived else "provider_response"
+        if (native["id"] != version or native["node"] != "quant-computer"
+                or hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest() != version
+                or native["source_sha256"] != native["raw_sha256"]
+                or native["source_name"] != Path(native["source_path"]).name
+                or native["market"] != "US" or native["provider"] != "Norgate"
+                or contract.get("market") != "US" or contract.get("provider") != "Norgate"
+                or native["origin"] != origin or contract.get("origin") != origin
+                or contract.get("restricted") is not True or native["preview_allowed"] is not False
+                or (not derived and not str(contract.get("endpoint", "")).startswith("adx-"))):
+            raise ValueError("Unexpected ADX dataset identity or source")
+        if not derived:
+            store.verified_path(native, "raw")
+        if native.get("clean_file"):
+            store.verified_path(native, "clean")
+        result.append(catalog.wire_manifest(native))
+    return result
+
+
+def publish_catalog(root: Path, value: dict):
+    if not settings.node_token:
+        raise ValueError("Missing quantitative node token")
+    manifests = catalog_manifests(root, value, DataStore(settings.project_root))
+    return catalog.publish(manifests, settings.project_root / "artifacts/data-publication/acknowledged.sqlite3")
+
+
+def publish_observation(root: Path, value: dict):
+    publish(value)
+    if value["status"] in ("recorded", "already_recorded"):
+        # The earlier inventory snapshot can predate this capture.
+        print(json.dumps({"catalog": publish_catalog(root, value)}), flush=True)
+
+
 def run(args, root):
+    if getattr(args, "catalog_only", False):
+        print(json.dumps({"catalog": publish_catalog(root, json.loads((root / "latest.json").read_bytes()))}))
+        return 0
     if args.publish_only:
         publish(json.loads((root/'latest.json').read_text()))
         return 0
@@ -117,7 +195,8 @@ def run(args, root):
         row=db.execute('SELECT payload FROM plans WHERE date=?',(day,)).fetchone()
         if row:
             value=bundle(db,day,json.loads(row[0])['input_hash'],'already_recorded')
-            write_json(root/'latest.json',value);publish(value)
+            write_json(root/'latest.json',value)
+            publish_observation(root, value)
             print(json.dumps({'status':'already_recorded','data_date':day}));return 0
         code=capture_code_provenance()
         if code['tracked_dirty']:
@@ -148,7 +227,7 @@ def run(args, root):
             write_json(folder/'blocked.json',{'reason':str(error)[:250],'code':code})
         value=bundle(db,day,input_hash,status,failures)
         write_json(root/'latest.json',value)
-        publish(value)
+        publish_observation(root, value)
         print(json.dumps({'status':status,'data_date':day,'shadow_sessions':value['sessions'],'coverage_failures':failures}))
         return 0
     finally:
@@ -157,7 +236,9 @@ def run(args, root):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--publish-only',action='store_true')
+    delivery = parser.add_mutually_exclusive_group()
+    delivery.add_argument('--publish-only', action='store_true', help='Retry only the saved observation summary')
+    delivery.add_argument('--catalog-only', action='store_true', help='Retry only metadata for the latest recorded capture')
     args=parser.parse_args()
     root=settings.project_root/'artifacts/research/adx-shadow-v1'
     with _command_lock(root,'adx-shadow') as acquired:

@@ -27,7 +27,7 @@ from deepstock.web.ingestion import ingest_all, ingest_defensive_bundle
 from deepstock.web.data_catalog import register_manifest, payload as dataset_payload
 from deepstock.web.evidence_notices import notices_for_run
 from deepstock.data.store import DataStore, DataQualityError
-from deepstock.data.publication import MAX_MANIFEST_CHARS, valid_publication_contract, valid_upstream
+from deepstock.data.publication import MAX_MANIFEST_CHARS, PUBLISHED_FIELDS, valid_publication_contract, valid_upstream
 from deepstock.web.annualization import annualization_payload
 from deepstock.observation_reporting import validate_bundle
 from deepstock.scheduled_mail import TaskResult, enqueue
@@ -550,7 +550,7 @@ def publish_data_versions(body: list[dict[str, Any]], _node=Depends(_node_depend
             raise HTTPException(422, "Only bounded data contracts, not raw payloads, are accepted")
         if 'upstream_versions' in contract and not valid_upstream(contract['upstream_versions']):
             raise HTTPException(422, "Invalid upstream version references or digest summary")
-        if set(manifest).difference({"id", "node", "market", "provider", "source_name", "source_sha256", "raw_sha256", "origin", "imported_at_utc", "rules", "contract", "preview_allowed", "status", "kind", "rows", "raw_rows", "quality", "data_start", "data_end", "clean_sha256"}):
+        if set(manifest).difference(PUBLISHED_FIELDS):
             raise HTTPException(422, "File paths, files or raw rows are not allowed")
         try:
             register_manifest(session, manifest)

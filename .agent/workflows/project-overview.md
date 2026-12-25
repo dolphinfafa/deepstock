@@ -257,6 +257,13 @@ Back up the database, service and frontend before installing the override.
 Check both health URLs after startup because systemd reports an active
 process before Uvicorn starts answering requests.
 
+On December 25 the existing ADX publisher gained a bounded metadata
+step because the earlier daily inventory can predate ADX collection.
+Both use the same data version API and allowlist. Only the corresponding
+committed capture can supply the scoped metadata. The daily triggers,
+governance and analytical accounts are unchanged. See
+[ADX publication and recovery](adx-prospective.md).
+
 Archived strategies are retained in the database with freeze timestamp/reason
 but excluded from the homepage and default strategy API. The authenticated
 `/frozen-strategies` page uses `/api/strategies?archived=true`. Freeze status

@@ -105,3 +105,67 @@ def test_missing_ack_is_never_marked_success_and_http_errors_are_sanitized(tmp_p
     with pytest.raises(RuntimeError, match='HTTP 422') as error:
         publisher.publish([{'id': 'a'}], state)
     assert 'sensitive' not in str(error.value)
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_earlier_inventory_rechecks_acknowledgements_after_capture_publish(tmp_path, monkeypatch, conflict):
+    state = tmp_path / "acks.sqlite3"
+    monkeypatch.setattr(publisher, "settings", SimpleNamespace(node_token="test", public_base_url="https://test.invalid"))
+    posted = []
+
+    def post(url, **kw):
+        posted.append(kw["json"])
+        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"published": len(kw["json"])})
+
+    monkeypatch.setattr(publisher.httpx, "post", post)
+    first, second = {"id": "a"}, {"id": "b"}
+
+    def inventory():
+        yield first
+        # The first version is pending in the full scan's unsubmitted batch.
+        other = {**first, "rows": 5} if conflict else first
+        assert publisher.publish([other], state)["published"] == 1
+        yield second
+
+    if conflict:
+        with pytest.raises(ValueError, match="immutable metadata changed"):
+            publisher.publish(inventory(), state)
+        assert posted == [[{"id": "a", "rows": 5}]]
+    else:
+        assert publisher.publish(inventory(), state) == {"published": 1, "already_acknowledged": 1}
+        assert posted == [[first], [second]]
+
+
+@pytest.mark.parametrize("extra", [{"raw_data": [45]}, {"contract": {"upstream_versions": ["bad"]}}])
+def test_projected_metadata_obeys_the_server_fields_before_upload(extra):
+    with pytest.raises(ValueError, match="Unsupported metadata"):
+        publisher.wire_manifest({"id": "a" * 64, **extra})
+
+
+def test_two_writers_with_the_same_pending_batch_submit_only_once(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    state = tmp_path / "acks.sqlite3"
+    monkeypatch.setattr(publisher, "settings", SimpleNamespace(node_token="test", public_base_url="https://test.invalid"))
+    both_pending = Barrier(2, timeout=10)
+    sent = []
+
+    def batches(values):
+        for batch in publication_batches(values):
+            both_pending.wait()
+            yield batch
+
+    def post(url, **kw):
+        sent.append(kw["json"])
+        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"published": len(kw["json"])})
+
+    monkeypatch.setattr(publisher.httpx, "post", post)
+    monkeypatch.setattr(publisher, "publication_batches", batches)
+    values = [{"id": "first"}, {"id": "second"}]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(publisher.publish, values, state) for _ in range(2)]
+        reports = [task.result() for task in results]
+    assert sent == [values]
+    assert sorted(r["published"] for r in reports) == [0, 2]
+    assert sorted(r["already_acknowledged"] for r in reports) == [0, 2]
