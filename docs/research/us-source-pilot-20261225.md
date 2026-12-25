@@ -191,6 +191,12 @@ No outside language model or embedding API was invoked.
   at most 96 characters before its recorded offset through 384 characters
   after it, bounded by the document.
 
+The [same-period filing check](us-periodic-coverage-20261225.md)
+matched 183 original 10-Q or 10-K reports. At most 40 of the 200
+events met the original clock under the processing allowance. Only four
+of the 32 guidance cases did. Preserve the release and use the periodic
+filing for subsequent verification when its receipt is known.
+
 ## Consensus and call materials
 
 A case-insensitive literal search for the word consensus in historical

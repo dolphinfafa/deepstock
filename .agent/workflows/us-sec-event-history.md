@@ -26,6 +26,11 @@ scheduled for a particular time cannot establish historical delivery.
 The 200-event sample and focused 37-clock and 32-guidance subsets
 inspect inputs only. There is no new trading trial, source cutover,
 subscription, recurring collection or change to the original holdout.
+The [periodic filing check](../../docs/research/us-periodic-coverage-20261225.md)
+links exact issuer and fiscal period to 183 reports in the same 200
+events. At most 40 meet the original time screen. Preserve acceptance,
+filing date and receipt separately. Never backfill the period from a
+later annual report or a current company facts response.
 
 ## Owner decisions (2026-12-08)
 
