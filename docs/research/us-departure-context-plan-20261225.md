@@ -44,3 +44,17 @@ baseline was correct. No alternative event set, direction, return,
 performance test, new threshold selection, paid service, external model
 or holdout evidence is part of this work. Keep the original two trials
 and their results unchanged.
+
+## Denominator correction before context counts
+
+The original plan above incorrectly expected the saved file to include
+all 1,283 selections. A count of identifier and rule fields found 1,280
+records and 1,280 distinct accessions for 446 CIKs. The pinned
+`report.json` confirms 1,283 selected, three removed by the holding-window
+boundary, and no identifiers for those three in its selection summary.
+The original runner calls `restrict_to_window` before saving the event
+file. Use exactly the 1,280 retained rows, including the five without
+sufficient beta history. Keep the three excluded cases unmeasured.
+Do not reconstruct their identities, rerun selection or limit this
+review to priced events. This amendment follows the file and rule
+schema checks and precedes counting marker frequencies or context.
