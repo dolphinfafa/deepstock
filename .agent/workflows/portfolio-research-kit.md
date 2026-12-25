@@ -16,6 +16,11 @@ checks selected original, adjustment and revised columns. A second
 brings the combined total to 44 reviewed keys. All matching correction
 dates were on or after the relevant month-end for all 439 affected
 issuer-months. Keep both time series distinct. The
+[available component review](../../docs/research/cn-available-evidence-20261225.md)
+has 283 issuer-months with differences in selected prior components
+even when the archive reports complete earnings. Preserve the dates
+of each version. The check cannot certify any complete month.
+The
 [status and halt study](../../docs/research/cn-status-evidence-20261225.md)
 matches historical codes, public notices and independently dated intervals.
 The first retrospective calendar missed all 67 disputed dates on 21
@@ -25,7 +30,7 @@ the check of all unmatched month-ends and sessions one through five.
 The two sets of 67 dates overlap by 20. Of the 67 missing near monthly
 decisions, 31 specify only a duration and two only a resumption time
 in the issuer notice. Keep the initial misses.
-Keep each publication, effective date and observed time separate. All four
+Keep each publication, effective date and observed time separate. These
 evidence types are diagnostic. They supply no replacement income, status,
 share count, tradable open, fee evidence or panel admission. Reproduce
 with the offline readers on the existing archive host. Keep price and

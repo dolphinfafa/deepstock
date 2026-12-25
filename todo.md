@@ -37,6 +37,11 @@ below to guide effort, without changing the observation schedules.
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
+- The [available C1 component check](docs/research/cn-available-evidence-20261225.md)
+  found 283 issuer-month differences in 70 prior issuer-periods.
+  Verify the original and revised disclosures on their own dates.
+  Keep partial matches, OCR leads and unknown versions separate.
+
 - Both [C1 coverage checks](docs/research/cn-monthly-coverage-20261225.md)
   finished with blockers. Retain all rejected records. The public-source
   checks do not certify point-in-time eligibility or executable opens.
