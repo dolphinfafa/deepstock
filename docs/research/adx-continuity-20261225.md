@@ -43,6 +43,40 @@ task start. Multiple attempts for one session count once.
   documented the SDK early-exit hazard. The old receipts alone cannot
   establish that as the root cause of all 24 missing observations.
 
+## Shared collection interruptions
+
+The [Defensive record check](defensive-attribution-20261225.md) and the
+ADX ledger overlap for 52 exchange closes, October 13 to December 24.
+Twenty have both observations. October 13 has only ADX. November 3,
+November 5 and December 4 have only Defensive. Neither ledger has a new
+observation on 28 closes.
+
+For the five common missing closes in October, no corresponding receipt
+was found for either task. The other 23 dates have a Defensive process
+failure and an ADX unavailable result. Each matching Defensive log block
+contains a Norgate availability warning, a duplicate-plan skip and
+pending metadata publication. All 32 duplicate attempts resolve to an
+earlier saved plan. 23 refer to November 10, and nine refer to December
+11. Weekends and retries can produce multiple attempts for one close.
+There is no corresponding new observation on those 23 dates. The data
+support a shared availability problem but do not identify the precise
+cause of each ADX failure.
+
+The [joint check](../../scripts/report_observation_overlap.py) runs as
+`python -B -m scripts.report_observation_overlap` in the quantitative
+host's deepstock environment. It binds the two separate historical
+ledgers, maps Shanghai log starts and UTC receipts to the last completed
+US close, then verifies the earlier plan ID and data date on each skip.
+The paired historical records have normalized SHA-256
+`0faf5d6c2920196c87e456c01fc142b3fb4f229fbb6d9f5d528191053971a112`.
+The comparison never combines returns, governance counters or policies.
+
+Keep three checks distinct. Verify the date of the local input, the
+actual local append or justified duplicate, and delivery to the server.
+A verified duplicate after a market closure is expected. A duplicate
+whose date predates a newly completed US close needs investigation.
+Retry delivery alone when the local computation already succeeded.
+
 ## Verification and next checks
 
 The [offline audit](../../scripts/report_adx_continuity.py) opens both local
