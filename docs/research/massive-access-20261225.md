@@ -57,8 +57,10 @@ The project's environment files on the three active work hosts showed a
 Massive REST credential only on the development server. No separate
 Massive or Polygon flat-file credentials appeared in those files.
 [Bulk downloads](https://massive.com/docs/flat-files/quickstart)
-require a distinct S3 access key and secret. This review did not access
-the subscriber dashboard or check for credentials outside the project.
+require a distinct S3 access key and secret. The
+[subscription page](https://massive.com/dashboard/subscriptions)
+required an account login. No authenticated dashboard was available.
+No credentials were requested, entered or transferred between devices.
 
 A snapshot cannot establish the [exchange agreements or feed delay](https://massive.com/knowledge-base/article/how-quickly-can-i-access-massives-market-date).
 Opening another socket could use a [limited connection slot](https://massive.com/knowledge-base/article/why-do-massive-websocket-disconnects-happen).
