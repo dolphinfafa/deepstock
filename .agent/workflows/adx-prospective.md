@@ -30,6 +30,19 @@ and idempotent retry. Dates/segments cannot move backwards. Reports/progress
 augment ARC without replacing old headline metrics.126settled sessions and4
 ADXstate switches permit human review only, never automatic promotion.
 
+## December 25 continuity review
+
+The [offline continuity review](../../docs/research/adx-continuity-20261225.md)
+matched 21 plans and 15 settlements across six separate segments through
+December 24. Only the current segment counts toward review. It starts
+with two plans, one settlement and zero ADX switches at this checkpoint.
+Do not fill the 31 missing sessions or use an exit code as evidence of
+a successful plan. Check the actual result, completed US date, input
+identity and deployment acknowledgement together. The
+[shared interruption check](../../scripts/report_observation_overlap.py)
+found 32 duplicate attempts on 23 missing closes. None may replace
+a missing plan. Keep the original tasks and assess each independently.
+
 ## Capture metadata delivery, December 25
 
 Keep the original 07:45 China task, ledger, cutoff and aggregate endpoint.

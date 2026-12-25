@@ -104,6 +104,14 @@ data dates and research admission. Review `portfolio-research-kit.md` and
 `project-overview.md` before changing those contracts. No real C1 returns
 or holdout evaluation are authorized by successful capture alone.
 
+December 25 adds offline evidence only. Follow the
+[mainland input workflow](portfolio-research-kit.md),
+[US public-source comparison](us-sec-event-history.md),
+[defensive loss attribution](defensive-etf-observation.md) and
+[ADX continuity checks](adx-prospective.md). Do not promote a snapshot,
+an issuer publication date or a historical news timestamp to verified
+arrival. Maintain the existing source, strategy and account boundaries.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
@@ -255,7 +263,7 @@ control plane. New major infrastructure still requires user confirmation.
 | Language | Python | 3.12.13 | Locked |
 | Broker API | `ibapi` | 9.81.1.post1 | Approved for read-only IBKR connectivity checks |
 | Research | `numpy`, `pandas` | See `pyproject.toml` | Approved for deterministic backtesting |
-| Research data | Massive REST API | API account subscription | Adjusted daily ETF history only |
+| Research data | Massive REST API | Existing credential on the server | Adjusted ETF history and [offline access review](../../docs/research/massive-access-20261225.md) |
 | Research data | Norgate Data Platinum | Windows data node | Licensed long-history US equity/ETF research |
 | API framework | FastAPI | 0.142+ | Authenticated research and execution control plane |
 | Database | SQLite | 3 | Business state, metrics, reports, audit, and execution control |

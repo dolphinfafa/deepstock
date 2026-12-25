@@ -6,6 +6,25 @@ This is a six-week, order-free observation protocol for the frozen adaptive
 defensive ETF configuration. It does not authorize IBKR order submission,
 paper or live. The plan generator has no broker dependency.
 
+## December 25, 2026 loss review
+
+The [frozen attribution](../../docs/research/defensive-attribution-20261225.md)
+reconciles all 20 windows and the last 252 observations from the pinned
+Windows files. The three losses persist before modeled costs. Gold is
+the largest drag twice and equities and SHY account for most of the
+third. The trailing Sharpe and losing-window limits remain unmet. Keep
+the current observation and risk-review requirements. The attribution
+reader runs offline and supplies no new recommendation or order.
+
+The [record check](../../scripts/report_defensive_observations.py) found
+that the last row of each truncated file acts like a month-end even when
+the month continues. 21 of 48 recorded targets differ from the later
+monthly rows. Only 28 plans link to original exports and two older
+observations fall outside the current clock. Treat the historical daily
+records and monthly report as different evidence. Preserve the existing
+series. Before any implementation change, require an explicit rebalance
+calendar, an extension test and review of prospective evidence.
+
 ## Frozen Configuration
 
 - Universe: `SPY`, `QQQ`, `IWM`, `TLT`, `IEF`, `GLD`, and `SHY`.

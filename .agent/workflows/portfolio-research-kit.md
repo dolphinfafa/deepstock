@@ -7,6 +7,22 @@
 - **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
 - Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
 
+## December 25 evidence readers
+
+The [statement and correction study](../../docs/research/cn-statement-evidence-20261225.md)
+rebuilds development gaps, verifies first and additional versions, and
+checks selected original, adjustment and revised columns. The
+[status and halt study](../../docs/research/cn-status-evidence-20261225.md)
+matches historical codes, public notices and independently dated intervals.
+The first retrospective calendar missed all 67 disputed dates on 21
+listings that ended by the cutoff. A second source locates a same-day
+entry for each, with limited precision. Keep the initial misses.
+Keep each publication, effective date and observed time separate. All four
+evidence types are diagnostic. They supply no replacement income, status,
+share count, tradable open, fee evidence or panel admission. Reproduce
+with the offline readers on the existing archive host. Keep price and
+issuer data, calendars and retained PDFs on that host.
+
 ## Modules
 
 | Module | Purpose |

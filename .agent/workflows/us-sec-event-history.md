@@ -15,6 +15,18 @@
 - Registry/catalog: not registered. Registration waits for the first
   published results, as for the pilot.
 
+## Public-source feasibility, December 25
+
+Read the [existing account checks](../../docs/research/massive-access-20261225.md)
+and the [development-only linkage study](../../docs/research/us-source-pilot-20261225.md).
+The SEC primary, exhibits and acceptance remain separate from issuer
+publication and the first local observation. Preserve all versions.
+A story mentioning a ticker, a current consensus figure and a call
+scheduled for a particular time cannot establish historical delivery.
+The 200-event sample and focused 37-clock and 32-guidance subsets
+inspect inputs only. There is no new trading trial, source cutover,
+subscription, recurring collection or change to the original holdout.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

@@ -26,11 +26,20 @@ Run Python in the `deepstock` Conda environment on each host.
 
 ### Research priorities
 
+Keep the existing credentials and public sources. No new data service,
+trial, account change or paid inference is planned. Use the allocation
+below to guide effort, without changing the observation schedules.
+
+| Effort | Work completed | Next decision or check |
+| ---: | --- | --- |
+| 50% C1 | Reviewed [original statements and revisions](docs/research/cn-statement-evidence-20261225.md) and [historical status and halts](docs/research/cn-status-evidence-20261225.md), including all 67 calendar misses on ended listings. | Separate formal effective dates from publication and arrival. Resolve ambiguous or missing versions, dated share changes and execution evidence. No admission or return study. |
+| 25% SEC | Audited [68 access requests](docs/research/massive-access-20261225.md) and a [200-event development sample](docs/research/us-source-pilot-20261225.md). | Use the SEC accession and exhibits first. Preserve first receipt and version before using any earlier public release. Keep consensus and call inputs out of historical decisions. |
+| 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). The input endpoint changes target timing. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
+| 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
+
 - Both [C1 coverage checks](docs/research/cn-monthly-coverage-20261225.md)
-  finished with blockers. First verify historical listing status, halt
-  intervals, price limits and dated share changes in development. In
-  parallel, reconcile original publication times, conflicting income
-  statements and previous annual reports. Retain all rejected records.
+  finished with blockers. Retain all rejected records. The public-source
+  checks do not certify point-in-time eligibility or executable opens.
 - Use the [registered C1 rules](docs/research/cn-monthly-c1-preregistration-20261224.md)
   for any subsequent input review. Confirm the commission assumption
   separately. Limit performance work to synthetic controls until review

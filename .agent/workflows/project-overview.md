@@ -8,6 +8,23 @@ Historical entries below describe the original deployments. The December 14
 retirement of standalone Stock Turtle and CSI 300 Opening Auction including E1
 remains in force.
 
+## December 25 research evidence
+
+The quantitative computer retains SEC originals, Norgate inputs,
+observation logs and plan records. The development host retains its
+existing Massive and mainland data credentials, source receipts and
+issuer documents. Only public reference tables, normalized receipt hashes
+and aggregate research checks belong in the repository. The
+[account review](../../docs/research/massive-access-20261225.md),
+[event pilot](../../docs/research/us-source-pilot-20261225.md),
+[mainland evidence](portfolio-research-kit.md),
+[Defensive timing review](../../docs/research/defensive-attribution-20261225.md)
+and [joint outage check](../../docs/research/adx-continuity-20261225.md)
+are offline readers with no dashboard schema or scheduler changes.
+A daily plan can be reproducible while disagreeing with the later
+monthly report. Preserve the original records and compare both clocks
+before treating the reports as evidence for the same policy.
+
 October25 notebook-inspired auction research adds a fixed A/B/C daily-state
 interaction study beside the frozen auction model. Existing commands share
 inputs, minute fills and exits into an independent diagnostic SQLite; no new
