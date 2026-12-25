@@ -51,6 +51,23 @@ a beat is safe to substitute for pre-release expectations. The denied
 products remain outside this scope. An issuer-hosted release and the public
 EDGAR exhibit are the first sources to inspect for forward guidance.
 
+## Limits of the credential audit
+
+The project's environment files on the three active work hosts showed a
+Massive REST credential only on the development server. No separate
+Massive or Polygon flat-file credentials appeared in those files.
+[Bulk downloads](https://massive.com/docs/flat-files/quickstart)
+require a distinct S3 access key and secret. This review did not access
+the subscriber dashboard or check for credentials outside the project.
+
+A snapshot cannot establish the [exchange agreements or feed delay](https://massive.com/knowledge-base/article/how-quickly-can-i-access-massives-market-date).
+Opening another socket could use a [limited connection slot](https://massive.com/knowledge-base/article/why-do-massive-websocket-disconnects-happen).
+No socket or bulk-download test was needed for the offline study.
+A [denied request](https://massive.com/knowledge-base/article/why-am-i-not-authorized-when-attempting-to-connect-to-massives-websockets)
+can reflect the product, historical window or specific data requested.
+The provider [retired its legacy financial statements route](https://massive.com/knowledge-base/article/what-fields-can-i-expect-from-massives-financials-api).
+Do not use that route as a fallback for the four denied v1 requests.
+
 ## Earliest observed values in ascending requests
 
 | Filter | Field | First observed value |
@@ -86,7 +103,8 @@ Each row recovers the private audit line by removing `batch`, expanding
 the JSON object `observations`, parsing `params`, `count`, `http` and
 `has_next` as JSON and using the standard Python JSON serializer with
 sorted keys and a terminal LF. Rebuilding each file from the shared CSV
-reproduced the original SHA-256 values.
+reproduced the original SHA-256 values. The [offline test](../../tests/test_massive_access_ledger.py)
+checks each batch and the reported permission counts without using a key.
 
 | Batch | Requests | SHA-256 |
 | --- | ---: | --- |
