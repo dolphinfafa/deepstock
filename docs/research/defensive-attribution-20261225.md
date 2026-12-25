@@ -65,3 +65,79 @@ These are descriptive counts from the same saved history. Two falling
 windows cannot support a general downside-protection claim. Continue
 monitoring the unchanged allocations and execution evidence. Any rule
 change would need its own study and the existing review process.
+
+## Daily records and monthly targets
+
+**The observation counter does not measure replication of the monthly
+backtest.** Check the original plans separately. All 48 recorded targets
+can be reproduced from a prefix of the same December 24 export. On 21
+dates the saved target differs from the target for that day in the
+full monthly report. Each difference moves 20 percentage points of
+capital, measured as half the sum of absolute weight differences.
+This is a target comparison. It estimates neither fills nor lost returns.
+
+The [backtest](../../src/deepstock/strategies/us/backtest.py) selects
+the last date present in each calendar month. The [plan generator](../../src/deepstock/paper_plan.py)
+uses the final target. A truncated input therefore treats its final date
+as a rebalance date even when the exchange has another session in that
+month. Adding later rows can change the reported target for that same
+date. A one-session shift of execution does not address this difference.
+
+| Recorded sessions by XNYS calendar | Same target | Different target |
+| --- | ---: | ---: |
+| Actual month-end | 3 | 0 |
+| Other trading day | 24 | 21 |
+
+The December 24 row was itself the last row of the audit export, so
+agreement there cannot test a later extension. All 21 differences occur
+within the clock window below. 19 also have a direct historical version
+link. The prefix and full-report comparison holds the input version
+fixed. This isolates the endpoint effect without attributing differences
+to vendor corrections. The 20 historical windows are still internally
+consistent with their own saved report.
+
+### Recording and versions
+
+From the effective August 31 policy through December 24 the XNYS calendar
+has 82 sessions. The unmodified governance snapshot counts 48 distinct
+plans over 117 calendar days through its December 25 Shanghai decision.
+There are 34 dates without a record in six intervals. September 8,
+September 15-17, September 24, October 13-20, November 11 to December 3
+and December 14-22 contribute 1, 3, 1, 6, 16 and 7 sessions respectively.
+Do not count a repeated attempt, backfill a missing record or infer that
+an absent plan would have carried the same target.
+
+- Every plan ID, recorded allocation, strategy, configuration and status
+  matched a unique scheduler generation before its observation. All 48
+  sum to one and meet the 20% individual risk-asset cap.
+- Under the current clock, 46 were generated and recorded strictly
+  after the close and before the next open. The September 22 and 23
+  plans were generated and recorded **after the following open**.
+  Retain them as historical records. This check applies the current
+  test retrospectively and does not rewrite the original count.
+- 28 plans link directly to an immutable local export, all inside the
+  clock window. Each raw and cleaned checksum, common-inception exclusion,
+  import clock, final data day and resulting target matched. The 20 older
+  plans lack a version link. A later reconstruction can verify mechanics
+  but cannot establish which input was present originally.
+
+The [offline check](../../scripts/report_defensive_observations.py)
+reads the frozen comparison files, historical observation ledger and
+scheduler outputs on the quantitative host. It accepts later log entries
+without treating duplicate attempts as original plans. It also verifies
+the referenced local data exports. Run in the deepstock conda environment
+with `python -B -m scripts.report_defensive_observations`.
+
+| Normalized record set | SHA-256 |
+| --- | --- |
+| Effective observations | `814d4d19c60866c1578804e0c00685d038c5f90cbe3c904d3f2173d3f7cd91d6` |
+| Matched generated plans | `b10a8d6bca5c61a95dbd71da5f8c577d1ca7a48fefe5c11c2729cda32d38172c` |
+
+For the next review, distinguish an informational daily target from a
+monthly rebalance. A monthly implementation would need the actual last
+exchange session established in advance and an unchanged target between
+such dates. Test that extending a historical input preserves earlier
+monthly targets before considering a change. Preserve all historical
+records, the frozen configuration and the current observation clock.
+Any changed implementation requires separate review and prospective
+evidence. No order path or observation schedule was changed.
