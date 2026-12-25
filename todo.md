@@ -47,8 +47,12 @@ below to guide effort, without changing the observation schedules.
 - The [SEC development run](docs/research/sec-m3-development-20261224.md)
   has two failed Stage 1 evaluations and two descriptive families. Keep the
   four-evaluation review incomplete and the 2025-2026 holdout locked.
-  Keep the H2 calendar caveat with the original null statistics. No
-  fresh trial, tuning or family-level decision follows from these results.
+  Keep the H2 calendar caveat with the original null statistics.
+  The [departure wording check](docs/research/us-departure-context-20261225.md)
+  found negations and contract language in the retained sample. Any
+  subsequent measurement review needs independent labels for the
+  individual, employer and actual event. No fresh trial, tuning or
+  family-level decision follows from these results.
 - Keep retired strategies and the former study computer inactive.
 
 ## Historical research backlog

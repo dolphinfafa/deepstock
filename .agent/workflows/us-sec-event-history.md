@@ -32,6 +32,12 @@ events. At most 40 meet the original time screen. Preserve acceptance,
 filing date and receipt separately. Never backfill the period from a
 later annual report or a current company facts response.
 
+The [departure context review](../../docs/research/us-departure-context-20261225.md)
+checks all 1,280 retained H2 sections under the amended denominator.
+Negation and conditional language can trigger the original rule. Do not
+infer false positives from the counts, relabel cases, alter the event
+set or repeat the evaluation. Keep all individual records on Windows.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
