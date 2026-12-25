@@ -54,3 +54,16 @@ Assess availability, version history, duplicate coverage, timing and
 incremental information before considering paid data. Exclude all
 2025-2026 outcomes, licensed price rows, positions, credentials and
 private research files from the shared report.
+
+## Additional public clock checks
+
+After reading the SEC headers and inspecting the first ordinary news
+responses, make a separate targeted search of publisher and issuer pages.
+Inspect all selected acceptances before 16:00 New York whose recorded
+session is later than the local date of acceptance. Include the entire
+32-record guidance subset as a comparison. The seven time-sensitive
+indices are 69, 100, 102, 118, 126, 169 and 181. Two are also in the
+guidance subset. This is a targeted examination of 37 events. Report
+missing clocks, exact sources and precision. Keep the 200-event provider
+comparison and these direct searches separate. No extrapolation from
+this selection or assumption about historical API delivery is justified.
