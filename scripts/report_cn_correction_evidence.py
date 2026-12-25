@@ -93,7 +93,7 @@ def compare_rows(pages, old, new):
     return False
 
 
-def investigate(original, dated, directory, documents, checks):
+def correction_requests(original, dated, directory):
     requested = defaultdict(dict)
     for code, periods in dated.items():
         for period, versions in periods.items():
@@ -104,6 +104,11 @@ def investigate(original, dated, directory, documents, checks):
                 require(len(numbers) == 1 and numbers[0], "Ambiguous dated amount")
                 requested[code + "/" + day][period] = first.get("amount_sha256"), numbers[0]
     require(requested.keys() == directory.keys(), "Unmatched date searches")
+    return requested
+
+
+def investigate(original, dated, directory, documents, checks):
+    requested = correction_requests(original, dated, directory)
     seen = set()
     pairs, covered, counts = defaultdict(set), defaultdict(set), Counter()
     for batch, key, url, pages in documents:

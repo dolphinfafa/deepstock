@@ -139,7 +139,7 @@ population match rate.
 
 The resulting **293 same-line pairs** provide locations to inspect.
 This count is separate from the 62 same-date full-report matches above.
-Only the [13 column checks](cn-correction-columns-20261225.csv) have an
+The initial [13 column checks](cn-correction-columns-20261225.csv) have an
 additional layout review in this diagnostic. Within the first pass,
 screen for nearby parent income wording, the year in the preceding
 text and explicit before/after headers. Take the first such match in
@@ -163,6 +163,83 @@ verifies the frozen search and candidate inventories, PDF hashes, layout
 text, token locations and reviewed arithmetic. It does not infer column
 identity for unreviewed pairs. No revised amount is emitted or passed
 to the strategy.
+
+## Additional arithmetic and date checks
+
+The [offline layout review](../../scripts/report_cn_correction_layouts.py)
+revisits the same 414 documents and 293 issuer-period-date matches.
+The two amounts co-occurred on 372 rows. 62 keys appeared on multiple
+rows. Among the 293, 262 have at least one line with three distinct
+parsed full-precision amounts satisfying the signed equation in one of
+the orders below. No key has two such orders. A row can belong to the
+wrong financial concept even when the calculation is exact.
+
+| Token order | Exact lines | Distinct keys |
+| --- | ---: | ---: |
+| Original, adjustment, revised | 249 | 208 |
+| Original, revised, adjustment | 32 | 27 |
+| Revised, original, adjustment | 32 | 27 |
+
+The other 59 lines include 25 with only two parsed values, 28 with more
+than three, five without exact addition and one in another order.
+The conservative tokenizer ignores amounts smaller than 1,000 yuan,
+percentages, partial decimals and uncertain signs. A failed check is
+inconclusive. Compare [000833.SZ, page 4](https://static.cninfo.com.cn/finalpage/2013-04-13/62358654.PDF).
+The income and comprehensive income lines share the two endpoint values,
+but their adjustment columns differ. Two equal amounts are insufficient
+to identify either the row or the adjustment.
+
+### Layout evidence
+
+The [33 additional layout checks](cn-correction-layouts-20261225.csv)
+record one-based page and line numbers for the signed amount, column
+heading, fiscal period and unit. Keep only explicit parent-shareholder
+net income labels on the same line. Exclude comprehensive, minority,
+per-share, percentage and deduction labels. Inspect the nearest relevant
+headings within 40 preceding lines on the same page. Require column
+order consistent with the equation, a matching stated period and a yuan
+unit on the row or above. Review the retained locations. This screen
+misses split labels, multi-page tables and other valid layouts. It was
+designed after inspecting the documents and cannot estimate precision
+or coverage in unseen material.
+
+Among the 33 locations, 29 put the adjustment second, three put the revised
+amount second and one prints the revised amount first. Compare
+[000793.SZ, page 6](https://static.cninfo.com.cn/finalpage/2015-03-25/1200737063.PDF)
+and [000921.SZ, page 2](https://static.cninfo.com.cn/finalpage/2019-03-29/1205956807.PDF).
+32 cover annual periods and one a half year. The 33 checks overlap
+the initial 13 by two, giving 44 separate keys in 33 documents. These
+are assisted readings with mechanical checks, without independent
+adjudication. The reports make no claim about unreviewed rows.
+
+### Would the correction have been available?
+
+Use the original 6,204 missing-history issuer-months. For each subset,
+count an issuer-month once when at least one missing component matches.
+Compare the earliest matching correction with the cutoff. A date-only
+record on the cutoff cannot enter that day's comparison. The rows below
+are nested. The publication dates come from searches tied to the
+provider's dated records. This design selects for later corrections.
+
+| Evidence | Issuers | Issuer-months | Earlier | Same day | Later |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Both tokens on one line | 191 | 2,749 | 0 | 23 | 2,726 |
+| A three-value equation | 177 | 2,510 | 0 | 21 | 2,489 |
+| Reviewed columns | 32 | 439 | 0 | 4 | 435 |
+
+In all 439 reviewed issuer-months the first located statement for
+each matched component had an earlier date. 356 have no warning in
+those titles and 83 involve a version now marked cancelled or prior.
+These are retrospective labels. They cannot establish what was known
+at the original cutoff. Do not use these observations to impute a
+missing component or a trading decision. The 439 and the earlier 177
+issuer-months concern different searches and can overlap.
+
+On the development host run
+`python -B -m scripts.report_cn_correction_layouts --evidence artifacts/research/cn-issuer-evidence-20261225`
+in the deepstock Conda environment. The check verifies the original
+PDFs, candidate files, retained text and both layout reviews. It returns
+counts only.
 
 Continue reviewing unresolved corrections and contemporaneous
 exchange status. The [panel decision](cn-monthly-coverage-20261225.md)

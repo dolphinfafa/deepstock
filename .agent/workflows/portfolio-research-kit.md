@@ -11,7 +11,11 @@
 
 The [statement and correction study](../../docs/research/cn-statement-evidence-20261225.md)
 rebuilds development gaps, verifies first and additional versions, and
-checks selected original, adjustment and revised columns. The
+checks selected original, adjustment and revised columns. A second
+[layout review](../../docs/research/cn-statement-evidence-20261225.md#additional-arithmetic-and-date-checks)
+brings the combined total to 44 reviewed keys. All matching correction
+dates were on or after the relevant month-end for all 439 affected
+issuer-months. Keep both time series distinct. The
 [status and halt study](../../docs/research/cn-status-evidence-20261225.md)
 matches historical codes, public notices and independently dated intervals.
 The first retrospective calendar missed all 67 disputed dates on 21
