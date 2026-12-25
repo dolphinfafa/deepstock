@@ -18,8 +18,11 @@ Run Python in the `deepstock` Conda environment on each host.
 - Require 126 settled sessions and four switches for an ADX human review.
   Defensive governance requires 30 observations over at least 42 calendar
   days, all quantitative gates and an explicit risk review.
-- Verify the December 24 Nasdaq window after the New York date closes.
-  Use the [SEC closure notice and calendar review](docs/research/sec-edgar-calendar-20261225.md).
+- The [December 24 check](docs/research/sec-edgar-calendar-20261225.md)
+  verified all 960 Nasdaq minutes and 14 consecutive complete sessions.
+  Check normal collection on December 28, the next filing day. Preserve
+  the December 23 index success and the partial SEC run on the closure
+  date. Do not repeat the completed reconciliation.
 
 ### Research priorities
 

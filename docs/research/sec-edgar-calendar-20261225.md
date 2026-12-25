@@ -23,6 +23,28 @@ Eastern close on December 24.
   HTTP 404. The current archive policy has no December 24, 2026 exception.
   An extension through that date would require a separate evidence review.
 
+## Verification after the New York date closed
+
+At 05:01:12 UTC on December 25, a read-only Windows audit confirmed
+14 consecutive complete XNYS sessions from December 7 through 24. An
+independent count marked every minute within 120 seconds of a successful
+poll. It matched all 14 Nasdaq windows and all 13 required SEC windows.
+The minimum counts were 944 and 932 minutes respectively out of 960.
+
+On December 24, Nasdaq recorded 941 successful polls covering 960 of 960
+minutes with no gap. The 92 events assigned to that decision session
+had all been accepted and first observed on December 23. The database
+contained zero December 24 acceptances and no conflicting public times
+in the affected interval. The December 23 daily index remained reconciled.
+
+The SEC process that had started before the calendar change continued
+through its usual window. It recorded 969 successful polls and one
+`invalid_structure` response, zero new accessions and a `partial` run.
+The original rows remain intact. The closure makes SEC coverage and
+index reconciliation inapplicable on December 24. The [pilot checkpoint](sec-event-progress.json)
+records only the updated session count and verification dates. The
+original study used the 13 sessions available at its own preflight.
+
 ## Source register
 
 Add a full closure to `EDGAR_SPECIAL_CLOSURES` only with dated evidence.
