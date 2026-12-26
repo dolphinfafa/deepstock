@@ -70,3 +70,23 @@ Do not expand or replace the set. The first register is
   not only year and end date. Publish overlap with the original timing
   groups and the number of distinct issuers. Retain individual
   exceptions locally. Do not change the event clock.
+
+## Printed layout and empty cells
+
+The independent reader initially used its parser's reserved cursor for
+cell offsets. Synthetic controls and a rerun with an independent column
+counter corrected this implementation error. The strict reading
+then corroborated 20 of 54 pairs, 16 beyond the original periodic
+timing bound. Two use different physical positions. The 32 remaining
+joint checks flagged whole tables with hidden markup. The first
+strict reading has digest
+`1136d76faac29ec644df0ac88f39f9303f8648a557b1a97d3de0e7f90678c6f6`.
+
+The table inspection of 54 documents found only empty content under
+the implicated elements, consisting of 1,674 cells, six rows, and
+277 zero-size paragraphs. Preserve the strict result. For a separate
+formatting check permit only these exact classes of empty elements.
+Require agreement under both physical spans and a projection removing
+display-none cells and rows. Keep hidden text, unrecognized markup,
+row spans and mismatched column positions unresolved. Preserve both
+publications and the original decision time.
