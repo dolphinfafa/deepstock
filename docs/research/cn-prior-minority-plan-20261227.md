@@ -52,3 +52,32 @@ paths must be fixed before a limited direct request, using one
 serial client, the established receipt controls and free sources.
 No extension to other markets, strategy inputs, admissions,
 sealed observations or return calculations.
+
+## Follow-up on both exchanges of amounts and both sign changes
+
+The allocation check found one additional exact exchange of
+parent and minority amounts. Both were negative in the September
+2019 to September 2020 comparison for 600354. The two selection
+conditions together identify three pairs and 13 uses. The
+original 154-pair result remains fixed. No further sample
+selection by amount or later market outcome.
+
+Use all public announcement titles from the first interim
+publication through the day before the last original cutoff
+for each of these three pairs. These windows cover October 23,
+2015 to March 30, 2017 for 000912, October 27, 2012 to March 30,
+2014 for 600249 and October 31, 2019 to November 29, 2020 for
+600354. Verify adjacent annuals, both interim dates and any
+separate corrections, accounting policy changes and cancellations.
+Identify a full annual explicitly revised on a given day separately
+from a notice describing an annual adjustment. Reuse all earlier
+verified originals. The additional search is public and subject
+to the same controls as the [listing dates](cn-listing-dates-plan-20261227.md).
+Keep the two request sets separate and run them serially.
+
+- Three-pair population `596135471901345db00094aeef95ef579bef29f89c64c00ad6bb7f6baa228bfe`.
+- Verified issuer sources `b97e82d1529be971800f037ddd985d9743c0fcb622e0bbe3e8236354d449e426`.
+- Four interim and two annual readings on the quantitative host
+  `ed116d92084a286e81b25dd7020f75c2ca3315fb50536073cda344558c27c6bc`.
+- Earlier controls for the two sign changes
+  `836e546c037f92c9b4eaa7c53372fc690ae09058650ca4cbe94d122ab0142c5a`.
