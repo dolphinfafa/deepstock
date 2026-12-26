@@ -54,6 +54,10 @@ The [disputed offset review](../../docs/research/us-section-review-20261226.md)
 located numbered standalone headings for all 26 disputed ends and
 repeated captions for both disputed starts. Keep all 21 affected
 pairs separate from confirmed link matches.
+The [joint timing check](../../docs/research/us-information-timing-20261226.md)
+retains 47 distinct public release checks. The three possible earlier
+releases all have periodic filings beyond the original decision date.
+Keep independent first-observation clocks on every new source.
 
 Run the following offline readers in the quantitative host's
 deepstock Conda environment. Keep receipts in the separate periodic
@@ -66,6 +70,7 @@ python -B -m scripts.capture_sec_periodic_pairs
 python -B -m scripts.report_sec_periodic_sections --save-index
 python -B -m scripts.report_sec_navigation --save-index
 python -B -m scripts.report_sec_disputed_sections --save
+python -B -m scripts.report_sec_information_timing
 python -B -m scripts.report_sec_role_links
 ```
 
