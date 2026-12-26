@@ -196,7 +196,7 @@ FOLLOW_DOCS = {"1205714481", "1205696113", "1207904645", "1207878481", "59839044
 ORDER = "6135a9fdf411036a64e131675fe8db10ca397c2ae224f78840c2a684df05e645"
 FILES = "b74cbb7578ab0ea9fc07d45bcda24269830a21aaaf8eb9fe1e17be2115c281f0"
 DIRECTORY = "324f9e63597ec3b16382cf83b4ad84b9cd22e3d153d93d34c5230b2de91553b9"
-RECEIPTS = None
+RECEIPTS = "f624d25c1cba834ca257a4a83630d36a138d7326d505d7a93e9b5fd7062cd25b"
 
 
 def select(data, prior, follow, other):
@@ -238,7 +238,7 @@ def report(base, *, fetch=False):
     require(pin(list(picked)) == ORDER and pin(picked) == FILES and pin(pages) == DIRECTORY,
             "Unreviewed notices")
     inventory = collect(list(picked), base / ISSUES / "listings", reuse(base), "listing", fetch=fetch)
-    require(fetch or inventory == RECEIPTS, "Changed issuer document receipts")
+    require(inventory == RECEIPTS, "Changed issuer document receipts")
     return dict(population=len(companies), primary=len(main["issuers"]), intervals=len(main["counts"]),
                 directory=sum(r[-1] for r in main["counts"]), pages=len(pages),
                 papers=sum(map(len, main["issuers"].values())), companion=len(prior["issuers"]),
