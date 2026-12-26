@@ -110,3 +110,8 @@ comparison. On the quantitative host add `--archived --save` to
 verify the retained 200-event register before writing a separate
 receipt. The public and archive paths require the same proof
 `5ded15cebece90d0919b23758e1330e5c787d35483f6067e4c3fcf9dec953adf`.
+
+The [subsequent filing-day check](us-filing-day-results-20261227.md)
+tightens seven possible periodic intervals. Use its shorter joint
+bounds for Intel, Arista, Axon and CrowdStrike. The longer intervals
+above record the initial acceptance-only calculation.
