@@ -34,7 +34,7 @@ def register(folder, selected, schedule, sets, expected, *, dpi=DPI, language="c
              capture=False, progress=False):
     config = f"{language}/{mode}"
     total = sum(map(len, sets.values()))
-    require((dpi, language, mode) in {(240, "chi_sim+eng", 6), (275, "eng", 11)}
+    require((dpi, language, mode) in {(240, "chi_sim+eng", 6), (275, "eng", 11), (230, "chi_sim", 6)}
             and {Path(k).stem for k in selected} == schedule.keys() == sets.keys()
             and len(selected) == len(sets) and total > 0, "Unregistered OCR input")
     for k, pages in sets.items():
