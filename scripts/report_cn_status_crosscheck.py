@@ -34,7 +34,8 @@ EVIDENCE = DEFAULT.with_name("cn-issuer-evidence-20261225")
 CAPTURES = {"priority": "41e0a52c6b2b7997c0c6057ef188125711b62a06",
             "development": "1dd3f3b0a72220a0aafc5c4f0e9e9ca38c9e1499"}
 INTERRUPTED = "ee423626f0cb280f9fa903c636f808c140fadff9df0b004f64b98fafc7c0d640"
-PINS = {"priority": "34a5d33b4f30547d84e1675ab3676295737b35fdb369042468952c432ca9d4c8"}
+PINS = {"priority": "34a5d33b4f30547d84e1675ab3676295737b35fdb369042468952c432ca9d4c8",
+        "development": "eb30f56fb1f9b85334aaef27a4c9c186b7ad1e9f61e73b90ab518eb78807b915"}
 FLAGS = {None: 1, "": 1, "0": 2, "1": 3}
 ST = ("absent", "blank", "normal", "warning")
 TRADE = ("absent", "blank", "halt", "trade")
