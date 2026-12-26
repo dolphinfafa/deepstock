@@ -106,3 +106,40 @@ and references for the server checks.
 | Existing file hashes | `fea79f4d4e6a6e98d85880972065633435766a5041d392f4b5f3b05c105e8837` |
 | Additional PDFs | `6cdc53c656a0af34e3052e562b6acec545f3e99a20cb3e4f7916341e9411becc` |
 | Static HTML | `1f7d5741b7d9919f307b8f92faa7a543daf296d83dd5c9f5a0f10ce00d7bab96` |
+
+## Same-day and pre-archive checks
+
+The first full reading located dated language for all 139 events.
+Its strict publication check leaves seven issuer-days in the first
+three sessions of 2010 and five on the first affected day in the
+archive. For the first group, retain the conflict for 000732 and
+two late progress reports. Show an additional sensitivity using
+three separately located, pre-2010 company disclosures. Keep those
+web references outside the two-reader inventory and preserve its
+full denominator.
+
+For every one of the five later cases, inspect the last earlier
+notice in the same fixed title group. Test whether the issuer
+announced a temporary halt or a decision about listing. Review
+both readings and the official publication dates. Keep both the
+previous and current directory times. Check how common these
+timestamps are across the full dated inventory before considering
+any intraday precision. Count sessions with quotes, suspensions
+and missing data from the date of the earlier notice up to the
+first day. Also check the associated prior month-end and days
+one to five for the two cases within the monthly windows.
+Do not infer a listing decision from lack of trading, a risk
+notice, a default hour or an issuer's private receipt.
+
+| Symbol | Effective | Previous document | Same-day document |
+| --- | --- | ---: | ---: |
+| 000820.SZ | 2011-04-28 | 59313463 | 59352068 |
+| 000545.SZ | 2012-05-07 | 60913266 | 60956647 |
+| 000693.SZ | 2018-07-13 | 1205130579 | 1205147031 |
+| 000939.SZ | 2019-05-13 | 1206243506 | 1206257692 |
+| 000760.SZ | 2020-07-06 | 1207995124 | 1208002924 |
+
+Use the retained bytes only. Check any independent date in
+a publicly indexed, contemporaneous exchange or press release
+separately, keeping the precision of the original timestamp.
+No direct requests after the HTML failure.
