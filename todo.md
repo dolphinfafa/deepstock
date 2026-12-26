@@ -34,14 +34,15 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | Reviewed [original statements and 44 correction cases](docs/research/cn-statement-evidence-20261225.md) and [historical status and halts](docs/research/cn-status-evidence-20261225.md), including 114 distinct calendar misses across ended listings and monthly decision dates. | Separate formal effective dates from publication and arrival. Resolve ambiguous or missing versions, dated share changes and execution evidence. No admission or return study. |
+| 50% C1 | The [complete earnings replay](docs/research/cn-vintage-results-20261226.md) found 253,480 calculable issuer-months before document checks, 169 incomplete and 71 with preceding listing identities. The [share exercise](docs/research/cn-share-exercise-20261226.md) explains all 15 development share conflicts. | Require support for all three earnings components and dated effective status. Verify opening disputes with issuer text and activity on the same day. Keep the failed admission. |
 | 25% SEC | Used [existing access](docs/research/massive-access-20261225.md) and [364 periodic originals](docs/research/us-text-evidence-20261226.md) in the same 200 events. Of 181 pairs, 23 have both long fields corroborated by [issuer links](docs/research/us-periodic-navigation-20261226.md) in both years. Eight passed the original timing screen. | Retain the independent periodic clock. Keep the [28 reviewed offsets](docs/research/us-section-review-20261226.md) separate from corroborated pairs. All [three earlier publisher clocks](docs/research/us-information-timing-20261226.md) precede their periodic reports. Require prospective delivery evidence. Keep historical receipt uncertainty, the failed evaluations and the locked holdout. |
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
-- The [available C1 component check](docs/research/cn-available-evidence-20261225.md)
-  found 283 issuer-month differences in 70 prior issuer-periods.
-  Verify the original and revised disclosures on their own dates.
+- [Later comparisons](docs/research/cn-interim-comparisons-20261226.md)
+  are evidence only at their own dates. The historical type 5 data
+  match 263 earlier disclosures in the 283 original differences.
+  A later amount with an earlier publication remains unsafe.
   Keep partial matches, OCR leads and unknown versions separate.
 
 - Both [C1 coverage checks](docs/research/cn-monthly-coverage-20261225.md)

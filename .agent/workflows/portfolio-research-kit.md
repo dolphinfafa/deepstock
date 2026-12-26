@@ -180,6 +180,35 @@ Keep them out of the continuous code-change table and every panel join.
 Do not splice prices across a delisting or backdate a restatement to
 fill a gap in the earnings history.
 
+## December 26 development evidence
+
+Keep the prior failed reports. The server's supplementary folders are
+siblings of the immutable monthly archive. Use a clean checkout and its
+deepstock Conda environment. Keep the original cutoff and filing policy
+unchanged. The [two historical readers](../../docs/research/cn-vintage-results-20261226.md)
+agree on 253,480 calculations with available components before
+document checks. Of 169 missing terms, 143 relate to unavailable annuals.
+The other 26 need a separate evidence chain. The 71 earlier listings'
+observations remain outside continuous-code treatment. Type 4
+comparisons never date an earlier value. Never fill an amount solely
+because the provider reports a pre-adjustment type.
+
+Follow the [reading rules](../../docs/research/cn-component-reading-plan-20261226.md)
+for 4,546 calculations. Check each version and all three terms.
+The [share exercise](../../docs/research/cn-share-exercise-20261226.md)
+explains the 15 indicator conflicts using distinct dates for notice,
+registration, trading and provider refresh. Retain all original inputs.
+
+The [status archive](../../docs/research/cn-status-source-plan-20261226.md)
+and [volume-only check](../../docs/research/cn-intraday-activity-plan-20261226.md)
+share a single BaoStock connection lock. No simultaneous access.
+Preserve a closed connection as an incomplete call. Reconnect only after
+a verified transport loss. Do not bypass a provider refusal. Daily flags
+and five-minute activity cannot establish an executable 09:30 price.
+Run issuer notice and memo readers offline against the development
+receipts. Raw evidence stays private. No adjudication or strategy
+admission follows from a classification.
+
 ## Next phases
 
 The fixed synthetic capacity check is

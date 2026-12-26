@@ -112,6 +112,13 @@ December 25 adds offline evidence only. Follow the
 an issuer publication date or a historical news timestamp to verified
 arrival. Maintain the existing source, strategy and account boundaries.
 
+December 26 adds the [development earnings replay](../../docs/research/cn-vintage-results-20261226.md)
+and [SEC information timing](../../docs/research/us-information-timing-20261226.md).
+Keep CN statement versions, names, intraday evidence and corporate
+actions separate from production inputs. Use one BaoStock connection.
+The Windows periodic archive is outside the dashboard data catalog.
+Only aggregate source diagnostics leave that computer.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
