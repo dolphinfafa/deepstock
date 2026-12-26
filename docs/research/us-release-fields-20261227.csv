@@ -1,0 +1,11 @@
+index,basis,group,current,previous,basic,diluted,prior_basic,prior_diluted
+13,continuing_only,year_last_two,2023-12-31,2022-12-31,8.06,7.98,-1.00,-1.00
+13,total,year_last_two,2023-12-31,2022-12-31,8.44,8.36,0.05,0.05
+17,ytd,year_last_two,2023-12-31,2022-12-31,,23.71,,27.70
+17,ytd_repeated,year_last_two,2023-12-31,2022-12-31,,23.71,,27.70
+28,total,three_first_two,2023-12-29,2022-12-30,-0.87,-0.87,-1.40,-1.40
+106,total,fiscal_last_two,2024,2023,3.48,3.45,1.27,1.26
+122,total,three_first_two,2024-07-31,2023-07-31,,0.52,,0.43
+165,total,three_first_third,2024-09-30,2023-09-30,0.89,0.86,0.82,0.81
+191,pre_split,three_first_third,2024-09-29,2023-09-24,8.59,8.56,6.69,6.66
+191,post_split,three_first_third,2024-09-29,2023-09-24,0.86,0.86,0.67,0.67
