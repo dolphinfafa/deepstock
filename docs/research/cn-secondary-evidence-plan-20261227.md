@@ -34,3 +34,26 @@ monthly identities, class and signed tokens is
 - Report separate effects at the document, issuer and monthly level.
   The next step is independent evidence review. No panel promotion,
   outcomes, rank, trial, new service, schedule or holdout access.
+
+## Scope for five more renderings
+
+The initial diagnosis found full-width digits in 59839053, unusable
+text encodings in 63013640 and 63200114, and broken signs and
+separators in 63944877. Of the five inconsistent readings, two came
+from separate quarterly rows, one from a simulated statement and
+one from rounded narrative in ten-thousand yuan. One, 60913307,
+has distinct numeric tokens in the summary and consolidated tables.
+Read all physical pages in the four missing reports and this one
+unresolved conflict, 343 pages in addition to the 55 image-only
+pages. Use the same raster scale and engine. Test findings against
+the native layout when available. Never choose the nearest amount.
+Keep genuine differences separate regardless of size.
+
+Recheck layout columns across the complete 2,847 original documents.
+Retain the earlier classification alongside this review. Exclude
+simulated tables and quarterly breakdowns from full-period labels
+and reject narrative units even when an unrelated prior table used
+yuan. Normalize full-width punctuation before filtering numbers.
+Reject a sign separated by OCR damage. Report every loss as well
+as every gain in distinct evidence classes. Keep the same release
+and notice tests. Use separate synthetic tests for distractors.
