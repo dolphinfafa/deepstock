@@ -81,6 +81,15 @@ name or text leaves the archive host. Preserve the original H2 result
 and the requirement for independent label review. No comparison is
 a new historical strategy trial.
 
+The [live discovery and header check](../../docs/research/us-live-receipts-20261226.md)
+verified 3,155 retained receipts, including 39 headers marked unparsed
+during collection. Rechecking the 14 complete sessions leaves the
+A4 allowance at 30 minutes. Two in-scope filings first arrived after
+the public-time decision deadline. Keep receipt and filing times
+independent. The read-only `scripts.report_sec_pilot_delivery` compares
+the two fixed windows. It must not write the live or historical stores
+or supply an assumed delivery delay to a different source.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
