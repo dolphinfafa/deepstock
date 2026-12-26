@@ -59,3 +59,11 @@ def test_control_and_target_records_do_not_infer_a_fill():
     assert out["complete"] == 1 and out["empty"] == 1 and out["corroborated_1035"] == 1
     assert out["first"] == {"1035": 2, "none": 1, "1030": 1, "afternoon": 1, "0935": 1, "1040_to_1130": 1}
     assert not {"eligible", "executable", "fill", "signal"}.intersection(out)
+
+def test_missing_request_has_no_observations_and_no_timing_evaluation():
+    unrequested = dict(activity=None, boundaries=None)
+    empty = dict(activity=activity.volume_checks({}, "100"), boundaries=[])
+    x = activity.assess([unrequested, empty])
+    assert x["days"] == 2 and x["requested"] == x["unrequested"] == x["empty"] == 1
+    assert x["first"] == {"none": 1} and x["intervals"] == {"no_intervals": 1}
+    assert not activity.assess([unrequested])["intervals"]

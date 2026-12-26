@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from scripts.audit_cn_statement_timeline import persist
-from scripts.capture_cn_activity import STAMPS, collect, ordered, read_one, request
+from scripts.capture_cn_activity import STAMPS, collect, read_one, request, selected
 from scripts.capture_cn_panel_inputs import DEFAULT
 from scripts.report_cn_activity_plan import ACTIVITY, CONTROL, read_plan
 from scripts.report_cn_correction_evidence import pin
@@ -22,6 +22,8 @@ from scripts.report_cn_vintage_bridge import EVIDENCE
 
 DISPUTES = {"halt_quote_conflict", "unknown_halt_timing"}
 HOUR = STAMPS[:12]
+COVERED = "6ce5dbc18ac213b6603808566f8edc8926cf212459071138645bbb8dde9b23fb"
+REVISION = "8d612d12b11798c7438d3630f218fccc6a0dc5c2"
 
 
 def first_bucket(t):
@@ -127,14 +129,16 @@ def review_bounds(rows):
 
 
 def assess(rows):
-    measures = [r["activity"] for r in rows]
-    return dict(days=len(rows), complete=sum(not x["missing"] and not x["blanks"] for x in measures),
+    checked = [r for r in rows if r["activity"] is not None]
+    measures = [r["activity"] for r in checked]
+    return dict(days=len(rows), requested=len(measures), unrequested=len(rows) - len(measures),
+                complete=sum(not x["missing"] and not x["blanks"] for x in measures),
                 empty=sum(x["missing"] == 48 for x in measures),
                 first=Counter(x["bucket"] for x in measures),
                 opening=Counter(x["opening"] for x in measures), comparison=Counter(x["comparison"] for x in measures),
                 corroborated_1035=sum(x["first"] == "1035" and x["early_zeros"] == 12 and
                                       x["comparison"] == "complete_equal" for x in measures),
-                intervals=review_bounds(rows))
+                intervals=review_bounds(checked))
 
 
 def group_checks(rows):
@@ -147,7 +151,8 @@ def group_checks(rows):
     for r in controls:
         target = by_key[r["symbol"], r["paired"]]
         require(target["prior"] == r["day"] and target["session"] == r["session"] + 1, "Invalid adjacent pair")
-        pair = (r["activity"]["bucket"] + "_then_" + target["activity"]["bucket"])
+        pair = ((r["activity"] or {}).get("bucket", "unrequested") + "_then_" +
+                (target["activity"] or {}).get("bucket", "unrequested"))
         pairs["disputed" if target["kind"] in DISPUTES else target["kind"]][pair] += 1
     groups = dict(all=rows, disputed=disputes, control=controls, delayed=delayed,
                   band=[r for r in rows if r.get("band")], first_listing=[r for r in rows if r.get("first")],
@@ -165,7 +170,9 @@ def group_checks(rows):
     for tag in ("calendar", "previous", "new_memo", "issuer", "control", "kind"):
         for value in sorted({r[tag] for r in disputes if r[tag]}):
             groups[tag + "_" + value] = [r for r in disputes if r[tag] == value]
-    return dict(groups={k: assess(v) for k, v in groups.items()}, paired=pairs)
+    return dict(groups={k: assess(v) for k, v in groups.items()}, paired=pairs,
+                years={year: assess([x for x in rows if x["day"][:4] == year])
+                       for year in sorted({x["day"][:4] for x in rows})})
 
 
 def checks(base, activity, plan, hashes):
@@ -182,7 +189,7 @@ def checks(base, activity, plan, hashes):
     historic = {(r["orig"], r["day"]): r for r in notices["observations"]}
     require(len(historic) == len(gaps) and set(historic) == set(periods), "Changed disputed coverage")
     matched = {}
-    for symbol, dates in ordered(plan)[0]:
+    for symbol, dates in selected(plan, "available"):
         data, _ = read_one(activity, symbol, dates, hashes[pin(request(symbol, dates))])
         for day, bins in data.items():
             day = day.replace("-", "")
@@ -191,14 +198,14 @@ def checks(base, activity, plan, hashes):
     results = []
     for meta in plan["rows"]:
         key = meta["symbol"], meta["day"]
-        values = matched.pop(key)
+        values = matched.pop(key, None)
         prior = historic.get(key)
         known = earlier.get(key)
         require(bool(prior) == (meta["kind"] in DISPUTES) and bool(known) == (meta["kind"] == "delayed_open"),
                 "Misaligned activity observation")
         interval = periods.get(key) or known
-        row = dict(meta, activity=volume_checks(values, meta["daily_shares"]),
-                   boundaries=boundaries(values, interval), known=timing(known))
+        row = dict(meta, activity=None if values is None else volume_checks(values, meta["daily_shares"]),
+                   boundaries=None if values is None else boundaries(values, interval), known=timing(known))
         if prior:
             require(prior["slot"] == meta["slot"] and prior["kind"] == meta["kind"]
                     and prior["calendar"] == describe(periods[key]), "Inconsistent primary claim")
@@ -214,11 +221,16 @@ def checks(base, activity, plan, hashes):
 def report(base, *, save=False):
     activity = base / ACTIVITY.name
     plan = read_plan(activity)
-    capture = collect(activity, plan, "development", None, None)
-    manifest = json.loads((activity / "manifests" / "development.json").read_bytes())
-    require(pin(manifest["responses"]) == capture["sha256"], "Wrong activity manifest")
+    capture = collect(activity, plan, "available", None, None)
+    manifest = json.loads((activity / "manifests" / "available.json").read_bytes())
+    require(pin(manifest["responses"]) == capture["sha256"] == COVERED and
+            manifest["commit"] == REVISION, "Wrong activity manifest")
     rows = checks(base, activity, plan, manifest["responses"])
     stats = group_checks(rows)
+    require(stats["groups"]["all"]["requested"] == capture["counts"]["days"] == 140
+            and stats["years"]["2020"]["requested"] == 124
+            and stats["groups"]["all"]["empty"] == capture["counts"]["empty"],
+            "Inconsistent observed or unrequested days")
     packet = dict(plan=CONTROL, capture=capture["sha256"], observations=OBSERVATIONS, controls=CONTROL_HASH,
                   records=rows, strategy_input_approved=False, outcomes_examined=False, holdout_locked=True)
     if save:

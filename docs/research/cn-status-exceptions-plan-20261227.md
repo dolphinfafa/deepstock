@@ -30,3 +30,11 @@ trading. The exception register is
   windows, and any contradictions with public evidence. This is
   retrospective evidence only. Do not establish execution or fill gaps.
   No scores, market outcomes or changes to the historical archive.
+
+The two Sina history URLs redirected to ordinary quote landing pages.
+No daily records were usable. Preserve the same dates and check
+[600898](https://q.stock.sohu.com/cn/600898/lshq.shtml) and
+[600656](https://q.stock.sohu.com/cn/600656/lshq.shtml) in the public
+Sohu history. Use the unadjusted daily table with volume labelled in
+lots. Preserve positive volume and exact or rounded agreement as
+different questions. No backfill or change of the primary feed.
