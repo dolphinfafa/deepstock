@@ -24,7 +24,7 @@ from scripts.report_cn_band_references import FIXED, TAGS
 
 AREA = "cn-limit-price-pairs-20261227"
 SCOPE = "3616a0534b0f3a68778c7e76fc0a72a5d1dfc77bbaa97399fd17478e07523a87"
-PROBE = ""
+PROBE = "8d1ce353b96d2b7201910ad58b25b3d9804d2231dc7e5b4c284cdddc9a18bd09"
 FIRST = ["20100105", "20110503", "20110613", "20141205", "20200817", "20201231"]
 API = "stk_limit"
 BASE = ("ts_code", "trade_date", "up_limit", "down_limit")
