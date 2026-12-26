@@ -86,8 +86,10 @@ in their respective delisting trading periods. Those references can
 be later than a reviewed day. An arithmetic tie is not a disagreement
 between two observed prices. The sub-fen lower limit for 600610.SH
 on August 17, 2020 and the unmatched pair for 000995.SZ on December
-16, 2020 both coincide with withheld opens. The [December 9 filing](https://static.cninfo.com.cn/finalpage/2020-12-09/1208871265.PDF#page=1)
-specifically distinguishes the resumption date from an ordinary session.
+16, 2020 both coincide with withheld opens. The December 9 filing
+was marked cancelled. Use the [December 15 update](https://static.cninfo.com.cn/finalpage/2020-12-15/1208902001.PDF#page=1)
+and the [issuer notice review](cn-issue-results-20261227.md#trading-notices)
+to distinguish the resumption dates from ordinary sessions.
 
 ### Why replacing the reference would be unsafe
 
