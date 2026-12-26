@@ -25,6 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0,<9.0"]
+sec-text = ["lxml>=5,<7"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
