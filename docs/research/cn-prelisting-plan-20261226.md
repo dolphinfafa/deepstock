@@ -32,3 +32,37 @@ competing amounts too.
 - The original failed admission, exact-date conflicts and holdout
   restrictions remain unchanged. No additional subscription or
   provider change is needed.
+
+## Original disclosure replay, December 27 in China
+
+Run `conda run -n deepstock python -B -m scripts.report_cn_prelisting --save`
+on the server. The retained exception register has SHA-256
+`0be053d68bac44e2e23358d43bf49c52d0421d532862a9b87474fdd11d1574d8`.
+Both an independent period calculation and the original component flags
+identify the same six dates. All six involve the previous comparable
+interim and are less than 365 days after listing.
+
+| Issuer | Disputed prior period | Uses at month-end | Same-day type 4 |
+| --- | --- | --- | --- |
+| 002640.SZ | Sep 2010 | Dec 2011 to Mar 2012 | Both amounts |
+| 002807.SZ | Jun 2015 | Sep 2016 | None, later or earlier dates differ |
+| 603579.SH | Sep 2015 | Jan 2017 | One amount |
+
+The other 538 key and active month combinations do not use the
+disputed term. This includes 002607.SZ, for which both values also
+appear in its same-day type 4 record. The 11 keys involve ten securities.
+No type 5 value matched a period. The filing history validator rejects
+three issuers outright for May or August dates, affecting two active
+month-ends of 003017.SZ before its first anniversary. Neither supplemental
+series has any raw row for those three irregular periods, even before
+applying the normal quarter filter. All four empty histories ended
+before the first cutoff. Seven type 4 rows were found for 600631.SH,
+without an original or a type 5 history. No amount was selected.
+
+Extend the issuer check to the only additional security with an active
+conflict, 002807.SZ. Its earlier conflicting release was on December 21,
+2015. Keep its September 2016 listing notice as a later comparison.
+Reuse the two original search windows for 002607.SZ and 002640.SZ.
+Query separately for the twelve days through listing for 002807.SZ and
+603579.SH. Retain these searches outside the 362-session population.
+The disclosure validator, source versions and data admission are unchanged.
