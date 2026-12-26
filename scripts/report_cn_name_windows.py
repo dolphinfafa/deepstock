@@ -165,7 +165,7 @@ def index(base):
 
 WINDOWS = "c38d5da397bdf0d5f0fdfb5fd953549949dde36d54bdafa09e52bd5e20d49507"
 LIST = "65e1448a2d83c8296444461e3f8870066a0dcf1ea85e225a02e49775b6ba56dc"
-PRINTED = None
+PRINTED = "d26682945bed61d7a3a41ae06e2f618b729c204d7bea600b60ec699577350f3e"
 
 
 def sources(base):
