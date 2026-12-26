@@ -63,3 +63,19 @@ def test_rounded_evidence_cannot_upgrade_even_directly_identified_terms():
         files = {"file": dict(checks=[dict(grade=grade)])}
         assert effect([row], files)[0]["diagnostic"] == level
         assert not row["detail"]["annual"]["shared"]
+
+
+def test_only_title_metadata_can_be_excluded_from_pdf_page_xml():
+    from xml.etree.ElementTree import ParseError
+
+    from deepstock.data.store import DataQualityError
+    from scripts.cn_issuer_coordinates import page_tree
+
+    head = b"<html><head><title>\x01</title></head>"
+    section = b"<doc><page><word>test</word></page></doc>"
+    tree = page_tree(head + section + b"</html>")
+    assert any(w.text == "test" for w in tree.iter())
+    with pytest.raises(ParseError):
+        page_tree(head + section.replace(b"test", b"te\x01st"))
+    with pytest.raises(DataQualityError):
+        page_tree(head + section + section)

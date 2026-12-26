@@ -28,11 +28,19 @@ class Word:
         return [round(t, 2) for t in (self.x, self.y, self.right, self.bottom)]
 
 
+def page_tree(raw):
+    """Parse only Poppler's page output. A legacy title may contain invalid XML control bytes."""
+    require(raw.count(b"<doc>") == raw.count(b"</doc>") == 1 and b"</head>" in raw.split(b"<doc>")[0],
+            "Unexpected document boundaries")
+    doc = raw[raw.index(b"<doc>"):raw.index(b"</doc>") + len(b"</doc>")]
+    return ElementTree.fromstring(b'<html xmlns="http://www.w3.org/1999/xhtml">' + doc + b"</html>")
+
+
 def geometry(path, first, last):
     require(1 <= first <= last and last - first <= 2, "Bounded PDF page request required")
     raw = subprocess.run(["pdftotext", "-bbox-layout", "-f", str(first), "-l", str(last), str(path), "-"],
                          check=True, capture_output=True, timeout=90).stdout
-    tree = ElementTree.fromstring(raw)
+    tree = page_tree(raw)
     pages = {}
     for n, page in enumerate((p for p in tree.iter() if p.tag.endswith("}page")), first):
         words = []
