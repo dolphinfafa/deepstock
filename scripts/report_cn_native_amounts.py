@@ -20,7 +20,7 @@ from scripts.report_cn_correction_evidence import amount, pin
 from scripts.report_cn_interim_comparisons import norm
 from scripts.report_cn_statement_evidence import require
 
-LAYOUT = None
+LAYOUT = "540629eb62636d1f31d95404f0864cd8dace1f661ab4bf175eb3b0fbc0549d69"
 UNITS = re.compile(r"(?<![0-9.,+\-])(-?)([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{3,})\.([0-9]{2})(?![0-9.])")
 YEARS = str.maketrans({"\u3007": "0", "\u96f6": "0", "\u25cb": "0", "\u4e00": "1", "\u4e8c": "2", "\u4e09": "3", "\u56db": "4", "\u4e94": "5",
                       "\u516d": "6", "\u4e03": "7", "\u516b": "8", "\u4e5d": "9"})

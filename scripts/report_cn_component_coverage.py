@@ -12,7 +12,7 @@ from scripts.audit_cn_statement_timeline import persist
 from scripts.capture_cn_statement_versions import EXTRA
 from scripts.cn_public_reports import collect, resolve
 from scripts.report_cn_component_catalog import (
-    CASES, DOCUMENTS, ORDER, PRIMARY, WHOLE, plan, roots,
+    CASES, DOCUMENTS, INVENTORY, ORDER, PRIMARY, WHOLE, plan, roots,
 )
 from scripts.report_cn_correction_evidence import amount, pin, values
 from scripts.report_cn_interim_comparisons import (
@@ -296,7 +296,7 @@ def measure(rows):
 def report(base, *, save=False, progress=False):
     counts, rows, by_key, entries = plan(base)
     inventory = collect(list(entries), base / DOCUMENTS, roots(base), "components")
-    require(counts["order"] == ORDER, "Wrong component list")
+    require(counts["order"] == ORDER and inventory == INVENTORY, "Wrong component list or document receipts")
     documents = scan(base, by_key, progress=progress)
     checks = [observation(r, by_key, documents) for r in rows]
     require(len(rows) == len({(r["c"], r["cut"]) for r in checks}) == 4546, "Repeated monthly observation")

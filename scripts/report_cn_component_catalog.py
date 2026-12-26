@@ -25,6 +25,7 @@ WHOLE = "3bc7ece3b5355779e07d1a9155270b240f1ae159e39e9e22c79a379d03461d1d"
 LOOKUP = "1fa5a3d2bb3d38722df4c99cde79db05491ec88aa2da08972a1e3427cdc388fa"
 CATALOG = "580c8c41f305a48ede169a921f572cc22de768ce9d68f2d9607a315d6b98f59f"
 DOCUMENTS = "cn-component-evidence-20261226"
+INVENTORY = "79430ed369c5eae0de21a8e47be3d18dafada34d2c4ed4a921e34c2d53ee266a"
 CATEGORIES = "category_ndbg_szsh;category_bndbg_szsh;category_yjdbg_szsh;category_sjdbg_szsh;"
 CASES = ("strict", "prior_original", "prior_comparison", "same_amount")
 SPECIAL_TITLES = {
@@ -184,6 +185,7 @@ def roots(base):
 def report(base, *, fetch=False):
     counts, _, _, wanted = plan(base)
     inv = collect(list(wanted), base / DOCUMENTS, roots(base), "components", fetch=fetch)
+    require(inv == INVENTORY, "Different component document receipts")
     return dict(counts, inventory=inv, holdout_locked=True, strategy_input_approved=False, outcomes_examined=False)
 
 
