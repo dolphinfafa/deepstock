@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -50,10 +51,20 @@ def index(rows, code, typ, counts):
         if p[4:] not in QUARTERS or local_date(p) >= local_date(day):
             counts["invalid_period"] += 1
             continue
-        token = amount_digest(row.get("n_income_attr_p"))
+        value = row.get("n_income_attr_p")
+        fine = False
+        if typ == "4" and type(value) in (float, int):
+            cents = Decimal(str(value)).scaleb(2)
+            fine = cents.is_finite() and cents != cents.to_integral_value()
+        if fine:
+            # An unrepresentable comparison must still block apparent agreement at this date.
+            counts["quarantined_subfen"] += 1
+            token = None
+        else:
+            token = amount_digest(value)
         slot = values[p][day]
         counts["repeated_value"] += int(token in slot)
-        counts["missing_amount"] += int(token is None)
+        counts["missing_amount"] += int(value is None)
         slot.add(token)
     counts["periods"] += len(values)
     counts["dates"] += sum(len(days) for days in values.values())
@@ -300,6 +311,7 @@ class Reconciliation:
                     "Copy register incomplete")
         if scope == "development":
             require(m["listed"] == ALL and m["mature"] == MATURE, "Different base sample")
+            require(m["type_4"]["quarantined_subfen"] == 1, "Changed comparative precision quarantine")
         return dict(m, gap_issuers={k: len(v) for k, v in self.firms.items()},
                     exceptions_sha256=self.evidence.hexdigest())
 

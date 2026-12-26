@@ -110,7 +110,14 @@ def load_rows(code, typ, rows):
         p = r["end_date"]
         if p[4:] not in ("0331", "0630", "0930", "1231") or date.fromisoformat(p) >= date.fromisoformat(d):
             continue
-        yield code, typ, p, d, amount_token(r["n_income_attr_p"]), 0
+        value = r["n_income_attr_p"]
+        decimal = Decimal(str(value)) if typ == "4" and type(value) in (float, int) else None
+        if decimal is not None and decimal.is_finite() and decimal.normalize().as_tuple().exponent < -2:
+            # Preserve the comparison as adverse evidence, including a same-day competing value.
+            token = "!"
+        else:
+            token = amount_token(value)
+        yield code, typ, p, d, token, 0
 
 
 def public_rows(first, extra):
@@ -252,6 +259,8 @@ def replay(db, source, target, evidence, scope, save):
     require(summary["months"] == totals["original_incomplete"] == 6204
             and summary["components"] == len(details["records"]) == 6228, "Wrong original deficiency counts")
     if scope == "development":
+        bad = db.execute("SELECT c,kind,p,d FROM stream WHERE token='!'").fetchall()
+        require(bad == [("600848.SH", "4", "20160331", "20170428")], "Different sub-fen evidence")
         require(totals["all_months"] == 253720 and totals["no_publication"] == 71
                 and totals["original_complete"] == 247445, "Wrong original development population")
     version = dict(original=ISSUER_SHA, supplemental=PINS[scope], first=PAGES_SHA, additional=REVISION_SHA,

@@ -43,6 +43,19 @@ def test_explicit_typed_supplement_and_strict_timing():
             index(bad)
 
 
+def test_subfen_comparison_stops_agreement_even_with_a_matching_same_day_row():
+    values = [row("4", value=5.028), row("4", value=5.03)]
+    counts = Counter()
+    hist = review.index(values, CODE, "4", counts)
+    assert counts["quarantined_subfen"] == counts["ties"] == 1 and counts["missing_amount"] == 0
+    assert hist[P][D] == {None, review.amount_digest(5.03)}
+    base = review.visible(index(row(value=5.03)), CUTOFF)
+    assert review.comparison(review.visible(hist, CUTOFF), base) == "tie_or_null"
+    assert review.comparison(review.visible(index(values[0], typ="4"), CUTOFF), base) == "tie_or_null"
+    with pytest.raises(DataQualityError):
+        index(row("1", value=5.028), typ="1")
+
+
 def test_ties_never_use_provider_order_or_update_flag():
     rows = [row(), row(), dict(row(value=2.25), update_flag=0)]
     for perm in permutations(rows):

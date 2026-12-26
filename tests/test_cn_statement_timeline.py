@@ -49,6 +49,25 @@ def test_later_comparison_duplicate_document_and_ambiguous_ties_are_not_silent_f
         assert counts["screened"] == 0
 
 
+def test_quarantined_fractional_comparative_survives_grouping_and_blocks_the_screen():
+    fine = dict(ts_code="issuer", report_type="4", end_date="20150331", f_ann_date="20160421",
+                n_income_attr_p=2.001)
+    raw = list(audit.load_rows("issuer", "4", [fine]))
+    assert raw[0][4] == "!"
+    db = sqlite3.connect(":memory:")
+    with closing(db):
+        db.executescript(audit.SCHEMA)
+        rows = [("issuer", k, p, d, audit.amount_token(v), w)
+                for k, p, d, v, w in BASE + ORIGINAL + [("4", "20150331", "20160421", 2, 0)]]
+        db.executemany("INSERT INTO stream VALUES (?,?,?,?,?,?)", rows + raw)
+        db.execute("INSERT INTO months VALUES ('issuer','20160429')")
+        db.executescript(audit.BUILD)
+        _, checks = audit.statistics(db)
+        assert checks["screened"] == 0 and checks["different_comparison"] == 1
+    with pytest.raises(DataQualityError):
+        list(audit.load_rows("issuer", "5", [dict(fine, report_type="5")]))
+
+
 def test_new_current_period_can_create_a_fresh_missing_component():
     rows = [("1", "20151231", "20160422", 22, 0), ("5", "20160331", "20160425", 9, 0)]
     with closing(case(rows)) as db:
