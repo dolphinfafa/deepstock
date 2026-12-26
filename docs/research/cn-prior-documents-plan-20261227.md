@@ -61,3 +61,55 @@ No authenticated endpoint, paid provider or change to a scheduled job.
   original flag and sign groups. No scores, investment or execution
   masks, trial use, sealed periods, simulated performance or changes
   to either failed admission.
+
+## Reader controls from the first subset
+
+The first 145 quantitative-computer readings and 48 earlier copies
+are diagnostic. In the earlier first-quarter format, the current
+quarter and year-to-date appear together. A separate change-rate
+heading contains a reference to the prior year. A first reader
+mistook that heading for a prior amount. It flagged 27 documents
+among the first 145 and one on the server. Require an explicit prior
+column separate from the percentage heading. Preserve the cumulative
+amount separately. Check the original disagreement counts in the
+same subset and rerun this rule across all files. Do not select a
+column on the basis of equality, signs or subsequent publisher data.
+
+Use PDFium and pypdf independently, preserving the input digests,
+reader failures, page numbers and signed amount digests. Inspect
+all pages. Keep every qualifying location. Reject a conflicting
+reading on the same term anywhere in the document. Count amounts
+only where both readers agree on page, row role and all terms.
+Keep conflicts and missing captions visible. Require a common
+unambiguous legal name and fiscal caption in both readings, then
+either direct stock code evidence in both or a separate unmarked
+earlier report with a direct code, identical legal name and historical
+organization before that publication. Exclude same-day and future
+support. Preserve a separate report without this identity screen.
+Do not bridge a merger on the strength of a numerical comparison.
+
+Four early documents had legacy PDF `/Fl` filter names for content
+and mapping streams. The [PDF constants](https://pypdf.readthedocs.io/en/7.2.0/_modules/pypdf/constants.html)
+record the full name `/FlateDecode`. Where only this reader reports
+the deprecation error, keep it as the initial result. Test expansion
+of that exact name solely in a fresh reader's in-memory stream
+dictionaries, without altering the stored bytes. Exclude encrypted
+documents, filter chains and explicit parameters from this operation.
+Verify the original hash before and after, identical page counts and
+all previously readable pages. Count any recovered reading separately.
+Retain unsupported data or a different failure as unresolved.
+
+## Use of each original
+
+For own-date evidence require the provider dates to match the first
+or a later visible release exactly. Keep the source locations, latest
+reports before cutoff, equal-date ambiguity and any cancellation
+warning. Check signed amounts separately on the earlier interim, the
+current interim and the later comparative row. A current row needs
+a companion comparative in the same source for the joint check.
+Require the three positions on one row to establish explicit before
+and after amounts. Preserve every value in multi-valued reports and
+unlabeled cases. Use no company-month with a later publication to
+support an earlier cutoff. The five separate audit or corrective
+papers, unusual presentations and direct page reviews are contextual
+checks outside the automatic comparison.
