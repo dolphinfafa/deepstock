@@ -162,6 +162,63 @@ def client(wheel):
     return bs
 
 
+class CheckedSocket:
+    """Guard the SDK's delimiter loop against an empty read from a closed peer."""
+    def __init__(self, stream):
+        self.stream = stream
+        self.lost = False
+
+    def send(self, message):
+        try:
+            self.stream.sendall(message)
+        except OSError:
+            self.lost = True
+            raise
+        return len(message)
+
+    def recv(self, size):
+        try:
+            block = self.stream.recv(size)
+            if not block:
+                raise ConnectionError("Incomplete public data response")
+            return block
+        except OSError:
+            self.lost = True
+            raise
+
+    def close(self):
+        self.stream.close()
+
+
+def connected(bs, context):
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        require(bs.login().error_code == "0", "Public session unavailable")
+    stream = CheckedSocket(context.default_socket)
+    context.default_socket = stream
+    return stream
+
+
+def resilient(bs, context):
+    """Reconnect only after a confirmed transport loss. Never retry an API rejection."""
+    def attempt(req):
+        for delay in (0, 60, 180):
+            if delay:
+                time.sleep(delay)
+                connected(bs, context)
+            stream = context.default_socket
+            try:
+                data = request_one(req)
+                require(not stream.lost, "Partial response on broken connection")
+                return data
+            except Exception:
+                if not stream.lost:
+                    raise
+                stream.close()
+        raise ConnectionError("Repeated incomplete public data responses")
+    request_one = fetcher(bs)
+    return attempt
+
+
 def fetcher(bs):
     def fetch(req):
         # The SDK may write server errors to stdout. Keep its output private.
@@ -193,13 +250,14 @@ def main(source, target):
             return
         socket.setdefaulttimeout(35)
         bs = client(target / "tools" / "baostock-0.9.4-py3-none-any.whl")
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            require(bs.login().error_code == "0", "Public session unavailable")
+        from baostock.common import context
+        connected(bs, context)
         try:
-            collect(target, codes, priority, revision, fetcher(bs))
+            collect(target, codes, priority, revision, resilient(bs, context))
         finally:
-            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                bs.logout()
+            if not context.default_socket.lost:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    bs.logout()
 
 
 if __name__ == "__main__":
