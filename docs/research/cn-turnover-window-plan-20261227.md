@@ -29,3 +29,12 @@ a later session for an earlier history test.
 4. Do not compute a turnover ratio, earnings yield, score, rank,
    investable population or simulated outcome. No trial, changed
    input, restored opening, sealed session, schedule or purchase.
+
+For the independent daily check, compare daily volume (lots) with
+float shares (ten thousands) times printed turnover (percent). Use
+integer scaling to test the rounding interval at four decimal places
+in percent. Distinguish a tie, a missing measurement and a disagreement.
+Keep failures as a cross-check, separate from original input availability.
+Apply the same distinction to the two reported capitalization fields
+at the original close. Report overlap with month-ends without modifying
+any field. No derived strategy factor or security selection.
