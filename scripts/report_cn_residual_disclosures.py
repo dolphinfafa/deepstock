@@ -21,6 +21,7 @@ from scripts.report_cn_interim_comparisons import (
     check_entry, extract, full_report, headers, norm, parent, pinned,
 )
 from scripts.report_cn_panel_admission import verified_manifests
+from scripts.report_cn_release_dates import DIRECTORY, INVENTORY, annual_review
 from scripts.report_cn_statement_evidence import filings, require, verify_pdf
 from scripts.report_cn_vintage_bridge import EVIDENCE
 
@@ -217,6 +218,10 @@ def classify(db, source, target, evidence, additions, former, scope):
     pair = documents(former, additions)["q3"]
     independent[PRELISTING] = ("20111031", pair[1])
     late, index = evidence_years(evidence, additions)
+    if scope == "development":
+        supplement, _ = annual_review(target, evidence, additions)
+        require(not (late.keys() & supplement.keys()), "Overlapping annual supplement")
+        late.update(supplement)
     amounts = read_values(source, target, scope, {c for c, _ in groups})
     result = [diagnosis(rows, amounts, independent, late, index) for rows in groups.values()]
     return result
@@ -246,6 +251,8 @@ def report(source=DEFAULT, target=EXTRA, evidence=EVIDENCE, additions=ADDITIONS,
     cases = counts(rows)
     bundle = dict(scope=scope, upstream=prior["packet_sha256"], comparisons=COMPARISONS, directory=INDEX,
                   records=rows, strategy_input_approved=False, holdout_locked=True, outcomes_examined=False)
+    if scope == "development":
+        bundle.update(supplement=DIRECTORY, documents=INVENTORY)
     require(cases["strict"]["months"] == 3694 and sum(r["old_gap"] for r in rows) == 6204 and
             sum(cases[key]["months"] for key in ("later", "same_day", "prior_original", "prior_comparison")) ==
             prior["monthly"]["joint_incomplete"], "Incomplete accounting")
