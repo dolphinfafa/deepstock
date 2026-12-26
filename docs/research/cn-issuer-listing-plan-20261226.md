@@ -8,8 +8,9 @@ performance or infer eligibility.
 - Freeze the union of the 337 first-day exceptions, the 35 without an
   exact issuance match and three wide pairs. There are 362 securities,
   including 326 exact issue matches outside the supplied endpoints.
-  Five cases at the start and the December 2020 boundary require
-  special attention. Do not rely on individual issuer examples as a
+  Six issue matches are missing in the first half of January 2010,
+  five of them among the exceptions. Keep both boundaries visible.
+  Do not rely on individual issuer examples as a
   cross-sectional count. The population SHA-256 is
   `d58228b9e9c9ee02306ee3fc1b6e8af72bfc8cfaf789ac49a7b6002ec69fa2a6`.
 - Query the [issuer directory](https://www.cninfo.com.cn/new/index)
