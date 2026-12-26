@@ -24,7 +24,8 @@ from scripts.report_cn_statement_evidence import (
 )
 
 CAPTURE = "3bf650a6fa6c2af37ef08f5e41ffe9c61ef58b0e"
-PINS = {"priority": "e20354e9b7aa4bfb56f3ad0bd73cfe263bee972d91afe1d1348afdf57e526c8a"}
+PINS = {"priority": "e20354e9b7aa4bfb56f3ad0bd73cfe263bee972d91afe1d1348afdf57e526c8a",
+        "development": "02336ac114c8a9623e9d346ac80ee8ac8d56a0dee92bcfd8b0d2c65aebd6e5fc"}
 EVIDENCE = DEFAULT.with_name("cn-issuer-evidence-20261225")
 
 
