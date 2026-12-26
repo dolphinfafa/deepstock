@@ -1,4 +1,4 @@
-"""Collect the fixed public interim inventory on the quantitative computer. Offline unless explicitly enabled."""
+"""Collect the fixed public interim or annual inventory on the quantitative computer. Offline unless explicitly enabled."""
 from __future__ import annotations
 
 import argparse
@@ -20,24 +20,31 @@ from scripts.report_cn_statement_evidence import URL, require
 EXISTING = "fb5765d2659bd8e050cc0b3c161fd29daf1cdade5285b698cfee3a7805ab7773"
 ADDITIONAL = "cbc9fd1c1931248ac7394b6bef0daff11156d177a87472c52c056e7c593ca99b"
 PAPERS = "cn-prior-documents-20261227"
+Y_EXISTING = "83fb9d7dc3cc700ac497d00c6aa2f9b64c8d2fe79fc1bee65ece70a7323a512a"
+Y_ADDITIONAL = "7d74aca8e3486b44898eabe972a1418546a8d221b9586e9b1ac79db84e2a3915"
+YEARS = "cn-prior-annual-20261227"
 BUDGET = 5 * 2**28
 RESERVE = 12 * 2**30
 
 
 def check_inputs(descriptions, version=ADDITIONAL):
-    require(version in (EXISTING, ADDITIONAL) and pin(descriptions) == version, "Changed public inventory")
+    require(version in (EXISTING, ADDITIONAL, Y_EXISTING, Y_ADDITIONAL) and pin(descriptions) == version,
+            "Changed public inventory")
+    annual = version in (Y_EXISTING, Y_ADDITIONAL)
+    periods = ("1231",) if annual else ("0331", "0630", "0930")
+    limit = 32768 if annual else 20000
     names = set()
     for path, (p, code, size) in descriptions.items():
         require(SECURITY.fullmatch(path) and re.fullmatch("[0-9]{6}", code)
-                and p[4:] in ("0331", "0630", "0930") and "20100101" <= p < path[10:20].replace("-", "")
-                and type(size) is int and 0 < size <= 20000, "Out-of-scope document metadata")
+                and p[4:] in periods and "20100101" <= p < path[10:20].replace("-", "")
+                and type(size) is int and 0 < size <= limit, "Out-of-scope document metadata")
         names.add(path.split("/")[-1].lower())
     require(len(names) == len(descriptions), "Nonunique public file key")
 
 
-def descriptions(root):
+def descriptions(root, *, annual=False):
     claims = json.loads((root / "descriptions.json").read_bytes())
-    check_inputs(claims)
+    check_inputs(claims, Y_ADDITIONAL if annual else ADDITIONAL)
     return claims
 
 
@@ -58,9 +65,10 @@ class Bounded:
             return httpx.Response(200, request=response.request, content=bytes(data))
 
 
-def verify(root, *, fetch=False, probe=False, progress=False):
-    claims = descriptions(root)
-    require(len(claims) == 883 and sum(v[-1] for v in claims.values()) == 991755,
+def verify(root, *, fetch=False, probe=False, progress=False, annual=False):
+    claims = descriptions(root, annual=annual)
+    number, kb, proof = (319, 887101, Y_ADDITIONAL) if annual else (883, 991755, ADDITIONAL)
+    require(len(claims) == number and sum(v[-1] for v in claims.values()) == kb,
             "Wrong collection size")
     stamp = root / "manifests" / "additional.json"
     records = {}
@@ -94,7 +102,7 @@ def verify(root, *, fetch=False, probe=False, progress=False):
             if probe:
                 return dict(checked=len(records), bytes=size, finished=False)
     require(not errors and len(records) == len(claims), "Incomplete public document inventory")
-    saved = dict(records=records, sha256=pin(records), descriptions=ADDITIONAL, strategy_input_approved=False)
+    saved = dict(records=records, sha256=pin(records), descriptions=proof, strategy_input_approved=False)
     if fetch and not stamp.exists():
         write_json(stamp, saved)
     require(json.loads(stamp.read_bytes()) == saved, "Changed collection manifest")
@@ -107,5 +115,7 @@ if __name__ == "__main__":
     cli.add_argument("--base", type=Path, default=DEFAULT.parent)
     cli.add_argument("--fetch", action="store_true")
     cli.add_argument("--progress", action="store_true")
+    cli.add_argument("--annual", action="store_true")
     args = cli.parse_args()
-    print(json.dumps(verify(args.base / PAPERS, fetch=args.fetch, progress=args.progress), sort_keys=True))
+    root = args.base / (YEARS if args.annual else PAPERS)
+    print(json.dumps(verify(root, annual=args.annual, fetch=args.fetch, progress=args.progress), sort_keys=True))

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from datetime import datetime
 import json
 from pathlib import Path
 
@@ -30,6 +31,14 @@ def inputs(base, host):
     return source, [root], ADDITIONAL
 
 
+def receipt_time(meta):
+    observed = {meta[k] for k in ("received_at", "captured", "seen") if meta.get(k)}
+    require(len(observed) == 1, "Missing or conflicting public receipt clocks")
+    timestamp, = observed
+    require(datetime.fromisoformat(timestamp).tzinfo is not None, "No observation timezone")
+    return timestamp
+
+
 def verified_file(found, item, extra=False):
     file, sha = found
     require(item["source"] == sha and digest(file) == sha, "Source document changed")
@@ -42,22 +51,26 @@ def read(base, host, folder, *, progress=False, refresh=False):
     source, stores, inputs_sha = inputs(base, host)
     if host == "quantitative":
         verify(base / PAPERS)
+    return read_files(host, folder, source, stores, inputs_sha, document, progress, refresh)
+
+
+def read_files(host, folder, source, stores, inputs_sha, reader, progress, refresh):
     ledger, texts, records, secondary = {}, {}, {}, {}
     for i, (p, (period, code, _)) in enumerate(sorted(source.items()), 1):
         found = resolve(p, stores)
         require(found is not None, "Missing original PDF")
         file, sha = found
         meta = json.loads(file.with_suffix(".json").read_bytes())
-        ledger[p] = [sha, meta.get("received_at") or meta.get("captured"), meta["nbytes"]]
+        ledger[p] = [sha, receipt_time(meta), meta["nbytes"]]
         item, proof = cached(file, sha, folder, refresh=refresh)
         texts[p] = proof
-        records[p] = document(item, code, period, proof)
+        records[p] = reader(item, code, period, proof)
         audit = verified_file(found, item, extra=True)
         if audit:
             if audit["outcome"] == "expanded":
                 pages = audit.pop("pages")
                 adjusted = dict(item, pages=dict(item["pages"], pypdf=pages), issues=dict(item["issues"], pypdf=[]))
-                audit["reading"] = document(adjusted, code, period, pin(adjusted))
+                audit["reading"] = reader(adjusted, code, period, pin(adjusted))
             secondary[p] = audit
         if progress and (i == 1 or i % 100 == 0):
             print(json.dumps(dict(checked=i, total=len(source), legacy=len(secondary))), flush=True)
