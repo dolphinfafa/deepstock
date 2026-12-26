@@ -39,3 +39,29 @@ from the current one. Recheck the two original years where available.
 Count any timing overlap only against the fixed decision bound.
 No new event label, replacement, investment conclusion, price or
 outcome, purchase, agent call or holdout access.
+
+## Eight links fixed before retrieval
+
+Eight unambiguous filings from four issuers each have an Exhibit 13
+row with an annual report and a corresponding same-accession link.
+Four were filed in 2023 and four in 2024. Six of the eight lack both
+current-year terms in the primary document. Keep the two with those
+terms as controls. A ninth filing with annual wording points to
+Exhibit 22 and stays outside the eight. No quarterly control passed.
+At most eight official document requests in this step. Preserve
+HTTP status, any failures and all response times. Stop on rejection.
+
+- Full link evidence from the 364 originals has SHA-256
+  `6cdaa312a3262a3bd23f259f32dbc41dd0ba9713486af840ccccca52f97fb9a1`.
+- The sorted list of eight URLs as compact JSON with a final newline
+  has SHA-256
+  `061304299eba2c72d18bfe962d7633d9dd0c5b1252897c5f78fa35b71b74ab9a`.
+
+- [1390777, bk-20221231_d2.htm](https://www.sec.gov/Archives/edgar/data/1390777/000139077723000033/bk-20221231_d2.htm)
+- [1390777, bk-20231231_d2.htm](https://www.sec.gov/Archives/edgar/data/1390777/000139077724000051/bk-20231231_d2.htm)
+- [36104, usb-20231231_d2.htm](https://www.sec.gov/Archives/edgar/data/36104/000003610424000018/usb-20231231_d2.htm)
+- [36104, d410791dex13.htm](https://www.sec.gov/Archives/edgar/data/36104/000119312523050691/d410791dex13.htm)
+- [72971, wfc-20221231_d2.htm](https://www.sec.gov/Archives/edgar/data/72971/000007297123000071/wfc-20221231_d2.htm)
+- [72971, wfc-20231231_d2.htm](https://www.sec.gov/Archives/edgar/data/72971/000007297124000064/wfc-20231231_d2.htm)
+- [820027, exhibit13-12312022.htm](https://www.sec.gov/Archives/edgar/data/820027/000082002723000014/exhibit13-12312022.htm)
+- [820027, exhibit13-2023performanc.htm](https://www.sec.gov/Archives/edgar/data/820027/000082002724000015/exhibit13-2023performanc.htm)
