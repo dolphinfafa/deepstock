@@ -45,3 +45,28 @@ forecast, signal, price response, model selection or trading evaluation.
    and cell positions, duration and date evidence and unresolved
    states. Only aggregate checks leave Windows. No new data product,
    external inference, strategy input changes, trial or holdout access.
+
+## Follow-up for the joint agreements
+
+The fixed first reading has 54 agreements on both concepts. Keep
+these 54, including nine with a potentially timely periodic report.
+Do not expand or replace the set. The first register is
+`ff116c1a131a955fd108c24af13adcf74e364618cb41785e683f3070d56d8a22`.
+
+- Read the original selected HTML again with the standard library's
+  event-driven parser. Require independent agreement on each physical
+  table, row and cell index and the column interval in a rectangular
+  table without row spans. Check currency, explicit duration and
+  fiscal end again. Ignore neither competing dates nor split signs.
+  Fail closed for nested, hidden or unsupported markup.
+- Require both amounts in the same column and table, different rows
+  and an identifiable EPS context. Verify sign, printed precision,
+  unit and nearby per-share wording independently. No recovery by
+  choosing the most similar table, year, sign or unlabelled figure.
+- Separately reopen each current periodic report. Reuse the [visible
+  statement check](us-native-eps-20261227.md) with the current terms,
+  requiring basic and diluted facts in a common table, correct
+  contexts, signed values and units. Confirm identical duration,
+  not only year and end date. Publish overlap with the original timing
+  groups and the number of distinct issuers. Retain individual
+  exceptions locally. Do not change the event clock.
