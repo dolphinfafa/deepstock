@@ -57,3 +57,42 @@ def test_missing_response_and_alias_lifetime_are_counted(monkeypatch):
     assert risk.tolist() == [[0], [1], [3]] and trade.tolist() == [[0], [2], [3]]
     assert details["extra"] == {"outside_lifetime": 1, "outside_sessions": 1}
     assert details["aliases"]["different"] == 1
+
+def test_spells_split_on_code_and_prevent_future_status_fill():
+    days = ["20181224", "20181225", "20181226", "20181227", "20181228"]
+    names = [dict(ts_code="001872.SZ")]
+    shape = (len(days), 1)
+    state = np.ones(shape, dtype=np.uint8)
+    primary = np.ones_like(state)
+    risk = np.zeros_like(state)
+    trading = np.zeros_like(state)
+    active = state.astype(bool)
+    empty = ~active
+    masks = dict(listed=active, mature_month_end=empty, listing_day=empty, unknown_other=empty)
+    packet = review.timeline_checks(days, names, state, primary, risk, trading, masks, empty, {})
+    assert [v["length"] for v in packet["spans"]] == [2, 3]
+    assert review.outline(packet)["exceptions"]["all"]["days"] == 5
+    assert review.outline(packet)["exceptions"]["trade_missing"]["alias_days"] == 2
+    assert review.adjacent(days, names, state, primary, risk, trading, 1, 0, "001872.SZ") is None
+    risk[3] = 2
+    trading[3] = 3
+    packet = review.timeline_checks(days, names, state, primary, risk, trading, masks, empty, {})
+    assert [v["length"] for v in packet["spans"]] == [2, 1, 1]
+
+
+def test_missing_is_separate_from_an_opposing_flag():
+    days = ["20181224", "20181225", "20181226"]
+    names = [dict(ts_code="000001.SZ")]
+    state = np.array([[1], [2], [1]], dtype=np.uint8)
+    primary = np.array([[1], [0], [2]], dtype=np.uint8)
+    risk = np.array([[3], [3], [0]], dtype=np.uint8)
+    trading = np.array([[2], [3], [1]], dtype=np.uint8)
+    masks = dict(listed=state > 0, mature_month_end=primary == 0, listing_day=state == 0, unknown_other=primary == 0)
+    notices = {("000001.SZ", days[1]): dict(assessment="new", document_sha256="x", later_effective="")}
+    data = review.timeline_checks(days, names, state, primary, risk, trading, masks, primary == 1, notices)
+    report = review.outline(data)
+    assert report["mature"]["primary"] == {"normal_unknown_warning": 1}
+    assert report["mature"]["provider"] == {"warning_warning_absent": 1}
+    assert report["exceptions"]["all"]["days"] == 3
+    for tag in ("unknown", "quoted_as_halt", "inactive_as_traded", "risk_missing", "trade_blank", "risk_disagreement"):
+        assert report["exceptions"][tag]["days"] == 1

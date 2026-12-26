@@ -15,6 +15,7 @@ from deepstock.research.portfolio.adapters.cn import (
     CODE_CHANGES, _join, _opening_issue, exchange_symbol, normalize_session, status_history,
 )
 from deepstock.research.portfolio.fundamentals import local_date
+from scripts.audit_cn_statement_timeline import persist
 from scripts.capture_cn_panel_inputs import DEFAULT, reference, requests_for
 from scripts.capture_cn_status_history import (
     HOME, PROBE, SPANS, WHOLE, manifest, population, query, read_record,
@@ -252,7 +253,93 @@ def compare_trading(trade, states, bands, original, risk, masks, disagreements):
     return dict(trade=summary, risk=by_risk, deviations=mismatch)
 
 
-def report(source=DEFAULT, target=HOME, evidence=EVIDENCE, scope="development"):
+def adjacent(days, names, states, original, risk, trade, i, j, anchor):
+    """Consult exactly one neighboring session under the same active exchange symbol."""
+    if i < 0 or i >= len(days) or not states[i, j] or exchange_symbol(names[j]["ts_code"], days[i]) != anchor:
+        return None
+    return dict(day=days[i], primary=ORIGINAL[original[i, j]], other=ST[risk[i, j]],
+                state=CASES[states[i, j]], trading=TRADE[trade[i, j]])
+
+
+def partition(mask, conditions, names, days, states, original, risk, trade, monthly, listings):
+    """Group exception dates without jumping across an available observation or an identity change."""
+    spans, counts = [], Counter()
+    prior = None
+    for j, i in zip(*np.where(mask.T), strict=True):
+        i, j = int(i), int(j)
+        day = days[i]
+        symbol = exchange_symbol(names[j]["ts_code"], day)
+        issues = [key for key, v in conditions.items() if v[i, j]]
+        require(issues and states[i, j], "Exception outside a listed interval")
+        facts = (j, symbol, int(states[i, j]), int(original[i, j]), int(risk[i, j]), int(trade[i, j]), issues)
+        if prior != (facts, i - 1):
+            spans.append(dict(symbol=symbol, first=day, last=day, length=0, month_ends=0, listings=0,
+                              code=names[j]["ts_code"], primary=ORIGINAL[original[i, j]],
+                              other=ST[risk[i, j]], state=CASES[states[i, j]], trading=TRADE[trade[i, j]],
+                              issues=issues))
+        item = spans[-1]
+        item["last"] = day
+        item["length"] += 1
+        item["month_ends"] += int(monthly[i, j])
+        item["listings"] += int(listings[i, j])
+        counts.update(issues)
+        prior = facts, i
+    require(all(counts[k] == int(m.sum()) for k, m in conditions.items()) and
+            sum(r["length"] for r in spans) == int(mask.sum()), "Overlapping or missing status observations")
+    return spans
+
+
+def timeline_checks(days, names, states, original, risk, trade, masks, discrepancies, notices):
+    live = masks["listed"]
+    monthly, listings = masks["mature_month_end"], masks["listing_day"]
+    quoted = (states == 1) | (states >= 4)
+    inactive = (states == 2) | (states == 3)
+    require(np.array_equal(quoted | inactive, live), "Missing status controls")
+    defects = {"unknown": live & (original == 0), "risk_missing": live & (risk == 0),
+               "risk_blank": live & (risk == 1), "trade_missing": live & (trade == 0),
+               "trade_blank": live & (trade == 1), "risk_disagreement": discrepancies,
+               "quoted_as_halt": quoted & (trade == 2), "inactive_as_traded": inactive & (trade == 3)}
+    union = np.logical_or.reduce(list(defects.values()))
+    spans = partition(union, defects, names, days, states, original, risk, trade, monthly, listings)
+    transitions = []
+    for i, j in zip(*np.where(masks["unknown_other"]), strict=True):
+        symbol = exchange_symbol(names[j]["ts_code"], days[i])
+        adjacent_day = [adjacent(days, names, states, original, risk, trade, k, j, symbol) for k in (i - 1, i, i + 1)]
+        notice = notices[symbol, days[i]]
+        transitions.append(dict(symbol=symbol, day=days[i], mature_month_end=bool(monthly[i, j]),
+                                assessment=notice["assessment"], issuer_hash=notice["document_sha256"],
+                                later_effective=notice["later_effective"], previous=adjacent_day[0],
+                                current=adjacent_day[1], following=adjacent_day[2]))
+    require(len(transitions) == len(notices), "Missing issuer status transition")
+    return dict(spans=spans, changes=transitions)
+
+
+def outline(packet):
+    changes = packet["changes"]
+    spans = packet["spans"]
+    cohorts = {}
+    for label in sorted({k for v in spans for k in v["issues"]} | {"all"}):
+        subset = [v for v in spans if label == "all" or label in v["issues"]]
+        by_state = Counter()
+        for r in subset:
+            by_state[r["state"]] += r["length"]
+        cohorts[label] = dict(days=sum(by_state.values()), names=len({v["code"] for v in subset}),
+                              runs=len(subset), longest=max(v["length"] for v in subset), states=by_state,
+                              alias_days=sum(v["length"] for v in subset if v["symbol"] != v["code"]),
+                              month_ends=sum(v["month_ends"] for v in subset),
+                              listing_days=sum(v["listings"] for v in subset))
+
+    def series(group):
+        def pattern(row, field):
+            return "_".join((row[d] or {}).get(field, "boundary") for d in ("previous", "current", "following"))
+        return dict(n=len(group), primary=Counter(pattern(v, "primary") for v in group),
+                    provider=Counter(pattern(v, "other") for v in group), trades=Counter(pattern(v, "trading") for v in group),
+                    notice=Counter(v["assessment"] for v in group))
+    return dict(exceptions=cohorts, nonlisting=series(changes), mature=series([x for x in changes if x["mature_month_end"]]),
+                register=pin(packet))
+
+
+def report(source=DEFAULT, target=HOME, evidence=EVIDENCE, scope="development", *, save_review=False):
     require(scope in PINS, "Unreviewed or missing daily evidence")
     codes, n = population(source)
     if scope == "priority":
@@ -284,6 +371,12 @@ def report(source=DEFAULT, target=HOME, evidence=EVIDENCE, scope="development"):
         states, bands, gaps = trading_states(days, names, masks["listed"], read)
         check_keys(exceptions, gaps, rows, halts)
         result.update(calendar=compare_trading(trade, states, bands, original, risk, masks, disagreements))
+        comparison = timeline_checks(days, names, states, original, risk, trade, masks, disagreements, rows)
+        packet = dict(comparison, source=ISSUER_SHA, sessions=SESSION_SHA, supplement=PINS[scope],
+                      strategy_input_approved=False, holdout_locked=True, outcomes_examined=False)
+        if save_review:
+            persist(target / "review", packet)
+        result.update(continuity=outline(packet))
     return result
 
 
@@ -293,5 +386,7 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, default=DEFAULT)
     parser.add_argument("--target", type=Path, default=HOME)
     parser.add_argument("--evidence", type=Path, default=EVIDENCE)
+    parser.add_argument("--save-review", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(report(args.source, args.target, args.evidence, args.scope), sort_keys=True, allow_nan=False))
+    print(json.dumps(report(args.source, args.target, args.evidence, args.scope, save_review=args.save_review),
+                     sort_keys=True, allow_nan=False))
