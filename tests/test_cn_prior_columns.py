@@ -56,3 +56,30 @@ def test_later_revision_keeps_its_own_date_when_both_candidates_exist():
         identity["c"]["day"] = bad
         with pytest.raises(DataQualityError):
             read()
+
+def test_public_600307_revision_cannot_supply_the_prior_day_even_if_it_balances():
+    from scripts.report_cn_prior_balances import split
+
+    cells = [r for r in pages.sheet() if r["code"] == "600307"]
+    by_stage = {r["stage"]: Decimal(r["value"]) for r in cells}
+    assert by_stage["prior"] == by_stage["comparison"] == Decimal("412070769.56")
+    assert by_stage["later_comparison"] == Decimal("534034056.39")
+    assert by_stage["current"] == by_stage["later_current"]
+    # A synthetic minority amount forces the arithmetic check to pass for the revision only.
+    common = dict(n_income=by_stage["later_comparison"] + 100, minority_gain=100)
+    terms = [dict(common, update_flag=str(flag), n_income_attr_p=by_stage[stage])
+             for flag, stage in enumerate(("comparison", "later_comparison"))]
+    assert split(terms) == "zero_1"
+    dated = {}
+    positions = []
+    for cell in cells:
+        path = cell["source"].removeprefix(pages.PREFIX)
+        day = path.split("/")[1].replace("-", "")
+        dated[cell["stage"]] = day
+        positions.append(dict(cell, path=path, readings=2))
+    assert dated["comparison"] == "20131031" and dated["later_comparison"] == "20131101"
+    assert dated["current"] == dated["comparison"] and dated["prior"] == "20121031"
+    for ordered in (terms, terms[::-1]):
+        hits = columns.printed(ordered, positions)
+        assert "comparison" in hits["0"] and "later_comparison" not in hits["0"]
+        assert "comparison" not in hits["1"] and "later_comparison" in hits["1"]
