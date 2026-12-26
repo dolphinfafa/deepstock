@@ -68,3 +68,41 @@ sessions with no issue. Do not infer absence from a later ending,
 backfill a decision from a later confirmation, infer a tradable
 open on resumption or alter a historical mask. No price, score,
 fill, ranking, position, holdout access or decision.
+
+## Fixed inventory before collecting original notices
+
+The three identity dates yielded 73 complete directory pages.
+All 71 historical organizations match. There are 4,511 directory
+entries over 165 issuer intervals, from 234 pages. Of these,
+4,480 have dated PDF paths, 30 have static HTML paths and one
+is a non-document reference. The [title screen](../../scripts/report_cn_listing_inventory.py)
+retains all 648 PDF entries and 11 HTML entries in its notice class,
+including risks, other interpretations and warnings. There are 647
+unique PDF paths. The five reused originals stay on the server.
+Only one start window and seven warm-up checks lack a candidate
+PDF in this title class. A matching title proves neither the date
+nor the type of a listing decision.
+
+On the quantitative computer fetch only the 642 new PDFs
+(115,388 KB in the directory) and then separately the 11 dated
+HTML notices without displayed sizes. Keep a 384 MiB PDF budget,
+32 MiB per PDF, 8 MiB total for HTML, 1 MiB per HTML page, the
+12 GiB reserve and the fixed serial controls. Inspect static HTML
+as text without executing scripts or following links. Stop on a
+refusal. The historical HTML and any unreadable PDF are separate
+from two-reader page evidence. Preserve published precision and
+require human review of the exact clause. Keep raw documents on
+their collecting host. Transfer only public descriptions, hashes
+and references for the server checks.
+
+| Inventory | SHA-256 |
+| --- | --- |
+| Additional identity pages | `9be5bb2f4250fddc126e89daef54829998408c7f361a012c5028bdb78c7178bd` |
+| 71 historical identifiers | `9b0c772ca4a9c38a85293db1498b2205e8315fc754ff109de869f59e2a437721` |
+| Issuer pages | `d74c842f0bb1ffaa2ed52862d5e4ecf9d0113b5a6ead60ea576744c7aaa65a6c` |
+| Full directory rows | `9767e0701e952c0837b1736dcee1c4b58c73c2ad4ba5436d3e0086fd38eb1008` |
+| Classified titles | `2486223643295712a9ce21aebfe37294a363e5fbba2b38936ba57e1b001656d2` |
+| Existing public documents | `5d4d04864e19a67a3388af6fb2029f0c20532a7472a39b1230e8f56075c4f495` |
+| Existing file hashes | `fea79f4d4e6a6e98d85880972065633435766a5041d392f4b5f3b05c105e8837` |
+| Additional PDFs | `6cdc53c656a0af34e3052e562b6acec545f3e99a20cb3e4f7916341e9411becc` |
+| Static HTML | `1f7d5741b7d9919f307b8f92faa7a543daf296d83dd5c9f5a0f10ce00d7bab96` |
