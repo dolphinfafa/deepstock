@@ -83,3 +83,17 @@ the reserve. Recheck the full scope on unchanged originals.
 | Per subject selection | `4ea9f70ac7e36135c799d27cc5eb2dd8ecde3a9a4582b884bf1a764628ed1eb4` |
 | Candidate papers | `08deba3e9e1f6eea6942282d14ddd9e84c5e5a3124221153054940fd6e0b6c36` |
 | First pass | `6756eba2f2fa18ca7f2b8b14ce2412dc5acac2a8b6f4f3ef822dc9a583e19717` |
+
+## Remaining original reports
+
+The 439-file comparison verified 158 subjects, including three
+direct code fields. Seventeen have the name and period but no
+strictly earlier anchor, with ten of those subjects having an
+unread full report on the fixed list. The remaining 34 subjects
+have an unresolved caption, legal name or code on the subject
+itself. Retain all 209 in both readings. Check all 13 as yet
+uncollected full reports for the ten. Their ordered path digest
+is `0c10436bc9ef0d538a61bf9b632dae20a1c330be8d1463783bf2803a1271fced`.
+They account for 36,256 KB. Exclude any different company name,
+ambiguous version or same-day publication. Do not add any other
+issuers to this check or change the first identity comparison.
