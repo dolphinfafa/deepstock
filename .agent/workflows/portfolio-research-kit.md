@@ -30,6 +30,10 @@ the check of all unmatched month-ends and sessions one through five.
 The two sets of 67 dates overlap by 20. Of the 67 missing near monthly
 decisions, 31 specify only a duration and two only a resumption time
 in the issuer notice. Keep the initial misses.
+The [full issuer and memo review](../../docs/research/cn-halt-results-20261226.md)
+matches 381 first-hour statements, including 42 that lack a verified
+calendar interval. The three previously unmatched memo cases have
+separate issuer or press evidence. Keep the conflicting original records.
 Keep each publication, effective date and observed time separate. These
 evidence types are diagnostic. They supply no replacement income, status,
 share count, tradable open, fee evidence or panel admission. Reproduce
