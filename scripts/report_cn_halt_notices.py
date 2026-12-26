@@ -24,6 +24,9 @@ from scripts.report_cn_vintage_bridge import EVIDENCE
 INDEX = "bed8c562781805c7ff8578a120404129279aa219dec94449a95b9bbff1b55b08"
 SEARCH = "1307fe07982838d7b7af792c1cb2637c8e5a3956d5e4b3bf7dfe7935191aaf82"
 UNCOVERED = "10c31106f1e16cc5d713c447a6e4b0b90186561f26511b02e206bae91363080b"
+INVENTORY = "97871e1dcc933ab22b2b5d332cfaf8f31b3d96f0fdb58a753e08ed621cea121b"
+OBSERVATIONS = "02a308a99c9d8abe5bb26e70992e69822812c83275cdb4c765703087ccfad640"
+
 
 def search_terms(day, page):
     day = date.fromisoformat(day).isoformat()
@@ -256,9 +259,11 @@ def report(base, *, save=False):
     original, directory, additions = base / EVIDENCE.name, base / HALTS, base / ADDITIONS.name
     gaps, chosen, paths = linkage(directory, original)
     inventory = collect(paths, directory, [original, additions], "issuer-notices")
+    require(inventory == INVENTORY, "Unregistered public notice manifest")
     observations = cases(gaps, chosen, directory, original, additions)
     data = dict(observations=observations, directory=INDEX, receipts=SEARCH, inventory=inventory, source=HALT_KEYS,
                 strategy_input_approved=False, outcomes_examined=False, holdout_locked=True)
+    require(pin(data) == OBSERVATIONS, "Changed issuer observation evidence")
     result = stats(observations)
     if save:
         persist(directory / "observation", data)
