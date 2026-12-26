@@ -20,34 +20,35 @@ LEDGERS = {PAPERS: "4e163be3df33c2c802ebff9c796549abac78a970bbb91babeb82ebd344bf
            YEARS: "3f300448ecdebb6e236ffcdcb9bf938acd5b9363b6e656104bed5446f23af1de"}
 
 
-def archive(base, folder, yearly):
+def archive(base, folder, yearly, *, supplement=False):
+    require(not supplement or yearly, "Choose annuals for the additional layouts")
     name = YEARS if yearly else PAPERS
     root = base / name
     manifest = json.loads((root / "manifests" / "additional.json").read_bytes())
     index = descriptions(root, annual=yearly)
     require(pin(manifest["records"]) == manifest["sha256"] == LEDGERS[name]
             and pin(index) == manifest["descriptions"], "Different original inventory")
-    records, supplement = {}, {}
+    records, geometry = {}, {}
     for path, (period, code, _) in sorted(index.items()):
         if code not in CODES:
             continue
         file, version = resolve(path, [root])
         require(version == manifest["records"][path][0], "Different scaled original")
         data, proof = cached(file, version, folder)
-        value = document(data, code, period, proof)
+        value = document(data, code, period, proof, annual_supplement=supplement)
         records[path] = value
         if path.endswith("/1208637839.PDF"):
-            supplement[path] = extra_page(file, value)
+            geometry[path] = extra_page(file, value)
     if not yearly:
-        require(pin(records) == REGISTER and len(records) == 37 and len(supplement) == 1, "Changed interim checks")
+        require(pin(records) == REGISTER and len(records) == 37 and len(geometry) == 1, "Changed interim checks")
     else:
-        require(len(records) == 10 and not supplement, "Changed annual checks")
-    return dict(records=records, geometry=supplement, ledger=LEDGERS[name],
+        require(len(records) == 10 and not geometry, "Changed annual checks")
+    return dict(records=records, geometry=geometry, ledger=LEDGERS[name],
                 strategy_input_approved=False, holdout_locked=True, returns_examined=False)
 
 
-def report(base, folder, *, yearly=False, save=False):
-    data = archive(base, folder, yearly)
+def report(base, folder, *, yearly=False, save=False, supplement=False):
+    data = archive(base, folder, yearly, supplement=supplement)
     if save:
         persist(base / PAPERS / "scaled", data)
     records = list(data["records"].values())
@@ -65,5 +66,7 @@ if __name__ == "__main__":
     cli.add_argument("--cache", type=Path, required=True)
     cli.add_argument("--save", action="store_true")
     cli.add_argument("--annual", action="store_true")
+    cli.add_argument("--supplement", action="store_true")
     args = cli.parse_args()
-    print(json.dumps(report(args.base, args.cache, yearly=args.annual, save=args.save), sort_keys=True))
+    print(json.dumps(report(args.base, args.cache, yearly=args.annual, save=args.save,
+                            supplement=args.supplement), sort_keys=True))

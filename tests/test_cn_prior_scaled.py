@@ -112,3 +112,42 @@ def test_printed_attribution_does_not_establish_issuer_support_or_fen_precision(
     changed["geometry"]["p"] = {"pypdf": {}, "pdfium": {}}
     with pytest.raises(DataQualityError):
         link.allocation(changed, "p")
+
+def test_annual_wrapped_minority_and_loss_caption_require_both_readers():
+    page = """\u6d4b\u8bd5\u79d1\u6280\u80a1\u4efd\u6709\u9650\u516c\u53f82017\u5e74\u5e74\u5ea6\u62a5\u544a
+\u80a1\u7968\u4ee3\u7801:600188
+\u5408\u5e76\u5229\u6da6\u88682017\u5e741-12\u6708\u5355\u4f4d:\u5343\u5143\u5e01\u79cd:\u4eba\u6c11\u5e01\u672c\u671f\u53d1\u751f\u989d\u4e0a\u671f\u53d1\u751f\u989d
+\u51c0(\u4e8f\u635f)/\u5229\u6da6 (300) 850
+(\u4e8c)\u6309\u6240\u6709\u6743\u5f52\u5c5e\u5206\u7c7b 1.\u5c11\u6570\u80a1\u4e1c\u635f\u76ca 90
+-15
+2.\u5f52\u5c5e\u4e8e\u6bcd\u516c\u53f8\u80a1\u4e1c\u7684\u51c0\u5229\u6da6 (450) 800
+3.\u5f52\u5c5e\u4e8e\u6bcd\u516c\u53f8\u5176\u4ed6\u6743\u76ca\u5de5\u5177\u6301\u6709\u8005\u7684\u51c0\u5229\u6da6 60 65"""
+    def item(peer):
+        data = dict(source="d", pages=dict(pdfium=[page], pypdf=[peer]), issues={"pypdf": [], "pdfium": []})
+        return scaled.document(data, "600188", "20171231", "b", annual_supplement=True)["common"]
+
+    second = page.replace("90\n-15", "90 -15")
+    assert item(second)["current"]["balanced"] and item(second)["previous"]["balanced"]
+    assert item(second.replace("-15", "15")) is None
+    assert item(second.replace("\u4eba\u6c11\u5e01", "\u6e2f\u5e01")) is None
+    assert scaled.annual_lines(["1.\u5c11\u6570\u80a1\u4e1c\u635f\u76ca 90", "-15", "2.\u5f52\u5c5e\u4e8e\u6bcd\u516c\u53f8\u80a1\u4e1c\u7684\u51c0\u5229\u6da6"])[0].endswith("90")
+    with pytest.raises(DataQualityError):
+        scaled.scan([page], "600188", "20170930", annual_supplement=True)
+
+def test_annual_supplement_is_explicitly_passed_to_each_reader(monkeypatch, tmp_path):
+    from scripts import report_cn_prior_scaled as reader
+    from deepstock.data.store import write_json
+    index = {str(i): ["20171231", "600188", 100] for i in range(10)}
+    receipts = {p: ["key"] for p in index}
+    write_json(tmp_path / reader.YEARS / "manifests" / "additional.json",
+               dict(records=receipts, descriptions=reader.pin(index), sha256=reader.pin(receipts)))
+    monkeypatch.setitem(reader.LEDGERS, reader.YEARS, reader.pin(receipts))
+    monkeypatch.setattr(reader, "descriptions", lambda *args, **kw: index)
+    monkeypatch.setattr(reader, "resolve", lambda *args: ("file", "key"))
+    monkeypatch.setattr(reader, "cached", lambda *args: ("data", "proof"))
+    monkeypatch.setattr(reader, "document", lambda *args, annual_supplement: annual_supplement)
+    for switch in (True, False):
+        record = reader.archive(tmp_path, tmp_path, True, supplement=switch)
+        assert all(value is switch for value in record["records"].values())
+    with pytest.raises(DataQualityError):
+        reader.archive(tmp_path, tmp_path, False, supplement=True)

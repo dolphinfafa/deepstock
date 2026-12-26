@@ -129,10 +129,23 @@ def paired(table):
     return roles
 
 
-def scan(pages, code, period):
+def annual_lines(lines):
+    """A signed amount can occupy its own line in a two-column owner breakdown. Preserve line numbers."""
+    out = list(lines)
+    for i in range(len(lines) - 2):
+        if (re.fullmatch(r"\(\u4e8c\)\u6309\u6240\u6709\u6743\u5f52\u5c5e\u5206\u7c7b1\.\u5c11\u6570\u80a1\u4e1c\u635f\u76ca-?[0-9]{1,3}(?:,[0-9]{3})*", stable(lines[i]))
+                and INTEGERS.fullmatch(lines[i+1]) and stable(lines[i+2]).startswith("2.\u5f52\u5c5e\u4e8e\u6bcd\u516c\u53f8\u80a1\u4e1c\u7684\u51c0\u5229\u6da6")):
+            out[i] = lines[i] + " " + lines[i+1]
+    return out
+
+
+def scan(pages, code, period, *, annual_supplement=False):
+    require(not annual_supplement or period.endswith("1231"), "Annual layout outside annual scope")
     by_role = defaultdict(list)
     for pg, raw in enumerate(pages, 1):
         lines = [s.strip() for s in raw.splitlines() if s.strip()]
+        if annual_supplement:
+            lines = annual_lines(lines)
         if not any(t in norm(raw) for t in ("\u51c0\u5229\u6da6", "\u5f52\u5c5e\u4e8e\u6bcd\u516c\u53f8", "\u5176\u4ed6\u6743\u76ca\u5de5\u5177\u6301\u6709\u8005", "\u6c38\u7eed\u7968\u636e\u6301\u6709\u8005")):
             continue
         earlier = [q for x in pages[max(0, pg-3):pg-1] for q in x.splitlines() if q.strip()]
@@ -148,6 +161,8 @@ def scan(pages, code, period):
                         and tail[3].startswith("\u516d\u3001\u5176\u4ed6\u7efc\u5408\u6536\u76ca")):
                     prefix += "\u6da6"
             kind = label(lines, i, prefix)
+            if annual_supplement and prefix == "\u51c0(\u4e8f\u635f)/\u5229\u6da6":
+                kind = "net"
             if not kind:
                 continue
             spec = layout(code, period, earlier, lines, i)
@@ -175,9 +190,10 @@ def scan(pages, code, period):
     return dict(entries=entries, allocation=combined, identity=identify(pages, code, period) if pages else {})
 
 
-def document(data, code, period, proof):
+def document(data, code, period, proof, *, annual_supplement=False):
     require(code in CODES and period[4:] in ("0331", "0630", "0930", "1231"), "Outside the scaled review")
-    a, b = (scan(data["pages"][k], code, period) for k in ("pdfium", "pypdf"))
+    a, b = (scan(data["pages"][k], code, period, annual_supplement=annual_supplement)
+            for k in ("pdfium", "pypdf"))
     complete = len(data["pages"]["pdfium"]) == len(data["pages"]["pypdf"]) > 0 and not any(data["issues"].values())
     identity, name = company(a["identity"], b["identity"])
 
