@@ -59,3 +59,27 @@ not clean a code or infer a name from a ticker today.
   remain outside each check. Do not use any scores, returns or later
   disclosure to establish earlier availability. Original admission,
   cutoff and holdout restrictions remain in force.
+
+## Directory and storage decision
+
+All 133 directory responses verified, including 1,053 entries. The
+selected inventory has 678 eligible documents across the two roles.
+There are 93 class warnings, including repeated or marked releases.
+A warning on the counterpart to an otherwise eligible filing in
+the same period must remain visible. Exclude those links in the
+strict comparison. The published sizes of uncollected files total
+686,601 KB, too close to the server's 12 GiB reserve.
+
+Use the 91 full reports already held and all 348 eligible summaries
+for the first comparison. This requires an estimated 134,231 KB.
+Every subject has a summary candidate. Report gaps before requesting
+any missing full reports. If necessary, a follow-up is limited to
+the same fixed list, only the unmatched group, and free space above
+the reserve. Recheck the full scope on unchanged originals.
+
+| Fixed input | SHA-256 |
+| --- | --- |
+| Public directory | `dcd9a67a27575e447b2d5faed2e899b1c32e64e5f03a9a08951bd34e742f4674` |
+| Per subject selection | `4ea9f70ac7e36135c799d27cc5eb2dd8ecde3a9a4582b884bf1a764628ed1eb4` |
+| Candidate papers | `08deba3e9e1f6eea6942282d14ddd9e84c5e5a3124221153054940fd6e0b6c36` |
+| First pass | `6756eba2f2fa18ca7f2b8b14ce2412dc5acac2a8b6f4f3ef822dc9a583e19717` |
