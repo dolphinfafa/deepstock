@@ -50,3 +50,31 @@ competing captions, titles or codes. No chain of inferred identities.
 Pin any additional request list before collection. Keep this
 supplement separate from the first register. No additional
 subscription, changes to admission or changes to either holdout.
+
+## Bounded earlier identity search
+
+The 226 names cover 110 issuers. Existing intervals leave 93
+subjects without any earlier unmarked half-year or annual
+candidate. Extend the dated directory for only the 108 issuers
+with an uncovered part of the preceding 550 days. Stop on the
+day before the original search begins. The earliest new interval
+starts in January 2010, the latest ends in September 2019.
+Use the same historical organizations, public categories, reserve
+and one paced directory client. Keep summaries and full reports
+from the latest qualifying earlier half-year and annual separately.
+Preserve ambiguous titles and warnings across the two forms.
+
+- Subject digest `d752de645b36331d212318e03d7dffbb4f06056b9f42e609f4d501bd3251640c`.
+- Interval digest `75a0acfe4ac51b9cedc1827d45f789a1a3434018af25801f20504795c46791b9`.
+
+For the separate two-issuer unit check the 2016 first-quarter
+examples reveal two different allocations on one consolidated
+statement. Where a separate, expressly labelled perpetual note
+or other equity instrument amount is present, check both the
+parent row and the arithmetic sum. Confirm these roles in all
+the retained documents, including the four 2015 first-quarter
+and 2016 first-quarter examples. Verify distributions against
+net income including minority interests when the rows permit.
+Require correct presentation and period in each individual
+reader. Never infer the role from a numerical match or the
+direction of change.
