@@ -38,6 +38,39 @@ Negation and conditional language can trigger the original rule. Do not
 infer false positives from the counts, relabel cases, alter the event
 set or repeat the evaluation. Keep all individual records on Windows.
 
+## Periodic originals and roles, December 26
+
+The [text review](../../docs/research/us-text-evidence-20261226.md)
+links 181 year-over-year development pairs to 364 retained SEC
+originals on the quantitative node. Keep the two unpaired current
+reports. Issuer, form, reporting date, acceptance, filing date and
+observed delivery are separate fields. Preserve the original 40
+possible 8-K timing matches. The [navigation check](../../docs/research/us-periodic-navigation-20261226.md)
+corroborates both long sections in both years on 23 pairs. Eight
+of those are in the original 40. An internal link is a second
+structural check on the same document. Its absence, or a skipped
+item, is inconclusive. Never select a portfolio from this subset.
+
+Run the following offline readers in the quantitative host's
+deepstock Conda environment. Keep receipts in the separate periodic
+archive. The first module is offline by default. A fresh structural
+read checks the normalized text and saves the position map used by
+the navigation reader.
+
+```bash
+python -B -m scripts.capture_sec_periodic_pairs
+python -B -m scripts.report_sec_periodic_sections --save-index
+python -B -m scripts.report_sec_navigation --save-index
+python -B -m scripts.report_sec_role_links
+```
+
+Of 1,280 retained Item 5.02 sections, 85 have a direct syntactic link
+between a CEO or CFO role and departure wording. A direct role match
+can still describe a hypothetical circumstance. No individual event,
+name or text leaves the archive host. Preserve the original H2 result
+and the requirement for independent label review. No comparison is
+a new historical strategy trial.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
