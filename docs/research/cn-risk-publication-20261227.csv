@@ -1,0 +1,12 @@
+symbol,month_end,source_day,minute,evidence,source
+000958.SZ,20130426,20130423,,prior_halt,https://static.cninfo.com.cn/finalpage/2013-04-23/62403309.PDF
+000958.SZ,20130426,20140402,,later_start,https://epaper.stcn.com/paper/zqsb/page/1/2014-04/02/B061/20140402B061_pdf.pdf#page=1
+600074.SH,20130426,20130426,2013-04-26T07:14+08:00,warning_halt,https://finance.sina.com.cn/stock/s/20130426/071415286206.shtml
+600074.SH,20130426,20130502,,second_halt,https://epaper.stcn.com/paper/zqsb/page/1/2013-05/02/B009/20130502B009_pdf.pdf#page=1
+002568.SZ,20150731,20150731,,proposal,https://epaper.cs.com.cn/zgzqb/images/2015-07/31/B072/ZQBXP0720731C.pdf#page=1
+002568.SZ,20150731,20151223,,same_abbreviation,https://static.cninfo.com.cn/finalpage/2015-12-23/1201852692.PDF
+002400.SZ,20180330,20180329,,conditional,https://static.cninfo.com.cn/finalpage/2018-03-29/1204534885.PDF#page=5
+002929.SZ,20190430,20190429,,previous_name,https://static.cninfo.com.cn/finalpage/2019-04-29/1206117448.PDF
+600090.SH,20200630,20200630,2020-06-30T00:24+08:00,warning_halt,https://finance.sina.com.cn/roll/2020-06-30/doc-iircuyvk1097470.shtml
+002411.SZ,20201030,20201117,,approval,https://epaper.cs.com.cn/zgzqb/html/2020-11/17/nw.D110000zgzqb_20201117_1-B023.htm
+002411.SZ,20201030,20201209,,previous_name,https://static.cninfo.com.cn/finalpage/2020-12-09/1208870569.PDF
