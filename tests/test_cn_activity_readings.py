@@ -67,3 +67,17 @@ def test_missing_request_has_no_observations_and_no_timing_evaluation():
     assert x["days"] == 2 and x["requested"] == x["unrequested"] == x["empty"] == 1
     assert x["first"] == {"none": 1} and x["intervals"] == {"no_intervals": 1}
     assert not activity.assess([unrequested])["intervals"]
+
+def test_first_bin_is_retained_separately_from_later_resumption_and_gaps():
+    bins = dict.fromkeys(activity.STAMPS, 0)
+    bins.update({"0935": 37, "1005": 14, "1500": 343})
+    x = activity.window_shape(bins, "4E+2")
+    assert x == dict(positive_count=3, endpoints=["0935", "1005", "1500"], zeros_after_first=5,
+                     discrepancy_shares="-6")
+    row = dict(shape=x, kind="delayed_open", activity=activity.volume_checks(bins, "4E+2"))
+    assert activity.profiles([row])["windows"]["delayed_open"] == {"0935_1005_1500_all": 1}
+    assert activity.window_shape({"0935": 1, "1005": 2}, "3") is None
+    assert activity.window_shape(dict(bins, **{"0945": None}), "394") is None
+    assert activity.window_shape(dict.fromkeys(activity.STAMPS, 0), "400")["zeros_after_first"] is None
+    with pytest.raises(DataQualityError):
+        activity.profiles([dict(row, shape=dict(x, discrepancy_shares="0"))])

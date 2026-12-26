@@ -68,6 +68,35 @@ def volume_checks(values, daily):
                 shares_observed=str(observed) if positives + zeros else None, comparison=agreement)
 
 
+def window_shape(values, expected):
+    """Retain exact observations around the first gap. No extrapolation from the first bin."""
+    if set(values) != set(STAMPS) or any(v is None for v in values.values()):
+        return None
+    positives = [k for k in STAMPS if values[k] > 0]
+    boundaries = positives if len(positives) <= 3 else [positives[0], positives[1], positives[-1]]
+    return dict(positive_count=len(positives), endpoints=boundaries,
+                zeros_after_first=(STAMPS.index(positives[1]) - STAMPS.index(positives[0]) - 1
+                                   if len(positives) >= 2 else None),
+                discrepancy_shares=str((Decimal(sum(values.values())) - Decimal(str(expected))).normalize()))
+
+
+def profiles(rows):
+    totals = Counter()
+    groups = defaultdict(Counter)
+    for r in rows:
+        shape = r["shape"]
+        if not shape:
+            continue
+        key = r["kind"]
+        suffix = "_all" if shape["positive_count"] <= 3 else "_selected"
+        groups[key]["_".join(shape["endpoints"]) + suffix] += 1
+        totals[shape["discrepancy_shares"]] += 1
+        require(r["activity"]["positives"] == shape["positive_count"]
+                and (r["activity"]["comparison"] == "complete_equal") == (Decimal(shape["discrepancy_shares"]) == 0),
+                "Inconsistent full-grid volume")
+    return dict(windows=groups, discrepancies=totals)
+
+
 def minute(t):
     require(t.second == 0 and t.microsecond == 0, "Expected minute precision")
     return t.hour * 60 + t.minute
@@ -204,7 +233,8 @@ def checks(base, activity, plan, hashes):
         require(bool(prior) == (meta["kind"] in DISPUTES) and bool(known) == (meta["kind"] == "delayed_open"),
                 "Misaligned activity observation")
         interval = periods.get(key) or known
-        row = dict(meta, activity=None if values is None else volume_checks(values, meta["daily_shares"]),
+        row = dict(meta, shape=None if values is None else window_shape(values, meta["daily_shares"]),
+                   activity=None if values is None else volume_checks(values, meta["daily_shares"]),
                    boundaries=None if values is None else boundaries(values, interval), known=timing(known))
         if prior:
             require(prior["slot"] == meta["slot"] and prior["kind"] == meta["kind"]
@@ -227,6 +257,7 @@ def report(base, *, save=False):
             manifest["commit"] == REVISION, "Wrong activity manifest")
     rows = checks(base, activity, plan, manifest["responses"])
     stats = group_checks(rows)
+    stats.update(profiles(rows))
     require(stats["groups"]["all"]["requested"] == capture["counts"]["days"] == 140
             and stats["years"]["2020"]["requested"] == 124
             and stats["groups"]["all"]["empty"] == capture["counts"]["empty"],
