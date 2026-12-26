@@ -12,7 +12,7 @@ from scripts.report_cn_statement_evidence import require
 VERSIONS = ["5.16.1", "7.4.2"]
 
 
-def extract(path):
+def extract(path, *, limit=None):
     import pypdf
     import pypdfium2
 
@@ -26,7 +26,7 @@ def extract(path):
             try:
                 count = len(doc) if label == "pdfium" else len(doc.pages)
                 require(1 <= count <= 600, "Unexpected PDF length")
-                for number in range(count):
+                for number in range(count if limit is None else min(limit, count)):
                     try:
                         if label == "pdfium":
                             page = doc[number]
