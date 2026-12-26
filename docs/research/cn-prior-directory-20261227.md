@@ -30,3 +30,32 @@ of the ordered input records is
   provider's own day as distinct checks, retaining all ties. Use a
   strict cutoff. Collect nothing past December 2020. No changes to
   existing inputs, service level, controls or investment decisions.
+
+## Directory inventory and the four omitted days
+
+The historical date search used 221 pages on ten dates and recovered
+all 35 remaining keys. A separate one-page connectivity response
+was identical after decompression to the first dated page. The 240
+issuer pages yielded 3,217 entries. All 877 requested issuer-periods
+have at least one full report. Five exact-date role checks fall
+outside these category results. They correspond to four days. Check
+only those issuer-days without category filtering. Preserve all
+matching historical organization receipts, correction notices and
+cancellations separately from dated originals. Examine the entire
+set of remaining titles for any unrecognized full reports. No general
+news search. Keep incidental reports out of the three original terms.
+
+| Historical code | Release day | Fiscal period |
+| --- | --- | --- |
+| 000156 | 2011-08-19 | March 2011 |
+| 600217 | 2014-10-18 | June 2014 |
+| 600677 | 2020-01-21 | September 2019 |
+| 600691 | 2013-12-28 | September 2013 |
+
+The periodic request register has digest
+`29afafacc48ab52851643a9970b32f93a6c05ba20ac1618ec3029a3ed9de77d0`.
+The unmodified inventory contains 926 files, including 848 unmarked,
+44 revised and 34 cancelled titles. Forty-seven are already verified.
+The outstanding 879 have a combined published size of 971,052 KB.
+Estimate the separate four-date supplement before any PDF request.
+Keep these separate from the registered [initial sample](cn-prior-sources-plan-20261227.md).
