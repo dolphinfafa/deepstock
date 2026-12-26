@@ -73,3 +73,29 @@ def test_publication_day_and_earlier_days_stay_open_and_zero_sessions_stay_visib
                             [days[1], "000123.SZ", "sessions_2_to_5", "same_day", True]]
     assert data["calendar"][days[-2]] == ["other", 0, 0, 0]
     assert data["ends"] == {"resumption/before": 1}
+
+
+def test_press_does_not_supply_an_earlier_official_publication():
+    from scripts import report_cn_listing_clock as timing
+    rows = timing.references()
+    assert len(rows) == 5
+    assert Counter(timing.press(r["press_minute"], r["effective"]) for r in rows) == {
+        "prior_day": 4, "same_before_0930": 1}
+    assert timing.press("2018-07-13T09:30+08:00", "20180713") == "same_later"
+    for stamp in ("2018-07-13T06:56", "2018-07-13T06:56+00:00", "2018-07-14T06:56+08:00"):
+        with pytest.raises(DataQualityError):
+            timing.press(stamp, "20180713")
+    s = "\u81ea2019\u5e744\u670829\u65e5\u81f3\u76ee\u524d\u4ecd\u5728\u505c\u724c\u4e2d,\u5c1a\u672a\u6536\u5230\u662f\u5426\u88ab\u5b9e\u65bd\u6682\u505c\u4e0a\u5e02\u7b49\u76f8\u5173\u901a\u77e5"
+    timing.language({"pdfium": ["", s], "pypdf": ["", s]}, "000939.SZ")
+    with pytest.raises(DataQualityError):
+        timing.language({"pdfium": ["", s], "pypdf": [s, ""]}, "000939.SZ")
+
+
+def test_prior_halt_and_calendar_control_are_different_sets_of_sessions():
+    from scripts.report_cn_listing_clock import scope
+    days = ["20120426", "20120427", "20120502", "20120503", "20120504", "20120507", "20120508"]
+    slots = {1: "month_end", 2: "first_session", **dict.fromkeys(range(3, 7), "sessions_2_to_5")}
+    lead, monthly = scope(days, slots, "20120426", "20120507")
+    assert lead == [0, 1, 2, 3, 4] and monthly == [1, 2, 3, 4, 5, 6]
+    with pytest.raises(DataQualityError):
+        scope(days, slots, "20120507", "20120507")
