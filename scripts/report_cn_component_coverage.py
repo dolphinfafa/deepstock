@@ -114,13 +114,34 @@ def parent_row(lines, n):
     return parent(lines, n)
 
 
-def reading(pages, period, wanted):
+SIMULATED = re.compile(r"\u6a21\u62df|\u5907\u8003|\u5047\u8bbe|\u9884\u8ba1|\u9884\u6d4b|\u6bcd\u516c\u53f8\u5229\u6da6\u8868|proforma", re.IGNORECASE)
+SEPARATE = re.compile(r"\u5206\u5b63\u5ea6(?:\u4e3b\u8981\u8d22\u52a1\u6307\u6807|\u4e3b\u8981\u8d22\u52a1\u6570\u636e|\u8d22\u52a1)|\u7b2c\u4e00\u5b63\u5ea6\u7b2c\u4e8c\u5b63\u5ea6\u7b2c\u4e09\u5b63\u5ea6\u7b2c\u56db\u5b63\u5ea6|"
+                      r"\u4e00\u5b63\u5ea6\u4e8c\u5b63\u5ea6\u4e09\u5b63\u5ea6\u56db\u5b63\u5ea6|1-3\u6708(?:\u4efd)?\)?\(?4-6\u6708")
+EXPLANATION = re.compile(r"(?:\u5343|\u4e07|\u4ebf)\u5143|\u8f83\u4e0a\u5e74|\u4e07\u5143\u5de6\u53f3|\u540c\u6bd4\u589e\u52a0|\u540c\u6bd4\u51cf\u5c11|(?:\u51c0\u5229\u6da6|\u5229\u6da6)\u4e3a[-+0-9]")
+BROKEN = re.compile(r"[\u02c9\u00af\ufe63\ufe4f\ufe58\u2015\u2013\u2014]\s*[0-9]")
+
+
+def structural_check(line, statement, recent):
+    """Return exclusions independently of any expected amount or sign."""
+    label = norm(line)
+    reasons = []
+    if EXPLANATION.search(label):
+        reasons.append("narrative")
+    if BROKEN.search(label) or BROKEN.search(line):
+        reasons.append("damaged_sign")
+    section = statement[:215]
+    reading = recent[-175:]
+    return (reasons, bool(SIMULATED.search(section)),
+            bool(SEPARATE.search(reading) or SIMULATED.search(reading)))
+
+
+def reading(pages, period, wanted, *, secondary=False):
     """Keep only hashes and structural locations, including a contrary signed reading."""
-    locations, tokens = [], set()
+    locations, tokens, exclusions = [], set(), []
     for pg, page in enumerate(pages, 1):
         lines = page.splitlines()
         for n, text in enumerate(lines):
-            if "." not in text:
+            if "." not in text and not (secondary and "." in norm(text)):
                 continue
             numbers = [amount(x) for x in values(text)]
             if not numbers:
@@ -136,6 +157,15 @@ def reading(pages, period, wanted):
             if col is None and pg <= 18:
                 col = summary_column(near, text, period, len(numbers))
                 kind = "summary"
+            if secondary:
+                reasons, simulated, separate = structural_check(text, h, near)
+                if kind == "consolidated" and simulated:
+                    reasons.append("nonstatutory")
+                if kind == "summary" and separate:
+                    reasons.append("breakdown_or_simulation")
+                if reasons:
+                    exclusions.append([pg, n + 1, kind, col, reasons])
+                    continue
             which = [j for j, a in enumerate(numbers) if a in wanted]
             if col is None and not which:
                 continue
@@ -143,7 +173,7 @@ def reading(pages, period, wanted):
             locations.append([pg, n + 1, style, kind if picked else "label", col, picked,
                               [[i, numbers[i]] for i in which]])
     return dict(locations=locations, tokens=sorted(tokens), pages=len(pages),
-                extracted=any(bool(norm(t)) for t in pages))
+                extracted=any(bool(norm(t)) for t in pages), **({"excluded": exclusions} if secondary else {}))
 
 
 def evidence_class(record, expected):
