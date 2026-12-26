@@ -1,6 +1,6 @@
 # TODO
 
-## Active work from December 25, 2026
+## Active work from December 26, 2026
 
 Codex leads development and research on the MacBook Pro. Use the server
 for jobs and the [dashboard](https://dev-cn-01.yios.cn/deepstock/system).
@@ -11,8 +11,10 @@ Run Python in the `deepstock` Conda environment on each host.
 
 ### Next verification
 
-- The two original Norgate tasks completed on December 25 China time.
-  Verify the [scoped ADX publication](.agent/workflows/adx-prospective.md)
+- The [December 26 holiday check](milestone/2026-12-26.md) verified both
+  task receipts, duplicate handling, 2,716 ADX version acknowledgements
+  and the complete catalog. No session was added. Verify the
+  [scoped ADX publication](.agent/workflows/adx-prospective.md)
   on the next new capture. Compare its ordered versions and aggregate
   receipts. Preserve gaps and use only the relevant delivery retry.
 - Require 126 settled sessions and four switches for an ADX human review.
