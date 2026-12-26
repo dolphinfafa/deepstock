@@ -24,7 +24,10 @@ conflict, missing amounts and any new contradictions.
 | All source paths with exact terms | 2,069 | `8adf756750abd4e58237f6898e382b4aac97c7ce61cb9a17afe75fde5dcc4685` |
 | Interim documents outside the prior register | 1,639 | `54d5f1068130282992c953c2d8aef18e34b636d5cf74766c26ee8866c602fbb1` |
 
-The last set contains 88,927 physical pages. Keep 1,238 previously
+The first count was 88,927 text fragments. It included a trailing
+empty fragment after the final form feed of each file. Check and
+remove only that delimiter in each reading. Keep all interior blank
+pages. The expected physical total is 87,288. Keep 1,238 previously
 strong readings, 283 with one column and a second labelled page,
 84 with just one column, 28 with labels only, three missing amounts,
 two unreadable reports and one disputed report. Keep reports and
