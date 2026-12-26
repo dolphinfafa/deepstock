@@ -74,3 +74,14 @@ actual range before making more requests.
   supported year. Recheck all earlier contracts. If none of the
   target years has data, stop there. Do not infer a source-wide
   absence from this probe. Continue with dated public sources.
+
+The five 2019 requests returned no observations. All seven 2020
+requests returned 48 bars each. The twelve-response set has SHA-256
+`b68901df1f3c14d645eda8f411c2a2a73c854e3b8b729ee6521c0ad2bf0b10d4`.
+The available scope retains the two earlier checks and requests
+only the other 117 planned 2020 dates. The complete order of 137
+requests has SHA-256
+`57d5773b21b4877589559df42973c38a90d669ff14bec2a22ed32e5025ab23b0`.
+Completion of this limited set cannot establish the original 5,416-day
+coverage target. All primary cases and unresolved controls remain in
+the audit.

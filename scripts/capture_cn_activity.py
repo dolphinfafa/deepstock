@@ -26,6 +26,8 @@ from scripts.report_cn_correction_evidence import pin
 from scripts.report_cn_statement_evidence import require
 
 PROBE = "540aa426332fee7913157b1fb235a0f0bcad9e81610530f788b70e307e8f9f13"
+BOUNDARY = "b68901df1f3c14d645eda8f411c2a2a73c854e3b8b729ee6521c0ad2bf0b10d4"
+AVAILABLE_ORDER = "57d5773b21b4877589559df42973c38a90d669ff14bec2a22ed32e5025ab23b0"
 BOUNDARY_ORDER = "69cac4cbf9e690f5e53838dc91e8a589ac6c3cba9c985b8f46035ce5f706016c"
 FIELDS = ["date", "time", "code", "volume"]
 STAMPS = tuple(f"{x // 60:02d}{x % 60:02d}" for x in [*range(575, 691, 5), *range(785, 901, 5)])
@@ -110,10 +112,34 @@ def boundary(groups, plan):
     return result
 
 
+def selected(plan, scope):
+    groups, size = ordered(plan)
+    if scope == "probe":
+        return groups[:size]
+    bounds = boundary(groups, plan)
+    if scope == "boundary":
+        return bounds
+    require(scope == "available", "Unsupported intraday scope")
+    result = groups[:size] + bounds + [g for g in groups if g[1][0] >= "2020-01-03" and g not in bounds]
+    require(len(result) == 137 and pin(result) == AVAILABLE_ORDER, "Changed available request set")
+    return result
+
+
+def prior_contracts(root, plan, scope):
+    evidence = {}
+    for stage, key in (("probe", PROBE), ("boundary", BOUNDARY)):
+        if stage == scope:
+            break
+        previous = collect(root, plan, stage, None, None)
+        require(previous["sha256"] == key, "Changed earlier volume evidence")
+        hashes = json.loads((root / "manifests" / (stage + ".json")).read_bytes())["responses"]
+        require(pin(hashes) == key and not evidence.keys() & hashes.keys(), "Overlapping contract checks")
+        evidence.update(hashes)
+    return evidence
+
+
 def collect(root, plan, scope, revision, fetch):
-    all_groups, size = ordered(plan)
-    require(scope in ("probe", "boundary"), "Unsupported intraday scope")
-    groups = all_groups[:size] if scope == "probe" else boundary(all_groups, plan)
+    groups = selected(plan, scope)
     path = root / "manifests" / (scope + ".json")
     previous = json.loads(path.read_bytes()) if path.exists() else None
     if previous is not None:
@@ -121,20 +147,15 @@ def collect(root, plan, scope, revision, fetch):
                 previous["order"] == pin(groups), "Changed volume-only manifest")
         fetch = None
     require(previous or fetch, "Missing five-minute capture")
-    first = None
-    if scope == "boundary":
-        first = json.loads((root / "manifests/probe.json").read_bytes())
-        require(first["sha256"] == PROBE and pin(first["responses"]) == PROBE
-                and first["plan"] == CONTROL and first["order"] == pin(all_groups[:size]),
-                "Wrong probe. Review the first responses before continuing.")
+    checked = prior_contracts(root, plan, scope)
     hashes, stats = {}, Counter()
     for n, (code, dates) in enumerate(groups, 1):
         req = pin(request(code, dates))
         require(req not in hashes, "Repeated five-minute group")
         expected = previous["responses"][req] if previous else None
-        if first and req in first["responses"]:
-            require(expected is None or expected == first["responses"][req], "Different contract observations")
-            expected = first["responses"][req]
+        if req in checked:
+            require(expected is None or expected == checked[req], "Different contract observations")
+            expected = checked[req]
         results, hashes[req] = read_one(root, code, dates, expected, fetch=fetch)
         for row in results.values():
             stats["days"] += 1
@@ -147,6 +168,8 @@ def collect(root, plan, scope, revision, fetch):
                             at=datetime.now(timezone.utc).isoformat())
             write_json(root / "progress.json", progress)
             print(json.dumps(progress), flush=True)
+    if scope == "available":
+        require(checked.keys() <= hashes.keys(), "Unretained earlier observations")
     result = dict(scope=scope, complete=True, plan=CONTROL, order=pin(groups), sdk=CLIENT, counts=dict(stats),
                   responses=hashes, sha256=pin(hashes), strategy_input_approved=False)
     if fetch and not path.exists():
@@ -160,12 +183,9 @@ def main(root, daily, scope, fetch):
     plan = read_plan(root)
     if not fetch or (root / "manifests" / (scope + ".json")).exists():
         return collect(root, plan, scope, None, None)
-    require(root.resolve() != daily.resolve() and scope in ("probe", "boundary") and
+    require(root.resolve() != daily.resolve() and scope in ("probe", "boundary", "available") and
             (daily / "manifests/development.json").is_file(), "Wait for the original daily capture")
-    if scope == "boundary":
-        require(PROBE, "Unreviewed five-minute evidence")
-        probe = collect(root, plan, "probe", None, None)
-        require(probe["sha256"] == PROBE, "Changed original probe")
+    prior_contracts(root, plan, scope)
     project = Path(__file__).parent
     require(not subprocess.check_output(["git", "status", "--porcelain", "-uno"], cwd=project),
             "Use a clean capture revision")
@@ -189,7 +209,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, default=ACTIVITY)
     cli.add_argument("--daily", type=Path, default=HOME)
-    cli.add_argument("--scope", choices=("probe", "boundary"), default="probe")
+    cli.add_argument("--scope", choices=("probe", "boundary", "available"), default="probe")
     cli.add_argument("--fetch", action="store_true")
     args = cli.parse_args()
     print(json.dumps(main(args.root, args.daily, args.scope, args.fetch), sort_keys=True))
