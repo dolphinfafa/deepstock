@@ -50,6 +50,10 @@ corroborates both long sections in both years on 23 pairs. Eight
 of those are in the original 40. An internal link is a second
 structural check on the same document. Its absence, or a skipped
 item, is inconclusive. Never select a portfolio from this subset.
+The [disputed offset review](../../docs/research/us-section-review-20261226.md)
+located numbered standalone headings for all 26 disputed ends and
+repeated captions for both disputed starts. Keep all 21 affected
+pairs separate from confirmed link matches.
 
 Run the following offline readers in the quantitative host's
 deepstock Conda environment. Keep receipts in the separate periodic
@@ -61,6 +65,7 @@ the navigation reader.
 python -B -m scripts.capture_sec_periodic_pairs
 python -B -m scripts.report_sec_periodic_sections --save-index
 python -B -m scripts.report_sec_navigation --save-index
+python -B -m scripts.report_sec_disputed_sections --save
 python -B -m scripts.report_sec_role_links
 ```
 
