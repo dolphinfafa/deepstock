@@ -81,3 +81,42 @@ Keep the two request sets separate and run them serially.
   `ed116d92084a286e81b25dd7020f75c2ca3315fb50536073cda344558c27c6bc`.
 - Earlier controls for the two sign changes
   `836e546c037f92c9b4eaa7c53372fc690ae09058650ca4cbe94d122ab0142c5a`.
+
+## Additional public documents fixed before retrieval
+
+Fifteen issuer directory pages contain 389 titles, 52 in the
+[accounting and correction screen](../../scripts/cn_minority_directory.py).
+Six originals remain on the quantitative computer. The server
+already holds four other sources. Verify the following 17 new
+server PDFs in order, covering the policy notice, 000912's
+financial statements and dated controls, and the third pair
+including all four November 13 papers. Include the March 14
+auditor response as well as the correction. Check interim and
+annual sums before joining to supplier amounts. A correction date
+alone does not identify the corrected rows or prove that an
+earlier statement was wrong on its publication day.
+
+Use the existing one-client controls with no redirects and a
+12 GiB reserve. The listed size is 12,271 KB, within a 16 MiB
+allowance. Reuse earlier papers on their respective hosts.
+Retain every version and any conflicts. The supplier test still
+uses the initial 13 observations without substitution.
+
+| Date | Static CNINFO document IDs in order |
+| --- | --- |
+| 2013-08-17 | 62954263 |
+| 2015-10-23 | 1201715298, 1201715299 |
+| 2016-03-14 | 1202039556, 1202039557 |
+| 2016-08-31 | 1202656773 |
+| 2016-10-11 | 1202747209 |
+| 2016-10-28 | 1202796851 |
+| 2019-10-31 | 1207044898 |
+| 2020-03-20 | 1207387346 |
+| 2020-08-28 | 1208277786 |
+| 2020-10-30 | 1208649031, 1208649033 |
+| 2020-11-13 | 1208736041, 1208736042, 1208736043, 1208736044 |
+
+- Receipts `5ec743293911eaddd2f88246a8b6b148d12340feefd747a198c02db60cd120e6`.
+- All rows `d0629e73d6692177fe219a00f45fa2036583c33c0454f532cadbdad04a085556`.
+- Screen `5659c66b31589bb85eb877bb22e5cc0571222a661b7279142d9c0af257b1d04e`.
+- Paths `c93c549a0028585485bd49f8e7d9e067157489a6ba2589d3693469162c9d8e4c`.
