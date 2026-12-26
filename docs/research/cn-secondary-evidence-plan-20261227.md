@@ -57,3 +57,23 @@ yuan. Normalize full-width punctuation before filtering numbers.
 Reject a sign separated by OCR damage. Report every loss as well
 as every gain in distinct evidence classes. Keep the same release
 and notice tests. Use separate synthetic tests for distractors.
+
+## Sparse numeric OCR
+
+The second engine pass is a sensitivity check. On an initial
+12-page trial on six reports, English sparse-text OCR located two
+or more printed pages with the exact token on three reports. This
+trial influenced the choice of a second OCR setting. Preserve that
+selection fact and the full Chinese and English pass.
+
+Use one fixed pass at 275 dpi in English with PSM 11. Read the full
+four quarterly reports with no usable native text, the summary and
+consolidated pages 3 and 11 of 60913307, pages 3 through 6 and 22
+through 29 of 59839053 and pages 5 through 10 and 69 through 75
+of 63013640. Record tokens on distinct physical pages, bounding boxes,
+confidence, and a whole signed token without punctuation repairs.
+Distinguish a rendered token, a row with a parent label, and a
+recognized signed period column. Keep attached or adjacent signs.
+An unexplained bar, broken sign or adjacent parenthesis is inconclusive.
+Keep ambiguous tokens, repetitions, OCR disagreements and column
+conflicts out of the original admissions.
