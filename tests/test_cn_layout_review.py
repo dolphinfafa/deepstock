@@ -76,3 +76,15 @@ def test_normalize_fullwidth_before_looking_for_decimal_point():
     hit = amount(123456)
     assert reading(p, "20180630", {hit})["locations"] == []
     assert reading(p, "20180630", {hit}, secondary=True)["locations"][0][5] == hit
+
+def test_organization_must_come_from_the_full_receipt(monkeypatch):
+    args = {"stock": "002111,org"}
+    expected = rev.pin({rev.pin(args): "digest"})
+    monkeypatch.setattr(rev, "PAGES", expected)
+    records = {("002111", "period", "forms"): {1: (args, "org", None, "digest")}}
+    assert rev.organizations(records) == {"002111": "org"}
+    records[("002111", "other", "forms")] = {1: ({"stock": "002111,other"}, "other", None, "digest")}
+    with pytest.raises(DataQualityError):
+        rev.organizations(records)
+    with pytest.raises(DataQualityError):
+        rev.organizations({})

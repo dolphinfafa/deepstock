@@ -10,8 +10,9 @@ import re
 
 from scripts.audit_cn_statement_timeline import persist
 from scripts.capture_cn_panel_inputs import DEFAULT
+from scripts.cn_issuer_directory import catalog
 from scripts.cn_public_reports import collect, resolve
-from scripts.report_cn_component_catalog import CASES, DOCUMENTS, INVENTORY, plan, roots
+from scripts.report_cn_component_catalog import CASES, DOCUMENTS, INVENTORY, PAGES, plan, roots
 from scripts.report_cn_component_coverage import measure, observation, path_specs, reading
 from scripts.report_cn_correction_evidence import pin
 from scripts.report_cn_interim_comparisons import extract, naming, norm
@@ -101,7 +102,19 @@ def evidence(base):
     return layout, corroboration
 
 
+def organizations(groups):
+    aliases, proofs = {}, {}
+    for (code, _, _), pages in groups.items():
+        for params, org, _, sha in pages.values():
+            require(code and org and params["stock"] == code + "," + org and aliases.setdefault(code, org) == org,
+                    "Changed issuer in historical organization map")
+            proofs[pin(params)] = sha
+    require(pin(proofs) == PAGES, "Unverified directory pages for organization map")
+    return aliases
+
+
 def review(base, specs, documents, progress=False):
+    aliases = organizations(catalog(base / DOCUMENTS))
     stores = roots(base) + [base / DOCUMENTS]
     updated = {}
     identities = {}
@@ -111,7 +124,9 @@ def review(base, specs, documents, progress=False):
         old = documents[path]
         require(old["digest"] == sha and old["period"] == period, "Changed report identity")
         pages = extract(file)
-        identities[path] = dict(identifying(pages, entry, period), period=period, day=old["date"])
+        require(len(entry) == 5 and entry[0] in aliases, "Unknown historical issuer")
+        row = identifying(pages, [*entry, aliases[entry[0]]], period)
+        identities[path] = dict(row, period=period, day=old["date"])
         if "earlier" in old:
             updated[path] = old
         else:
