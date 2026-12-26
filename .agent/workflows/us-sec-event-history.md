@@ -90,6 +90,35 @@ independent. The read-only `scripts.report_sec_pilot_delivery` compares
 the two fixed windows. It must not write the live or historical stores
 or supply an assumed delivery delay to a different source.
 
+## Results-item evidence, December 27
+
+The [periodic EPS comparison](../../docs/research/us-native-eps-20261227.md)
+found seven different prior terms in 174 comparable triples.
+The [attachment reading](../../docs/research/us-exhibit-eps-20261227.md)
+and [two-year comparison](../../docs/research/us-exhibit-history-20261227.md)
+show that 37 events have two corroborated years in a single exhibit.
+Thirty-three have a periodic report too late for the original decision.
+Do not substitute the later filing for the earlier exhibit. Keep
+the 200-event scope, document exclusions and separate receipt times.
+
+The [index recovery bound](../../docs/research/us-index-recovery-20261227.md)
+counts each accession once, including Item 2.02 under another priority.
+Of 157 in the regular sample, 57 could not reach the observed decision
+via the first daily index alone. The pilot measures header receipt.
+It cannot date the first successful retrieval of an exhibit. Preserve
+the index for reconciliation, feed, allowance and original calendar.
+Run the following offline on Windows under the deepstock Conda
+environment after the original receipts have been verified.
+
+```bash
+python -B -m scripts.report_sec_periodic_eps --save
+python -B -m scripts.report_sec_eps_comparisons
+python -B -m scripts.report_sec_exhibit_eps --save
+python -B -m scripts.report_sec_exhibit_pairs --save
+python -B -m scripts.report_sec_exhibit_history --save
+python -B -m scripts.report_sec_index_recovery
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

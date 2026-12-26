@@ -1,6 +1,6 @@
 # TODO
 
-## Active work from December 26, 2026
+## Active work from December 27, 2026
 
 Codex leads development and research on the MacBook Pro. Use the server
 for jobs and the [dashboard](https://dev-cn-01.yios.cn/deepstock/system).
@@ -34,8 +34,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | The [complete earnings replay](docs/research/cn-vintage-results-20261226.md) found 253,480 calculable issuer-months before document checks, 169 incomplete and 71 with preceding listing identities. The [share exercise](docs/research/cn-share-exercise-20261226.md) explains all 15 development share conflicts. | Require support for all three earnings components and dated effective status. Verify opening disputes with issuer text and activity on the same day. Keep the failed admission. |
-| 25% SEC | Used [existing access](docs/research/massive-access-20261225.md) and [364 periodic originals](docs/research/us-text-evidence-20261226.md) in the same 200 events. Of 181 pairs, 23 have both long fields corroborated by [issuer links](docs/research/us-periodic-navigation-20261226.md) in both years. Eight passed the original timing screen. | Retain the independent periodic clock. Keep the [28 reviewed offsets](docs/research/us-section-review-20261226.md) separate from corroborated pairs. All [three earlier publisher clocks](docs/research/us-information-timing-20261226.md) precede their periodic reports. Require prospective delivery evidence. Keep historical receipt uncertainty, the failed evaluations and the locked holdout. |
+| 50% C1 | The [release replay](docs/research/cn-vintage-results-20261226.md) has 253,480 calculable issuer-months, 169 missing components and 71 missing reports. The [three-term check](docs/research/cn-contemporary-identity-results-20261227.md) supports 2,961 of 3,694 original candidates. The [joint audit](docs/research/cn-joint-coverage-results-20261227.md) covers all 108 cutoffs. | Resolve the dated source of differences in 5,240 prior-period comparisons and the 41 ambiguous pairs. Require documented status effective dates and independent historical evidence of activity. Keep both admissions blocked. |
+| 25% SEC | The [200-event comparison](docs/research/us-exhibit-history-20261227.md) confirms 37 releases with two years of earnings per share. Of those, 33 periodic filings came too late. The [14-session pilot](docs/research/us-index-recovery-20261227.md) shows 57 of 157 results items would miss the live session using only observed daily indexes. | Preserve separate delivery clocks for the filing, exhibit and issuer release. Check actual availability before any proposed measurement. Preserve failed trials, A4 and the locked holdout. |
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

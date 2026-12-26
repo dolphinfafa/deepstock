@@ -213,6 +213,30 @@ Run issuer notice and memo readers offline against the development
 receipts. Raw evidence stays private. No adjudication or strategy
 admission follows from a classification.
 
+## December 27 development verification
+
+The [daily comparison](../../docs/research/cn-status-results-20261227.md)
+covers 6,313,226 development issuer-days. It agrees with all known risk
+flags. Keep the 1,496 original unknowns. The
+[printed names](../../docs/research/cn-name-window-results-20261227.md)
+and [retained Windows cache](../../docs/research/cn-risk-cache-results-20261227.md)
+give no missing announcement times. Run the cache comparison offline
+without a native login. The [issue and listing checks](../../docs/research/cn-issue-results-20261227.md)
+separate ordinary offerings and special cases. None authorizes
+replacing an opening constraint or date.
+
+Follow the [component evidence](../../docs/research/cn-component-results-20261227.md),
+[interim column comparison](../../docs/research/cn-interim-geometry-results-20261227.md)
+and [earlier company links](../../docs/research/cn-contemporary-identity-results-20261227.md)
+in order. From the original 3,694 proposed repairs, 2,961 have
+two common pages for each term and support for identity by the
+release. Earlier summaries support identification only. A separate
+annual reading increases the count to 3,015. Do not add these
+counts. The [monthly overlap](../../docs/research/cn-joint-coverage-results-20261227.md)
+matches the exact release timeline to the 108 cutoff dates.
+Use `scripts.report_cn_monthly_overlap` with the retained evidence
+on Linux. Keep these data outside the strategy, mask and trial ledger.
+
 ## Next phases
 
 The fixed synthetic capacity check is

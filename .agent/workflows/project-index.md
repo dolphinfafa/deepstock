@@ -119,6 +119,14 @@ actions separate from production inputs. Use one BaoStock connection.
 The Windows periodic archive is outside the dashboard data catalog.
 Only aggregate source diagnostics leave that computer.
 
+December 27 adds a [joint C1 data review](../../docs/research/cn-joint-coverage-results-20261227.md)
+on 253,720 development issuer-months and a [SEC delivery audit](../../docs/research/us-index-recovery-20261227.md)
+on the closed operational sample. Read the
+[component checks](../../docs/research/cn-contemporary-identity-results-20261227.md)
+before interpreting the 2,961 supported candidates. The original
+blocked admission and failed studies remain. Use the deepstock Conda
+environment on each host and preserve its separate data archive.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

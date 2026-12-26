@@ -284,3 +284,14 @@ References:
 - https://dict.thinktrader.net/dictionary/question_answer.html
 - https://dict.thinktrader.net/nativeApi/xtdata.html
 - https://pypi.org/pypi/xtquant/250807.1.2/json
+
+### December 27 offline control
+
+The [supplemental comparison](../../docs/research/cn-risk-cache-results-20261227.md)
+uses a second independently pinned development query. The original
+worker and 53-code request are unchanged. The source host verifies
+date and symbol groups before sending a query. Windows verifies the
+original audit and cache receipt, then emits only counts and hashes.
+No native SDK, new login or additional data service. All eight mature
+month-end exceptions remain unresolved. A same-day boundary cannot
+establish when the change became available.
