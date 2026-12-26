@@ -72,3 +72,48 @@ revisions, restatements and other retrospective presentations of EPS.
 Use only the retained pair. Keep a textual reference distinct from a
 verified reason for a particular amount. No adjustment or inference of
 an unreported value is allowed.
+
+## Signed rows and reconciliations
+
+The seven changes to basic and diluted EPS occurred in the same seven
+pairs. All are single-registrant pairs. Reopened all 14 filing bodies,
+projected HTML separately from the XML path, and checked the signed
+amounts as printed in cells, including parentheses. Required a shared
+table, the reporting year, dollar unit, per-share language and both
+basic and diluted rows in each report. Rejoined the cell, context,
+concept, unit and original position to the matching fiscal period.
+All seven pairs passed. This is a second reading of the same originals.
+It does not establish independent delivery or eliminate rendering risk.
+
+| Strongest direct evidence | Pairs | At original cutoff at most |
+| --- | ---: | ---: |
+| Reported, adjustment or revision, revised | 3 | 1 |
+| Filed, adjustment, post-adoption | 1 | 0 |
+| Explicit wording on retrospective per-share adjustment for a split | 2 | 0 |
+| No direct reconciliation established | 1 | 0 |
+
+The four numeric reconciliations have eight exact signed equations.
+The earlier amount plus the printed adjustment equals the later
+amount for both concepts, to displayed precision. The first pass
+matched only two revision tables. It missed a third caption referring
+to common and common equivalent shares. Adding this explicit label,
+requiring each revised value to be the matching cell itself and
+rechecking all seven pairs recovered that table. It was the one
+potentially timely case. Keep both the screen change and the
+selected nature of this review visible. Neither the wording exercise
+nor the numerical one establishes the operational receipt date.
+
+In the two split cases the issuer describes retrospective per-share
+adjustment. No split factor is fitted here. The unresolved pair
+changes sign in both concepts. There are references to discontinued
+operations, [ASU 2018-12](https://storage.fasb.org/ASU%202018-12.pdf#page=7)
+and modified retrospective treatment in that annual report. These do
+not attribute the specific EPS change to any one of them. Keep it
+unresolved. In particular, do not overwrite the older filing or infer
+an error from the sign alone.
+
+Run `conda run -n deepstock python -B -m scripts.report_sec_eps_comparisons`
+after the signed register on Windows. The matched document and position
+summary has SHA-256
+`dcbec5795af919db918d2a03e284fdf8354ba620543b5c5494b12b815dbfa51d`.
+No new filings, scores, cost assumptions or forecasts are involved.
