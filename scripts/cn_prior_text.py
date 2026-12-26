@@ -87,3 +87,60 @@ def prepare(entries, folder, *, refresh=False, progress=False):
         if progress and (len(observed) == 1 or len(observed) % 25 == 0):
             print(json.dumps(counts), flush=True)
     return dict(counts, texts=pin(observed))
+
+
+def expanded_pages(path):
+    """Supplement only. Normalize legacy /Fl in local page and font objects and retain the first failed read."""
+    import pypdf
+    from pypdf.generic import NameObject
+
+    def expand(obj):
+        stream = obj.get_object()
+        if stream.get("/Filter") != "/Fl" or stream.get("/DecodeParms") is not None:
+            return 0
+        stream[NameObject("/Filter")] = NameObject("/FlateDecode")
+        return 1
+
+    pages, changed = [], 0
+    with pypdf.PdfReader(str(path), strict=False) as reader:
+        if reader.is_encrypted:
+            return None
+        for page in reader.pages:
+            contents = page.get("/Contents")
+            if contents is not None:
+                items = contents.get_object()
+                for obj in items if isinstance(items, list) else [items]:
+                    changed += expand(obj)
+            if "/Resources" not in page:
+                continue
+            fonts = page["/Resources"].get("/Font")
+            if fonts is not None:
+                for font in fonts.get_object().values():
+                    mapping = font.get_object().get("/ToUnicode")
+                    if mapping is not None:
+                        changed += expand(mapping)
+        if not changed:
+            return None
+        for page in reader.pages:
+            pages.append(page.extract_text().replace("\r\n", "\n").replace("\r", "\n"))
+    return dict(pages=pages, changed=changed)
+
+
+def supplement(file, item):
+    errors = item["issues"]
+    if errors["pdfium"] or not errors["pypdf"] or any(e != "DeprecationError" for _, e in errors["pypdf"]):
+        return None
+    require(digest(file) == item["source"], "Different legacy input")
+    try:
+        output = expanded_pages(file)
+    except Exception as exc:
+        return dict(outcome=type(exc).__name__)
+    if not output:
+        return dict(outcome="unsupported")
+    pages = output["pages"]
+    require(len(pages) == len(item["pages"]["pypdf"]) == len(item["pages"]["pdfium"])
+            and digest(file) == item["source"], "Changed legacy PDF or pagination")
+    missing = {k for k, _ in errors["pypdf"]}
+    if any(a != b and i not in missing for i, (a, b) in enumerate(zip(item["pages"]["pypdf"], pages), 1)):
+        return dict(outcome="different_original")
+    return dict(outcome="expanded", pages=pages, changed=output["changed"], proof=pin(output))
