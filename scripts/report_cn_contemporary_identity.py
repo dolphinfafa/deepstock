@@ -152,7 +152,18 @@ def metrics(rows, level, original):
                 lost=sum(r[original] in GOOD and r[level] not in GOOD for r in rows))
 
 
-def compute(base, geometry, identities, covers, choices, proof, save=False, receipts=RECEIPTS):
+def deltas(first, second):
+    compare = list(zip(first, second, strict=True))
+    require(all((a["code"], a["cut"], a["columns"]) == (b["code"], b["cut"], b["columns"])
+                for a, b in compare), "Changed original issuer-months")
+    result = {}
+    for k in ("primary", "full", "annual", "annual_full"):
+        result[k] = dict(added=sum(a[k] not in GOOD and b[k] in GOOD for a, b in compare),
+                         lost=sum(a[k] in GOOD and b[k] not in GOOD for a, b in compare))
+    return result
+
+
+def compute(base, geometry, identities, covers, choices, proof, save=False, receipts=RECEIPTS, *, previous=None):
     require(pin(covers) == COVERS and pin({p: identities[p] for p in choices}) == SUBJECTS
             and pin(choices) == SELECTION and pin(geometry) == GEOMETRY and covers.keys() == geometry["reports"].keys(),
             "Changed issuer or original component population")
@@ -164,7 +175,10 @@ def compute(base, geometry, identities, covers, choices, proof, save=False, rece
                   subjects=links, results=results, holdout_locked=True, strategy_input_approved=False, outcomes_examined=False)
     if save:
         persist(base / FOLDER / "checked", record)
-    return dict(evidence=pin(record), introductions=Counter(r["verdict"] for r in covers.values()),
+    difference = {}
+    if previous is not None:
+        difference["difference"] = deltas(previous, results)
+    return dict(evidence=pin(record), **difference, introductions=Counter(r["verdict"] for r in covers.values()),
                 subjects=Counter(covers[p]["verdict"] for p in links), role=Counter(r["role"] for r in proof.values()),
                 readers={k: Counter(r["verdict"] for r in proof.values() if r["role"] == k) for k in ("full", "summary")},
                 anchors=Counter(r["role"] for r in proof.values() if r["anchor"]),

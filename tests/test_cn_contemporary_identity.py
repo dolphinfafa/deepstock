@@ -114,3 +114,22 @@ def test_identity_cannot_upgrade_insufficient_amounts_or_relabel_a_supplement():
     assert result["annual_full"] == "unresolved" and result["annual"] == "prior"
     assert fields["current"]["link"] == "period" and not result["columns"]
     assert study.review_case(dict(row, raw="conflict"), ids, {}, links, covers)["annual"] == "conflict"
+
+
+def test_verified_identity_update_counts_new_and_lost_separately():
+    prior = dict(code="000001.SZ", cut="20121228", columns=True, primary="unresolved", full="subsequent",
+                 annual="direct", annual_full="prior")
+    after = dict(prior, primary="direct", annual_full="same_day")
+    delta = study.deltas([prior], [after])
+    assert delta["primary"] == {"added": 1, "lost": 0}
+    assert delta["annual_full"] == {"added": 0, "lost": 1}
+    assert delta["full"] == delta["annual"] == {"added": 0, "lost": 0}
+    with pytest.raises(DataQualityError):
+        study.deltas([prior], [dict(after, cut="20121130")])
+
+
+def test_additional_full_report_scope_cannot_expand():
+    from scripts.report_cn_identity_residuals import options
+
+    with pytest.raises(DataQualityError):
+        options({"file": dict(source="none", missing=["extra"])}, {})
