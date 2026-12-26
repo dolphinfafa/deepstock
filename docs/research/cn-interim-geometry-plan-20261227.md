@@ -57,3 +57,34 @@ issuer-months as different denominators.
   identity and date checks before reporting the effect of stronger
   evidence. No use of market performance or other portfolio inputs.
   This work cannot change the original admission, clocks or holdout.
+
+## Extension after the first geometry pass
+
+There were 87,288 physical pages and 5,816 candidate pages including
+all 3,686 previously cited locations. The title metadata of 60913370
+contains a control byte. Parse only the XML document containing the
+actual pages and fail on any invalid byte inside it. No page text was
+repaired. The page register has SHA-256
+`5ed7198287d2279e7e5e79827a446ef554f50c5e80efe0c8efc860f3ab5c47b7`.
+
+The initial reader identified 19 conflicting pages. One was the
+already known 600054.SH disagreement. In the others a nearby
+cash-flow heading could be mistaken for the correct cumulative
+income column. Stop at the start of the new table and require
+unambiguous columns in that block. The revised pass left only the
+known conflict but had incomplete coverage. Developments informed
+by these cases are exploratory. Keep a test for the distractor and
+never consult the target number during column selection.
+
+To measure what the page preselection missed, inspect every physical
+page of the 118 weaker documents regardless of readability. The digest
+of the fixed subset of page records is
+`214f75534cccaa627a0fa5ae2774bb2283a66de736c19cba8e0b124c02263268`.
+There are 3,532 pages versus 281 originally selected. Look for split
+labels and subcolumns, percentage columns adjacent to monetary ones,
+and explicit units in an earlier row of the same table. Exclude
+blank parent rows even when the net income line above agrees. Do not
+convert fiscal periods, accept a rounded substitute, complete a sign,
+or promote a different page on a number alone. Validate the same rules
+on all 1,521 stronger interims. Preserve no reads, contradictions and
+differences between the methods. The original reader stays frozen.
