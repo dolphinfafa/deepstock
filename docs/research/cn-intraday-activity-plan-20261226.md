@@ -48,3 +48,29 @@ the precise calendar hours, issuer evidence and memo claims separately.
 Positive volume from 09:30 to 09:35 cannot establish a fill at 09:30.
 A missing bar cannot prove a halt. Preserve source disagreements and
 the original failed admission and masks. No signal or simulation.
+
+## Availability check, December 27 in China
+
+The full daily request finished. The first request for each combination
+of exchange and target class used eight groups, eleven dates through
+2017, including ordinary controls. Every minute request completed with
+an empty result. Keep the eight actual receipts under
+`540aa426332fee7913157b1fb235a0f0bcad9e81610530f788b70e307e8f9f13`.
+These are missing observations. The [current platform description](https://www.baostock.com/mainContent?file=home.md)
+lists January 3, 2020 as the stock minute boundary. The downloadable
+manual includes an older summary showing January 2, 2019. Check the
+actual range before making more requests.
+
+- Keep all 5,416 rows. No substitution of dates, control or coding.
+  Stop further unsupported requests through 2018. Keep unrequested,
+  successful but empty, and partially observed rows separate.
+- For 2019 and 2020 take the earliest and latest planned sessions by
+  exchange and year, then all four disputed days during these years.
+  The twelve original requests have order hash
+  `69cac4cbf9e690f5e53838dc91e8a589ac6c3cba9c985b8f46035ce5f706016c`.
+  Keep those observations even if they do not support an expansion.
+- Continue within a year only on evidence of a valid response with
+  actual observations in that year. Keep all planned groups of a
+  supported year. Recheck all earlier contracts. If none of the
+  target years has data, stop there. Do not infer a source-wide
+  absence from this probe. Continue with dated public sources.

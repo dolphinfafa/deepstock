@@ -25,7 +25,8 @@ from scripts.report_cn_activity_plan import ACTIVITY, CONTROL, MAX_DAYS, read_pl
 from scripts.report_cn_correction_evidence import pin
 from scripts.report_cn_statement_evidence import require
 
-PROBE = None
+PROBE = "540aa426332fee7913157b1fb235a0f0bcad9e81610530f788b70e307e8f9f13"
+BOUNDARY_ORDER = "69cac4cbf9e690f5e53838dc91e8a589ac6c3cba9c985b8f46035ce5f706016c"
 FIELDS = ["date", "time", "code", "volume"]
 STAMPS = tuple(f"{x // 60:02d}{x % 60:02d}" for x in [*range(575, 691, 5), *range(785, 901, 5)])
 
@@ -95,9 +96,24 @@ def ordered(plan):
     return sample + others, len(sample)
 
 
+def boundary(groups, plan):
+    """Only the registered early/late requests and all four disputes within the published ranges."""
+    kinds = {(r["symbol"], r["day"]): r["kind"] for r in plan["rows"]}
+    years = {}
+    later = [g for g in groups if g[1][0] >= "2019-01-02"]
+    for c, dates in sorted(later, key=lambda g: (g[1][-1], g[0])):
+        require(len(dates) == 1, "Unexpected recent session group")
+        years.setdefault((dates[0][:4], c[-2:]), []).append([c, dates])
+    result = [g for _, row in sorted(years.items()) for g in (row[0], row[-1])]
+    result.extend([c, ds] for c, ds in later if kinds[c, ds[0].replace("-", "")] != "delayed_open")
+    require(len(result) == 12 and pin(result) == BOUNDARY_ORDER, "Different years or security selection")
+    return result
+
+
 def collect(root, plan, scope, revision, fetch):
     all_groups, size = ordered(plan)
-    groups = all_groups[:size] if scope == "probe" else all_groups
+    require(scope in ("probe", "boundary"), "Unsupported intraday scope")
+    groups = all_groups[:size] if scope == "probe" else boundary(all_groups, plan)
     path = root / "manifests" / (scope + ".json")
     previous = json.loads(path.read_bytes()) if path.exists() else None
     if previous is not None:
@@ -106,7 +122,7 @@ def collect(root, plan, scope, revision, fetch):
         fetch = None
     require(previous or fetch, "Missing five-minute capture")
     first = None
-    if scope == "development":
+    if scope == "boundary":
         first = json.loads((root / "manifests/probe.json").read_bytes())
         require(first["sha256"] == PROBE and pin(first["responses"]) == PROBE
                 and first["plan"] == CONTROL and first["order"] == pin(all_groups[:size]),
@@ -116,7 +132,7 @@ def collect(root, plan, scope, revision, fetch):
         req = pin(request(code, dates))
         require(req not in hashes, "Repeated five-minute group")
         expected = previous["responses"][req] if previous else None
-        if first and n <= size:
+        if first and req in first["responses"]:
             require(expected is None or expected == first["responses"][req], "Different contract observations")
             expected = first["responses"][req]
         results, hashes[req] = read_one(root, code, dates, expected, fetch=fetch)
@@ -144,9 +160,9 @@ def main(root, daily, scope, fetch):
     plan = read_plan(root)
     if not fetch or (root / "manifests" / (scope + ".json")).exists():
         return collect(root, plan, scope, None, None)
-    require(root.resolve() != daily.resolve() and scope in ("probe", "development") and
+    require(root.resolve() != daily.resolve() and scope in ("probe", "boundary") and
             (daily / "manifests/development.json").is_file(), "Wait for the original daily capture")
-    if scope == "development":
+    if scope == "boundary":
         require(PROBE, "Unreviewed five-minute evidence")
         probe = collect(root, plan, "probe", None, None)
         require(probe["sha256"] == PROBE, "Changed original probe")
@@ -173,7 +189,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, default=ACTIVITY)
     cli.add_argument("--daily", type=Path, default=HOME)
-    cli.add_argument("--scope", choices=("probe", "development"), default="probe")
+    cli.add_argument("--scope", choices=("probe", "boundary"), default="probe")
     cli.add_argument("--fetch", action="store_true")
     args = cli.parse_args()
     print(json.dumps(main(args.root, args.daily, args.scope, args.fetch), sort_keys=True))
