@@ -1082,6 +1082,18 @@ interim buyback balance repeats the earlier exclusion.
 Keep both C1 admissions blocked. Follow the [column protocol](../../docs/research/cn-paired-share-columns-plan-20261228.md)
 without selecting quantities by market data.
 
+### Earlier share columns
+
+Use the [seven periodic readings](../../docs/research/cn-paired-share-columns-results-20261228.md)
+and [seven event notices](../../docs/research/cn-paired-share-action-results-20261228.md)
+only as printed hypotheses. Keep all 45 movement candidates.
+[Four after columns](../../docs/research/cn-paired-share-endpoints-results-20261228.md)
+agree with both daily quantities, one case and three
+controls. Preserve the one earlier 600109 observation.
+Review [earlier windows](../../docs/research/cn-paired-share-earlier-plan-20261228.md)
+and [effective dates](../../docs/research/cn-paired-share-intervening-plan-20261228.md).
+The original failures and both sealed boundaries stand.
+
 ## Next phases
 
 The fixed synthetic capacity check is

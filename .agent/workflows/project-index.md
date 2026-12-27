@@ -518,6 +518,18 @@ change is needed to replay either register.
   in the provider citation. All seven concern the CFO.
   Keep the filing dates and H2 decision unchanged.
 
+### Matching original wording and quantities
+
+- [C1 endpoints](../../docs/research/cn-paired-share-endpoints-results-20261228.md)
+  preserve 56 issuers including 49 without a qualifying
+  comparison. Read [OCR observations](../../docs/research/cn-paired-share-scans-results-20261228.md)
+  as leads only. Preserve the timing and turnover caveats.
+- [SEC quotation positions](../../docs/research/us-departure-quote-positions-results-20261228.md)
+  locate all 137 earlier complete matches uniquely in their
+  original search domains. The seven direct officer links
+  remain, with one fewer same-span CEO classification.
+  No status change for H2 or prospective observation.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

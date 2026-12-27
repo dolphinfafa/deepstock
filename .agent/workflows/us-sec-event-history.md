@@ -731,6 +731,17 @@ questions. Apply the [original position protocol](../../docs/research/us-departu
 before interpreting punctuation. Never use taxonomy as
 the original event, an outcome or trading authority.
 
+### Compare original quote boundaries
+
+On the quantitative computer verify the [original positions](../../docs/research/us-departure-quote-positions-results-20261228.md)
+with `python -B -m scripts.us_h2_quote_positions --save`.
+Recheck only the ordered evidence on the server with
+`python -B -m scripts.report_us_h2_quote_positions --save`.
+Use Conda deepstock. Keep all 91 missing matches, 12
+other-body matches, native punctuation and duplicate uses.
+Apply the [attached-name controls](../../docs/research/us-departure-quote-names-plan-20261228.md)
+locally without resolving identities or evaluating returns.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
