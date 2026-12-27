@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [Reconciled the 002132 version windows](docs/research/cn-002132-versions-results-20261228.md). [Scan checks](docs/research/cn-scan-headings-results-20261228.md) support 15 uses outside the original normal quoted slice. | [Bound the remaining issuer questions](docs/research/cn-primary-anchor-inventory-plan-20261228.md). Preserve both failed admissions. |
-| 25% SEC | Keep [69 normalized SEC section matches](docs/research/us-departure-coverage-results-20261228.md) and 91 unverified passages. | [Test only explicit omissions](docs/research/us-departure-omissions-plan-20261228.md) on the archived sample. Observe the separate pilot. |
+| 50% C1 | [28 additional issuer links](docs/research/cn-primary-anchor-results-20261228.md). Of 641 primary numerical matches, 354 have identity evidence. | [Check 33 missing names](docs/research/cn-primary-introductions-plan-20261228.md). Separate field and version issues from identity. Retain both blocked admissions. |
+| 25% SEC | [16 ordered citation sequences](docs/research/us-departure-omissions-results-20261228.md) in the SEC item and one elsewhere. All 91 full quotes remain unverified. | Observe the existing pilot. Preserve 2024 labels, both failed evaluations and the 2025-26 lock. |
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

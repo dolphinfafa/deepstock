@@ -410,6 +410,16 @@ change is needed to replay either register.
   and [quoted omissions](../../docs/research/us-departure-omissions-plan-20261228.md)
   in the separate SEC source sample.
 
+### Earlier issuer forms and literal omitted text
+
+- [C1](../../docs/research/cn-primary-anchor-results-20261228.md)
+  adds 28 earlier identity confirmations, 17 with field
+  support and six with sole unmarked versions. Preserve the
+  original numerical coverage. Check [33 name cases](../../docs/research/cn-primary-introductions-plan-20261228.md).
+- [SEC citation parts](../../docs/research/us-departure-omissions-results-20261228.md)
+  locate 16 complete sequences in the original item and one
+  elsewhere only. Retain the 91 incomplete whole passages.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

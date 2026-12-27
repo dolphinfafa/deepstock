@@ -626,6 +626,14 @@ section matches. Use the [omissions plan](../../docs/research/us-departure-omiss
 only on the existing 117 filings. Keep all tags and original
 reviews local. Retain the M3 decisions and the sealed sample.
 
+### Whole citations and literal interruptions
+
+Use the [original 228 complete citations](../../docs/research/us-departure-omissions-results-20261228.md).
+Of 26 with internal markers, six have short pieces. Of the
+remaining 20, 16 have uniquely located pieces in order within
+the SEC section and one only in the body. Leave 91 complete
+passages unmatched. No changed event, pilot or holdout.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

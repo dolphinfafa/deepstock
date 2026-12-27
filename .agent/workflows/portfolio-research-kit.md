@@ -978,6 +978,16 @@ separate. Neither admission changed.
 - Check the [remaining earlier identities](../../docs/research/cn-primary-anchor-inventory-plan-20261228.md)
   from the fixed source archives. No scoring or holdout review.
 
+### Primary issuer evidence across both archives
+
+The [additional cover checks](../../docs/research/cn-primary-anchor-results-20261228.md)
+resolve 28 further historical identities in the original
+numerical matches, including 27 normally quoted months. Among
+679 original cases the nested counts are 641 amounts, 354
+identities, 241 field checks and 106 sole unmarked. Keep both
+admissions blocked. Check [missing names](../../docs/research/cn-primary-introductions-plan-20261228.md)
+from the retained original pages only.
+
 ## Next phases
 
 The fixed synthetic capacity check is
