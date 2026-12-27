@@ -691,6 +691,34 @@ reserved minute quota, rewrite rates or equate a missing
 quote to an executable open. Continue with the
 [remaining windows](../../docs/research/cn-turnover-remaining-plan-20261227.md).
 
+### History length and conflicting daily observations
+
+The [full reconciliation](../../docs/research/cn-activity-history-results-20261227.md)
+checks both lengths, actual listed sessions and previous
+receipts. All 1,034 short slots precede listing. The
+exercise contributes 37 uses in three longer histories.
+The cutoff issuer comparison leaves 302 incomplete long
+histories, 613 with no positive denominator and 252,805
+with some positive activity. The last group includes 163
+with rate, symbol or quoted zero objections. Preserve
+all three clocks. A later session cannot substitute for
+an earlier cutoff.
+
+Use the private server in the deepstock Conda environment.
+The [earlier pairs](../../docs/research/cn-turnover-earlier-results-20261227.md)
+include one explicit zero volume and zero amount and two
+pre-mechanism dates. Keep notices at their printed dates.
+Preserve the separate 2020 collection scope. Continue with
+the [joint input check](../../docs/research/cn-activity-components-plan-20261227.md).
+
+```bash
+python -B -m scripts.report_cn_activity_history --save
+python -B -m scripts.report_cn_activity_review --save
+python -B -m scripts.capture_cn_turnover_earlier --first
+python -B -m scripts.capture_cn_turnover_earlier
+python -B -m scripts.report_cn_turnover_earlier --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

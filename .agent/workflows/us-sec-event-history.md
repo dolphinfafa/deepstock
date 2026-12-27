@@ -447,6 +447,26 @@ references only. Preserve source identifiers and resumption
 versions. No new collector, feed polling, signal, exposure
 or historical event is implied.
 
+### G10 operational halt comparison
+
+The [14-session pilot](../../docs/research/us-halt-comparison-results-20261227.md)
+verified 13,154 retained receipts. The three market comparisons
+have 94 strict keys out of 138 historical NYSE keys at displayed
+second precision. Another 30 are diagnostics under alternative
+symbol conventions. Among the 89 strict explicit resumption
+times, the warning arrived inside the interval 88 times, while
+all 89 matching trade schedules arrived after that stated time.
+Full feed polling cannot prove complete warning coverage or
+timely resumption. Use the [state check](../../docs/research/us-halt-warning-plan-20261227.md)
+only on operational logs. Reproduce offline on the quantitative
+computer in Conda deepstock with these modules.
+
+```bash
+python -B -m scripts.report_us_halt_replay --save
+python -B -m scripts.report_us_halt_coverage --save
+python -B -m scripts.report_us_halt_timing --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

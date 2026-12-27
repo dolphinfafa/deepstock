@@ -67,7 +67,7 @@ def contract(observed):
                 restricted=True, retrieved_at_utc=observed)
 
 
-def evidence(root, store, req, reader=None):
+def evidence(root, store, req, reader=None, *, scope=SELECTION):
     target = root / "native" / (req.key + ".json.gz")
     stamp = root / "requests" / (req.key + ".json")
     if not stamp.exists():
@@ -96,7 +96,7 @@ def evidence(root, store, req, reader=None):
         require(entry["status"] == "evidence" and not entry["preview_allowed"], "Unrestricted closing evidence")
         write_json(stamp, dict(version=entry["id"], request=req.body, observed=observed,
                                present=row is not None, digest=sha256(actual).hexdigest(),
-                               raw=digest(target), scope=SELECTION))
+                               raw=digest(target), scope=scope))
     doc = json.loads(stamp.read_bytes())
     item = store.get(doc["version"])
     identity = dict(source=str(target.resolve()), sha256=digest(target), rules=item["rules"],
@@ -106,7 +106,7 @@ def evidence(root, store, req, reader=None):
             and item["raw_sha256"] == item["source_sha256"] == doc["raw"] == identity["sha256"]
             and item["status"] == "evidence" and not item["preview_allowed"] and item["node"] == store.node
             and item["provider"] == "Tushare" and item["market"] == "CN" and doc["request"] == req.body
-            and doc["scope"] == SELECTION and datetime.fromisoformat(doc["observed"]).utcoffset() is not None,
+            and doc["scope"] == scope and datetime.fromisoformat(doc["observed"]).utcoffset() is not None,
             "Changed closing evidence")
     actual = gzip.decompress(store.verified_path(item, "raw").read_bytes())
     row = parse(actual, req)

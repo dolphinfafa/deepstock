@@ -281,6 +281,18 @@ Both C1 admissions remain blocked. The
 used two retained PDFs on the quantitative computer. No new US
 trial, timing calibration or early delivery claim follows.
 
+### Calendar and alert timing checks, December 27
+
+Read the [C1 activity reconstruction](../../docs/research/cn-activity-history-results-20261227.md)
+and [six earlier closing receipts](../../docs/research/cn-turnover-earlier-results-20261227.md)
+for coverage on the archive server. Retain all 299 insufficient
+listings and three contradictory long histories in the later
+issuer comparison. There is no change in original admission.
+The quantitative computer's [halt review](../../docs/research/us-halt-comparison-results-20261227.md)
+verifies the retained Nasdaq and public NYSE dates. Warnings
+and later resumption updates have different clocks. Preserve all
+unpaired keys and the original operational limitations.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
