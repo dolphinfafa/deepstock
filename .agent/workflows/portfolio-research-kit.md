@@ -1070,6 +1070,18 @@ before any share comparison. No published date makes an
 earlier closing count valid at a later cutoff by itself.
 Keep the original clocks, all gaps and the blocked decisions.
 
+### Native share references and distribution checks
+
+Reproduce the [page coverage](../../docs/research/cn-paired-share-readings-results-20261228.md)
+and [coordinate checks](../../docs/research/cn-paired-share-pages-results-20261228.md)
+on the original archive hosts in Conda deepstock. Use the
+[allocation comparison](../../docs/research/cn-paired-distribution-results-20261228.md)
+on 002357, 601126 and their paired controls. The lower
+dividend base on 601126 cannot explain either rate. The
+interim buyback balance repeats the earlier exclusion.
+Keep both C1 admissions blocked. Follow the [column protocol](../../docs/research/cn-paired-share-columns-plan-20261228.md)
+without selecting quantities by market data.
+
 ## Next phases
 
 The fixed synthetic capacity check is

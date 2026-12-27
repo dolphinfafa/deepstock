@@ -507,6 +507,17 @@ change is needed to replay either register.
   spans among three earlier descriptions. Keep the original
   filing as the reference and H2 closed. No new services.
 
+### Checking historical reference dates
+
+- All 449 paired C1 PDFs have [two page indices](../../docs/research/cn-paired-share-readings-results-20261228.md).
+  [Seven share references](../../docs/research/cn-paired-distribution-results-20261228.md)
+  leave two original rate questions open. Keep the 384
+  blank pages separate from text evidence.
+- Of 33 office-specific SEC [disclosure classifications](../../docs/research/us-departure-disclosure-role-results-20261228.md),
+  seven have both a located passage and the direct grammar
+  in the provider citation. All seven concern the CFO.
+  Keep the filing dates and H2 decision unchanged.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

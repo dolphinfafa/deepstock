@@ -716,6 +716,21 @@ review](../../docs/research/us-departure-disclosure-role-plan-20261228.md)
 with the same public and licensed records. Keep all missing
 sources and individual categories local.
 
+### Original disclosure support
+
+Verify the original public location receipt on the
+quantitative computer and use the [local classification join](../../docs/research/us-departure-disclosure-role-results-20261228.md)
+on the licensed server in Conda deepstock.
+
+```bash
+python -B -m scripts.report_us_h2_disclosure_roles --save
+```
+
+Keep all 230 row uses and 228 distinct same-filing
+questions. Apply the [original position protocol](../../docs/research/us-departure-quote-positions-plan-20261228.md)
+before interpreting punctuation. Never use taxonomy as
+the original event, an outcome or trading authority.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
