@@ -881,6 +881,28 @@ python -B -m scripts.report_cn_previous_covers quantitative --save
 python -B -m scripts.report_cn_unresolved_evidence --save
 ```
 
+### C1 development evidence and publication dates
+
+Keep [provider availability](../../docs/research/cn-development-evidence-results-20261228.md)
+separate from earlier public arithmetic, later corrections and
+execution data. Check the 679 primary evidence cases under the
+[original issue protocol](../../docs/research/cn-original-issues-plan-20261228.md).
+Neither admission passed. Reproduce offline in Conda deepstock.
+Run check, witnesses, server dates, income and evidence on the
+server. Use the quantitative computer for collect, fields and
+quantitative dates. Preserve the [fixed excerpts](../../docs/research/cn-dated-excerpts-results-20261228.md).
+
+```bash
+python -B -m scripts.capture_cn_dated_excerpts check
+python -B -m scripts.capture_cn_dated_excerpts collect --save
+python -B -m scripts.report_cn_excerpt_fields --save
+python -B -m scripts.report_cn_excerpt_witnesses --save
+python -B -m scripts.report_cn_excerpt_dates quantitative --save
+python -B -m scripts.report_cn_excerpt_dates server --save
+python -B -m scripts.report_cn_development_income --save
+python -B -m scripts.report_cn_development_evidence --save --rebuild
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

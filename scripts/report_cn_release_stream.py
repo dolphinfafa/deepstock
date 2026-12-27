@@ -26,7 +26,7 @@ FROM detail ORDER BY c,cut,src,role
 """
 
 
-def reconcile(db, values):
+def reconcile(db, values, *, observe=None):
     tables = defaultdict(list)
     for c, source, p, d, token in db.execute("SELECT c,kind,p,d,token FROM stream WHERE kind IN ('1','4','5')"):
         tables[c].append((source, p, d, token))
@@ -71,6 +71,8 @@ def reconcile(db, values):
             signed = {k: amount(v) if v is not None else None for k, v in checked.items()}
             identity = [code, state, signed, issue]
             signature = pin(identity)
+            if observe is not None:
+                observe(code, cut, signature, identity)
             signatures.add(signature)
             history.update(bytes.fromhex(pin([code, cut, signature])))
             if group != "original_complete" or issue:
@@ -93,7 +95,7 @@ def reconcile(db, values):
                 holdout_locked=True, outcomes_examined=False, input_changes=0)
 
 
-def measure(base, progress=False):
+def measure(base, progress=False, *, observe=None):
     with closing(sqlite3.connect(":memory:")) as db:
         db.execute("PRAGMA temp_store=MEMORY")
         original, supplemental = base / DEFAULT.name, base / EXTRA.name
@@ -102,7 +104,7 @@ def measure(base, progress=False):
         values, _ = amounts(db, original, supplemental)
         if progress:
             print(json.dumps(dict(stage="verified", distinct=len(values))), flush=True)
-        return reconcile(db, values)
+        return reconcile(db, values, observe=observe)
 
 
 def report(base, *, save=False, progress=False):

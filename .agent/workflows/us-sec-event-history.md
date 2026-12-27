@@ -571,6 +571,21 @@ file or assign a single parent to a multiple reference. Follow
 the separate [H2 source plan](../../docs/research/us-departure-source-plan-20261228.md)
 on development records only. No new performance trial.
 
+### 2024 H2 source comparison
+
+Reproduce the [fixed sample](../../docs/research/us-departure-source-scope-20261228.md)
+on the quantitative computer and the [offline inventory](../../docs/research/us-departure-source-preflight-20261228.md)
+on the existing licensed server in Conda deepstock.
+
+```bash
+python -B -m scripts.report_us_departure_sample --save
+python -B -m scripts.capture_us_departure_sources --inventory
+```
+
+Keep the 117 local SEC observations separate from provider
+labels. Preserve the 348 earlier responses and the request
+boundaries. No reclassification or historical performance test.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

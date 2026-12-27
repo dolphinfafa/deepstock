@@ -363,6 +363,15 @@ change is needed to replay either register.
   support three candidate originals across two unlinked amendments.
   One additional competitor concerns debt. Preserve original links.
 
+### C1 calendar and 8-K source sample, December 28
+
+- The [calendar](../../docs/research/cn-development-evidence-results-20261228.md)
+  covers 108 cutoffs. Use the historical lookup for dated facts
+  and retain all 8,411 retrospective exceptions separately.
+- The [SEC source sample](../../docs/research/us-departure-source-scope-20261228.md)
+  includes 117 filings in 2024 with two CIK-days already covered.
+  Do not repeat requests on replay. No new trial or subscription.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
