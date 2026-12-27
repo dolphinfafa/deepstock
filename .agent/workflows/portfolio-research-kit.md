@@ -903,6 +903,22 @@ python -B -m scripts.report_cn_development_income --save
 python -B -m scripts.report_cn_development_evidence --save --rebuild
 ```
 
+### Dated C1 primary documents
+
+Use the [original readings and version history](../../docs/research/cn-original-issues-results-20261228.md)
+for the 679 primary months. Preserve all historical warnings.
+Use the server in Conda deepstock with the original libraries.
+
+```bash
+python -B -m scripts.report_cn_issue_readings --save
+python -B -m scripts.report_cn_issue_versions --save
+```
+
+Check [66 further readings](../../docs/research/cn-primary-pages-plan-20261228.md)
+and the [advanced additions](../../docs/research/cn-advanced-remainder-plan-20261228.md)
+separately. The [002181 check](../../docs/research/cn-002181-versions-plan-20261228.md)
+must keep both releases on the same public date.
+
 ## Next phases
 
 The fixed synthetic capacity check is

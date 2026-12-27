@@ -586,6 +586,24 @@ Keep the 117 local SEC observations separate from provider
 labels. Preserve the 348 earlier responses and the request
 boundaries. No reclassification or historical performance test.
 
+### H2 passage verification
+
+Use the [source comparison](../../docs/research/us-departure-source-results-20261228.md)
+and [whole-passage protocol](../../docs/research/us-departure-passage-plan-20261228.md).
+Use Conda deepstock. Run the first two commands on the licensed
+server and the last command on the original quantitative host.
+Offline only. Keep all previous receipts and local classifications.
+
+```bash
+python -B -m scripts.capture_us_departure_sources --save
+python -B -m scripts.report_us_departure_extracts --save
+python -B -m scripts.report_us_departure_passages --save
+```
+
+Do not equate a located passage with a role-specific departure.
+Follow the [heading check](../../docs/research/us-departure-coverage-plan-20261228.md)
+without changing extraction or any decisions.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

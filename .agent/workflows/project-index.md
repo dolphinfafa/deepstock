@@ -372,6 +372,15 @@ change is needed to replay either register.
   includes 117 filings in 2024 with two CIK-days already covered.
   Do not repeat requests on replay. No new trial or subscription.
 
+### Original primary readings and filing source checks
+
+- The [679 C1 months](../../docs/research/cn-original-issues-results-20261228.md)
+  retain all earlier evidence. Keep 518 numerical agreements
+  separate from the 28 cases passing all listed sole-title checks.
+- The [SEC comparison](../../docs/research/us-departure-source-results-20261228.md)
+  retains 117 filings. Preserve the original failed H2 decision
+  and do not repeat any provider requests.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
