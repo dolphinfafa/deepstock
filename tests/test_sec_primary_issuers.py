@@ -115,3 +115,20 @@ def test_publisher_needs_same_two_years_signed_concepts_and_duration():
     duplicated["prior"][1] = duplicated["prior"][0]
     with pytest.raises(DataQualityError):
         clocks.public_fields(row, duplicated)
+
+
+def test_explicit_child_font_size_does_not_restore_hidden_ancestors():
+    pytest.importorskip("lxml")
+    suffix = f'<span style="font-size: 10pt">Item 2.02 <a href="{FILE}">exhibit</a></span>'
+    for style, expected in (("font-size:0", True), ("font-size:0pt", True), ("visibility:hidden", False),
+                            ("display:none", False), ("display:none; font-size:0pt", False)):
+        raw = sample(raw="other.htm", body=f'<div style="{style}">{suffix}</div>')
+        initial = primary.check(raw, EVENT, {FILE: "v"})
+        fresh = primary.check(raw, EVENT, {FILE: "v"}, recover_size=True)
+        assert initial["item"] == [False, False] and not initial["links"]["v"]["visible"]
+        assert fresh["item"] == [expected, expected] and fresh["links"]["v"]["visible"] == expected
+        assert fresh["single"] == initial["single"] and fresh["links"]["v"]["direct"]
+    for rule in ("10%", "1em", "inherit", "unset", "0.0pt", "larger", "10px; font-size: 0"):
+        node = suffix.replace("10pt", rule)
+        raw = sample(raw="other.htm", body=f'<div style="font-size:0">{node}</div>')
+        assert not primary.check(raw, EVENT, {FILE: "v"}, recover_size=True)["links"]["v"]["visible"]

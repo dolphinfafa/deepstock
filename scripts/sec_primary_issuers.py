@@ -21,6 +21,26 @@ def hidden(tag, attrs):
     return tag in OMIT or "hidden" in attrs or bool(SUPPRESS.search(attrs.get("style") or ""))
 
 
+PERMANENT = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:collapse|hidden))"
+                       r"\s*(?:!important\s*)?(;|$)", re.I)
+SIZES = re.compile(r"(?:^|;)\s*font-size\s*:\s*([^;]*)", re.I)
+
+
+def masking(tag, attrs, inherited, recover_size):
+    """Separate inherited zero size from an explicitly suppressed subtree in the supplementary read."""
+    blocked, zero = inherited
+    if not recover_size:
+        return blocked or hidden(tag, attrs), False
+    style = attrs.get("style") or ""
+    blocked = blocked or tag in OMIT or "hidden" in attrs or bool(PERMANENT.search(style))
+    sizes = [v.strip().lower() for v in SIZES.findall(style)]
+    if any(re.fullmatch(r"0(?:px|pt)?\s*(?:!important\s*)?", v) for v in sizes):
+        zero = True
+    elif len(sizes) == 1 and re.fullmatch(r"[1-9]\d{0,2}(?:\.\d+)?(?:pt|px)", sizes[0]):
+        zero = False
+    return blocked, zero
+
+
 def compact(value):
     return " ".join(value.replace("\u200b", "").split())
 
@@ -52,7 +72,7 @@ def destination(raw, event, filename):
     return path == expected or (not part.netloc and path in (filename, "./" + filename))
 
 
-def tree(raw):
+def tree(raw, *, recover_size=False):
     from lxml import etree
     parser = etree.HTMLParser(no_network=True, encoding="utf-8")
     root = etree.HTML(raw.encode("utf-8"), parser=parser)
@@ -60,10 +80,11 @@ def tree(raw):
         return None
     facts, contexts, anchors, visible = [], [], [], []
 
-    def visit(node, muted):
+    def visit(node, inherited):
         if not isinstance(node.tag, str):
             return
-        masked = muted or hidden(node.tag, node.attrib)
+        state = masking(node.tag, node.attrib, inherited, recover_size)
+        masked = any(state)
         if node.tag == "ix:nonnumeric":
             term = FACTS.get((node.get("name") or "").lower())
             if term:
@@ -80,11 +101,11 @@ def tree(raw):
         if not masked and node.text:
             visible.append(node.text)
         for child in node:
-            visit(child, masked)
+            visit(child, state)
             if not masked and child.tail:
                 visible.append(child.tail)
 
-    visit(root, False)
+    visit(root, (False, False))
     return pack(facts, contexts, anchors, visible, bool(list(root.iter("base"))))
 
 
@@ -95,7 +116,8 @@ def pack(facts, contexts, anchors, visible, base):
 
 class Stream(HTMLParser):
     """Read the same four structures without building an HTML tree."""
-    def __init__(self):
+    def __init__(self, *, recover_size=False):
+        self.recover_size = recover_size
         super().__init__(convert_charrefs=True)
         self.frames = []
         self.contexts, self.facts, self.anchors, self.words = [], [], [], []
@@ -106,14 +128,15 @@ class Stream(HTMLParser):
         if tag in ("a", "ix:nonnumeric", "xbrli:context", "xbrli:identifier") and len(values) != len(attrs):
             self.invalid = True
         parent = self.frames[-1] if self.frames else None
-        masked = bool(parent and parent["hidden"]) or hidden(tag, values)
+        state = masking(tag, values, parent["state"] if parent else (False, False), self.recover_size)
+        masked = any(state)
         if tag == "base":
             self.base = True
         if tag == "a" and "href" in values:
             self.anchors.append((values["href"], masked))
         if tag in VOID:
             return
-        node = dict(tag=tag, hidden=masked)
+        node = dict(tag=tag, hidden=masked, state=state)
         if tag == "ix:nonnumeric" and values.get("name", "").lower() in FACTS:
             node.update(kind=FACTS[values["name"].lower()], ref=values.get("contextref", ""),
                         bad=flags(values), text=[])
@@ -206,9 +229,9 @@ def identity(reading, cik):
     return dict(status=state, scope=scope, hidden=dict(counts), contexts=len(reading["contexts"]))
 
 
-def check(raw, event, attachments):
-    native = tree(raw)
-    alternate = Stream()
+def check(raw, event, attachments, *, recover_size=False):
+    native = tree(raw, recover_size=recover_size)
+    alternate = Stream(recover_size=recover_size)
     alternate.feed(raw)
     other = alternate.result()
     identities = [identity(r, event["cik"]) for r in (native, other)]

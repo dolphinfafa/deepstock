@@ -13,7 +13,7 @@ from scripts.report_sec_source_pilot import EVENTS, SAMPLE, require, select
 from scripts.sec_primary_issuers import check
 
 
-def audit(*, progress=False):
+def audit(*, progress=False, recover_size=False):
     records, seen = [], set()
     for i, event in enumerate(select(SOURCE / EVENTS)):
         primary, extras = files(PILOT, event["accession"])
@@ -21,7 +21,7 @@ def audit(*, progress=False):
         require(event["form"] == "8-K" and primary not in extras.values() and len(extras) == len(set(extras.values()))
                 and not seen.intersection(extras.values()), "Unexpected primary membership")
         seen.update(extras.values())
-        result = check(raw, event, extras)
+        result = check(raw, event, extras, recover_size=recover_size)
         records.append(dict(i=i, cik=event["cik"], accession=event["accession"], primary=pin(stamp), **result))
         if progress and i % 50 == 49:
             print(json.dumps(dict(checked=i + 1)), flush=True)
@@ -50,11 +50,34 @@ def summarize(data):
 PROOF = "1dbf96d8bf0f65e28a0dfc689d5eab16e25fd8acf477e3f3dffbad0328a01afe"
 
 
-def report(output=OUTPUT, *, progress=False, save=False):
-    data = audit(progress=progress)
-    require(pin(data) == PROOF, "Changed original primary evidence")
+RECOVERED = "948cfaa220adf9a38a5abefe42c646d8e237412dfc340d0ee7e82d77f9daf514"
+
+
+def differences(initial, supplement):
+    changed = []
+    for a, b in zip(initial["records"], supplement["records"], strict=True):
+        require(all(a[k] == b[k] for k in a if k not in ("item", "links", "identity"))
+                and all(all(left[k] == right[k] for k in ("status", "scope", "contexts"))
+                        and left["hidden"].get("cik") == right["hidden"].get("cik")
+                        for left, right in zip(a["identity"], b["identity"], strict=True))
+                and a["links"].keys() == b["links"].keys(),
+                "Formatting changed issuer evidence")
+        require(all(a["links"][v][k] == b["links"][v][k] for v in a["links"] for k in ("counts", "direct")),
+                "Changed attachment membership")
+        if a != b:
+            changed.append(b["i"])
+    return changed
+
+
+def report(output=OUTPUT, *, progress=False, save=False, recover_size=False):
+    data = audit(progress=progress, recover_size=recover_size)
+    key = RECOVERED if recover_size else PROOF
+    require(pin(data) == key, "Changed original primary evidence")
+    if recover_size:
+        initial = audit()
+        require(pin(initial) == PROOF and differences(initial, data) == [156], "Different secondary style check")
     if save:
-        path = output / "primary-issuers" / (PROOF + ".json")
+        path = output / "primary-issuers" / (key + ".json")
         if not path.exists():
             write_json(path, data)
         require(json.loads(path.read_bytes()) == data, "Changed issuer archive")
@@ -65,4 +88,5 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--save", action="store_true")
     cli.add_argument("--progress", action="store_true")
+    cli.add_argument("--recover-size", action="store_true")
     print(json.dumps(report(**vars(cli.parse_args())), sort_keys=True))
