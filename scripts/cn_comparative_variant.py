@@ -19,7 +19,7 @@ from scripts.report_cn_supplement_join import summarize
 
 CURRENT = "abf7947427a279fab31457b7288a5630ff3117a7eb4e06ce132fc9c2e64c6231"
 JOINED = "7ee833805aae80f5203d40ae02e1e11b3f79702f17b8c32d662931ddb035b3b6"
-VARIANTS = ("extended_issuer", "paired_issuer", "income_positions")
+VARIANTS = ("extended_issuer", "paired_issuer", "income_positions", "unit_positions")
 
 
 def original(base):

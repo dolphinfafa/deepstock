@@ -611,6 +611,29 @@ signs has an explicit before amount. Preserve every veto
 on date, earlier version and statement scope. Never add
 independently obtained gains or backfill a comparison.
 
+### Reported unit and precision checks
+
+Use [both unit registers](../../docs/research/cn-comparative-units-results-20261227.md)
+to replay the 610 original duration, scale and currency
+objections. Preserve the 93 coarser observations. The 574
+component matches to a printed amount do not certify the lost
+digits. Seven separate precise positions support 18 additional
+issuer-months, with no new opposite signs. Both annual
+objections stand. The [evidence index](../../docs/research/cn-comparative-index-plan-20261227.md)
+keeps every alternate replay distinct.
+
+Use the quantitative scope on the collection computer, server
+on the development server. The second command is quantitative
+only. Run the last two on the development server after checking
+the saved receipts. Keep all original pages on their own hosts.
+
+```bash
+python -B -m scripts.report_cn_statement_units "$host" --folder "$ROOT/scope-pages" --save
+python -B -m scripts.report_cn_unit_annuals --folder "$ROOT/scope-pages" --cache "$ROOT/comparative" --save
+python -B -m scripts.report_cn_unit_controls --save
+python -B -m scripts.report_cn_unit_months --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

@@ -241,6 +241,13 @@ and separate alternative readings. The [SEC clock reconciliation](../../docs/res
 has seven possible overlaps plus Jacobs separately. No
 timely local receipt or independent consensus is established.
 
+The [unit review](../../docs/research/cn-comparative-units-results-20261227.md)
+finds 18 further dated demonstrations under a separate exact
+statement check. Do not add cross-study counts or use coarse
+positions as exact amounts. The [prior SEC outlooks](../../docs/research/us-prior-outlook-results-20261227.md)
+supply three revenue ranges and one conditional GAAP diluted
+EPS point for the next quarter. All were retrieved later.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

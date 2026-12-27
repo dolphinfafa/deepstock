@@ -1,0 +1,9 @@
+index,issuer,cik,accession,filed,prior_end,target_end,prior_fiscal,target_fiscal,revenue_low_usd_million,revenue_high_usd_million,gaap_eps_usd,adjusted_eps_low_usd,adjusted_eps_high_usd,condition,source
+65,Intel,50863,0000050863-24-000008,2024-01-25,2023-12-30,2024-03-30,2023Q4,2024Q1,12200,13200,-0.25,0.13,0.13,midpoint,https://www.sec.gov/Archives/edgar/data/50863/000005086324000008/q423_earningsrelease.htm
+95,Allegion,1579241,0001579241-24-000004,2024-02-20,2023-12-31,2024-03-31,2023Q4,2024Q1,,,,,,annual_only,https://www.sec.gov/Archives/edgar/data/1579241/000157924124000004/exhibit991-pressreleasedat.htm
+120,Verisk,1442145,0001437749-24-014063,2024-05-01,2024-03-31,2024-06-30,2024Q1,2024Q2,,,,,,annual_only,https://www.sec.gov/Archives/edgar/data/1442145/000143774924014063/ex_631742.htm
+121,CBRE Group,1138118,0001138118-24-000011,2024-05-03,2024-03-31,2024-06-30,2024Q1,2024Q2,,,,,,annual_only,https://www.sec.gov/Archives/edgar/data/1138118/000113811824000011/cbre-20240503x8kexx991.htm
+124,Jacobs,52988,0000052988-24-000030,2024-05-07,2024-03-29,2024-06-28,2024Q2,2024Q3,,,,,,annual_only,https://www.sec.gov/Archives/edgar/data/52988/000005298824000030/jfy2024q2earningsrelease.htm
+129,Arista,1596532,0001596532-24-000171,2024-05-07,2024-03-31,2024-06-30,2024Q1,2024Q2,1620,1650,,,,revenue_margins,https://www.sec.gov/Archives/edgar/data/1596532/000159653224000171/ex991q124-earningsrelease.htm
+186,CrowdStrike,1535527,0001535527-24-000017,2024-08-28,2024-07-31,2024-10-31,2025Q2,2025Q3,979.2,984.7,,0.80,0.81,also_annual,https://www.sec.gov/Archives/edgar/data/1535527/000153552724000017/crwd-20240828xex991.htm
+188,Apple,320193,0000320193-24-000080,2024-08-01,2024-06-29,2024-09-28,2024Q3,2024Q4,,,,,,none_in_release,https://www.sec.gov/Archives/edgar/data/320193/000032019324000080/a8-kex991q3202406292024.htm

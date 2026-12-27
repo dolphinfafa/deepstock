@@ -121,3 +121,102 @@ headings. Never split an amount into different columns or
 treat an adjusted owner row as the ordinary row. The original
 one-sided readings, warnings and exclusion decisions remain
 fixed even when this diagnostic succeeds.
+
+## Header control and physical amount rules
+
+Before examining cells, a second header check counted all
+610 currency, scale or duration objections. It matched 120
+scaled headings in both engines with one explicit currency,
+fiscal duration, unit and column sequence, including 98 in
+thousands of yuan, 13 in ten thousands and nine in millions.
+There were 21 more full yuan headers among the currency
+objections. None of the 246 original period objections passed.
+The compact preliminary signatures for 607 and three tables
+are `6191276345614eaa66f42b633072add2f67726bc3d19c2ea300fca4f92a2c459`
+and `d125550c9329d06890772155be739bf60c520623f4c4c7aad5070a47606f2c5c`.
+
+For these statements check both the current and comparison
+columns and every standalone third quarter where present.
+Require a complete number within each slot in both engines.
+Use PDFium character locations and PyPDF text runs. Each
+signed monetary cell must occupy one contiguous block with
+grouping commas only in groups of three. Separate cells must
+be separated horizontally and agree with each header.
+Preserve explicit losses and reject detached signs. A complete
+parenthesized negative must be wholly in one cell. Never infer
+missing decimals. Require both engines to agree on every
+amount, location, printed unit and precision, and the presence
+and text of the preparer line. Reject more than one physical
+candidate or period. Require the printed net to equal parent
+plus minority exactly on the displayed scale for every
+column. Keep failures, residuals and the original 610
+denominator. For non-yuan units store the exact multiplier
+and printed increment with the scaled amount fingerprint.
+Do not hypothesize a rounding convention. No coarsely printed
+amount can supply a precise addition to a historical series.
+
+## Before any provider comparison
+
+The two physical batches reproduce the full pre-comparison
+set. The output records are
+`e381eb0b6a872e69c57a7d69476092807253ddae77cc19e5f01b8ad767dd6715`
+on the server and
+`992956d55d091c887e52fbe737d1e166885f71f005593f6f348fce8c274008a5`
+on the collection computer. Ten positions have exact fen
+precision. Of 93 coarser positions one has a unit of one
+yuan, two have an increment of ten yuan, ten have an increment
+of 100 yuan, 73 have an increment of one thousand yuan, and
+seven have an increment of one million yuan. The remaining
+507 are unresolved. No supplier values entered the checks.
+
+For every additional reading use the [prior objections](cn-comparative-unshared-plan-20261227.md)
+and annual and September comparisons unchanged. Keep each
+veto and every previous candidate amount, including earlier
+quarter and issuer vetoes. Require a direct issuer, agreement
+with an explicit preparer name if present, and no earlier
+warning other than the missing shared column. Only the exact
+fen cases which meet these rules can enter an independent
+dated sensitivity. Reconstruct the original 17,432 months
+with all four roles and the 309 sign differences. Require the
+prior 402 date gaps, 72 separate-day histories and 11 transitions
+to remain unsupported. No combination with other sensitivities.
+For coarser positions report the original issuer and version
+checks and the number of exact-date component uses. A digest
+matching a scaled display is only an equality with the face of
+the statement, never a known supplier precision or a repair.
+Do not relax or tune any threshold. Leave all existing statuses
+and historic inputs untouched.
+
+## Two further quarter checks
+
+The exact seven cases cleared the original vetoes. Eighteen
+months gained documentary support in the separate replay.
+None belonged to the 309 sign changes. Coarser values remain
+excluded. The original 10-document key is
+`ef5f24af344a777b4ca8db9a1e5e3795f0c21907c2d32aa39829deef7be64bea`.
+Three precise reports remained out, a name mismatch or missing
+direct identity and two quarter checks. Only the latter two
+have known original quarterly candidates. Revisit the
+000564 FY2016 annual and 000031 FY2019 annual on the collecting
+computer. Verify each original native position and signed sum,
+then apply the [previously fixed quarter test](cn-comparative-objections-results-20261227.md)
+on that page and the immediately preceding page. Report any
+different layout separately, and any residual in fen, with no
+input or veto changes. Never infer the missing quarter from the
+annual or choose a sign by closeness.
+
+The exact prior page rule rejected both layouts under the
+heading or unit test. The first check is
+`d473a0a22039f3a138ed3f447031fac60164cb0491fde7d17e8e102983954930`.
+On physical pages 6 and 11, respectively, both readers see
+a four-character unit line and four ordered quarter headings,
+without the earlier month-range row. The native residual is
+one fen for 000564 and zero for the one available 000031
+reading. Retain this first pass exactly. On the same grids,
+use an independent location diagnostic for a simple four
+quarter table with the literal yuan unit. Require one exact
+quarter sequence, an ordinary parent income row, four revenue
+cells and the separate adjusted label. Require both engines
+and all corresponding native amount fingerprints as in the
+eight earlier cases. Do not grant this diagnostic the missing
+standalone duration or currency evidence. No reclassification.

@@ -33,11 +33,12 @@ def queue():
     return papers
 
 
-def version(folder, row):
+def version(folder, row, *, expected=ENDPOINT):
+    require(expected in (ENDPOINT, "prior-results-release"), "Unknown exhibit endpoint")
     path = folder / (pin(row) + ".json.gz")
     raw = gzip.decompress(path.read_bytes())
     packet = json.loads(raw)
-    require(packet["source"] == row and packet["provider"] == "SEC" and packet["endpoint"] == ENDPOINT
+    require(packet["source"] == row and packet["provider"] == "SEC" and packet["endpoint"] == expected
             and canonical(packet) == raw, "Different original receipt or relationship")
     data = packet["data"]
     html = inspect_raw(row["url"], data)
@@ -46,11 +47,13 @@ def version(folder, row):
     return html, dict(request=pin(row), evidence=sha256(raw).hexdigest(), body=sha256(html.encode()).hexdigest())
 
 
-def get(folder, row):
+def get(folder, row, *, expected=ENDPOINT):
     import deepstock.web.config  # noqa: F401
 
+    require(expected in (ENDPOINT, "prior-results-release"), "Unknown exhibit endpoint")
+
     def capture(provider, endpoint, value, market, restricted=False):
-        require((provider, endpoint, market, restricted) == ("SEC", ENDPOINT, "US", False), "Wrong capture")
+        require((provider, endpoint, market, restricted) == ("SEC", expected, "US", False), "Wrong capture")
         raw = canonical(dict(provider=provider, endpoint=endpoint, source=row, data=value))
         target = folder / (pin(row) + ".json.gz")
         temp = target.with_suffix(".part")
@@ -68,10 +71,10 @@ def get(folder, row):
         client = FairAccessClient(raw, SOURCE / "sec-cooldown.json", backoff=())
         require(client.enabled()[0] and not client.cooldown_until(), "SEC disabled or cooling down")
         time.sleep(1.1)
-        result = client.get(ENDPOINT, url)
+        result = client.get(expected, url)
         require(client.stats["requests"] == raw.requests == 1 and result.url == url
                 and result.http_status == 200 and not result.redirects, "Unapproved SEC response")
-        html, receipt = version(folder, row)
+        html, receipt = version(folder, row, expected=expected)
         require(receipt["evidence"] == result.capture_version and result.body == html, "Changed attachment bytes")
 
 

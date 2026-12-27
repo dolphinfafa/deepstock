@@ -393,6 +393,28 @@ both an EPS expression and a dollar figure. No estimate or
 trade signal can be inferred. No free trial, paid feed, AI
 call, credential change, event return or holdout access.
 
+### Prior company guidance and quarterly accounting basis
+
+The [previous earnings releases](../../docs/research/us-prior-outlook-results-20261227.md)
+contain three quarter-specific revenue ranges and only one
+explicit quarterly GAAP diluted EPS forecast. Keep the midpoint
+condition, four annual-only cases, non-GAAP columns, separate
+Jacobs classification and Apple absence. All eight retained
+observations were after the 2024 decisions. These are first-party
+forecasts under this definition. They do not establish consensus.
+Do not apply the checks to the 32 earlier guidance labels.
+
+Offline on the quantitative host with Conda deepstock, use
+the four modules in this order. Preserve the current report,
+its release, the prior forecast and actual receipt separately.
+
+```bash
+python -B -m scripts.report_sec_prior_outlook_calendar --save
+python -B -m scripts.capture_sec_prior_outlook --save
+python -B -m scripts.capture_sec_prior_releases --save
+python -B -m scripts.report_sec_prior_outlook --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
