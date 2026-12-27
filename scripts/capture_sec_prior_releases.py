@@ -57,18 +57,23 @@ PLAN = "55677f81fbd19b1f4c1a581a1f925def3774d833aaf6e5864baf7a145f8c601a"
 def copies(*, fetch=False, progress=False):
     rows = queue()
     require(pin(rows) == PLAN, "Changed earlier release requests")
+    return retrieve(rows, RELEASES, ENDPOINT, "prior-results", fetch=fetch, progress=progress)
+
+
+def retrieve(rows, folder, endpoint, label, *, fetch, progress):
+    require(len({pin(r) for r in rows}) == len(rows) and rows, "Invalid exhibit request set")
     names = [pin(r) + ".json.gz" for r in rows]
 
     def visit():
-        held = {p.name for p in RELEASES.glob("*.json.gz")}
-        require(held == set(names[:len(held)]) and not any(RELEASES.glob("*.part")), "Invalid receipt prefix")
+        held = {p.name for p in folder.glob("*.json.gz")}
+        require(held == set(names[:len(held)]) and not any(folder.glob("*.part")), "Invalid receipt prefix")
         result = []
         for name, row in zip(names, rows, strict=True):
             if name not in held:
                 require(fetch, "No release on the original host")
-                get(RELEASES, row, expected=ENDPOINT)
-            path = RELEASES / name
-            html, receipt = version(RELEASES, row, expected=ENDPOINT)
+                get(folder, row, expected=endpoint)
+            path = folder / name
+            html, receipt = version(folder, row, expected=endpoint)
             meta = json.loads(gzip.decompress(path.read_bytes()))
             stamp = meta["data"]["observed_at"]
             require(datetime.fromisoformat(stamp).utcoffset() is not None and pin(meta) == receipt["evidence"],
@@ -79,7 +84,7 @@ def copies(*, fetch=False, progress=False):
         return result
 
     if fetch:
-        with _command_lock(RELEASES, "prior-results") as exclusive:
+        with _command_lock(folder, label) as exclusive:
             require(exclusive, "Active release collection")
             return visit()
     return visit()

@@ -634,6 +634,23 @@ python -B -m scripts.report_cn_unit_controls --save
 python -B -m scripts.report_cn_unit_months --save
 ```
 
+### Evidence by company and month
+
+Use [the private index](../../docs/research/cn-comparative-index-results-20261227.md)
+on the server. Rebuild with `scripts.report_cn_comparative_index --save`
+or supply the exact registered `--index`, `--symbol` and `--cutoff`
+without saving. One date has one entry. Every demonstration must
+explain all four roles independently. The 7,334 original and
+1,790 other individually demonstrated months include 144 and
+30 opposite signs. Never sum six separate gains or splice
+positions. The 8,308 unverified months include 135 opposite
+ones. Of the latter 67 fail on a single original and 32 on
+just identity or column positions. Use the
+[fixed next checks](../../docs/research/cn-comparative-captions-plan-20261227.md)
+across source populations. Preserve 402 original date gaps,
+including three conditional demonstrations, all 72 different
+days and 11 transitions. No production admission follows.
+
 ## Next phases
 
 The fixed synthetic capacity check is

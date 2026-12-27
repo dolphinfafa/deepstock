@@ -34,7 +34,7 @@ def queue():
 
 
 def version(folder, row, *, expected=ENDPOINT):
-    require(expected in (ENDPOINT, "prior-results-release"), "Unknown exhibit endpoint")
+    require(expected in (ENDPOINT, "prior-results-release", "outlook-notice-exhibit"), "Unknown exhibit endpoint")
     path = folder / (pin(row) + ".json.gz")
     raw = gzip.decompress(path.read_bytes())
     packet = json.loads(raw)
@@ -50,7 +50,7 @@ def version(folder, row, *, expected=ENDPOINT):
 def get(folder, row, *, expected=ENDPOINT):
     import deepstock.web.config  # noqa: F401
 
-    require(expected in (ENDPOINT, "prior-results-release"), "Unknown exhibit endpoint")
+    require(expected in (ENDPOINT, "prior-results-release", "outlook-notice-exhibit"), "Unknown exhibit endpoint")
 
     def capture(provider, endpoint, value, market, restricted=False):
         require((provider, endpoint, market, restricted) == ("SEC", expected, "US", False), "Wrong capture")

@@ -248,6 +248,18 @@ positions as exact amounts. The [prior SEC outlooks](../../docs/research/us-prio
 supply three revenue ranges and one conditional GAAP diluted
 EPS point for the next quarter. All were retrieved later.
 
+### December 27 exception index and intermediate SEC notices
+
+The C1 [dated evidence catalogue](../../docs/research/cn-comparative-index-results-20261227.md)
+keeps separate replays and finds 8,308 months without a
+complete demonstration. Keep the 135 open opposite cases and
+the 240 missing earnings calculations separate. The [SEC
+review](../../docs/research/us-outlook-notices-results-20261227.md)
+checked all 17 intervening current filings and nine other
+documents. No target-quarter numeric replacement identified.
+Keep issuer statements separate from consensus and receipts
+separate from historical availability. All formal blocks stand.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

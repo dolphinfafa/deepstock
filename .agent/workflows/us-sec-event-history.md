@@ -415,6 +415,20 @@ python -B -m scripts.capture_sec_prior_releases --save
 python -B -m scripts.report_sec_prior_outlook --save
 ```
 
+### December 27 intervening company statements
+
+The [interior window checks](../../docs/research/us-outlook-notices-results-20261227.md)
+preserved all 29 notices. Eight stay outside the earlier
+interval. Verify 17 current reports, five associated exhibits
+and four earlier periodic filings on the quantitative computer.
+Use the offline commands in the report, without `--fetch`.
+The text includes Intel's historical reference, CBRE's 2027
+run rate, CrowdStrike customer risks and Apple's tax charge.
+No matching quarterly guide revision in the reviewed text.
+Nor is current validity established. Keep the repeat separate
+and every historical delivery unresolved. No replacement of
+targets, scoring, current periodic data or market reaction.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
