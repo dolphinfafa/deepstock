@@ -1,0 +1,142 @@
+"""Verify existing and additional public filings for the fixed fiscal-advance audit, offline by default."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import re
+import shutil
+
+import httpx
+
+from deepstock.data.store import write_json
+from deepstock.strategies.cn.auction.forward import _command_lock
+from scripts.capture_cn_panel_inputs import DEFAULT
+from scripts.capture_cn_prior_documents import Bounded, RESERVE
+from scripts.cn_public_reports import pin, resolve, retrieve
+from scripts.report_cn_interim_comparisons import SECURITY
+from scripts.report_cn_statement_evidence import require
+
+FOLDER = "cn-advanced-reports-20261227"
+BUDGET = 7 * 2**29
+DOCUMENTS = {
+    "server": (445, 1100148, "15d251dcddb56a99060543bb838aacc1aebb88124cc27087e6fb786ad301ddf3"),
+    "previous": (28, 75129, "983c9da3efbd9f40c1ca8523ce11a70036fcf955ada8791ffc4b356fb23bedfe"),
+    "additional": (1747, 3008905, "dfdd50e793c26f5ed38ca4447d3656dbae56f4ef68ab882671a9476f28021963"),
+}
+PRIOR = ("cn-prior-documents-20261227", "cn-prior-annual-20261227", "cn-prior-covers-20261227",
+         "cn-band-announcements-20261227", "cn-listing-dates-20261227")
+SERVER = ("cn-allocation-notices-20261227", "cn-component-evidence-20261226", "cn-doc-evidence-20261226",
+          "cn-issuer-evidence-20261225", "cn-late-evidence-20261226")
+
+
+def verify_claims(rows, scope):
+    n, kb, proof = DOCUMENTS[scope]
+    require(len(rows) == n and pin(rows) == proof and sum(v[-1] for v in rows.values()) == kb,
+            "Different public filing list")
+    names = set()
+    for path, (period, code, estimate) in rows.items():
+        require(SECURITY.fullmatch(path) and re.fullmatch("[0-9]{6}", code) and type(estimate) is int
+                and 0 < estimate <= 40960 and "20100101" <= period < path[10:20].replace("-", "") <= "20201231"
+                and period[4:] in {"0331", "0630", "0930", "1231"}, "Out-of-scope fiscal document")
+        names.add(path.split("/")[-1].lower())
+    require(len(names) == n, "Repeated local file name")
+
+
+def claims(base, scope):
+    metadata = json.loads((base / FOLDER / (scope + ".json")).read_bytes())
+    verify_claims(metadata, scope)
+    return metadata
+
+
+def locations(base, scope):
+    require(scope in DOCUMENTS, "Unknown local archive")
+    return [base / folder for folder in (SERVER if scope == "server" else PRIOR if scope == "previous" else [FOLDER])]
+
+
+def observation(file, version):
+    header = json.loads(file.with_suffix(".json").read_bytes())
+    field = "seen" if file.parent.parent.name == "cn-issuer-evidence-20261225" else "received_at"
+    require(datetime.fromisoformat(header[field]).utcoffset() is not None and
+            version == header["sha256"] and header["nbytes"] == file.stat().st_size, "Changed public receipt")
+    return [version, header[field], header["nbytes"]]
+
+
+def acquire(base, schedule, client, *, progress=False):
+    """Reserve for the whole verified inventory, including resumed files."""
+    root = base / FOLDER
+    reserve = root / "refused.json"
+    require(not reserve.exists(), "Review previous refusal")
+    saved = root / "additional-receipts.json"
+    total, present = 0, {}
+    for path in sorted(schedule):
+        existing = resolve(path, [root])
+        if existing:
+            present[path] = observation(*existing)
+            total += present[path][-1]
+    require(total <= BUDGET, "Existing inventory over budget")
+    failures = []
+    for i, path in enumerate(sorted(schedule), 1):
+        if path not in present:
+            require(client is not None and not saved.exists(), "Incomplete sealed inventory")
+            limit = min(BUDGET - total, shutil.disk_usage(root).free - RESERVE - 2**22, 40 * 2**20)
+            require(limit > 0, "Insufficient free space for public document")
+            try:
+                result = retrieve(Bounded(client, limit), path, root)
+            except httpx.TransportError:
+                failures.append(path)
+                require(len(failures) <= 5, "Repeated transport errors")
+                continue
+            present[path] = observation(*result)
+            total += present[path][-1]
+            require(total <= BUDGET, "Unexpected cumulative size")
+        if progress and (i == 1 or i % 50 == 0 or i == len(schedule)):
+            print(json.dumps(dict(processed=i, present=len(present), bytes=total, failures=len(failures))), flush=True)
+    require(not failures and present.keys() == schedule.keys(), "Incomplete collection, retain verified receipts")
+    return present
+
+
+def refusal(root, response):
+    if response.status_code != 200:
+        write_json(root / "refused.json", dict(status=response.status_code,
+                   received_at=datetime.now(timezone.utc).isoformat()))
+        require(False, "Stop on unavailable public document")
+
+
+def verify(base, scope, *, fetch=False, progress=False):
+    require(not fetch or scope == "additional", "Existing documents are strictly offline")
+    root = base / FOLDER
+    schedule = claims(base, scope)
+    saved = root / (scope + "-receipts.json")
+    if fetch:
+        require(not any(resolve(path, locations(base, "previous")) for path in schedule),
+                "Do not acquire an existing file")
+        with _command_lock(root, "acquisition") as acquired:
+            require(acquired, "Parallel acquisition prohibited")
+            hooks = {"response": [lambda response: refusal(root, response)]}
+            with httpx.Client(follow_redirects=False, event_hooks=hooks) as client:
+                records = acquire(base, schedule, client, progress=progress)
+            if not saved.exists():
+                write_json(saved, records)
+    else:
+        records = {}
+        trees = locations(base, scope)
+        for path in sorted(schedule):
+            entry = resolve(path, trees)
+            require(entry is not None, "Missing dated public PDF")
+            records[path] = observation(*entry)
+    if scope == "additional" or saved.exists():
+        require(json.loads(saved.read_bytes()) == records, "Different document observations")
+    return dict(scope=scope, descriptions=DOCUMENTS[scope][-1], number=len(records),
+                bytes=sum(v[-1] for v in records.values()), proof=pin(records),
+                strategy_input_approved=False, holdout_locked=True, outcomes_examined=False)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("scope", choices=sorted(DOCUMENTS))
+    cli.add_argument("--base", type=Path, default=DEFAULT.parent)
+    cli.add_argument("--fetch", action="store_true")
+    cli.add_argument("--progress", action="store_true")
+    print(json.dumps(verify(**vars(cli.parse_args())), sort_keys=True))
