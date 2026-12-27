@@ -201,6 +201,12 @@ The [SEC table review](../../docs/research/us-markup-rejections-results-20261227
 adds five separate accounting checks. No additional event has
 both a timely current form and a timed page with both years.
 
+The [September table experiment](../../docs/research/cn-comparative-september-controls-20261227.md)
+preserves the initial readings and three new direct fields on the
+control collections. [Three partial SEC exhibits](../../docs/research/us-incomplete-cells-results-20261227.md)
+have full printed roles under the supplementary rules. Two pass
+the accounting checks. There is no new timely periodic input.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

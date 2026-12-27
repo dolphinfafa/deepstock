@@ -430,6 +430,16 @@ verified 40 earlier name links on the initial collections.
 Only 11 signed pairs remain if every chosen cover is required
 to be present. Neither result changes the original 476.
 
+The [September grid check](../../docs/research/cn-comparative-september-controls-20261227.md)
+is independent of the first registration. The design set yielded
+104 direct candidates. The earlier files had 24 matching controls
+and three additional direct readings. Reopen the complete set with
+`scripts.report_cn_september_attribution` on its original host.
+Use the same native cache and source proof and pass the parent
+directory of `scope-pages` as `--folder`. Keep all detached signs,
+split values and missing positions in the totals. No retroactive
+use of comparative columns.
+
 After the complete replay, verify the ordered segment digests
 against the full reading on the quantitative host and compare
 with the independently retained boundaries on the MacBook.

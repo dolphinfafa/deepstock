@@ -297,6 +297,21 @@ python -B -m scripts.report_sec_markup_alignment --save
 python -B -m scripts.report_sec_markup_publication --save
 ```
 
+The [single-role check](../../docs/research/us-incomplete-cells-results-20261227.md)
+retains all 19 incomplete durations. The three supplementary
+pairs have 18 matching numbers and their own timed distribution
+pages. Two pass both accounting layers. The missing common table
+at 149 remains a veto. No timely periodic input was added.
+Run the following offline readers in order on the quantitative
+computer in the deepstock environment.
+
+```bash
+python -B -m scripts.report_sec_incomplete_exhibits --save
+python -B -m scripts.report_sec_incomplete_earlier --save
+python -B -m scripts.report_sec_incomplete_alignment --save
+python -B -m scripts.report_sec_incomplete_publication --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
