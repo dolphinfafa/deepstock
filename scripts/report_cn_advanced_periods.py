@@ -7,10 +7,10 @@ import json
 from pathlib import Path
 import re
 
-from scripts.audit_cn_statement_timeline import persist
-from scripts.capture_cn_advanced_documents import FOLDER as DOCUMENTS, SERVER, verify_claims
-from scripts.cn_public_reports import resolve
 from deepstock.data.store import write_json
+from scripts.audit_cn_statement_timeline import persist
+from scripts.capture_cn_advanced_documents import FOLDER as DOCUMENTS, NOTES, SERVER, verify_claims
+from scripts.cn_public_reports import resolve
 from scripts.cn_advanced_directory import (
     DEFAULT, EARLIER, FOLDER, GAPS, IDENTITIES, LOOKUP, MONTHS, ROLES, inventory, pin, population, require, supplement,
 )
@@ -140,21 +140,6 @@ def compare(records, roll, papers, precise=True):
 
 NOTICE_PAGES = "9acd5170df52620661fb46e9c9d3e9a8f0e2cb3df0ab95cbf4a158bbc5111fca"
 NOTICE_ROWS = "0cd29b34d0181ddc889441a45104c5d69673d3c933d850e24e3bbdf4c1a4b858"
-NOTES = {
-    "1201924525": ("002639", "20150930", "2015\u5e74\u7b2c\u4e09\u5b63\u5ea6\u62a5\u544a\u66f4\u6b63\u516c\u544a"),
-    "59242907": ("600580", "20101231", "\u5e74\u62a5\u66f4\u6b63\u516c\u544a"),
-    "1206457842": ("002450", "20190331", "\u5173\u4e8e2019\u5e74\u7b2c\u4e00\u5b63\u5ea6\u62a5\u544a\u90e8\u5206\u8d22\u52a1\u6570\u636e\u7684\u66f4\u6b63\u516c\u544a"),
-    "1204154065": ("000755", "20161231", "\u5173\u4e8e\u524d\u671f\u4f1a\u8ba1\u5dee\u9519\u66f4\u6b63\u7684\u516c\u544a"),
-    "1207951257": ("002575", "20190630", "\u4f1a\u8ba1\u5dee\u9519\u66f4\u6b63\u540e\u7684\u8d22\u52a1\u62a5\u8868\u53ca\u9644\u6ce8"),
-    "1207951249": ("002575", "20190630", "\u5173\u4e8e\u524d\u671f\u4f1a\u8ba1\u5dee\u9519\u66f4\u6b63\u7684\u516c\u544a"),
-    "1208444767": ("002629", "20191231", "\u524d\u671f\u91cd\u5927\u4f1a\u8ba1\u5dee\u9519\u66f4\u6b63\u4e13\u9879\u8bf4\u660e\u7684\u5ba1\u6838\u62a5\u544a"),
-    "1208444764": ("002629", "20191231", "\u5173\u4e8e\u516c\u53f8\u524d\u671f\u4f1a\u8ba1\u5dee\u9519\u66f4\u6b63\u53ca\u8ffd\u6eaf\u8c03\u6574\u7684\u516c\u544a"),
-    "1203017866": ("002848", "20160930", "\u5ba1\u9605\u62a5\u544a"),
-    "1203017865": ("002848", "20160930", "\u5ba1\u8ba1\u62a5\u544a"),
-    "1203017880": ("002848", "20160930", "\u9996\u6b21\u516c\u5f00\u53d1\u884c\u80a1\u7968\u62db\u80a1\u610f\u5411\u4e66"),
-    "59790401": ("601901", "20110630", "\u9996\u6b21\u516c\u5f00\u53d1\u884cA\u80a1\u80a1\u7968\u62db\u80a1\u8bf4\u660e\u4e66"),
-    "59790400": ("601901", "20110630", "\u9996\u6b21\u516c\u5f00\u53d1\u884cA\u80a1\u80a1\u7968\u4e0a\u5e02\u516c\u544a\u4e66"),
-}
 
 
 def extra(roll, papers, notices):
