@@ -919,6 +919,31 @@ and the [advanced additions](../../docs/research/cn-advanced-remainder-plan-2026
 separately. The [002181 check](../../docs/research/cn-002181-versions-plan-20261228.md)
 must keep both releases on the same public date.
 
+### C1 additional pages and advances
+
+Repeat the [primary pages](../../docs/research/cn-primary-pages-results-20261228.md)
+and [advanced term checks](../../docs/research/cn-advanced-remainder-results-20261228.md)
+in Conda deepstock on the original hosts. Keep the signed amounts
+on their respective hosts. Use only the offline commands below.
+
+```bash
+# Server
+python -B -m scripts.report_cn_primary_pages --save
+python -B -m scripts.capture_cn_tied_quarter server
+python -B -m scripts.report_cn_advance_remainder server --save
+# Quantitative computer
+python -B -m scripts.capture_cn_tied_quarter quantitative --save
+python -B -m scripts.report_cn_tied_correction --save
+python -B -m scripts.report_cn_advance_remainder quantitative --save
+# Server
+python -B -m scripts.report_cn_advance_positions --save
+```
+
+The [remaining physical positions](../../docs/research/cn-primary-physical-plan-20261228.md)
+and [identity cautions](../../docs/research/cn-primary-identity-plan-20261228.md)
+require separate checks. Never discard a version on the basis
+of its numerical agreement.
+
 ## Next phases
 
 The fixed synthetic capacity check is

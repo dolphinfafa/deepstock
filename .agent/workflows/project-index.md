@@ -381,6 +381,14 @@ change is needed to replay either register.
   retains 117 filings. Preserve the original failed H2 decision
   and do not repeat any provider requests.
 
+### C1 publication conflicts and 5.02 headings
+
+- Keep the [606 complete numerical comparisons](../../docs/research/cn-primary-pages-results-20261228.md)
+  separate from the [96 later-period agreements](../../docs/research/cn-advanced-remainder-results-20261228.md).
+  Neither justifies a change in admission.
+- Treat the [nine extra normalized matches](../../docs/research/us-departure-coverage-results-20261228.md)
+  as evidence about formatting on the existing 2024 sample.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

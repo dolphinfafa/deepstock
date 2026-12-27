@@ -604,6 +604,21 @@ Do not equate a located passage with a role-specific departure.
 Follow the [heading check](../../docs/research/us-departure-coverage-plan-20261228.md)
 without changing extraction or any decisions.
 
+### Heading sensitivity and citation limits
+
+The [heading diagnostic](../../docs/research/us-departure-coverage-results-20261228.md)
+uses the existing licensed host for the first command and the
+quantitative host for the second. Use Conda deepstock. Keep the
+same archived replies, bound comparison keys and original text.
+
+```bash
+python -B -m scripts.report_us_departure_headings --save
+python -B -m scripts.report_us_departure_alignment --save
+```
+
+The filing pilot remains a separate observed-time exercise.
+No revision to H2 or the historical text rules.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
