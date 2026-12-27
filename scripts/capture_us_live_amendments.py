@@ -24,14 +24,17 @@ from scripts.report_us_feed_redundancy import GUARDS, TARGET, locked, parse_utc,
 BOUNDARY = "57bca08a8c474a28469a6d44b7588a554cef2c7632789ee50d22eada3c832e21"
 LIST = "0378d7870a21d56dfd7b66f308832183cbd50e443d30fa966b9e22dcf499e2c7"
 ENDPOINT = "operating-amendment-primary"
+ORIGINAL = "operating-original-primary"
+ORIGINALS = "84e9fb1df002dc81b5765b8dda5b099c98869e9566c865d81cfe4147ae0303b8"
 FOLDER = TARGET.parent / "us-live-amendments-20261228"
 DEST = FOLDER / "primary"
+DOCUMENTS = FOLDER / "originals"
 
 
-def validate(row):
+def validate(row, *, original=False):
     key, url = row["accession"], row["url"]
     name = url.rsplit("/", 1)[-1]
-    require(row["form"] == "8-K/A" and re.fullmatch(r"\d{10}-26-\d{6}", key)
+    require(row["form"] == ("8-K" if original else "8-K/A") and re.fullmatch(r"\d{10}-26-\d{6}", key)
             and type(row["cik"]) is int and row["cik"] > 0 and re.fullmatch("[a-f0-9]{64}", row["header"])
             and re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,128}\.html?", name, re.I) and ".." not in name
             and url == document_url(row["cik"], key, name)
@@ -51,11 +54,11 @@ def queue():
     return rows
 
 
-def stored(dest, row):
-    validate(row)
+def stored(dest, row, *, original=False):
+    validate(row, original=original)
     raw = gzip.decompress((dest / (pin(row) + ".json.gz")).read_bytes())
     receipt = json.loads(raw)
-    require(canonical(receipt) == raw and receipt["source"] == row and receipt["endpoint"] == ENDPOINT
+    require(canonical(receipt) == raw and receipt["source"] == row and receipt["endpoint"] == (ORIGINAL if original else ENDPOINT)
             and receipt["provider"] == "SEC", "Unexpected primary evidence")
     data = receipt["data"]
     body = inspect_raw(row["url"], data)
@@ -64,9 +67,10 @@ def stored(dest, row):
                       body=sha256(body.encode()).hexdigest(), observed=data["observed_at"], size=len(body.encode()))
 
 
-def archive(dest, row, provider, endpoint, value, market, restricted=False):
-    validate(row)
-    require((provider, endpoint, market, restricted) == ("SEC", ENDPOINT, "US", False)
+def archive(dest, row, provider, endpoint, value, market, restricted=False, *, original=False):
+    validate(row, original=original)
+    expected = ORIGINAL if original else ENDPOINT
+    require((provider, endpoint, market, restricted) == ("SEC", expected, "US", False)
             and value["url"] == row["url"], "Unapproved SEC response")
     raw = canonical(dict(provider=provider, endpoint=endpoint, source=row, data=value))
     path = dest / (pin(row) + ".json.gz")
@@ -79,25 +83,33 @@ def archive(dest, row, provider, endpoint, value, market, restricted=False):
     return sha256(raw).hexdigest()
 
 
-def acquire(row):
+def acquire(row, *, selected=None):
     import deepstock.web.config  # noqa: F401
 
-    validate(row)
-    require(row in queue(), "Outside the closed operational list")
+    original = selected is not None
+    validate(row, original=original)
+    if original:
+        require(pin(selected) == ORIGINALS and row in selected, "Different original allowlist")
+    else:
+        require(row in queue(), "Outside the closed operational list")
+    dest, endpoint = (DOCUMENTS, ORIGINAL) if original else (DEST, ENDPOINT)
     local = datetime.now(timezone.utc).astimezone(sessions.NEW_YORK)
     require(not sessions.is_edgar_business_day(local.date()) or local.hour < 5 or local.hour >= 23,
             "Do not overlap the operating SEC window")
     url = row["url"]
     with httpx.Client(timeout=httpx.Timeout(45, connect=5), follow_redirects=False,
-                      event_hooks={"request": [allow(url, DEST)]}) as http:
-        raw = SecClient(http=http, limiter=TokenBucket(1.0), capture=lambda *a, **kw: archive(DEST, row, *a, **kw))
+                      event_hooks={"request": [allow(url, dest)]}) as http:
+        def capture(*a, **kw):
+            return archive(dest, row, *a, original=original, **kw)
+
+        raw = SecClient(http=http, limiter=TokenBucket(1.0), capture=capture)
         client = FairAccessClient(raw, SOURCE / "sec-cooldown.json", backoff=())
         require(client.enabled()[0] and not client.cooldown_until(), "SEC disabled or SEC cooldown active")
         time.sleep(1.1)
-        response = client.get(ENDPOINT, url)
+        response = client.get(endpoint, url)
         require(raw.requests == client.stats["requests"] == 1 and response.http_status == 200
                 and response.url == url and not response.redirects, "Different SEC response")
-        body, receipt = stored(DEST, row)
+        body, receipt = stored(dest, row, original=original)
         require(body == response.body and receipt["evidence"] == response.capture_version,
                 "Changed primary content")
 
@@ -110,17 +122,21 @@ def prefix(dest, rows):
     return len(held)
 
 
-def collect(*, fetch=False, progress=False):
-    rows = queue()
+def collect(*, fetch=False, progress=False, selected=None):
+    original = selected is not None
+    if original:
+        require(pin(selected) == ORIGINALS, "Wrong original requests")
+    rows = selected if original else queue()
+    dest = DOCUMENTS if original else DEST
 
     def visit():
-        length = prefix(DEST, rows)
+        length = prefix(dest, rows)
         result = []
         for i, row in enumerate(rows):
             if i >= length:
                 require(fetch, "Missing local primary evidence")
-                acquire(row)
-            _, record = stored(DEST, row)
+                acquire(row, selected=selected)
+            _, record = stored(dest, row, original=original)
             result.append(record)
             if progress and (i == 0 or (i + 1) % 5 == 0):
                 print("verified", i + 1, len(rows), flush=True)
@@ -128,7 +144,7 @@ def collect(*, fetch=False, progress=False):
         return result
 
     if fetch:
-        with _command_lock(DEST, "fixed-amendments") as exclusive:
+        with _command_lock(dest, "fixed-originals" if original else "fixed-amendments") as exclusive:
             require(exclusive, "Amendment work active")
             return visit()
     return visit()

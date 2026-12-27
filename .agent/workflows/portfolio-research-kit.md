@@ -859,6 +859,28 @@ amounts. Do the [signed calculation check](../../docs/research/cn-revised-amount
 and the [precision review](../../docs/research/cn-final-displays-plan-20261228.md)
 separately. Do not change an input, admission or cutoff.
 
+### C1 signed changes and evidence limits
+
+The [signed review](../../docs/research/cn-revised-amounts-results-20261228.md)
+found 38 changed totals and zero sign switches, including
+seven switches in an underlying annual amount. Keep every
+original date, the separate 39 weaker witnesses and the 240
+missing calculations. Complete the [excerpt check](../../docs/research/cn-dated-excerpts-plan-20261228.md)
+and the [development reconciliation](../../docs/research/cn-development-evidence-plan-20261228.md).
+Run the following offline in Conda deepstock. Use the server for
+the signed, scan and final scripts. Use each named original host
+for statements and covers. Retain the saved OCR profiles.
+
+```bash
+python -B -m scripts.report_cn_corrected_signs --save
+python -B -m scripts.report_cn_display_statements server --save
+python -B -m scripts.report_cn_display_statements quantitative --save
+python -B -m scripts.report_cn_original_scans --save
+python -B -m scripts.report_cn_previous_covers server --save
+python -B -m scripts.report_cn_previous_covers quantitative --save
+python -B -m scripts.report_cn_unresolved_evidence --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

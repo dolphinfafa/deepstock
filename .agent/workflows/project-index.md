@@ -354,6 +354,15 @@ change is needed to replay either register.
   The original 1,208 first classifications include 184 sensitive
   to the pre-window anchor.
 
+### Correction and filing checks, December 28
+
+- [Signed C1 terms](../../docs/research/cn-revised-amounts-results-20261228.md)
+  reconcile for all 2,027 cases. Keep printed precision, native
+  amounts, OCR hints and the two disclosure clocks distinct.
+- [SEC operating forms](../../docs/research/us-live-filing-checks-results-20261228.md)
+  support three candidate originals across two unlinked amendments.
+  One additional competitor concerns debt. Preserve original links.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

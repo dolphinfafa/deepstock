@@ -97,28 +97,29 @@ def sensitivity(rows):
                 exposed=sum(r["left"] for r in rows))
 
 
-def primary(raw, url, accession, cik):
+def primary(raw, url, accession, cik, *, form="8-K/A"):
     """Use the original header directory and a single matching sequence-one document."""
+    require(form in ("8-K", "8-K/A"), "Wrong operating form")
     parts = re.findall(r"<DOCUMENT>\s*(.*?)\s*</DOCUMENT>", html.unescape(raw), re.DOTALL | re.I)
     candidates = []
     for section in parts:
         ref = re.search(r"(?m)^<TYPE>\s*([^<\r\n]+)", section, re.I)
-        if not ref or ref[1].strip().upper() != "8-K/A":
+        if not ref or ref[1].strip().upper() != form:
             continue
         numbers = re.findall(r"(?mi)^<SEQUENCE>\s*(\d+)\s*$", section)
         filenames = re.findall(r"(?mi)^<FILENAME>\s*([^<\s]+)\s*$", section)
         links = re.findall(r'<a\s+href="([^"]+)">\s*Document\s+1\s*-\s*file:\s*([^<\s]+)\s*</a>', section, re.I)
         require(numbers == ["1"] and len(filenames) == 1 and links == [(filenames[0], filenames[0])],
-                "Unverified amendment sequence or link")
+                "Unverified sequence or link")
         name = filenames[0]
         require(re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,128}\.html?", name, re.I) and ".." not in name,
                 "Unsafe primary link")
         origin = sec_edgar.header_url(cik, accession)
         target = document_url(cik, accession, name)
         require(origin == url and target.rsplit("/", 1)[0] == url.rsplit("/", 1)[0],
-                "Amendment outside the accession directory")
+                "Outside the accession directory")
         candidates.append(target)
-    require(len(candidates) == 1, "Ambiguous amendment document")
+    require(len(candidates) == 1, "Ambiguous primary document")
     return candidates[0]
 
 

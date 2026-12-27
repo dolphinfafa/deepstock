@@ -556,6 +556,21 @@ The 45 primary responses are present. Keep their real receipt
 times and prior header decisions. The [original filing plan](../../docs/research/us-live-filing-checks-plan-20261228.md)
 fixes eleven operating candidates. Do not open the historical sample.
 
+### SEC parent document checks and H2 source review
+
+Replay the [operating pair checks](../../docs/research/us-live-filing-checks-results-20261228.md)
+offline on the quantitative computer in Conda deepstock.
+
+```bash
+python -B -m scripts.report_us_pilot_originals --save
+python -B -m scripts.report_us_pilot_pairs --save
+```
+
+Preserve the one exclusion. Do not open a matching historical
+file or assign a single parent to a multiple reference. Follow
+the separate [H2 source plan](../../docs/research/us-departure-source-plan-20261228.md)
+on development records only. No new performance trial.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
