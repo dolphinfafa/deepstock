@@ -147,6 +147,13 @@ outside all monthly records. The [SEC receipt audit](../../docs/research/us-obse
 compares the actual acquisition times on both original hosts. No
 2024 development event has timely evidence in these receipts.
 
+For changes of fiscal period use the [dated C1 workflow](portfolio-research-kit.md#dated-fiscal-advances)
+and the [physical document review](../../docs/research/cn-advanced-layout-results-20261227.md).
+Keep 1,080 clear new-side cases separate from earlier-period evidence.
+For US filings use [primary issuer and attachment checks](us-sec-event-history.md#original-exhibits-and-results-headings)
+and the [live results subgroup](../../docs/research/us-results-delivery-results-20261227.md).
+A live 8-K header does not prove attachment arrival.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

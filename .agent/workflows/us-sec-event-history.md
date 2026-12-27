@@ -166,6 +166,33 @@ development server. Run
 on Windows after the filing and original exhibit checks. Use the
 deepstock Conda environment and local archives. No external call.
 
+### Original exhibits and results headings
+
+Use the [standalone attachment check](../../docs/research/us-exhibit-only-results-20261227.md)
+before [primary identity and timing](../../docs/research/us-primary-issuer-results-20261227.md).
+The attachment readings give 44 two-year EPS cases. In ten of 200
+primary documents the registrants differ despite common context
+identifiers. Two of these ten are in the 44. Of 37 signed and
+confirmed cases, 35 have a matching timed distribution, with only
+four possible current periodic filings. These are retrospective
+controls. No later filing can screen an earlier case.
+
+Separately replay the [14-session results check](../../docs/research/us-results-delivery-results-20261227.md).
+The 152 live results headers include eight that precede the
+archive decision. The shortest remaining interval at 09:00 is
+114.085 seconds. The sample measures neither full document delivery
+nor completed processing. Keep original rules and clocks fixed.
+Use Windows, the deepstock Conda environment and retained originals.
+
+```bash
+python -B -m scripts.report_sec_exhibit_only --save
+python -B -m scripts.report_sec_exhibit_alignment --save
+python -B -m scripts.report_sec_primary_issuers --save
+python -B -m scripts.report_sec_primary_issuers --recover-size --save
+python -B -m scripts.report_sec_primary_windows --save
+python -B -m scripts.report_sec_results_delivery
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

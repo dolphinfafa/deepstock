@@ -292,6 +292,43 @@ python -B -m scripts.report_cn_dated_repairs --symbol 000022.SZ --cutoff 2018053
 python -B -m scripts.report_cn_terminal_control
 ```
 
+### Dated fiscal advances
+
+Review the [release sequence](../../docs/research/cn-advanced-periods-results-20261227.md)
+and the [two-sided date check](../../docs/research/cn-advanced-age-results-20261227.md).
+The 357 opposite signs come from changing fiscal periods. They overlap
+the terminal control and cannot be added to those 414 cases. Never
+assign an earlier date to a later column. Preserve the 37 missing
+annuals and 351 new availabilities.
+
+Use the [original full reports](../../docs/research/cn-advanced-columns-results-20261227.md),
+[separate corrections and IPO evidence](../../docs/research/cn-advanced-notices-results-20261227.md)
+and [strict issuer rules](../../docs/research/cn-advanced-identity-results-20261227.md).
+The [corrected reading](../../docs/research/cn-advanced-layout-results-20261227.md)
+supports 1,080 clear new-side issuer months including 127 opposite
+and 179 newly computable cases. Of the clear records 445 have
+multiple pages on each role. Reproduce the archived reading with
+`--first-pass`. Use the default for the correction to a mixed
+sentence. Keep all 23 quarterly discrepancies. These records supply
+no old-side certification or investment result.
+
+Reopen the pinned readings before using these offline commands in
+the server's deepstock Conda environment. See the corresponding
+reports for host-specific layout, scan and receipt checks. Keep the
+quantitative computer's raw documents and reader caches there.
+
+```bash
+python -B -m scripts.report_cn_advanced_periods --save
+python -B -m scripts.report_cn_advanced_age --save
+python -B -m scripts.report_cn_advanced_evidence --save
+python -B -m scripts.report_cn_advanced_context --save
+python -B -m scripts.cn_advanced_identity --save
+python -B -m scripts.report_cn_advanced_names --save
+python -B -m scripts.report_cn_advanced_links --save
+python -B -m scripts.report_cn_advanced_physical --save
+python -B -m scripts.report_cn_advanced_physical --symbol 000070.SZ --cutoff 20200430
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
