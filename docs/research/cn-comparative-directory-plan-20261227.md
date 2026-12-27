@@ -146,3 +146,31 @@ original uncovered segment (October 1, 2011 through February 28,
 2013) within the same limit, verifying each date-index hit.
 Preserve any earlier negative lookup, discrepancy and amended
 title. Count these pages within the overall 4,000-page limit.
+
+## A predecessor in the historical organization register
+
+The search stopped on segment 1,539. The retained April 1, 2017
+to March 29, 2019 page for 601360 has 10 distinct entries, all
+with organization 9900021962. Six entries carry 601313 through
+February 2, 2018. The four later entries start on April 27, 2018.
+The [issuer notice](https://static.cninfo.com.cn/finalpage/2018-02-13/1204419027.PDF)
+and the [first quarter report](https://static.cninfo.com.cn/finalpage/2018-04-27/1204804713.PDF#page=7)
+support the change and the listing under the new code on
+February 28, 2018. The exchange's [abbreviation table](https://www.sse.com.cn/aboutus/publication/factbook/documents/c/10170563/files/9f33f39ecb1c4546a88ec88b81105434.pdf#page=143)
+lists February 26 during the suspension. No selected report
+or monthly boundary falls between these dates.
+
+Only for this exact page, retain the two actual publication
+codes and verify the announcement identifiers and dates against
+the change. Preserve the six old entries, with four full
+reports, as documentation of the **predecessor**. Retain and
+flag all 11 cross-reorganization observations. An organizational
+link cannot establish continuity of the reporting entity. The
+feed's April 4, 2018 annual posting is separate from the February
+2 report. No production identifier or earlier diagnosis is
+changed. Do not seek a second copy or rewrite any receipt.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Request | `6a1a683da6ecbb40a088aa2e1f85ecde2259e43cf63037fed95135e8b133a9f6` |
+| Response | `beedc85f86e355e6c596a7d627c7e60b85c53cd038e8efe56063be23fc4d611f` |
