@@ -312,6 +312,18 @@ python -B -m scripts.report_sec_incomplete_alignment --save
 python -B -m scripts.report_sec_incomplete_publication --save
 ```
 
+A [separate common-stock check](../../docs/research/us-assuming-dilution-results-20261227.md)
+requires exact positions, a single blank heading corner, both
+quarterly roles and the full six-month controls. The 2023 earlier
+register precedes the 2024 read. The later filing was accepted
+2,330 seconds after the decision. Preserve the original veto and
+timing results. Use the same offline archive and environment.
+
+```bash
+python -B -m scripts.report_sec_assuming_earlier --save
+python -B -m scripts.report_sec_assuming_pair --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

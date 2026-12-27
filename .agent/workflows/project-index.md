@@ -207,6 +207,13 @@ control collections. [Three partial SEC exhibits](../../docs/research/us-incompl
 have full printed roles under the supplementary rules. Two pass
 the accounting checks. There is no new timely periodic input.
 
+The [September exceptions](../../docs/research/cn-september-exceptions-results-20261227.md)
+include a later correction of CNY 95,300 and a distinct instrument
+allocation. The [additional checks](../../docs/research/cn-comparative-additional-controls-plan-20261227.md)
+preserve every original decision. The [Honeywell statements](../../docs/research/us-assuming-dilution-results-20261227.md)
+confirm both concepts in a separate review. The later report missed
+the cutoff even before processing.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

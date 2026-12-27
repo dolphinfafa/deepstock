@@ -440,6 +440,26 @@ directory of `scope-pages` as `--folder`. Keep all detached signs,
 split values and missing positions in the totals. No retroactive
 use of comparative columns.
 
+The [nine-report review](../../docs/research/cn-september-exceptions-results-20261227.md)
+separates a signed revision, a duplicated pre-adjustment amount
+and a shareholder definition. Use the existing deepstock Python
+on the quantitative host to rerun `scripts.report_cn_september_exceptions`
+with the original cache and folder. The 2015 Q1 residual remains
+unexplained. Preserve all previous exclusions.
+
+The [additional controls](../../docs/research/cn-comparative-additional-controls-plan-20261227.md)
+do not replace the original fields or each other. Freeze the four
+supplemental receipts before any reading. After the offline extraction
+use `scripts.report_cn_title_positions` with `--receipts`, `--reading`,
+`--cache`, `--folder` and `--save`. On the server freeze each source
+group using `scripts.report_cn_supplement_sources`. For the four
+titles use the archive, receipt, preceding main receipt, position
+and supplemental September proofs. The other group needs the
+full fields and the additional September proof. After the primary
+comparison use the original dated and joined register hashes for
+`scripts.report_cn_supplement_join` with either `--title` or
+`--september`. Report their effects separately.
+
 After the complete replay, verify the ordered segment digests
 against the full reading on the quantitative host and compare
 with the independently retained boundaries on the MacBook.
