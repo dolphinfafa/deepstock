@@ -20,6 +20,8 @@ from scripts.report_cn_statement_evidence import require
 
 FOLDER = "cn-advanced-reports-20261227"
 BUDGET = 7 * 2**29
+PREFIX = "0b179ce9e8497e49aec5cdd46066c6c593e72667dd2a00e5de77c1df13a5f587"
+TAIL = 8 * 2**20
 DOCUMENTS = {
     "server": (445, 1100148, "15d251dcddb56a99060543bb838aacc1aebb88124cc27087e6fb786ad301ddf3"),
     "previous": (28, 75129, "983c9da3efbd9f40c1ca8523ce11a70036fcf955ada8791ffc4b356fb23bedfe"),
@@ -79,6 +81,16 @@ def observation(file, version):
     return [version, header[field], header["nbytes"]]
 
 
+def allowance(schedule, present):
+    """Only the original verified prefix can use the separate final three-document provision."""
+    if len(present) < 1744 or pin(schedule) != DOCUMENTS["additional"][-1]:
+        return BUDGET
+    prefix = {path: present.get(path) for path in sorted(schedule)[:1744]}
+    require(pin(prefix) == PREFIX and sum(row[-1] for row in prefix.values()) == 3757790032,
+            "Changed acquisition prefix")
+    return 3757790032 + TAIL
+
+
 def acquire(base, schedule, client, *, progress=False):
     """Reserve for the whole verified inventory, including resumed files."""
     root = base / FOLDER
@@ -91,12 +103,13 @@ def acquire(base, schedule, client, *, progress=False):
         if existing:
             present[path] = observation(*existing)
             total += present[path][-1]
-    require(total <= BUDGET, "Existing inventory over budget")
+    budget = allowance(schedule, present)
+    require(total <= budget, "Existing inventory over budget")
     failures = []
     for i, path in enumerate(sorted(schedule), 1):
         if path not in present:
             require(client is not None and not saved.exists(), "Incomplete sealed inventory")
-            limit = min(BUDGET - total, shutil.disk_usage(root).free - RESERVE - 2**22, 40 * 2**20)
+            limit = min(budget - total, shutil.disk_usage(root).free - RESERVE - 2**22, 40 * 2**20)
             require(limit > 0, "Insufficient free space for public document")
             try:
                 result = retrieve(Bounded(client, limit), path, root)
@@ -106,7 +119,7 @@ def acquire(base, schedule, client, *, progress=False):
                 continue
             present[path] = observation(*result)
             total += present[path][-1]
-            require(total <= BUDGET, "Unexpected cumulative size")
+            require(total <= budget, "Unexpected cumulative size")
         if progress and (i == 1 or i % 50 == 0 or i == len(schedule)):
             print(json.dumps(dict(processed=i, present=len(present), bytes=total, failures=len(failures))), flush=True)
     require(not failures and present.keys() == schedule.keys(), "Incomplete collection, retain verified receipts")

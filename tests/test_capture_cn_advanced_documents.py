@@ -92,3 +92,20 @@ def test_legacy_timestamp_must_be_aware(tmp_path):
     write_json(path, dict(row, seen="2026-12-24T14:01:44"))
     with pytest.raises(DataQualityError, match="Changed"):
         docs.observation(file, row["sha256"])
+
+
+def test_tail_allowance_is_limited_to_verified_prefix(monkeypatch):
+    assert docs.allowance(SCHEDULE, {}) == docs.BUDGET
+    prefix = {f"entry{i:04}": ["digest", "stamp", 1] for i in range(1744)}
+    prefix["entry0000"][-1] = 3757790032 - 1743
+    schedule = {**dict.fromkeys(prefix), "tail1": None, "tail2": None, "tail3": None}
+    assert docs.allowance(schedule, prefix) == docs.BUDGET
+    monkeypatch.setitem(docs.DOCUMENTS, "additional", (1747, 0, docs.pin(schedule)))
+    with pytest.raises(DataQualityError, match="Changed acquisition"):
+        docs.allowance(schedule, prefix)
+    monkeypatch.setattr(docs, "PREFIX", docs.pin(prefix))
+    assert docs.allowance(schedule, prefix) == 3757790032 + 8 * 2**20
+    assert docs.allowance(schedule, dict(prefix, tail1=["more", "later", 11])) == 3757790032 + 8 * 2**20
+    prefix["entry0001"][0] = "changed"
+    with pytest.raises(DataQualityError, match="Changed acquisition"):
+        docs.allowance(schedule, prefix)
