@@ -767,6 +767,30 @@ python -B -m scripts.report_cn_sign_restatements --save
 python -B -m scripts.report_cn_sign_controls --save
 ```
 
+### Same-period additions outside the initial review
+
+Use [the remaining 2,027 months](../../docs/research/cn-other-additions-results-20261228.md).
+Preserve the 253,720 original observations, type 1 stamps and all
+prior outputs. Check both copies and every existing position before
+considering an amount. Keep cancellations and incomplete directory
+coverage separate. No source or admission change.
+
+Run the server steps in Conda deepstock. Transfer only the public
+manifest and the returned SHA-256 receipts for the middle stage.
+
+```bash
+python -B -m scripts.report_cn_other_additions --rebuild --save --progress
+python -B -m scripts.report_cn_other_sources request --save
+python -B -m scripts.report_cn_other_sources server --save
+# Quantitative host only
+python -B -m scripts.report_cn_other_sources quantitative --save
+# Server after returning the digest packet
+python -B -m scripts.report_cn_other_sources reconcile --save
+```
+
+Use [the missing directory plan](../../docs/research/cn-other-directory-plan-20261228.md)
+for any remaining public metadata. Preserve both failed admissions.
+
 ## Next phases
 
 The fixed synthetic capacity check is

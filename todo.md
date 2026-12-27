@@ -1,6 +1,6 @@
 # TODO
 
-## Active work from December 27, 2026
+## Active work from December 28, 2026
 
 Codex leads development and research on the MacBook Pro. Use the server
 for jobs and the [dashboard](https://dev-cn-01.yios.cn/deepstock/system).
@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [139 original filings](docs/research/cn-open-signs-results-20261227.md) for 55 pairs. One linked pair has complete positions and common named identity. None cleared all four roles. Preserve both explicitly ordered adjustments and the 240 fiscal gaps. | [Trace the other 2,027 same-period additions](docs/research/cn-other-additions-plan-20261227.md) using retained evidence. No outcome or approval change. |
-| 25% SEC | [Earlier broadcasts](docs/research/us-feed-clocks-results-20261227.md) show a 17-minute common gap and two separate late discoveries in the 1,274 timing cases. | [Check first and second receipt dependence](docs/research/us-feed-redundancy-plan-20261227.md) in the original pilot only. Preserve A4, all failed trials and the sealed sample. |
+| 50% C1 | [Remaining 2,027 same-period additions](docs/research/cn-other-additions-results-20261228.md) reconcile to 1,326 keys. In 1,436 cases all report titles, dated copies and spans support further checks. | [Complete 64 directory spans](docs/research/cn-other-directory-plan-20261228.md) before any additional downloads. Preserve all 240 fiscal gaps. |
+| 25% SEC | [Two missed broadcasts](docs/research/us-feed-redundancy-results-20261228.md) would delay four of 1,274 original assignments, none beyond the existing archive clock. | [Check joint registrants](docs/research/us-feed-issuers-plan-20261228.md) without interpreting them as new signals. Preserve all trials and the historical seal. |
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

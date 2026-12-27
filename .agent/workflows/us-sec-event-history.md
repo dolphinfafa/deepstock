@@ -503,6 +503,19 @@ python -B -m scripts.report_us_feed_polls --save --progress
 python -B -m scripts.report_us_feed_clocks --save --progress
 ```
 
+### Earlier broadcasts and multiple registrants
+
+Read [the two loss scenarios](../../docs/research/us-feed-redundancy-results-20261228.md)
+without inferring live item parsing or future service levels.
+Compare accession and CIK counts in the
+[separate header check](../../docs/research/us-feed-issuers-plan-20261228.md).
+Use the quantitative computer in Conda deepstock.
+
+```bash
+python -B -m scripts.report_us_feed_registrants --save --progress
+python -B -m scripts.report_us_feed_redundancy --save --progress
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

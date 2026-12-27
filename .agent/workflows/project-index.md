@@ -310,6 +310,17 @@ preserve both unequal discovery clocks, the interrupted runs
 and the two late discoveries. No public request or schedule
 change is needed to replay either register.
 
+### December 28 initial reconciliation
+
+- [C1 same-period evidence](../../docs/research/cn-other-additions-results-20261228.md)
+  checks 1,326 terms across 2,027 additional calculations. Complete
+  the 64 issuer spans before selecting new public files.
+- [SEC filing delivery](../../docs/research/us-feed-redundancy-results-20261228.md)
+  shows four earlier assignments depend on the first two broadcasts.
+  Preserve the historical rule and check registrant identity.
+- Keep the December 28 normal collector and portfolio observations
+  separate from both closed-window reviews. Use Conda deepstock.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
