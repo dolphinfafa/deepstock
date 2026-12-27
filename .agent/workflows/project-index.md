@@ -127,6 +127,19 @@ before interpreting the 2,961 supported candidates. The original
 blocked admission and failed studies remain. Use the deepstock Conda
 environment on each host and preserve its separate data archive.
 
+For the December 27 continuation read the
+[dated listing evidence](../../docs/research/cn-listing-dates-results-20261227.md),
+[prior periods](../../docs/research/cn-prior-balances-results-20261227.md)
+and [trailing history check](../../docs/research/cn-turnover-window-results-20261227.md).
+The [indicator review](../../docs/research/cn-indicator-identity-results-20261227.md)
+separates data availability from arithmetic consistency. The
+[SEC release comparison](../../docs/research/us-release-window-results-20261227.md)
+and [filing-day limits](../../docs/research/us-filing-day-results-20261227.md)
+do not document receipt at the decision. Use the
+[portfolio](portfolio-research-kit.md#follow-up-on-the-original-development-data)
+and [event](us-sec-event-history.md#public-distribution-and-filing-dates)
+procedures on the hosts with the original evidence.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

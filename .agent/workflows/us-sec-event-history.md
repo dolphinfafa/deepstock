@@ -119,6 +119,35 @@ python -B -m scripts.report_sec_exhibit_history --save
 python -B -m scripts.report_sec_index_recovery
 ```
 
+### Public distribution and filing dates
+
+The [issuer and wire comparison](../../docs/research/us-publisher-times-20261227.md)
+corroborates all 140 reported cells on 35 of the 37 two-year matches.
+Preserve the [additional exhibits](../../docs/research/us-other-exhibits-20261227.md),
+[linked annual reports](../../docs/research/us-linked-annual-results-20261227.md)
+and [changed prior amounts](../../docs/research/us-revision-release-results-20261227.md)
+as comparisons with their own dates. Keep the historical document,
+distribution, acceptance, filing date and actual receipt separate.
+
+Use the [200-event time register](../../docs/research/us-release-window-results-20261227.md)
+with the [accepted-time intervals](../../docs/research/us-cutoff-results-20261227.md)
+and the [filing-day restriction](../../docs/research/us-filing-day-results-20261227.md).
+The latter shortens four joint intervals. None establishes successful
+delivery. Do not change the original production allowance or event dates.
+For an offline replay on Windows after the earlier checks use
+
+```bash
+python -B -m scripts.report_sec_publisher_times --save
+python -B -m scripts.report_sec_other_exhibits --save
+python -B -m scripts.report_sec_annual_links --save
+python -B -m scripts.capture_sec_annual_links
+python -B -m scripts.report_sec_annual_terms --save
+python -B -m scripts.report_sec_release_revisions --save
+python -B -m scripts.report_sec_release_window --save
+python -B -m scripts.report_sec_cutoff_margins --archived --save
+python -B -m scripts.report_sec_filing_day --archived --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

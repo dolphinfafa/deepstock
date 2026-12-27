@@ -11,9 +11,10 @@ Run Python in the `deepstock` Conda environment on each host.
 
 ### Next verification
 
-- The [December 26 holiday check](milestone/2026-12-26.md) verified both
-  task receipts, duplicate handling, 2,716 ADX version acknowledgements
-  and the complete catalog. No session was added. Verify the
+- The [December 27 duplicate check](milestone/2026-12-27.md)
+  verified both receipts, eight additional catalog entries, 2,716
+  unchanged ADX acknowledgements and the full 213,881-entry catalog.
+  The source session remains December 24. Verify the
   [scoped ADX publication](.agent/workflows/adx-prospective.md)
   on the next new capture. Compare its ordered versions and aggregate
   receipts. Preserve gaps and use only the relevant delivery retry.
@@ -34,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | The [release replay](docs/research/cn-vintage-results-20261226.md) has 253,480 calculable issuer-months, 169 missing components and 71 missing reports. The [three-term check](docs/research/cn-contemporary-identity-results-20261227.md) supports 2,961 of 3,694 original candidates. The [joint audit](docs/research/cn-joint-coverage-results-20261227.md) covers all 108 cutoffs. | Resolve the dated source of differences in 5,240 prior-period comparisons and the 41 ambiguous pairs. Require documented status effective dates and independent historical evidence of activity. Keep both admissions blocked. |
-| 25% SEC | The [200-event comparison](docs/research/us-exhibit-history-20261227.md) confirms 37 releases with two years of earnings per share. Of those, 33 periodic filings came too late. The [14-session pilot](docs/research/us-index-recovery-20261227.md) shows 57 of 157 results items would miss the live session using only observed daily indexes. | Preserve separate delivery clocks for the filing, exhibit and issuer release. Check actual availability before any proposed measurement. Preserve failed trials, A4 and the locked holdout. |
+| 50% C1 | [Dated suspensions](docs/research/cn-listing-dates-results-20261227.md) cover all 715 missing month-end quotes in advance. [Earlier-period filings](docs/research/cn-prior-balances-results-20261227.md) rule out a simple revision flag. The [window audit](docs/research/cn-turnover-window-results-20261227.md) finds 1,543 incomplete 250-session histories and 252 complete zero denominators. | Reconcile the [145 longer histories with inconsistent daily rates](docs/research/cn-indicator-identity-results-20261227.md) alongside original filing, status and opening issues. Keep raw and corroborated fields separate and both admissions blocked. |
+| 25% SEC | The [distribution register](docs/research/us-release-window-results-20261227.md) dates 190 of 200 events to the minute. Only 38 have a possible joint interval after the [filing-day check](docs/research/us-filing-day-results-20261227.md). Four include earlier matched EPS from both years. | Check evidence of actual receipt separately from possible intervals. Keep the 14-session operational sample separate from development. Preserve failed trials, A4 and the sealed sample. |
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

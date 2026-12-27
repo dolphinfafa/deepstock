@@ -237,6 +237,41 @@ matches the exact release timeline to the 108 cutoff dates.
 Use `scripts.report_cn_monthly_overlap` with the retained evidence
 on Linux. Keep these data outside the strategy, mask and trial ledger.
 
+### Follow-up on the original development data
+
+Use the [5,281 earlier-period comparisons](../../docs/research/cn-prior-sources-20261227.md)
+as a separate population from the potential additions. The
+[interim statements](../../docs/research/cn-prior-documents-results-20261227.md),
+[annual subtotals](../../docs/research/cn-prior-annual-results-20261227.md),
+[dated corrections](../../docs/research/cn-prior-residuals-results-20261227.md),
+[income balances](../../docs/research/cn-prior-balances-results-20261227.md)
+and [minority allocations](../../docs/research/cn-prior-minority-results-20261227.md)
+show why a balancing total and an update flag cannot choose a version.
+Preserve signed original terms and the calendar date of each change.
+Use the [additional native readers](../../docs/research/cn-component-native-results-20261227.md)
+and [earlier report check](../../docs/research/cn-residual-terms-results-20261227.md)
+for independent evidence. Keep manual cases distinct.
+
+Reconcile [listing suspensions](../../docs/research/cn-listing-dates-results-20261227.md)
+and [warning dates](../../docs/research/cn-risk-publication-results-20261227.md)
+separately. A complete archive may still fail a prior-publication
+check. The [price band review](../../docs/research/cn-band-paired-results-20261227.md),
+[reference check](../../docs/research/cn-band-denominators-20261227.md)
+and [gross cash records](../../docs/research/cn-band-dividends-20261227.md)
+leave all disputed prices withheld. Read the instructions for each
+host before rerunning a receipt verifier. Keep the reader modules
+isolated under deepstock. Do not repeat provider acquisition.
+
+Verify [20 and 250 sessions](../../docs/research/cn-turnover-window-results-20261227.md)
+including the cutoff. Count missing history and complete zero denominators
+separately. The [paired daily check](../../docs/research/cn-turnover-controls-results-20261227.md)
+pins the sample for the [disclosures](../../docs/research/cn-turnover-notices-results-20261227.md)
+and [field definitions](../../docs/research/cn-indicator-identity-results-20261227.md).
+Use the server's original daily and indicator receipts, along with the
+separate activity history. The default capture commands work offline.
+Keep the provider fields, raw units, publication dates, eligibility
+and decision rules unchanged.
+
 ## Next phases
 
 The fixed synthetic capacity check is
