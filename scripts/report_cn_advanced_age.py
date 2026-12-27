@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from scripts.audit_cn_statement_timeline import replay
+from scripts.audit_cn_statement_timeline import persist, replay
 from scripts.cn_advanced_directory import ADVANCES, FOLDER
 from scripts.cn_release_stream import amount, day, roles, total
 from scripts.report_cn_advanced_periods import PERIODIC
@@ -17,6 +17,7 @@ from scripts.report_cn_comparative_alerts import DEFAULT, DEVELOPMENT, EVIDENCE,
 from scripts.report_cn_dated_repairs import AREA, STREAM, load
 from scripts.report_cn_terminal_control import BUILD
 
+REFERENCE = "80f7ef96ffe137c9312ed5c32efe41c7fbb9afc0518d37d520e4bf3f95c0d6fc"
 SQL = """
 SELECT m.c,m.cut,m.src,count(*),
        MAX(CASE WHEN role='current' THEN m.p END),
@@ -131,7 +132,7 @@ def profile(rows):
                 groups=Counter(r["group"] for r in rows), warnings=Counter(r["warning"] or "none" for r in rows))
 
 
-def reconcile(db, cases, stream, values):
+def reconcile(db, cases, stream, values, *, save_to=None):
     results = snapshot(db, values, cases)
     groups, controls = defaultdict(list), defaultdict(Counter)
     for case in cases:
@@ -147,12 +148,18 @@ def reconcile(db, cases, stream, values):
     require(not results and Counter(r["history"] for r in groups["all"]) == ADVANCES
             and controls["all"]["addition"] == 37 and controls["all"]["opposite"] == 164,
             "Different terminal changes or incomplete history")
+    if save_to is not None:
+        require(pin(groups["all"]) == "0247151d6c63cc54f19e540defb3492264088aedd1a2c351c6957d1912783aa3",
+                "Changed dated evidence")
+        key = persist(save_to, dict(records=groups["all"], strategy_input_approved=False, outcomes_examined=False,
+                                    holdout_locked=True, input_changes=0))
+        require(key == REFERENCE, "Unexpected dated evidence")
     return dict(histories={k: profile(g) for k, g in groups.items()}, dated=pin(groups["all"]),
                 negative=controls, proofs=[PERIODIC, STREAM], holdout_locked=True, strategy_input_approved=False,
                 outcomes_examined=False, input_changes=0)
 
 
-def measure(base):
+def measure(base, *, save=False):
     cases = load(base / FOLDER / "evidence", PERIODIC)["records"]
     stream = load(base / AREA / "stream", STREAM)
     require([(c, d, h, v) for c, d, h, v, *_ in cases] ==
@@ -163,14 +170,14 @@ def measure(base):
         review = replay(db, original, supplemental, base / EVIDENCE.name, "development", False)
         require(review["packet_sha256"] == DEVELOPMENT, "Changed original history")
         values, _ = amounts(db, original, supplemental)
-        return reconcile(db, cases, stream, values)
+        return reconcile(db, cases, stream, values, save_to=base / FOLDER / "ages" if save else None)
 
 
 PROOF = "c5ccba5a51e1c27ada6492c8a8796d136fb430a7bb3d7fb4ce45b2bfda428c29"
 
 
-def report(base):
-    data = measure(base)
+def report(base, *, save=False):
+    data = measure(base, save=save)
     require(pin(data) == PROOF, "Changed fiscal advance assessment")
     return dict(proof=PROOF, **data)
 
@@ -178,4 +185,5 @@ def report(base):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--base", type=Path, default=DEFAULT.parent)
+    cli.add_argument("--save", action="store_true")
     print(json.dumps(report(**vars(cli.parse_args())), sort_keys=True))
