@@ -464,6 +464,17 @@ change is needed to replay either register.
   acceptance times only to the fixed symbol intervals on
   the licensed host. No cross-host raw data movement.
 
+### Historical issuer fields and executive disclosures
+
+- The [C1 printed field review](../../docs/research/cn-issuer-printed-fields-results-20261228.md)
+  preserves the original conflicts while adding 22 direct
+  and 20 earlier issuer-month matches. Neither provider
+  coverage nor admission has changed.
+- The [SEC comparison](../../docs/research/us-departure-issuer-language-results-20261228.md)
+  found five filings with direct exit wording for the same
+  office in the primary and a related exhibit. No change
+  to event labels or history.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

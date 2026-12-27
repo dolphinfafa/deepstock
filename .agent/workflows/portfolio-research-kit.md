@@ -1025,6 +1025,16 @@ clear the tested fields, 177 also have a single version.
 Check [competing codes and captions](../../docs/research/cn-issuer-printed-fields-plan-20261228.md)
 on the retained originals.
 
+### Printed codes, cited reports and original credit
+
+[Physical rows and earlier publications](../../docs/research/cn-issuer-printed-fields-results-20261228.md)
+support 42 additional issuer-months. Of 641 primary amounts,
+539 have issuer evidence, 350 also clear the field checks and
+203 also have a sole version. Among the 515 normal quoted
+observations these numbers are 426, 257 and 154. Keep 102
+open identities and the original 73 unresolved amounts
+separate. Verify [exact-day excerpts](../../docs/research/cn-primary-excerpt-scope-20261228.md).
+
 ## Next phases
 
 The fixed synthetic capacity check is

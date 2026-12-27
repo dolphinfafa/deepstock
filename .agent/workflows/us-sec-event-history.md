@@ -669,6 +669,16 @@ times in [ordinary news](../../docs/research/us-departure-news-windows-20261228.
 Preserve the 53 filings without labelled links and all
 nine without a usable symbol. No event or return inference.
 
+### What a second SEC document corroborates
+
+[The original grammar](../../docs/research/us-departure-issuer-language-results-20261228.md)
+links a direct exit to the same office on five filings in
+both the original Item 5.02 and an Exhibit 99. One pair
+includes the same literal full name and office. Two of
+the five have planning terms in the exhibit. Retain all
+117 filings and the original 2024 failure. Keep publisher
+times, acceptance and later collection times separate.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

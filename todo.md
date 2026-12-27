@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [Earlier notices](docs/research/cn-issuer-disclosures-evidence-20261228.md) support 73 further issuer links. Of 641 primary amount matches, 497 now have identity evidence. | Check [competing printed fields](docs/research/cn-issuer-printed-fields-plan-20261228.md), keep the 144 open cases and 240 provider gaps distinct. |
-| 25% SEC | [67 Exhibit 99 receipts](docs/research/us-departure-exhibit-receipts-20261228.md) confirmed across 64 filings. | Compare the original disclosures, attachments and [ordinary news](docs/research/us-departure-news-windows-20261228.md) at their own clocks, preserving all 117. |
+| 50% C1 | [Printed field evidence](docs/research/cn-issuer-printed-fields-results-20261228.md) supports 539 of 641 primary identities. The 73 remaining amount questions are separate. | Check [same-day excerpts](docs/research/cn-primary-excerpt-scope-20261228.md) across both archives, preserve the 240 provider gaps and both admission decisions. |
+| 25% SEC | [Five paired office phrases](docs/research/us-departure-issuer-language-results-20261228.md) found among 117 filings, with one whole-name match. | Verify the [ordinary news windows](docs/research/us-departure-news-windows-20261228.md) and compare to SEC acceptance without inferring events or trading timestamps. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
