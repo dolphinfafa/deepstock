@@ -163,6 +163,14 @@ out of all historical inputs. On Windows the [earlier SEC check](../../docs/rese
 does not require a current periodic filing. The 37 accounting
 matches do not establish historical delivery.
 
+The [240 missing C1 calculations](../../docs/research/cn-missing-chronology-results-20261227.md)
+include 97 with documentary support and 143 with a late intervening
+annual. The [other interim comparison](../../docs/research/cn-comparative-documents-plan-20261227.md)
+uses 12,141 originals. Keep the earlier and later views separate.
+See the [SEC exhibit diagnostics](../../docs/research/us-attachment-checks-results-20261227.md)
+for independently checked EPS locations. Only a retrospective check
+can use the subsequent periodic filing.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

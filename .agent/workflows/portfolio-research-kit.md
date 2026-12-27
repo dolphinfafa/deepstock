@@ -360,6 +360,28 @@ python -B -m scripts.report_cn_comparative_replay --save
 python -B -m scripts.cn_monthly_exceptions --symbol 600090.SH --cutoff 20200630 --following
 ```
 
+### Missing earnings and comparative originals
+
+The [240-case chronology](../../docs/research/cn-missing-chronology-results-20261227.md)
+identifies 97 documentary calculations, 17 with continuing
+warnings. Four used an earlier comparative subsequently supported
+by the 2010 original. The other 143 months remain unavailable.
+Inspect one development case on Linux with the deepstock Conda
+environment, leaving subsequent dates out of the default view.
+
+```bash
+python -B -m scripts.report_cn_missing_chronology --symbol 601268.SH --cutoff 20111230
+python -B -m scripts.report_cn_missing_chronology --symbol 603085.SH --cutoff 20200430 --following
+```
+
+The [other interim comparison](../../docs/research/cn-comparative-documents-plan-20261227.md)
+covers 4,831 pairs and 17,432 issuer-months. Reuse the 524 server
+and 583 quant originals. Keep the two larger documents separate
+from the quantitative host's 11,032 regular files. A single
+collection stream owns these additions. Check the existing receipt
+and refusal state before any resume. The locally verified
+601313/601360 transition applies only to the disclosure directory.
+
 ## Next phases
 
 The fixed synthetic capacity check is

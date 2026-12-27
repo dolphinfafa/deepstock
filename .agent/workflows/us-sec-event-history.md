@@ -213,6 +213,24 @@ python -B -m scripts.report_sec_prior_readings --save
 python -B -m scripts.report_sec_prior_control --save
 ```
 
+The [timing replay](../../docs/research/us-exhibit-timing-results-20261227.md)
+starts from bytes already on disk. The [attachment review](../../docs/research/us-attachment-checks-results-20261227.md)
+checks 200 events and 263 exhibits. An independent empty-cell
+diagnostic supported 13 extra durations. Keep index 28's four
+differences, incomplete earlier originals and the original 37
+matches separate. The 56 events with paired attachment cells
+include cases without a confirmed earlier statement. These counts
+do not measure operational delivery. On Windows, in Conda deepstock,
+replay the archived results without repeating the timing study.
+
+```bash
+python -B -m scripts.report_sec_exhibit_timing --replay 437e69c22fe3a2185964ba372a4293750087eda2f06ca18d651bf954561fe7f1
+python -B -m scripts.report_sec_attachment_losses
+python -B -m scripts.report_sec_attachment_spacing
+python -B -m scripts.report_sec_spacing_earlier
+python -B -m scripts.report_sec_spacing_alignment
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
