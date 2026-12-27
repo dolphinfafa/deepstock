@@ -454,6 +454,16 @@ change is needed to replay either register.
   [supplementary sources](../../docs/research/us-departure-channel-scope-20261228.md).
   Use the archive serializer for SEC lookback verification.
 
+### Earlier identity links and SEC clocks
+
+- [Public notices](../../docs/research/cn-issuer-disclosures-evidence-20261228.md)
+  corroborate 73 additional C1 issuer-months. Keep the
+  same-day old heading and name change for 002765 unresolved.
+- [SEC exhibit receipts](../../docs/research/us-departure-exhibit-receipts-20261228.md)
+  verify 66 new documents and one earlier copy. Join public
+  acceptance times only to the fixed symbol intervals on
+  the licensed host. No cross-host raw data movement.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

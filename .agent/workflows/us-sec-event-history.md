@@ -659,6 +659,16 @@ Perform the [two archive preflight checks](../../docs/research/us-departure-chan
 before any new request. Use the canonical archive digest for
 the operating lookback. Neither decision changes the pilot.
 
+### Original Exhibit 99 evidence
+
+[Sixty-seven original attachments](../../docs/research/us-departure-exhibit-receipts-20261228.md)
+cover 64 of the 117 retained observations. Reuse the one
+matching prior outlook exhibit. Keep SEC acceptance and
+retrieval clocks separate from the publisher and receipt
+times in [ordinary news](../../docs/research/us-departure-news-windows-20261228.md).
+Preserve the 53 filings without labelled links and all
+nine without a usable symbol. No event or return inference.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

@@ -1014,6 +1014,17 @@ cover name changes and recent statements on the prior
 completed registration and date corrections separately.
 Do not promote a name based on a directory search.
 
+### Earlier evidence for corporate names
+
+[Public announcement checks](../../docs/research/cn-issuer-disclosures-evidence-20261228.md)
+add 73 issuer links, including 60 normal quoted. Only 38
+also meet the field and unique-version checks. Preserve all
+amounts and the 240 provider gaps. Of 641 matched primary
+cases 497 now have additional identity support, 312 also
+clear the tested fields, 177 also have a single version.
+Check [competing codes and captions](../../docs/research/cn-issuer-printed-fields-plan-20261228.md)
+on the retained originals.
+
 ## Next phases
 
 The fixed synthetic capacity check is

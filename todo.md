@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [38 prior announcements](docs/research/cn-issuer-disclosures-inventory-20261228.md) retained and verified after checking both archives. | Verify exact printed codes and names, completed registrations and effective dates across 74 cases. Preserve all independent limitations. |
-| 25% SEC | [67 original 99 exhibits](docs/research/us-departure-exhibits-results-20261228.md) identified and 111 stock symbol uses verified. | [Check existing receipts](docs/research/us-departure-channel-scope-20261228.md) and freeze missing source requests. Leave historical evaluations and pilot decisions unchanged. |
+| 50% C1 | [Earlier notices](docs/research/cn-issuer-disclosures-evidence-20261228.md) support 73 further issuer links. Of 641 primary amount matches, 497 now have identity evidence. | Check [competing printed fields](docs/research/cn-issuer-printed-fields-plan-20261228.md), keep the 144 open cases and 240 provider gaps distinct. |
+| 25% SEC | [67 Exhibit 99 receipts](docs/research/us-departure-exhibit-receipts-20261228.md) confirmed across 64 filings. | Compare the original disclosures, attachments and [ordinary news](docs/research/us-departure-news-windows-20261228.md) at their own clocks, preserving all 117. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
