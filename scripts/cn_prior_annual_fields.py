@@ -9,7 +9,7 @@ import unicodedata
 from scripts.cn_contemporary_covers import identify
 from scripts.cn_prior_fields import PROFIT, TRANS, amounts, company
 from scripts.report_cn_correction_evidence import MONEY, amount, pin
-from scripts.report_cn_interim_comparisons import CNY, NEGATIVE, headers, norm, parent
+from scripts.report_cn_interim_comparisons import CNY, NEGATIVE, SUBJECT, headers, norm, parent
 from scripts.report_cn_statement_evidence import require
 
 OTHER = re.compile(r"(?:\u4e07|\u767e\u4e07|\u5343|\u4ebf|\u7f8e|\u6e2f|\u97e9|\u65e5|\u6b27)\u5143|\u6a21\u62df|\u5907\u8003|\u9884\u6d4b|\u9884\u8ba1|\u5047\u8bbe|\u6263\u975e|\u91cd\u7ec4\u524d|\u5408\u5e76\u524d|\u6bcd\u516c\u53f8\u5229\u6da6\u8868")
@@ -50,7 +50,19 @@ def four(head, line, values):
     return [*[amount(v) for v in values], *[amount(v) for v in accumulate(values)]]
 
 
-def annual(statement, recent, line, values, period, page):
+def narrative(line):
+    """Exclude prose with more than one concept, including revenue before the parent label."""
+    text = unicodedata.normalize("NFKC", line).translate(TRANS)
+    first = MONEY.search(text)
+    if not first:
+        return False
+    return bool(SUBJECT.search(norm(text[first.end():])) or "\u5143," in norm(text) or "\u3002" in text
+                or "\u5b9e\u73b0" in text or "\u5f52\u5c5e" in text[first.end():])
+
+
+def annual(statement, recent, line, values, period, page, *, first_pass=False):
+    if not first_pass and narrative(line):
+        return
     year = int(period[:4])
     previous = year - 1
     if len(values) < 2:
@@ -71,7 +83,7 @@ def annual(statement, recent, line, values, period, page):
     return "summary", amount(values[0])
 
 
-def parse(pages, code, period):
+def parse(pages, code, period, *, first_pass=False):
     if not pages:
         return dict(identity={}, cells=[], quarters=[], rows=0)
     require(period.endswith("1231"), "Expected an annual publication")
@@ -94,7 +106,7 @@ def parse(pages, code, period):
                 continue
             candidates += 1
             statement, recent = headers(pages, pg, i + 1)
-            evidence = annual(statement, recent, original, values, period, pg)
+            evidence = annual(statement, recent, original, values, period, pg, first_pass=first_pass)
             if evidence:
                 cells.append([pg, i + 1, *evidence])
             if pg <= 24 and ("\u4e0a\u5e02\u516c\u53f8\u80a1\u4e1c" in window or "\u6bcd\u516c\u53f8\u6240\u6709\u8005" in window):
@@ -116,8 +128,8 @@ def common(views, field, valid):
     return [list(c) for c in matches], len(different) > 1
 
 
-def document(data, code, period, proof):
-    a, b = [parse(data["pages"][k], code, period) for k in ("pdfium", "pypdf")]
+def document(data, code, period, proof, *, first_pass=False):
+    a, b = [parse(data["pages"][k], code, period, first_pass=first_pass) for k in ("pdfium", "pypdf")]
     status, name = company(a["identity"], b["identity"])
     valid = len(data["pages"]["pdfium"]) == len(data["pages"]["pypdf"]) > 0 and not any(data["issues"].values())
     cells, disagreement = common((a, b), "cells", valid)

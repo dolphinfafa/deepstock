@@ -115,7 +115,10 @@ Use the deepstock Conda environment on each host with the isolated
 reader versions. Run the [receipt verifier](../../scripts/capture_cn_advanced_documents.py)
 offline for `server` on the development server and `previous`
 and `additional` on the quantitative computer. For each use
-`python -B -m scripts.report_cn_advanced_readings SCOPE --cache LOCAL_CACHE --save`.
+`python -B -m scripts.report_cn_advanced_readings SCOPE --cache LOCAL_CACHE --first-pass --save`.
+Omit `--first-pass` for the corrected reader. See the
+[physical layout review](cn-advanced-layout-results-20261227.md)
+for the single misclassified sentence in the first register.
 Cross-check only redacted source, position and field evidence on
 the server. Keep PDFs, extracted pages and private provider amounts
 on their own hosts. The reading digests are pinned in the

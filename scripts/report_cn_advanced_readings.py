@@ -30,25 +30,28 @@ def flagged(schedule, stores):
     return files
 
 
-def reader(excluded):
+def reader(excluded, *, first_pass=False):
     def fields(item, code, period, proof):
         if item["source"] in excluded:
             sizes = [len(item["pages"][k]) for k in ("pdfium", "pypdf")]
             ok = sizes[0] == sizes[1] > 0 and not any(item["issues"].values())
             return dict(code=code, period=period, source=item["source"], proof=proof, status="notice", name=None,
                         pages=sizes[0], errors=item["issues"], complete=ok, pdfium={}, pypdf={}, common=[], conflict=[])
+        if first_pass and period[4:] == "1231":
+            return annual(item, code, period, proof, first_pass=True)
         read = annual if period[4:] == "1231" else interim
         return read(item, code, period, proof)
     return fields
 
 
-def measure(base, scope, cache, *, progress=False, refresh=False):
+def measure(base, scope, cache, *, progress=False, refresh=False, first_pass=False):
     schedule = claims(base, scope)
     stores = locations(base, scope)
     manifest = verify(base, scope)
     host = "server" if scope == "server" else "quantitative"
     excluded = flagged(schedule, stores)
-    sample = read_files(host, cache, schedule, stores, DOCUMENTS[scope][-1], reader(excluded), progress, refresh)
+    sample = read_files(host, cache, schedule, stores, DOCUMENTS[scope][-1],
+                        reader(excluded, first_pass=first_pass), progress, refresh)
     require(sample["records"].keys() == schedule.keys() and pin(sample["ledger"]) == manifest["proof"]
             and all((r["status"] == "notice") == notice(p) for p, r in sample["records"].items()),
             "Different local evidence or supplemental identities")
@@ -64,8 +67,8 @@ def summary(records):
                 annual_matches=sum(r.get("balanced", False) for r in public))
 
 
-def report(base, scope, cache, *, save=False, progress=False, refresh=False):
-    data = measure(base, scope, cache, progress=progress, refresh=refresh)
+def report(base, scope, cache, *, save=False, progress=False, refresh=False, first_pass=False):
+    data = measure(base, scope, cache, progress=progress, refresh=refresh, first_pass=first_pass)
     key = pin(data)
     result = dict(proof=key, host=data["host"], ledger=pin(data["ledger"]), source=data["source"], texts=data["texts"],
                   initial=summary(data["records"]), supplemental=summary(expanded(data)),
@@ -83,4 +86,5 @@ if __name__ == "__main__":
     cli.add_argument("--save", action="store_true")
     cli.add_argument("--progress", action="store_true")
     cli.add_argument("--refresh", action="store_true")
+    cli.add_argument("--first-pass", action="store_true", help="Reproduce the archived pre-correction comparison")
     print(json.dumps(report(**vars(cli.parse_args())), sort_keys=True))
