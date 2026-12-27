@@ -44,3 +44,25 @@ on 603085.SH. Use no later disclosure to change any of the 143.
 | All 213 titles | `b0789fb4e1707e65f9a3f4ec1f4e75d1fe9213a448f36a7cbabae9bcbfae1207` |
 | 112 full reports | `d8171eaabd53a637a164bad64e1d029f2e879d4138628575823022fb1d14bd90` |
 | Local receipts, 784,525,340 bytes | `2db279adf6e8a1ec7cde00aae68cb84ab82cabbc5953bc5bf763c68b9d22ca93` |
+
+## Follow-up on the warnings and later revisions
+
+After freezing the first subsequent cutoff under
+`991f3daedb9d60bd178d03e59126d6dfc906bd559b5a1f7e96ea9a1e73e10d7c`,
+inspect all 112 titles for unreadable, competing or conflicting
+annual readings, including versions published after that cutoff.
+Keep the 14 incomplete comparisons distinct from other warnings
+on later versions. Two specific reading differences emerged
+during this review. The year summary and the consolidated
+statement for 002355 differ by one cent, and a line break divides
+a prior-year amount in the November revision for 600634.
+
+For any additional reading, require both page engines to match
+on the printed period, row, units and signed amount independently
+of vendor figures. Separate verified numbers from issuer or
+title reservations and preserve any conflict, even one cent.
+Never infer a misplaced digit from the preferred result. Test
+quarter reconciliations separately and preserve the old warnings.
+Keep the original cutoffs. The later version may only enter a
+separate check if its public and provider days are both observed.
+Use retained statements only.
