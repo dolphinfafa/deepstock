@@ -349,6 +349,28 @@ python -B -m scripts.report_sec_repeat_publication --save
 python -B -m scripts.report_sec_joint_gaps --save
 ```
 
+### Timely periods and independent printed releases
+
+The [timely statement study](../../docs/research/us-timely-results-20261227.md)
+checks the 16 remaining duration failures in the original set
+of 40. Seven physically legible comparisons give two additional
+retrospective intersections. Keep Allegion (95) and CBRE (121)
+distinct from the initial four, Intel and Jacobs. Source minute
+and processing bounds cannot verify first arrival. Retain the
+14-week exception, separate sign and heading issues, incomplete
+publication and the earlier EPS correction. No new trial or
+release of the holdout. Replay offline in order using the
+quantitative computer's deepstock Conda environment.
+
+```bash
+python -B -m scripts.report_sec_timely_labels --save
+python -B -m scripts.report_sec_timely_layouts --save
+python -B -m scripts.report_sec_timely_earlier --save
+python -B -m scripts.report_sec_timely_alignment --save
+python -B -m scripts.report_sec_timely_publication --save
+python -B -m scripts.report_sec_timely_exceptions --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

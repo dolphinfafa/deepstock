@@ -222,6 +222,15 @@ The [SEC event register](../../docs/research/us-joint-gaps-results-20261227.md)
 gives four original clock intersections, one spacing case and
 one separate repeat case. Historical delivery is unverified.
 
+The [full physical controls](../../docs/research/cn-comparative-fields-results-20261227.md)
+support 7,334 of 17,432 issuer-months, with 144 of 309
+opposite-sign cases supported. The [separate public notices](../../docs/research/cn-comparative-leads-results-20261227.md)
+explain 13 monthly histories. No full reports or dates may be
+substituted. Keep the extended identity and missing-column
+checks separate. Additional [SEC statement and time checks](../../docs/research/us-timely-results-20261227.md)
+identify Allegion and CBRE as two other possible intersections.
+No historical receipt was verified. Keep both research gates.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

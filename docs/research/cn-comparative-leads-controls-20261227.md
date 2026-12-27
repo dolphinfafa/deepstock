@@ -40,8 +40,9 @@ sealed observations may influence this step.
    leads only. The dated, native and statement requirements remain
    separate.
 5. Keep both releases in the diagnostic. Record exact source
-   checks and only then compare the dated versions to the original
-   five roles in the development history. Preserve the pre-existing
+   checks and only then compare the dated versions to the five
+   affected uses in the development history. Review all four roles
+   in each of these months. Preserve the pre-existing
    evidence and all failed date and version checks. Keep raw
    filings, images, coordinates and private provider observations
    on the collecting hosts. Transfer checks only. No trading,

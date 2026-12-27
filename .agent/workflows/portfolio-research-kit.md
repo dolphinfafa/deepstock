@@ -505,6 +505,77 @@ python -B -m scripts.capture_cn_comparative_leads previous
 python -B -m scripts.capture_cn_comparative_leads additional
 ```
 
+### Full C1 reading, dated notices and missing columns
+
+The [12,141 original reports](../../docs/research/cn-comparative-fields-results-20261227.md)
+include all 44 fixed segments and three incomplete readings. In
+17,432 issuer-months, 7,334 clear the four signed positions and
+144 of 309 opposite-sign comparisons do so. Neither the separate
+September nor the title check increases the latter 144. Preserve
+all vetoes. The [attachment review](../../docs/research/cn-comparative-leads-results-20261227.md)
+checked all 22,611 native pages, every shared empty layer with
+local OCR, and the exact releases for 13 monthly histories.
+The 402 months with at least one missing date remain open.
+
+Keep two independent follow-ups. The [issuer plan](../../docs/research/cn-comparative-issuer-plan-20261227.md)
+freezes the expanded selection of 2,100 preceding report covers.
+The [layout plan](../../docs/research/cn-comparative-unshared-plan-20261227.md)
+covers 2,061 reports. The two original readers agree on candidate
+intervals in 1,566. Preserve all 3,289 physical pages including
+one empty page. No admission changes. Only verify offline after
+the original host has run its capture. Never infer an amount
+from a missing field, a summary cover or a date match.
+
+Use Conda deepstock on the host holding each original. Use the
+pinned reader path. ROOT is the private PDF reader folder and
+CACHE is the corresponding local native text cache. Do not
+transfer originals or text. The first report below handles the
+five additional long filings on the collection computer. The
+other per-group checks run on server, previous and additional.
+Use the separate additional root where required.
+
+```bash
+python -B -m scripts.report_cn_lead_long --root "$ROOT"
+python -B -m scripts.report_cn_lead_locations "$group" --cache "$CACHE" --save
+python -B -m scripts.report_cn_lead_images "$group" --root "$ROOT" --save
+```
+
+For all four statement scopes including large, retain the first
+step's proof as the selection for the second. Partial geometry
+runs cannot emit a full proof.
+
+```bash
+python -B -m scripts.report_cn_unshared_pages "$scope" --cache "$CACHE" --save
+python -B -m scripts.report_cn_unshared_geometry "$scope" --selection "$selection" --folder "$ROOT/scope-pages" --save
+```
+
+On the collection computer use the original statement controls
+first. On the server combine the three groups' compact readings
+from the [attachment register](../../docs/research/cn-comparative-leads-results-20261227.md#reproduction)
+using `--server`, `--previous` and `--additional` with their
+corresponding native or image proof. Use the original dated
+positions for the version review.
+
+```bash
+python -B -m scripts.report_cn_lead_statements --root "$ROOT" --save
+python -B -m scripts.report_cn_lead_context --root "$ROOT" --save
+```
+
+```bash
+python -B -m scripts.report_cn_lead_inventory --server "$ns" --previous "$np" --additional "$na" --save
+python -B -m scripts.report_cn_lead_image_inventory --server "$is" --previous "$ip" --additional "$ia" --save
+python -B -m scripts.report_cn_lead_history --dated "$dated" --save
+python -B -m scripts.report_cn_annual_notices --cache "$ROOT" --save
+python -B -m scripts.report_cn_annual_notice_dates --save
+python -B -m scripts.cn_comparative_issuer --save
+python -B -m scripts.prepare_cn_issuer_covers server
+```
+
+Use `prepare_cn_issuer_covers quantitative` on the collection
+computer. For each separate registered group run
+`capture_cn_issuer_covers "$group" --read --save` on its
+original host using the same Python module invocation.
+
 ## Next phases
 
 The fixed synthetic capacity check is
