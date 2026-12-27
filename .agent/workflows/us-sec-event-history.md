@@ -278,6 +278,25 @@ python -B -m scripts.report_sec_missing_matches
 python -B -m scripts.report_sec_notice_calendar
 ```
 
+The [independent markup review](../../docs/research/us-markup-rejections-results-20261227.md)
+retained the 19 rejected durations. Nine quarterly or annual
+displays at six events passed the limited layout test. Five
+events passed both earlier-only and subsequent accounting checks.
+Three have a second timed distribution page with both signed
+years. The two candidate current periodic clocks belong to the
+same issuer. Neither notice established the minute of its
+linked table. No additional three-source observation. Keep
+the existing 37, 35 and four distinct. An amended earlier
+filing remains a veto at 55. The four offline checks follow in
+order on the quantitative computer under deepstock Conda.
+
+```bash
+python -B -m scripts.report_sec_rejected_markup --save
+python -B -m scripts.report_sec_markup_earlier --save
+python -B -m scripts.report_sec_markup_alignment --save
+python -B -m scripts.report_sec_markup_publication --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

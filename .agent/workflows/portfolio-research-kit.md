@@ -422,6 +422,31 @@ Check the proof against the ordered hashes retained on the MacBook.
 Keep [repeated annual amounts](../../docs/research/cn-comparative-repetition-plan-20261227.md)
 and same-day and later versions separate from earlier evidence.
 
+The [three-position review](../../docs/research/cn-comparative-wrapped-results-20261227.md)
+identified the missing currency context on page four of the
+2013 third-quarter report for 600381. Keep the diagnostic out
+of the main register. The [earlier identity review](../../docs/research/cn-comparative-retained-identity-results-20261227.md)
+verified 40 earlier name links on the initial collections.
+Only 11 signed pairs remain if every chosen cover is required
+to be present. Neither result changes the original 476.
+
+After the complete replay, verify the ordered segment digests
+against the full reading on the quantitative host and compare
+with the independently retained boundaries on the MacBook.
+Transfer compact evidence only. Rebuild all segment digests
+on the server before registering both the signed fields and
+[secondary controls](../../docs/research/cn-comparative-join-controls-20261227.md).
+The complete issuer review must use the new field digest. Keep
+the earlier bridge and later revisions at their own dates.
+Use these offline server modules in the deepstock environment.
+
+```bash
+python -B -m scripts.report_cn_retained_identity
+python -B -m scripts.report_cn_comparative_register --reading "$reading" --ledger "$ledger" --positions "$positions" --segments "$segments" --boundaries "$boundaries" --save
+python -B -m scripts.report_cn_retained_identity --fields "$fields" --save
+python -B -m scripts.report_cn_comparative_join --fields "$fields" --adjustments "$adjustments" --repetition "$repetition" --register "$register" --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

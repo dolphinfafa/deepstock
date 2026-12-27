@@ -192,6 +192,15 @@ matching the dated amounts. The [four additional SEC dates](../../docs/research/
 add no timely periodic reports. The [raw notice check](../../docs/research/us-notice-calendar-results-20261227.md)
 finds four exact periods and preserves all original trial decisions.
 
+The separate [C1 issuer check](../../docs/research/cn-comparative-retained-identity-results-20261227.md)
+supports 40 additional names and 37 signed pairs on the initial
+collection. Keep the 11 with complete earlier document coverage
+distinct. Do not change the original register. Recheck the
+complete set under the [signed component controls](../../docs/research/cn-comparative-join-controls-20261227.md).
+The [SEC table review](../../docs/research/us-markup-rejections-results-20261227.md)
+adds five separate accounting checks. No additional event has
+both a timely current form and a timed page with both years.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
