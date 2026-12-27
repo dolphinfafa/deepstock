@@ -997,6 +997,15 @@ and sole unmarked versions. Among 641 primary amount matches,
 Inspect [earlier report periods](../../docs/research/cn-primary-intervals-plan-20261228.md)
 from the retained directories. Both admissions stay blocked.
 
+### Other prior periods and issuer notices
+
+The [earlier report review](../../docs/research/cn-primary-intervals-results-20261228.md)
+found one more direct issuer supported by two prior periods.
+Six dates still have an independent code question. Four new
+reports have different names. Preserve all 217 unresolved
+observations. Check [prior legal names](../../docs/research/cn-issuer-disclosures-plan-20261228.md)
+separately for 74 dates without another objection.
+
 ## Next phases
 
 The fixed synthetic capacity check is

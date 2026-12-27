@@ -433,6 +433,16 @@ change is needed to replay either register.
   are the next independent SEC clock check. No change to
   the working collector or historical study.
 
+### Earlier names and SEC filing dates
+
+- [C1 earlier periods](../../docs/research/cn-primary-intervals-results-20261228.md)
+  leave 424 issuer matches within 641 primary amount matches.
+  Check [earlier legal-name disclosures](../../docs/research/cn-issuer-disclosures-plan-20261228.md).
+- [Operating SEC](../../docs/research/us-live-lookback-results-20261228.md)
+  finds 32 of 36 remaining forms cite only earlier open dates.
+  No linkage or scheduling change. Review [original exhibits](../../docs/research/us-departure-exhibits-plan-20261228.md)
+  in the separate closed 2024 development set.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

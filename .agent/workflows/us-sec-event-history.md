@@ -641,6 +641,15 @@ to test possible index coverage before startup. Count multiple
 parents explicitly and keep closed dates unresolved. No lookup
 outside the operating archive or backdated linkage.
 
+### Operating lookback and independent attachments
+
+The [operating lookback](../../docs/research/us-live-lookback-results-20261228.md)
+places 32 of the 36 remaining forms within 207 prior index
+dates at startup. Three lack an explicit date and one has
+a closed date. Verify every candidate before any link decision.
+The [2024 exhibit inventory](../../docs/research/us-departure-exhibits-plan-20261228.md)
+is a separate source examination. Keep H2 and H3 closed.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
