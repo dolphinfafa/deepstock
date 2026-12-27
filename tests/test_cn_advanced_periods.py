@@ -160,3 +160,20 @@ def test_selected_document_calendar_excludes_future_disclosures_and_summaries():
     assert later["tags"] == {"unmarked": 3, "revised": 1}
     gap = audit.compare(*directory.group(source(True)), papers)
     assert gap["cases"] == {"missing_annual": 1} and len(gap["titles"]) == 3
+
+def test_reuse_archived_intervals_from_multiple_roots_preserves_uncovered_days(tmp_path, monkeypatch):
+    def catalog(root):
+        first = "2018-04-19" if root.name == "first" else "2018-04-20"
+        return {("000001", first + "~2018-04-20", directory.CATEGORIES): {1: [{}, "A1"]}}
+
+    def inspect(_, code, first, last, category):
+        return [], {first: "digest"}
+
+    times = {directory.ordinal("20180418") + k for k in range(4)}
+    monkeypatch.setattr(directory, "catalog", catalog)
+    monkeypatch.setattr(directory, "inspect", inspect)
+    gaps, papers, spans, hashes = directory.reuse(tmp_path, {"000001": times}, {"000001": "A1"},
+                                                  trees=("first", "next"))
+    assert gaps == [("000001", "20180418", "20180418"), ("000001", "20180421", "20180421")]
+    assert spans == [["000001", "20180419", "20180420", "first"]]
+    assert hashes == {"20180419": "digest"} and papers == {"000001": {}} and len(times) == 4

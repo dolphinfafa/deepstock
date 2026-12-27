@@ -219,10 +219,10 @@ def add(batch, code, org, wanted, papers):
             require(papers.setdefault(row[1], row) == row, "Different versions for a single report path")
 
 
-def reuse(base, wanted, known):
+def reuse(base, wanted, known, *, trees=(DOCUMENTS, PRIOR)):
     remaining = {c: set(v) for c, v in wanted.items()}
     papers, spans, proofs = {c: {} for c in wanted}, {}, {}
-    for tree in (DOCUMENTS, PRIOR):
+    for tree in trees:
         existing = catalog(base / tree)
         for (code, dates, category), group in sorted(existing.items()):
             if category != CATEGORIES or code not in wanted:
