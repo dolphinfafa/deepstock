@@ -5,16 +5,12 @@ import argparse
 import json
 from pathlib import Path
 
-import httpx
-
-from deepstock.data.store import write_json
-from deepstock.strategies.cn.auction.forward import _command_lock
 from scripts.capture_cn_advanced_documents import (
-    FOLDER, PRIOR, SERVER, collect_fixed, observation, refusal, validate_manifest,
+    FOLDER, PRIOR, SERVER, fixed_ledger, validate_manifest,
 )
 from scripts.capture_cn_panel_inputs import DEFAULT
 from scripts.cn_contemporary_directory import FOLDER as PREVIOUS
-from scripts.cn_public_reports import pin, resolve
+from scripts.cn_public_reports import pin, resolve as resolve
 from scripts.report_cn_statement_evidence import require
 
 COVERS = "cn-advanced-identity-20261227"
@@ -54,31 +50,9 @@ def provision(schedule, present):
 def ledger(base, scope, *, fetch=False, progress=False):
     require(not fetch or scope == "additional", "No requests for retained documents")
     rows = manifest(base, scope)
-    root = base / COVERS
-    saved = root / "additional-receipts.json"
-    if fetch:
-        with _command_lock(root, "acquisition") as acquired:
-            require(acquired, "Parallel public collection prohibited")
-            old = locations(base, "previous") + locations(base, "server")
-            require(not any(resolve(p, old) for p in rows), "Already held summary")
-            hooks = {"response": [lambda response: refusal(root, response)]}
-            with httpx.Client(follow_redirects=False, event_hooks=hooks) as client:
-                data = collect_fixed(root, rows, client, provision, MAXIMUM, progress=progress)
-            if not saved.exists():
-                write_json(saved, data)
-    elif scope == "additional":
-        data = collect_fixed(root, rows, None, provision, MAXIMUM)
-    else:
-        data = {}
-        for p in sorted(rows):
-            result = resolve(p, locations(base, scope))
-            require(result is not None, "Missing retained cover")
-            data[p] = observation(*result)
-    if scope == "additional":
-        require(saved.is_file() and data == json.loads(saved.read_bytes()), "Changed summary receipts")
-    else:
-        require(pin(data) == HELD[scope], "Changed earlier host receipts")
-    return data
+    archives = {key: locations(base, key) for key in LOCATIONS}
+    return fixed_ledger(base / COVERS, scope, rows, archives, HELD, provision, MAXIMUM,
+                        fetch=fetch, progress=progress)
 
 
 def verify(base, scope, *, fetch=False, progress=False):

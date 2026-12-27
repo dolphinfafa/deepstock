@@ -141,6 +141,34 @@ def refusal(root, response):
         require(False, "Stop on unavailable public document")
 
 
+def fixed_ledger(root, scope, rows, locations, held, provision, maximum, *, fetch=False, progress=False):
+    """A new manifest may read other verified archives but can never overwrite their originals."""
+    require(not fetch or scope == "additional", "No requests for retained documents")
+    saved = root / "additional-receipts.json"
+    if fetch:
+        with _command_lock(root, "acquisition") as acquired:
+            require(acquired, "Parallel public collection prohibited")
+            old = locations["previous"] + locations["server"]
+            require(not any(resolve(p, old) for p in rows), "Already held report")
+            hooks = {"response": [lambda response: refusal(root, response)]}
+            with httpx.Client(follow_redirects=False, event_hooks=hooks) as client:
+                data = collect_fixed(root, rows, client, provision, maximum, progress=progress)
+            if not saved.exists():
+                write_json(saved, data)
+    elif scope == "additional":
+        data = collect_fixed(root, rows, None, provision, maximum)
+    else:
+        data = {}
+        for p in sorted(rows):
+            result = resolve(p, locations[scope])
+            require(result is not None, "Missing retained original")
+            data[p] = observation(*result)
+    if scope == "additional":
+        require(saved.is_file() and data == json.loads(saved.read_bytes()), "Changed report receipts")
+    else:
+        require(pin(data) == held[scope], "Changed earlier host receipts")
+    return data
+
 def verify(base, scope, *, fetch=False, progress=False):
     require(not fetch or scope == "additional", "Existing documents are strictly offline")
     root = base / FOLDER
