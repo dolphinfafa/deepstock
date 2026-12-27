@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [Reconciled 810 additions](docs/research/cn-primary-evidence-results-20261228.md). Of 737 numerical matches, many have weaker evidence. Preserve both failed admissions. | [Check 27 scan uses](docs/research/cn-primary-row-plan-20261228.md) and [002132 publication timing](docs/research/cn-002132-versions-plan-20261228.md). Retain separate precision, identity and execution objections. |
-| 25% SEC | [Heading spacing diagnostic](docs/research/us-departure-coverage-results-20261228.md) gives 69 normalized SEC section matches, formerly 60. Keep 91 unverified passages. | Continue the separate operating pilot under existing limits. Preserve all original decisions and sealed data. |
+| 50% C1 | [Reconciled the 002132 version windows](docs/research/cn-002132-versions-results-20261228.md). [Scan checks](docs/research/cn-scan-headings-results-20261228.md) support 15 uses outside the original normal quoted slice. | [Bound the remaining issuer questions](docs/research/cn-primary-anchor-inventory-plan-20261228.md). Preserve both failed admissions. |
+| 25% SEC | Keep [69 normalized SEC section matches](docs/research/us-departure-coverage-results-20261228.md) and 91 unverified passages. | [Test only explicit omissions](docs/research/us-departure-omissions-plan-20261228.md) on the archived sample. Observe the separate pilot. |
 | 15% Defensive | Reconciled [three losses and 48 observed plans](docs/research/defensive-attribution-20261225.md). Only one of four scheduled month-ends has an on-time plan with a linked original export. | Review the distinction between daily information and monthly rebalance dates. Preserve original plans and frozen parameters. Require stable historical targets when appending sessions. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

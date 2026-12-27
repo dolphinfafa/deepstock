@@ -965,6 +965,19 @@ to investigate the [five scan and encoding questions](../../docs/research/cn-pri
 Keep the [002132 comparison](../../docs/research/cn-002132-versions-plan-20261228.md)
 separate. Neither admission changed.
 
+### Printed C1 versions and scanned rows
+
+- For [002132](../../docs/research/cn-002132-versions-results-20261228.md)
+  retain the first five uses of October 2014 and seven uses
+  of the March 2015 revision. Keep the issuer notice on the
+  collection host and both full reports on the original server.
+- [Five scanned reports](../../docs/research/cn-scan-headings-results-20261228.md)
+  support 15 paired uses under an expected-digit search.
+  None is in the originally normal quoted group. Keep all
+  27 separate. Both admissions remain blocked.
+- Check the [remaining earlier identities](../../docs/research/cn-primary-anchor-inventory-plan-20261228.md)
+  from the fixed source archives. No scoring or holdout review.
+
 ## Next phases
 
 The fixed synthetic capacity check is

@@ -619,6 +619,13 @@ python -B -m scripts.report_us_departure_alignment --save
 The filing pilot remains a separate observed-time exercise.
 No revision to H2 or the historical text rules.
 
+### Explicit omissions in 2024 supporting texts
+
+Keep the 91 unmatched complete passages and the 125 original
+section matches. Use the [omissions plan](../../docs/research/us-departure-omissions-plan-20261228.md)
+only on the existing 117 filings. Keep all tags and original
+reviews local. Retain the M3 decisions and the sealed sample.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

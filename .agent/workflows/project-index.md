@@ -398,6 +398,18 @@ change is needed to replay either register.
   distinct. The 100 primary cases passing the listed sole-title
   checks do not alter either admission decision.
 
+### Dated C1 corrections and physical rows
+
+- The [002132 notice](../../docs/research/cn-002132-versions-results-20261228.md)
+  independently reconciles 12 monthly uses. Keep the earlier
+  amount until after March 23, 2015.
+- The [paired scan checks](../../docs/research/cn-scan-headings-results-20261228.md)
+  identify three non-target rows and corroborate 15 uses
+  outside the originally normal quoted slice. Retain every
+  original restriction. Next check [identity anchors](../../docs/research/cn-primary-anchor-inventory-plan-20261228.md)
+  and [quoted omissions](../../docs/research/us-departure-omissions-plan-20261228.md)
+  in the separate SEC source sample.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
