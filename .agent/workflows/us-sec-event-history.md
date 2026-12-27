@@ -324,6 +324,31 @@ python -B -m scripts.report_sec_assuming_earlier --save
 python -B -m scripts.report_sec_assuming_pair --save
 ```
 
+### Reconcile the 200 current filing clocks
+
+The [spacing pages](../../docs/research/us-spacing-publication-results-20261227.md)
+add Intel while preserving the split signs on IFF. The
+[repeated tables](../../docs/research/us-repeat-publication-results-20261227.md)
+yield a single additional Jacobs case under a separate control.
+The issuer PDF resolving the printed IFF losses has no release
+minute. Never borrow a clock. The [event register](../../docs/research/us-joint-gaps-results-20261227.md)
+keeps 17 unmapped and 143 late observations separate from the
+40 possible periodic filings. Of those 40, 38 have a distribution
+minute, four pass the original accounting and time controls,
+one additional spacing case passes and one further case relies
+on the repeated-table diagnostic. Across the 200 filings the
+37 original and 16 supplementary accounting passes are disjoint.
+Preserve arrival uncertainty, platform gaps, both trial failures,
+A4 and the locked holdout. Offline in Conda deepstock on the
+quantitative host, after the other original and supplementary
+source registers, run these in order.
+
+```bash
+python -B -m scripts.report_sec_spacing_publication --save
+python -B -m scripts.report_sec_repeat_publication --save
+python -B -m scripts.report_sec_joint_gaps --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

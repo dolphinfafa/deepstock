@@ -214,6 +214,14 @@ preserve every original decision. The [Honeywell statements](../../docs/research
 confirm both concepts in a separate review. The later report missed
 the cutoff even before processing.
 
+The [unrestricted directory](../../docs/research/cn-comparative-unfiltered-results-20261227.md)
+replays all 121 issuer-days and all 427 uses. Keep the 228
+[related attachments](../../docs/research/cn-comparative-leads-controls-20261227.md)
+and four conditional paths outside the original 12,141 filings.
+The [SEC event register](../../docs/research/us-joint-gaps-results-20261227.md)
+gives four original clock intersections, one spacing case and
+one separate repeat case. Historical delivery is unverified.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

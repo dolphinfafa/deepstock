@@ -477,6 +477,34 @@ python -B -m scripts.report_cn_retained_identity --fields "$fields" --save
 python -B -m scripts.report_cn_comparative_join --fields "$fields" --adjustments "$adjustments" --repetition "$repetition" --register "$register" --save
 ```
 
+### Unrestricted directory and dated lead receipts
+
+The [121-day study](../../docs/research/cn-comparative-unfiltered-results-20261227.md)
+reproduces 967 entries. A newly identified quarter is a revised
+version. The 228 dated paths are a supplementary classification
+of 360 uses. None can substitute for the 12,141 original reports.
+All four irregular titles have direct identities and three clear
+the additional signed controls. Only the separate conditional
+comparison may use them. Preserve the separate 000767 disagreement.
+Keep all amendments, unconfirmed periods and pre-listing cases.
+Use the [dated reading plan](../../docs/research/cn-comparative-leads-controls-20261227.md).
+Run the server command on the server only. The private path
+lists remain hash-checked even when copied to another host.
+Use the existing Conda environment. These checks are offline.
+
+```bash
+python -B -m scripts.report_cn_comparative_unfiltered --save
+python -B -m scripts.capture_cn_comparative_leads server --prepare
+```
+
+On the quantitative computer read the earlier dates before
+opening the separate fresh receipts.
+
+```bash
+python -B -m scripts.capture_cn_comparative_leads previous
+python -B -m scripts.capture_cn_comparative_leads additional
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
