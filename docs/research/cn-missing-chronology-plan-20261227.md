@@ -80,3 +80,34 @@ query, document download or online inference.
 | Retained disclosures | `b9d5eff47e4916a01976a417ee7fd4e6eac93ade3bc708751d986dd30810d95f` |
 | Intervals | `4ac41482b1d0dc1cc1e1cf06fecb5ebbd612100bf16cbda57e81e26bf014f504` |
 | Original receipts | `85ffc5b51a20f2b79b32d2a9f8de22a4f4e760aac2bc36b7536f80cbacc7f81d` |
+
+## One earlier original discovered in the additional directory
+
+Three complete pages with SHA-256 register
+`8026777a0a635f62e953d1b7aed71dd71e3a74fd338198a06121d7a93a5c0fd2`
+bring the directory to 92 titles (digest
+`cc334aeaa89d0730755333fdd8e6f2e04726e3b4ea87f950e509103fc4e262f1`).
+The check stopped on a previously unobserved original for
+601268.SH. Keep the original comparative and its October 25,
+2011 publication date in all four historic monthly calculations.
+Preserve the absence of an original for 601558.SH in the
+same fiscal quarter. The intersection of its original third
+quarter listing and the new four-category search is empty.
+
+Bind just the October 22, 2010 full third quarter report,
+`finalpage/2010-10-22/58554677.PDF`, listed at 191 KiB. Neither
+collection host has a copy. Use the development host with its
+existing prior PDF readers, one public request, at most 4 MiB,
+12 GiB free reserve, a single stream after the previous index
+queries and at least 1.25 seconds between requests. No redirect,
+replacement, retry on refusal or additional search.
+
+First verify title, company, dates, period, language, column
+order, sign, units and physical locations in both readers. Freeze
+the evidence before comparing the original nine-month amount
+to the prior [2011 comparative](cn-historical-disclosures-20261226.md).
+Report both fingerprints if different. Repeat the four signed
+calculations in memory only, holding all other terms constant.
+A match supports a separate earlier source, with its own date.
+It cannot backdate the 2011 comparative or amend the original
+input. Preserve every pre-existing calculation and warning.
