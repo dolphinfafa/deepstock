@@ -79,3 +79,23 @@ same limits including both original pages in the budget.
 | --- | --- |
 | 1 | `d5d9cbf18715802a8995f6585dcf88040230c2f31cc9bd6914917f41ad86f595` |
 | 2 | `d59c646d9e91dc9aef307dbe32d01a496ba542f7e15d0f14661e820e7b000bcb` |
+
+## One empty historical lookup
+
+The complete single-page check for 603693 agreed with the
+retained identity. All searches together used 69 pages, including
+two excluded pages. The first run identified 1,260 dated codes
+and 1,259 issuers. Only 002040 on October 23, 2012 produced no
+entry for the verified historical name. Keep this receipt.
+
+The same name was already valid on October 24, 2011 and March
+27, 2012, the exact reporting days of its prior interim and
+annual components. Historical name register digest
+`acf96bee16fdf4523a3357ced1f13ad7bbcc472a4ea0999e56753a6b44adbbe4`.
+Within the original four periodic categories, use the exact
+code on each of these three days. Use all three results, including
+empty responses. Verify exact code and legal historical short name,
+permitting only Unicode normalization and spacing in the latter.
+Require a single organization and dated PDF support on at least
+two different days. If inconclusive, keep the single missing
+interval unsupported. The page and storage limits are unchanged.
