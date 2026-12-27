@@ -50,13 +50,17 @@ NOTES = {
 
 
 def verify_claims(rows, scope):
-    n, kb, proof = DOCUMENTS[scope]
+    validate_manifest(rows, DOCUMENTS[scope])
+
+
+def validate_manifest(rows, expected, *, earliest="20100101"):
+    n, kb, proof = expected
     require(len(rows) == n and pin(rows) == proof and sum(v[-1] for v in rows.values()) == kb,
             "Different public filing list")
     names = set()
     for path, (period, code, estimate) in rows.items():
         require(SECURITY.fullmatch(path) and re.fullmatch("[0-9]{6}", code) and type(estimate) is int
-                and 0 < estimate <= 40960 and "20100101" <= period < path[10:20].replace("-", "") <= "20201231"
+                and 0 < estimate <= 40960 and earliest <= period < path[10:20].replace("-", "") <= "20201231"
                 and period[4:] in {"0331", "0630", "0930", "1231"}, "Out-of-scope fiscal document")
         names.add(path.split("/")[-1].lower())
     require(len(names) == n, "Repeated local file name")
@@ -92,8 +96,11 @@ def allowance(schedule, present):
 
 
 def acquire(base, schedule, client, *, progress=False):
+    return collect_fixed(base / FOLDER, schedule, client, allowance, 40 * 2**20, progress=progress)
+
+
+def collect_fixed(root, schedule, client, provision, maximum, *, progress=False):
     """Reserve for the whole verified inventory, including resumed files."""
-    root = base / FOLDER
     reserve = root / "refused.json"
     require(not reserve.exists(), "Review previous refusal")
     saved = root / "additional-receipts.json"
@@ -103,13 +110,14 @@ def acquire(base, schedule, client, *, progress=False):
         if existing:
             present[path] = observation(*existing)
             total += present[path][-1]
-    budget = allowance(schedule, present)
-    require(total <= budget, "Existing inventory over budget")
+    budget = provision(schedule, present)
+    require(total <= budget and all(row[-1] <= maximum for row in present.values()),
+            "Existing inventory over budget")
     failures = []
     for i, path in enumerate(sorted(schedule), 1):
         if path not in present:
             require(client is not None and not saved.exists(), "Incomplete sealed inventory")
-            limit = min(budget - total, shutil.disk_usage(root).free - RESERVE - 2**22, 40 * 2**20)
+            limit = min(budget - total, shutil.disk_usage(root).free - RESERVE - 2**22, maximum)
             require(limit > 0, "Insufficient free space for public document")
             try:
                 result = retrieve(Bounded(client, limit), path, root)
@@ -119,7 +127,7 @@ def acquire(base, schedule, client, *, progress=False):
                 continue
             present[path] = observation(*result)
             total += present[path][-1]
-            require(total <= budget, "Unexpected cumulative size")
+            require(total <= budget and present[path][-1] <= limit, "Unexpected cumulative size")
         if progress and (i == 1 or i % 50 == 0 or i == len(schedule)):
             print(json.dumps(dict(processed=i, present=len(present), bytes=total, failures=len(failures))), flush=True)
     require(not failures and present.keys() == schedule.keys(), "Incomplete collection, retain verified receipts")
