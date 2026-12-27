@@ -475,6 +475,16 @@ change is needed to replay either register.
   office in the primary and a related exhibit. No change
   to event labels or history.
 
+### Companion disclosures and ordinary news
+
+- [Five companion documents](../../docs/research/cn-primary-excerpts-results-20261228.md)
+  cover 20 more C1 months. Six comparisons remain outside
+  the count. No provider inputs or admission flags changed.
+- [Ordinary news](../../docs/research/us-departure-news-results-20261228.md)
+  contains earlier ticker tags for 75 filings but the direct
+  departure grammar matches no complete field. Preserve the
+  original failure, labels and costs.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

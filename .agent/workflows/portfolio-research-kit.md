@@ -1035,6 +1035,17 @@ observations these numbers are 426, 257 and 154. Keep 102
 open identities and the original 73 unresolved amounts
 separate. Verify [exact-day excerpts](../../docs/research/cn-primary-excerpt-scope-20261228.md).
 
+### Companion reports and distinct units of coverage
+
+The [five companion filings](../../docs/research/cn-primary-excerpts-results-20261228.md)
+give 20 additional current-period amount matches with five in
+the normal quoted group. Of 810 earlier unresolved additions,
+757 now have numerical support. Retain the six comparison-only
+cases among the 53 outstanding. Separate these from the 240
+missing fiscal calculations. Keep the original clocks and
+review the difference between unavailable history and damaged
+input as of each of the 108 cutoffs.
+
 ## Next phases
 
 The fixed synthetic capacity check is

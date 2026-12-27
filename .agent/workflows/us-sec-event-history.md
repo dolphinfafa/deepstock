@@ -679,6 +679,15 @@ the five have planning terms in the exhibit. Retain all
 117 filings and the original 2024 failure. Keep publisher
 times, acceptance and later collection times separate.
 
+### The reach of ordinary news
+
+The original [news inventory](../../docs/research/us-departure-news-results-20261228.md)
+has 537 filing and article pairs across 82 of 117 original
+records. Of these 82, 75 have an earlier timestamp. Only
+three have a role and a departure in the same description.
+Keep the 35 missing filings. Compare [whole fields](../../docs/research/us-departure-news-reuse-plan-20261228.md)
+by accession and retain both direct grammar and source limits.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
