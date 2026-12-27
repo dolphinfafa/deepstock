@@ -141,7 +141,7 @@ def evidence(row, texts, file, root, *, refresh=False):
     page = shapes[0][0][0]
     status, name = company(*(row[reader]["identity"] for reader in READERS))
     require((status, name) == (row["status"], row["name"]), "September identity changed")
-    tests = [eligibility(texts[reader][page-1], name, row["period"]) for reader in READERS]
+    tests = [list(eligibility(texts[reader][page-1], name, row["period"])) for reader in READERS]
     evidence.update(issuer=tests)
     (decision, trace), captured = recover(file, root, row, page, refresh=refresh)
     tokens = trace.pop("tokens", [])
