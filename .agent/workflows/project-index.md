@@ -177,6 +177,14 @@ separates four candidate titles, 66 periods before listing and
 preserve the earlier release and later revision as separate
 versions. Neither changes the research admission results.
 
+The [initial C1 positions](../../docs/research/cn-comparative-positions-results-20261227.md)
+support 839 of 845 shared statement rows. Preserve the
+[company-only and quarterly exceptions](../../docs/research/cn-comparative-grid-results-20261227.md).
+These counts apply only to the first 1,109 reports. The
+[SEC amendment calendar](../../docs/research/us-amendment-calendar-results-20261227.md)
+checks eight leads including three retained non-reliance notices.
+Keep filing dates, issue scope and delivery evidence separate.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

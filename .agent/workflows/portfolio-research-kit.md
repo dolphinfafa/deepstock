@@ -391,6 +391,28 @@ files. Keep the image-only and rounded amounts distinct from
 an exact consolidated statement. Retain malformed PDF warnings
 even when the escaped text was recovered.
 
+The [position controls](../../docs/research/cn-comparative-positions-results-20261227.md)
+cover the first 1,109 originals. They verify 839 of 845 shared
+income statement positions. Five have unresolved scope or row
+placement and one needs a four-column check. Preserve the
+[two issuer checks](../../docs/research/cn-comparative-grid-results-20261227.md).
+A later annual amount cannot validate an earlier comparative
+by itself. Verify every registered receipt, read the PDFs only
+on their original host and retain both original and stricter
+results. Use the pinned versions under deepstock Conda.
+
+```bash
+python -B -m scripts.report_cn_comparative_grid
+python -B -m scripts.report_cn_comparative_bridge
+python -B -m scripts.report_cn_comparative_positions "$collection" --reading "$reading" --cache "$text_cache" --folder "$position_cache"
+```
+
+Run the first on Linux, the second on the quantitative computer
+and the third separately with each original collection key. Keep
+the [all-category review](../../docs/research/cn-comparative-unfiltered-plan-20261227.md)
+outside the primary directory. Only one public request stream
+may run at a time.
+
 ## Next phases
 
 The fixed synthetic capacity check is

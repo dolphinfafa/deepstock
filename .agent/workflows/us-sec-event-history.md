@@ -248,6 +248,19 @@ python -B -m scripts.capture_sec_intervening_exhibits
 python -B -m scripts.report_sec_intervening_revision
 ```
 
+The [SEC amendment calendar](../../docs/research/us-amendment-calendar-results-20261227.md)
+keeps 183 current and 181 prior originals intact. Review all 200
+events against the calendar and the three retained Item 4.02
+primary receipts. Of eight leads across seven events, one later
+notice overlaps the earlier 37, none the four timing overlaps.
+Keep the 17 current blanks explicit and never use an annual filing
+as a quarterly original. Replay on Windows in deepstock Conda.
+
+```bash
+python -B -m scripts.report_sec_amendment_calendar
+python -B -m scripts.report_sec_nonreliance_context
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
