@@ -261,6 +261,23 @@ python -B -m scripts.report_sec_amendment_calendar
 python -B -m scripts.report_sec_nonreliance_context
 ```
 
+The [separate 17 gaps](../../docs/research/us-missing-dates-results-20261227.md)
+include four quarter ends with explicit primary dates. Three
+10-Qs missed the cutoff and one was absent at the archive edge.
+Keep the initial 17 gaps unchanged. The [notice check](../../docs/research/us-notice-calendar-results-20261227.md)
+requires the original raw submission receipts. Do not infer the
+absence of other forms from the filtered calendar. Four of ten
+notices match a sample period, none among the 37 earlier checks.
+Use these offline modules on the quantitative computer in order.
+A fresh copy of the confirmed calendar requires `--save` on each
+preceding step. No original receipt is replaced.
+
+```bash
+python -B -m scripts.report_sec_missing_dates
+python -B -m scripts.report_sec_missing_matches
+python -B -m scripts.report_sec_notice_calendar
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

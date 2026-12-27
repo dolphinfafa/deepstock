@@ -185,6 +185,13 @@ These counts apply only to the first 1,109 reports. The
 checks eight leads including three retained non-reliance notices.
 Keep filing dates, issue scope and delivery evidence separate.
 
+The [C1 signed register](../../docs/research/cn-comparative-held-fields-20261227.md)
+retains 476 paired positions across the three complete collections.
+Verify each bounded segment against a full independent read before
+matching the dated amounts. The [four additional SEC dates](../../docs/research/us-missing-dates-results-20261227.md)
+add no timely periodic reports. The [raw notice check](../../docs/research/us-notice-calendar-results-20261227.md)
+finds four exact periods and preserves all original trial decisions.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

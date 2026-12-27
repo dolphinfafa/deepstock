@@ -413,6 +413,15 @@ the [all-category review](../../docs/research/cn-comparative-unfiltered-plan-202
 outside the primary directory. Only one public request stream
 may run at a time.
 
+The server replays the [three completed collections](../../docs/research/cn-comparative-held-fields-20261227.md)
+with `python -B -m scripts.cn_comparative_fields`. It cannot
+supply a completed 17,432-month result. Verify all 44 bounded
+segments on the quantitative computer after the complete original
+replay with `python -B -m scripts.report_cn_comparative_segments --folder "$folder" --archive "$reading"`.
+Check the proof against the ordered hashes retained on the MacBook.
+Keep [repeated annual amounts](../../docs/research/cn-comparative-repetition-plan-20261227.md)
+and same-day and later versions separate from earlier evidence.
+
 ## Next phases
 
 The fixed synthetic capacity check is
