@@ -88,7 +88,9 @@ measurements. No updated figures enter the historical panel.
   distinction through the one short and twelve long windows that
   use that day. A public code change cannot bridge unrelated listings.
 
-See the [follow-up cases and controls](cn-turnover-controls-plan-20261227.md).
+See the [other distributor's daily fields](cn-turnover-controls-results-20261227.md),
+[registered share dates](cn-turnover-notices-results-20261227.md) and
+[separate indicator close](cn-indicator-identity-results-20261227.md).
 
 ## Reproduction
 
