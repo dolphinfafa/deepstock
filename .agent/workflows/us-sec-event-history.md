@@ -742,6 +742,22 @@ other-body matches, native punctuation and duplicate uses.
 Apply the [attached-name controls](../../docs/research/us-departure-quote-names-plan-20261228.md)
 locally without resolving identities or evaluating returns.
 
+### Within-quote name evidence
+
+Use the [original role comparison](../../docs/research/us-departure-quote-names-results-20261228.md)
+in Conda deepstock on the quantitative computer and
+development server respectively. Retain the approved
+data boundaries and original dates.
+
+```bash
+python -B -m scripts.us_h2_quote_grammar --save
+python -B -m scripts.report_us_h2_quote_grammar --save
+```
+
+Only the [employer wording review](../../docs/research/us-departure-quote-owner-plan-20261228.md)
+follows from this measurement. Keep all 117 records
+and H2's prior finding.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

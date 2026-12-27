@@ -530,6 +530,17 @@ change is needed to replay either register.
   remain, with one fewer same-span CEO classification.
   No status change for H2 or prospective observation.
 
+### Preceding issuer and role evidence
+
+- The [three release dates](../../docs/research/cn-paired-share-releases-results-20261228.md)
+  match changes in development. The 601126 holder list
+  cannot quantify a release. Preserve all 12 conflicting
+  [indicator prices](../../docs/research/cn-paired-share-prices-results-20261228.md).
+- The [SEC grammar review](../../docs/research/us-departure-quote-names-results-20261228.md)
+  locates attached names within four of seven direct
+  quotes. Keep the one exhibit agreement separate from
+  a verified event, selection or signal.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

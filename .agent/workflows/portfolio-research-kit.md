@@ -1094,6 +1094,17 @@ Review [earlier windows](../../docs/research/cn-paired-share-earlier-plan-202612
 and [effective dates](../../docs/research/cn-paired-share-intervening-plan-20261228.md).
 The original failures and both sealed boundaries stand.
 
+### November 2020 and earlier C1 source review
+
+The [earlier public selection](../../docs/research/cn-paired-share-earlier-results-20261228.md)
+produced three nominal listing dates across the four issuers.
+[Daily quantities](../../docs/research/cn-paired-share-calendar-results-20261228.md)
+support the February 18, 2013 release on 002357. Only the
+primary rate fits its after amount. The [next reference](../../docs/research/cn-paired-share-prices-results-20261228.md)
+supports the daily price at all 12 observed conflicts.
+Keep both admissions blocked. Use the [original balance review](../../docs/research/cn-paired-share-reported-plan-20261228.md)
+for the two remaining class histories.
+
 ## Next phases
 
 The fixed synthetic capacity check is
