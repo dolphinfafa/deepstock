@@ -56,9 +56,10 @@ while($line=[Console]::ReadLine()){
 }"""
 
 
-def recognize(doc, scale, box=None):
+def recognize(doc, scale, box=None, *, page_number=6):
     import pypdfium2 as renderer
-    page = doc[5]
+    require(type(page_number) is int and 1 <= page_number <= len(doc), "Invalid physical page")
+    page = doc[page_number - 1]
     try:
         crop = (0, 0, 0, 0)
         if box:

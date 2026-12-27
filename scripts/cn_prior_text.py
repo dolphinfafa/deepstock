@@ -52,13 +52,40 @@ def extract(path, *, limit=None):
     return dict(pages=pages, issues=issues, readers=VERSIONS)
 
 
+def encode_reading(item):
+    """Keep lone UTF-16 code points from malformed font mappings. Flag the affected pages."""
+    def packet():
+        return dict(data=item, proof=pin(item))
+
+    body = packet()
+    text = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    try:
+        return body, text.encode("utf-8")
+    except UnicodeEncodeError:
+        pass
+    found = False
+    for reader, pages in item["pages"].items():
+        for number, page in enumerate(pages, 1):
+            try:
+                page.encode("utf-8")
+            except UnicodeEncodeError:
+                found = True
+                issue = [number, "UnpairedSurrogate"]
+                if issue not in item["issues"][reader]:
+                    item["issues"][reader].append(issue)
+    require(found, "Invalid text outside a page")
+    body = packet()
+    raw = json.dumps(body, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    require(json.loads(raw) == body, "Lossy PDF text serialization")
+    return body, raw
+
+
 def cached(file, version, folder, *, refresh=False):
     require(digest(file) == version, "Different original bytes")
     path = folder / (version + ".json.gz")
     if not path.exists() or refresh:
         item = dict(extract(file), source=version)
-        body = dict(data=item, proof=pin(item))
-        raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+        body, raw = encode_reading(item)
         if not path.exists():
             folder.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".tmp")
