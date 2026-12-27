@@ -40,10 +40,10 @@ def subjects(base):
     return rows
 
 
-def historical(base,codes):
+def historical(base, codes, *, directories=DIRECTORIES):
     legacy = base / EVIDENCE.name / "raw"
     mapping, refs = defaultdict(set), {}
-    for folder in [base / k / "directory" for k in DIRECTORIES] + [legacy]:
+    for folder in [base / k / "directory" for k in directories] + [legacy]:
         for meta in sorted(folder.glob("*/*.json" if folder == legacy else "*.json")):
             head = json.loads(meta.read_bytes())
             if head.get("http") != 200 or head.get("url") != DIRECTORY:

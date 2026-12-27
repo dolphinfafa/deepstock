@@ -496,6 +496,17 @@ change is needed to replay either register.
   the original H2 decision. No news-only evidence of a
   direct phrase.
 
+### Dated C1 publications and SEC context
+
+- [56 public histories](../../docs/research/cn-paired-share-inventory-20261228.md)
+  are verified on both hosts. Reuse the 19 existing PDFs
+  and 430 new quantitative receipts. Verify the stock class,
+  date and all intervening changes before drawing conclusions.
+- [SEC literal comparisons](../../docs/research/us-departure-literal-results-20261228.md)
+  find no office and departure family within corresponding
+  spans among three earlier descriptions. Keep the original
+  filing as the reference and H2 closed. No new services.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

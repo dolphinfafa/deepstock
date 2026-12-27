@@ -1058,6 +1058,18 @@ delivery unknown and the pre-registered cutoff intact.
 The backup endpoint returned a permission denial. Do not
 repeat it. All check commands are offline.
 
+### Dated share disclosures for daily turnover conflicts
+
+The fixed [28 cases and 28 peers](../../docs/research/cn-paired-share-inventory-20261228.md)
+reconcile to 56 organizations, 97 complete pages and 449
+targeted documents. Preserve the one later public release
+that preceded the stored revision in the 600593 peer.
+Replay all receipt checks offline in Conda deepstock.
+Use the [native page plan](../../docs/research/cn-paired-share-readings-plan-20261228.md)
+before any share comparison. No published date makes an
+earlier closing count valid at a later cutoff by itself.
+Keep the original clocks, all gaps and the blocked decisions.
+
 ## Next phases
 
 The fixed synthetic capacity check is

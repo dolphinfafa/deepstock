@@ -698,6 +698,24 @@ with both terms is on a filing with direct grammar in
 the primary or exhibits. Check the underlying literal
 contexts before drawing any conclusion. No change in H2.
 
+### Original departure language and earlier descriptions
+
+On the quantitative computer use the [literal source check](../../docs/research/us-departure-literal-results-20261228.md)
+and verify its compact receipt for the server. Run the join
+there. Both commands are offline in Conda deepstock.
+
+```bash
+python -B -m scripts.us_h2_literal_context --save
+python -B -m scripts.report_us_h2_literal_news --save
+```
+
+Only 25 of 117 sections contain both an office and an exit
+within a line-sensitive span. Joining lines gives 29. Do
+not use either as a replacement rule. Follow the [disclosure
+review](../../docs/research/us-departure-disclosure-role-plan-20261228.md)
+with the same public and licensed records. Keep all missing
+sources and individual categories local.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
