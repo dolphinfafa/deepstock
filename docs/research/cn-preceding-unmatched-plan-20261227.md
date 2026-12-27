@@ -26,3 +26,13 @@ another fiscal period. Do not use these in place of full reports.
    interpret a headline as the amount itself. Keep all 119 cases.
    A matched date without the required fiscal statement remains
    unconfirmed. No new service, holdout, trade or admission change.
+
+## Directory inventory before requests
+
+Check all 25 local archive directories for existing unfiltered
+issuer-day coverage. Four days are retained, across five pages
+in two archives. The remaining 28 days require exact issuer-day
+queries. Use the original page size of 30, including continuation
+pages within those dates only. The complete issuer, organization,
+stamp, period and archive plan has digest
+`4c8be73e82e4f6fea6d501ad68abf4b50e74c507c7841b7b3f923b7664f64ff3`. No attachment requests.
