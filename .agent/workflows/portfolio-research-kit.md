@@ -272,6 +272,26 @@ separate activity history. The default capture commands work offline.
 Keep the provider fields, raw units, publication dates, eligibility
 and decision rules unchanged.
 
+### Dated evidence on the server
+
+Use the [dated register](../../docs/research/cn-dated-repairs-results-20261227.md)
+to trace an exception from a single cutoff to public pages. The
+stream preserves actual publication dates, missing terms, 19,068
+comparative warnings and all 108 cutoffs. Its 8,411 exceptional
+months have 3,058 documentary sums including the weaker cases.
+Use an original or contemporaneous symbol and an eight-digit cutoff.
+The [independent negative control](../../docs/research/cn-terminal-control-results-20261227.md)
+finds 5,736 differences and 414 opposite signs under deliberate
+look-ahead. Keep those fields outside all economic histories.
+In the server's deepstock Conda environment use
+
+```bash
+python -B -m scripts.report_cn_release_stream --save
+python -B -m scripts.report_cn_dated_repairs --save
+python -B -m scripts.report_cn_dated_repairs --symbol 000022.SZ --cutoff 20180531
+python -B -m scripts.report_cn_terminal_control
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

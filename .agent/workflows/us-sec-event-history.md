@@ -148,6 +148,24 @@ python -B -m scripts.report_sec_cutoff_margins --archived --save
 python -B -m scripts.report_sec_filing_day --archived --save
 ```
 
+### Archived news and actual observation
+
+The [news comparison](../../docs/research/us-news-cutoff-results-20261227.md)
+uses both acceptance and the original distribution minute. None
+of the 38 joint cases has an earlier issuer-only article with
+all three textual markers. Keep literal mentions separate from
+actual estimates. The [receipt comparison](../../docs/research/us-observed-clocks-results-20261227.md)
+reopens 827 documents on the quantitative computer and 203 queries
+on the server. All are retrospective. Keep the timing allowance,
+original trials, pilot scope and holdout unchanged.
+
+Run `python -B -m scripts.report_sec_news_cutoff` and
+`python -B -m scripts.report_sec_observed_clocks news` on the
+development server. Run
+`python -B -m scripts.report_sec_observed_clocks sec`
+on Windows after the filing and original exhibit checks. Use the
+deepstock Conda environment and local archives. No external call.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

@@ -140,6 +140,13 @@ do not document receipt at the decision. Use the
 and [event](us-sec-event-history.md#public-distribution-and-filing-dates)
 procedures on the hosts with the original evidence.
 
+The [dated C1 register](../../docs/research/cn-dated-repairs-results-20261227.md)
+lets a reviewer check one exceptional issuer-month by either valid
+identifier. Keep the [terminal control](../../docs/research/cn-terminal-control-results-20261227.md)
+outside all monthly records. The [SEC receipt audit](../../docs/research/us-observed-clocks-results-20261227.md)
+compares the actual acquisition times on both original hosts. No
+2024 development event has timely evidence in these receipts.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
