@@ -389,6 +389,15 @@ change is needed to replay either register.
 - Treat the [nine extra normalized matches](../../docs/research/us-departure-coverage-results-20261228.md)
   as evidence about formatting on the existing 2024 sample.
 
+### Primary C1 fields and issuer identity
+
+- [All remaining 810 additions](../../docs/research/cn-primary-evidence-results-20261228.md)
+  have been reconciled. Numerical alignment on 737 includes
+  weaker observations and a primary source dispute. Keep the
+  73 residuals, 240 original provider gaps and execution cautions
+  distinct. The 100 primary cases passing the listed sole-title
+  checks do not alter either admission decision.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

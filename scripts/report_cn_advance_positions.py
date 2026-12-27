@@ -12,9 +12,10 @@ from scripts.cn_prior_text import VERSIONS
 from scripts.cn_release_stream import DIGEST
 from scripts.report_cn_advance_remainder import AREA, PINS, VERIFIED
 from scripts.report_cn_advanced_physical import COVERS, FOLDER, IDENTITY, LOCKS, PHYSICAL, apply, load, persist, pin, require
-from scripts.report_cn_development_evidence import DEFAULT, INCOME, RESULT, TARGET, grid, keyed
+from scripts.report_cn_development_evidence import DEFAULT as PANEL, INCOME, RESULT, TARGET, grid, keyed
 from scripts.report_cn_tied_correction import CHECKED, RECEIPT
 
+DEFAULT = PANEL.parent
 CASESET = "05e534bca2c273945990b91afa490c18f4f07942460a5d88b3852c482a445caa"
 ALL = "7f4bc77db4ee98189b3675382b6123e345ab2beac70d656a1b513d95f2a6b2cd"
 SUBSET = "3bbc4f2a6190359b0261e9facb9477aa6153d049c9ca82fcdf033c5a4de8f38e"

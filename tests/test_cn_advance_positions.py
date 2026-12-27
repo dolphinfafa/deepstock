@@ -36,3 +36,12 @@ def test_no_alternative_may_replace_a_present_value():
         review.compare(["b"], papers, {"b": other}, V)
     with pytest.raises(DataQualityError):
         review.compare(["a", "a"], papers, {}, V)
+
+
+def test_cli_and_function_start_at_the_research_root():
+    from pathlib import Path
+    from inspect import signature
+
+    assert review.DEFAULT.parts[-2:] == ("artifacts", "research")
+    assert signature(review.report).parameters["base"].default == review.DEFAULT
+    assert review.DEFAULT / review.AREA != Path(review.PANEL) / review.AREA

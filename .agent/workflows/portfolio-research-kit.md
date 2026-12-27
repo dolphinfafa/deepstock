@@ -944,6 +944,27 @@ and [identity cautions](../../docs/research/cn-primary-identity-plan-20261228.md
 require separate checks. Never discard a version on the basis
 of its numerical agreement.
 
+### C1 remaining primary evidence
+
+Keep [the 810 additions](../../docs/research/cn-primary-evidence-results-20261228.md)
+separate from the original broad count. Preserve the [physical
+columns](../../docs/research/cn-primary-physical-results-20261228.md),
+[identity results](../../docs/research/cn-primary-identity-results-20261228.md)
+and all adverse version evidence. Reproduce offline in Conda
+deepstock on the server with the original libraries.
+
+```bash
+python -B -m scripts.report_cn_advance_positions --save
+python -B -m scripts.report_cn_primary_positions --save
+python -B -m scripts.report_cn_primary_links --save
+python -B -m scripts.report_cn_primary_evidence --save
+```
+
+Use [local row labels](../../docs/research/cn-primary-row-plan-20261228.md)
+to investigate the [five scan and encoding questions](../../docs/research/cn-primary-scan-plan-20261228.md).
+Keep the [002132 comparison](../../docs/research/cn-002132-versions-plan-20261228.md)
+separate. Neither admission changed.
+
 ## Next phases
 
 The fixed synthetic capacity check is
