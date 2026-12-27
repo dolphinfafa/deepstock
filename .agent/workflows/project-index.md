@@ -302,6 +302,14 @@ Read the [SEC operational replay](../../docs/research/us-halt-warning-results-20
 for earlier versus subsequent warnings. Preserve late and missing
 polls even on days passing a provisional coverage threshold.
 
+For the [open C1 signs](../../docs/research/cn-open-signs-results-20261227.md),
+the two explicitly printed adjustments have opposite column
+orders. Read every field on its own date. Neither creates an
+approved trailing calculation. For the [SEC poll comparison](../../docs/research/us-feed-clocks-results-20261227.md),
+preserve both unequal discovery clocks, the interrupted runs
+and the two late discoveries. No public request or schedule
+change is needed to replay either register.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

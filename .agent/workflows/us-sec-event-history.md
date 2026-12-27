@@ -484,6 +484,25 @@ python -B -m scripts.report_us_halt_presence --save
 python -B -m scripts.report_us_halt_warning --save
 ```
 
+### Earlier SEC feed and Nasdaq receipts
+
+Read [the closed pilot](../../docs/research/us-feed-clocks-results-20261227.md).
+Distinguish a stale earlier receipt from an either-side
+coverage measurement. Keep the December 24 EDGAR holiday and
+stock exchange early close. Never use a missing finish time
+to infer a currently running task. Preserve the original
+A4 result, the two failed evaluations and the historical seal.
+The [separate missed observations](../../docs/research/us-feed-redundancy-plan-20261227.md)
+are for reliability diagnostics only.
+
+On the quantitative computer under Conda deepstock, use the
+retained read-only stores and checked capture versions.
+
+```bash
+python -B -m scripts.report_us_feed_polls --save --progress
+python -B -m scripts.report_us_feed_clocks --save --progress
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

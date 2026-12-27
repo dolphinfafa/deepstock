@@ -741,6 +741,32 @@ python -B -m scripts.report_cn_ipo_coverage --refresh --save
 python -B -m scripts.report_cn_documentary_dates --save
 ```
 
+### Original statements for 224 open sign comparisons
+
+Use [the dated table results](../../docs/research/cn-open-signs-results-20261227.md).
+Keep both tests, four roles and linked reports, independent.
+Require original release days and signed ownership columns.
+Require two native readers. Record the scan and the explicitly
+adjusted summaries separately. A matching name, a later
+restatement and an arithmetically correct sign are insufficient
+for approval. Preserve the 12 GiB floor and the locked archive.
+
+Use Conda deepstock with the pinned PDF readers. On the server
+run the first two commands and then the server reading. On the
+quantitative host use its own public request packet and the
+next two commands. Return only the derived evidence for the
+last step on the server. The remaining [same-period additions](../../docs/research/cn-other-additions-plan-20261227.md)
+have their own check.
+
+```bash
+python -B -m scripts.report_cn_sign_files --save --rebuild
+python -B -m scripts.report_cn_sign_readings dispatch --save
+python -B -m scripts.report_cn_sign_readings server --save
+python -B -m scripts.report_cn_sign_readings quantitative --save
+python -B -m scripts.report_cn_sign_restatements --save
+python -B -m scripts.report_cn_sign_controls --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
