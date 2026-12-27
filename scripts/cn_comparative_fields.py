@@ -43,6 +43,30 @@ HELD_POSITIONS = {
 }
 
 
+def attach_positions(inputs, files, subset, tested):
+    """Bind every statement page to the same source packet, keeping both existing vetoes."""
+    expected = set()
+    for path, input_row in inputs.items():
+        record = subset[path]
+        require(path not in tested and record["source_record"] == pin(input_row), "Different reading or source")
+        tested.add(path)
+        statements = list(statement_rows(input_row)) if input_row["complete"] else []
+        pages = sorted({r[2] for r in statements})
+        shared = sorted({r[2] for r in statements if r[5]})
+        blocked, signed = [], []
+        if pages:
+            item = files[path]
+            expected.add(path)
+            observed = item["observations"]
+            require(item["source"] == record["source"] and item["version"] == record["source_record"]
+                    and pages == [p[0] for p in observed] and shared == [p[0] for p in observed if p[1]]
+                    and all(0 < n <= record["pages"] for n in pages), "Different issuer page or shared status")
+            blocked, signed = guards(item)
+            require(all(not p[1] or p[6] != "unshared" for p in observed), "Lost shared position")
+        record.update(statement_pages=pages, shared_statements=shared, scope_blocked=blocked, signed_blocked=signed)
+    require(expected == files.keys(), "Wrong set of statement pages")
+
+
 def verify_positions(base, subset, sources, keys):
     """Check the order of every native and physical candidate. Keep the initial flags and extra controls distinct."""
     require(keys.keys() == sources.keys(), "Missing or extra position register")
@@ -58,26 +82,7 @@ def verify_positions(base, subset, sources, keys):
                 and info["holdout_locked"] and not info["strategy_input_approved"],
                 "Different source or position population")
         files = info["records"]
-        expected = set()
-        for path, input_row in inputs.items():
-            record = subset[path]
-            require(path not in tested and record["source_record"] == pin(input_row), "Different reading or source")
-            tested.add(path)
-            statements = list(statement_rows(input_row)) if input_row["complete"] else []
-            pages = sorted({r[2] for r in statements})
-            shared = sorted({r[2] for r in statements if r[5]})
-            blocked, signed = [], []
-            if pages:
-                item = files[path]
-                expected.add(path)
-                observed = item["observations"]
-                require(item["source"] == record["source"] and item["version"] == record["source_record"]
-                        and pages == [p[0] for p in observed] and shared == [p[0] for p in observed if p[1]]
-                        and all(0 < n <= record["pages"] for n in pages), "Different issuer page or shared status")
-                blocked, signed = guards(item)
-                require(all(not p[1] or p[6] != "unshared" for p in observed), "Lost shared position")
-            record.update(statement_pages=pages, shared_statements=shared, scope_blocked=blocked, signed_blocked=signed)
-        require(expected == files.keys(), "Wrong set of statement pages")
+        attach_positions(inputs, files, subset, tested)
     require(tested == subset.keys(), "Uninspected reading")
 
 
