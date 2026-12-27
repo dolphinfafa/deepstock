@@ -201,8 +201,13 @@ def report(base, *, save=False, refresh=False):
                 notices={r["day"]: r["notice"] for r in packet["records"] if "notice" in r}, **SAFETY)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--base", type=Path, default=DEFAULT.parent)
     cli.add_argument("--save", action="store_true")
-    print(json.dumps(report(**vars(cli.parse_args())), sort_keys=True))
+    cli.add_argument("--refresh", action="store_true", help="Recheck both PDF readers against the original text")
+    print(json.dumps(report(**vars(cli.parse_args(argv))), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

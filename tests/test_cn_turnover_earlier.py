@@ -103,3 +103,14 @@ def test_issuer_and_conversion_dates_do_not_collapse():
     doc["pages"]["pypdf"][0] += "x"
     with pytest.raises(DataQualityError):
         review.verify_document(doc, key, c, release)
+
+
+def test_refresh_entry_point_preserves_defaults(monkeypatch, tmp_path, capsys):
+    def report(base, *, save, refresh):
+        return dict(base=str(base), save=save, refresh=refresh)
+
+    monkeypatch.setattr(review, "report", report)
+    review.main(["--base", str(tmp_path)])
+    assert json.loads(capsys.readouterr().out) == dict(base=str(tmp_path), save=False, refresh=False)
+    review.main(["--base", str(tmp_path), "--refresh", "--save"])
+    assert json.loads(capsys.readouterr().out) == dict(base=str(tmp_path), save=True, refresh=True)

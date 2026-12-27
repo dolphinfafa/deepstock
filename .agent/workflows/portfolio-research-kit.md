@@ -719,6 +719,28 @@ python -B -m scripts.capture_cn_turnover_earlier
 python -B -m scripts.report_cn_turnover_earlier --save
 ```
 
+### C1 combined input comparison
+
+Use the [joint denominator](../../docs/research/cn-activity-components-results-20261227.md)
+on the original development evidence server, Conda deepstock and
+the existing private PDF readers. The grid's optional `--rebuild`
+rechecks both calendar axes and the original 39,003 issue rows.
+Keep subsequent session tags separate. The [dated witnesses](../../docs/research/cn-documentary-cutoffs-results-20261227.md)
+can also be queried with `--symbol` and `--cutoff` together.
+They never change the 240 gaps. The IPO review uses three pinned
+issuer documents and 24 retained OCR receipts. Preserve the
+[open comparisons](../../docs/research/cn-open-signs-plan-20261227.md)
+and all prior timing and publication cautions.
+
+```bash
+python -B -m scripts.report_cn_turnover_earlier --save --refresh
+python -B -m scripts.report_cn_component_grid
+python -B -m scripts.report_cn_component_terms --save
+python -B -m scripts.report_cn_component_profiles --save
+python -B -m scripts.report_cn_ipo_coverage --refresh --save
+python -B -m scripts.report_cn_documentary_dates --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

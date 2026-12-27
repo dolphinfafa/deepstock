@@ -467,6 +467,23 @@ python -B -m scripts.report_us_halt_coverage --save
 python -B -m scripts.report_us_halt_timing --save
 ```
 
+### Halt versions at the pilot clocks
+
+Reproduce [warning states](../../docs/research/us-halt-warning-results-20261227.md)
+after the frozen replay and comparison above. Use the quantitative
+computer and Conda deepstock. The first command reads all retained
+responses without relying on subsequent changes in the live
+database. The second verifies each latest strictly earlier
+version and its presence in the preceding good poll. Do not
+backfill a reason, extend a missing end or infer resumption from
+disappearance. Limit the [receipt comparison](../../docs/research/us-feed-clocks-plan-20261227.md)
+to these operational dates.
+
+```bash
+python -B -m scripts.report_us_halt_presence --save
+python -B -m scripts.report_us_halt_warning --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

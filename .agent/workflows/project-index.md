@@ -293,6 +293,15 @@ verifies the retained Nasdaq and public NYSE dates. Warnings
 and later resumption updates have different clocks. Preserve all
 unpaired keys and the original operational limitations.
 
+The [C1 joint check](../../docs/research/cn-activity-components-results-20261227.md)
+retains the complete 253,720-observation population, individual
+cutoffs and all three activity clocks. The [documentary subset](../../docs/research/cn-documentary-cutoffs-results-20261227.md)
+has 31 of 45 non-warning witnesses in the originally normal group
+with quotes. All 240 fiscal gaps remain separate evidence.
+Read the [SEC operational replay](../../docs/research/us-halt-warning-results-20261227.md)
+for earlier versus subsequent warnings. Preserve late and missing
+polls even on days passing a provisional coverage threshold.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
