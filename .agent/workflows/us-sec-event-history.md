@@ -527,6 +527,20 @@ accession to one stock. Keep event grouping separate.
 python -B -m scripts.report_us_feed_issuers --save --progress
 ```
 
+### SEC amendment links and first-event groups
+
+Use [the original decisions](../../docs/research/us-live-groups-results-20261228.md)
+with the archived header bytes in the closed pilot. Recheck first
+events and parent links offline on the quantitative computer.
+
+```bash
+python -B -m scripts.report_us_live_groups --save --progress
+```
+
+Keep the [boundary checks](../../docs/research/us-live-amendments-plan-20261228.md)
+separate. Never promote a partial or replayed original to a
+previously observed header.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

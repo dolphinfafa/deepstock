@@ -815,6 +815,30 @@ python -B -m scripts.capture_cn_other_documents collect --save
 Use the [dated reading controls](../../docs/research/cn-other-readings-plan-20261228.md)
 before interpreting any monetary agreement.
 
+### C1 dates, versions and current financial amounts
+
+The [comparison across all three roles](../../docs/research/cn-other-readings-results-20261228.md)
+keeps monetary agreement separate from identity, chronology, title
+and statement concerns. Check the 37 months with an earlier match
+and a different published revision, and 15 more with a pending last
+reading. Preserve the 240 independent gaps.
+
+```bash
+# Server
+python -B -m scripts.report_cn_other_readings dispatch --save
+python -B -m scripts.report_cn_other_readings server --save
+python -B -m scripts.report_cn_other_leads server --save
+# Quantitative computer with its public assignment
+python -B -m scripts.report_cn_other_readings quantitative --save
+python -B -m scripts.report_cn_other_leads quantitative --save
+# Server with returned evidence digests
+python -B -m scripts.report_cn_other_controls --save
+```
+
+Use only Conda deepstock on each original host with the pinned
+PDF readers. [Reconcile earlier evidence](../../docs/research/cn-original-witnesses-plan-20261228.md)
+before any corrected-input proposal.
+
 ## Next phases
 
 The fixed synthetic capacity check is

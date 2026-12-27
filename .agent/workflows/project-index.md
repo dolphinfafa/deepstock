@@ -331,6 +331,17 @@ change is needed to replay either register.
   response set are consistent with rows leaving the 100-row feed.
   Keep joint filings separate from security attribution.
 
+### December 28 C1 amounts and SEC first events
+
+- [Original dated readings](../../docs/research/cn-other-readings-results-20261228.md)
+  show 1,570 complete same-day amount matches. In 37 of these
+  a later report already available by the cutoff differs. Retain
+  both archives, all warnings and the original publication clock.
+- [Operating SEC links](../../docs/research/us-live-groups-results-20261228.md)
+  include 1,208 first links and 35 unlinked amendments. Preserve
+  184 first observations close to the start of the window as
+  potentially sensitive to earlier history. No original relabeling.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
