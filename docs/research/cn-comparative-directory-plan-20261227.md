@@ -174,3 +174,21 @@ changed. Do not seek a second copy or rewrite any receipt.
 | --- | --- |
 | Request | `6a1a683da6ecbb40a088aa2e1f85ecde2259e43cf63037fed95135e8b133a9f6` |
 | Response | `beedc85f86e355e6c596a7d627c7e60b85c53cd038e8efe56063be23fc4d611f` |
+
+## Exact page counts for the independent index
+
+The local request guard stopped before page 31. No server
+refusal. The three index totals require 9, 8 and 14 pages
+respectively (250, 228 and 407 entries). All six matching
+entries were already present, at least one full report on
+each date. They agree on code, period and organization.
+The third date is incomplete and cannot yet be used.
+
+Freeze the first 30 compressed receipt hashes under
+`ec4c7e0d9bafd82b3cfbd7553d16aa14ccffcb193f90119d2341d748b3a9e697`.
+Permit exactly the missing 14th page for October 23, 2012
+(17 entries) and, subject to complete agreement, one page
+for the previously specified interval. Verify the exact
+page parameters, all totals and identities again. No further
+pages, ranges or retries. The maximum is now 32 pages for
+this separate review and remains 4,000 overall.
