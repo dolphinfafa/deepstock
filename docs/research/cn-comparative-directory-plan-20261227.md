@@ -121,3 +121,28 @@ the same PDF and issuer checks as the other reports.
 | Compressed response | `0a90844c1e11c816ad40ca77128981a652f088e203837d28f95f44dafcf99f3f` |
 | Full 62083343 | `d0a87c3d2858e365b5a9f00f0f123d1f184f7f691f9216054f3cbba5cac725d8` |
 | Summary 62083344 | `f3d214dba69fe4bfc72cef50942bc19db6d0b4c3c3f01e0f0b7fe5372ff20756` |
+
+## One independent check on the absent issuer
+
+All three exact code queries were empty for 002040. Keep this
+result and the 1,676 original segments unchanged. After the
+existing four-category searches and the three remaining
+documentary intervals finish, permit one **separate** check in
+the public date indexes for the same exact days. The search
+terms are the October 24, 2011 third quarter index, the March 27,
+2012 annual index and the October 23, 2012 third quarter index.
+The original archive contains no such complete category-day pages.
+
+Read at most 30 pages combined using the registered serial,
+size, free-space, refusal and receipt checks. Freeze all totals
+and paths, inspect only the target symbol for identity, and
+accept no selection for another company. Require two distinct
+days with the same historical code, historical name and sole
+organization, with full reports of the correct fiscal periods
+and no conflicting date. Do not infer an organization from
+the code. Use no current directory. If unsupported leave the
+entire interval unresolved. If confirmed, permit only its
+original uncovered segment (October 1, 2011 through February 28,
+2013) within the same limit, verifying each date-index hit.
+Preserve any earlier negative lookup, discrepancy and amended
+title. Count these pages within the overall 4,000-page limit.
