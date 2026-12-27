@@ -1046,6 +1046,18 @@ missing fiscal calculations. Keep the original clocks and
 review the difference between unavailable history and damaged
 input as of each of the 108 cutoffs.
 
+### Dated fields and delivery clocks
+
+The 581 [field questions](../../docs/research/cn-monthly-field-uses-results-20261228.md)
+include 383 publication or listing limits, 45 documentary
+alternatives and 153 market questions. Check [the original
+share evidence](../../docs/research/cn-paired-share-scope-20261228.md).
+The [540 archive receipts](../../docs/research/cn-monthly-clock-results-20261228.md)
+establish later collection dates only. Keep historical
+delivery unknown and the pre-registered cutoff intact.
+The backup endpoint returned a permission denial. Do not
+repeat it. All check commands are offline.
+
 ## Next phases
 
 The fixed synthetic capacity check is

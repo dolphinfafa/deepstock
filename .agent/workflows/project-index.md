@@ -485,6 +485,17 @@ change is needed to replay either register.
   departure grammar matches no complete field. Preserve the
   original failure, labels and costs.
 
+### Field dates and press releases
+
+- Of the [581 C1 questions](../../docs/research/cn-monthly-field-uses-results-20261228.md),
+  104 concern 23 dated observations with different reported
+  turnover. Keep [delivery](../../docs/research/cn-monthly-clock-results-20261228.md)
+  separate. The current backup permission failed once.
+- [Five earlier wire titles](../../docs/research/us-departure-news-reuse-results-20261228.md)
+  occur in related exhibits. Keep the 117 observations and
+  the original H2 decision. No news-only evidence of a
+  direct phrase.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

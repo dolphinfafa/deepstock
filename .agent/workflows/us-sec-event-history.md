@@ -688,6 +688,16 @@ three have a role and a departure in the same description.
 Keep the 35 missing filings. Compare [whole fields](../../docs/research/us-departure-news-reuse-plan-20261228.md)
 by accession and retain both direct grammar and source limits.
 
+### Check whether an earlier title adds a distinct source
+
+The [full-field check](../../docs/research/us-departure-news-reuse-results-20261228.md)
+verified 1,007 distinct whole-field questions with five
+exact wire titles in corresponding exhibits. No primary
+or description match. None of the three topic descriptions
+with both terms is on a filing with direct grammar in
+the primary or exhibits. Check the underlying literal
+contexts before drawing any conclusion. No change in H2.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

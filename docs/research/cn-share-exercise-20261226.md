@@ -51,5 +51,9 @@ no denominator was substituted, and no strategy effect was estimated.
 In the server's deepstock Conda environment with Poppler, run
 `python -B -m scripts.report_cn_share_exercise`. The retained notice
 set is `dca52a1d0ab83927ef1ef75b3670bc5a3707479372e53475d35a5c3d7b3e8aa3`.
-The 26-session evidence digest is
+The full development session manifest has SHA-256
 `79a42128c1630dea3efffc836863e3399920fa119486b19eaf7f9dbd2af6c571`.
+The 26-session input trace has SHA-256
+`96f3345a47c63816c6fc6850533b44d6ca22c0c58ed706051297e1e43958231d`.
+The December 28 replay corrected the label on the original
+calendar digest and verified both inputs separately.
