@@ -1,5 +1,6 @@
 """The activity audit uses no price fields and cannot infer a halt from absent data."""
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -41,7 +42,17 @@ def response(req, rows):
                 columns=capture.FIELDS, rows=rows)
 
 
-def test_intraday_grid_and_blank_volume_are_checked_separately(tmp_path):
+def test_activity_does_not_request_data_at_reserve(tmp_path, monkeypatch):
+    fake = SimpleNamespace(disk_usage=lambda path: SimpleNamespace(free=12 * 2**30))
+    monkeypatch.setattr(capture, "shutil", fake)
+    with pytest.raises(DataQualityError, match="insufficient disk"):
+        capture.read_one(tmp_path, "600000.SH", ["2012-01-04"], fetch=lambda req: pytest.fail("Unexpected request"))
+    assert not (tmp_path / "native").exists()
+
+
+def test_intraday_grid_and_blank_volume_are_checked_separately(tmp_path, monkeypatch):
+    fake = SimpleNamespace(disk_usage=lambda path: SimpleNamespace(free=12 * 2**30 + 1))
+    monkeypatch.setattr(capture, "shutil", fake)
     days = ["2011-12-30", "2012-01-04"]
     code = "600000.SH"
     req = capture.request(code, days)

@@ -1,5 +1,6 @@
 """Controls for the development status evidence reader."""
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -37,7 +38,19 @@ def test_bad_call_and_ambiguous_rows_never_mean_no_warning():
             h.check(dict(doc, **changes), q)
 
 
+def set_free_space(monkeypatch, free):
+    monkeypatch.setattr(h, "shutil", SimpleNamespace(disk_usage=lambda path: SimpleNamespace(free=free)))
+
+
+def test_low_space_blocks_status_before_request(tmp_path, monkeypatch):
+    set_free_space(monkeypatch, 12 * 2**30 - 1)
+    with pytest.raises(DataQualityError, match="Insufficient free space"):
+        h.read_record(tmp_path, h.query("000001.SZ", h.WHOLE), fetch=lambda req: pytest.fail("Unexpected request"))
+    assert not (tmp_path / "native").exists()
+
+
 def test_manifest_preserves_pilot_and_split_observations(tmp_path, monkeypatch):
+    set_free_space(monkeypatch, 12 * 2**30)
     companies = ["000001.SZ", "600001.SH"]
     monkeypatch.setattr(h, "PROBE", companies[:1])
     q = h.query(companies[0], h.WHOLE)
@@ -59,6 +72,7 @@ def test_manifest_preserves_pilot_and_split_observations(tmp_path, monkeypatch):
 
 
 def test_truncation_or_different_pilot_stops_collection(tmp_path, monkeypatch):
+    set_free_space(monkeypatch, 12 * 2**30)
     q = h.query("000001.SZ", h.SPANS[0])
     with pytest.raises(DataQualityError, match="pagination"):
         h.check(response(q, [["2010-01-01", q["code"], "0", "1"]] * 2000), q)
