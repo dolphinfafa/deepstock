@@ -41,3 +41,14 @@ to infer live delivery.
 4. Report how many dates and filings can be supported, including
    any announcements with unresolved links. No prices, event
    returns, services, schedules, trial or sealed sample changes.
+
+## Linked attachment inventory
+
+The four 8-K primaries have fingerprint
+`6abf8cc2a2dbd5510ce9f441d10e6c4412444e32c19e05c25892b37f2e6cf7bb`.
+All four list a single explicit 99.2 link in the same set of
+three visible URLs. Use only those four names in the original
+filing directories. Their URL, acceptance, accession and primary
+receipt register is
+`452e37a4939ed7a1d7766d458684c931d110c281277db462bb098331be65200f`.
+Retain the full earnings supplement, no other attachments.
