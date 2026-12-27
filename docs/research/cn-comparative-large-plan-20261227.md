@@ -26,3 +26,20 @@ no provider amounts and the same deepstock Conda environment.
   fingerprints and counts. Do not change either prior register,
   the admission report, production inputs or any date boundary.
   No strategy, sealed period or return measurement.
+
+## Follow-up for the bank's six image-only pages
+
+The initial scan of 601117 found candidate rows on pages 5 and
+29. The policy on unconfirmed OCR still applies. Both native
+readers locate a separate issuer's annual summary in thousands
+on page 9 of 601860, a four-quarter grid on page 10 and the
+parent earnings note on page 144. Check the units in note five
+on page 120. Compare exact signed cents to the nearest displayed
+thousand separately for each year. Keep quarter arithmetic distinct
+from the note and retain any discrepancy, including a rounding
+difference. The six pages without native text are pages 97 to
+102. Search only those six locally with the same Windows OCR
+engine at the same three resolutions, preserving every reading.
+Require the attribution, period, units and dates individually
+for a scanned lead. No other filing or feed. Do not promote
+an OCR lead to two-engine statement evidence.
