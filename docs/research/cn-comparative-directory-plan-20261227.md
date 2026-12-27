@@ -99,3 +99,25 @@ permitting only Unicode normalization and spacing in the latter.
 Require a single organization and dated PDF support on at least
 two different days. If inconclusive, keep the single missing
 interval unsupported. The page and storage limits are unchanged.
+
+## Two space-padded PDF paths
+
+The serial request stopped on the 1,172nd segment. The complete
+single page for 600562 from July 1, 2012 through July 31, 2014
+has 13 unique titles. Two records for January 30, 2013 have a
+single trailing ASCII space in both the PDF path and type. Bind
+the exact request, original page and individual records below.
+Require the same organization, issuer, announcement ID, date,
+path, label, format and size. For these two rows only, remove
+the single space in memory before applying the ordinary path
+and date rules. Keep the original page unchanged. Retain the
+annual and the summary separately. No change to request scope
+or permissions. Any later acquisition of the annual must use
+the same PDF and issuer checks as the other reports.
+
+| Record | SHA-256 |
+| --- | --- |
+| Request | `cb95ed94e49f977465406492df25960f624fb32fd8a6b143c1c3e5b496e3b2b8` |
+| Compressed response | `0a90844c1e11c816ad40ca77128981a652f088e203837d28f95f44dafcf99f3f` |
+| Full 62083343 | `d0a87c3d2858e365b5a9f00f0f123d1f184f7f691f9216054f3cbba5cac725d8` |
+| Summary 62083344 | `f3d214dba69fe4bfc72cef50942bc19db6d0b4c3c3f01e0f0b7fe5372ff20756` |
