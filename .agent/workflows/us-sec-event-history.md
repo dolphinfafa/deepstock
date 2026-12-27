@@ -541,6 +541,21 @@ Keep the [boundary checks](../../docs/research/us-live-amendments-plan-20261228.
 separate. Never promote a partial or replayed original to a
 previously observed header.
 
+### SEC original citations
+
+Use [the closed amendment check](../../docs/research/us-live-amendments-results-20261228.md)
+offline in Conda deepstock on the quantitative computer.
+
+```bash
+python -B -m scripts.report_us_live_amendments --save
+python -B -m scripts.capture_us_live_amendments --save
+python -B -m scripts.report_us_amendment_references --save
+```
+
+The 45 primary responses are present. Keep their real receipt
+times and prior header decisions. The [original filing plan](../../docs/research/us-live-filing-checks-plan-20261228.md)
+fixes eleven operating candidates. Do not open the historical sample.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

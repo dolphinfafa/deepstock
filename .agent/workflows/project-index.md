@@ -342,6 +342,18 @@ change is needed to replay either register.
   184 first observations close to the start of the window as
   potentially sensitive to earlier history. No original relabeling.
 
+### December 28 original witnesses
+
+- [C1](../../docs/research/cn-original-witnesses-results-20261228.md)
+  has 1,897 unique three-report matches and 38 later changes
+  including 600844. Keep 39 months outside even the broader
+  monetary comparison. A rounded amount never confirms cents.
+- [SEC](../../docs/research/us-live-amendments-results-20261228.md)
+  has date or accession support on seven links and two
+  unresolved amendments with three in-window original dates.
+  The original 1,208 first classifications include 184 sensitive
+  to the pre-window anchor.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

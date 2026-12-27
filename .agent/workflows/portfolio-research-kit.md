@@ -839,6 +839,26 @@ Use only Conda deepstock on each original host with the pinned
 PDF readers. [Reconcile earlier evidence](../../docs/research/cn-original-witnesses-plan-20261228.md)
 before any corrected-input proposal.
 
+### C1 original witnesses and dated changes
+
+Use [the corroboration results](../../docs/research/cn-original-witnesses-results-20261228.md).
+Run the first and final commands on the development server.
+Recheck the supplement on both original hosts in Conda deepstock
+with the pinned PDF readers. Return only quantitative receipts,
+hashes and status for the final comparison.
+
+```bash
+python -B -m scripts.report_cn_later_releases --save
+python -B -m scripts.report_cn_original_supplement server --save
+python -B -m scripts.report_cn_original_supplement quantitative --save
+python -B -m scripts.report_cn_original_witnesses --save
+```
+
+Among 1,897 complete same-date matches, 38 face different later
+amounts. Do the [signed calculation check](../../docs/research/cn-revised-amounts-plan-20261228.md)
+and the [precision review](../../docs/research/cn-final-displays-plan-20261228.md)
+separately. Do not change an input, admission or cutoff.
+
 ## Next phases
 
 The fixed synthetic capacity check is
