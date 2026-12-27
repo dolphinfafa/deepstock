@@ -1,0 +1,57 @@
+# Fixed directory for the other interim comparisons
+
+December 27, 2026. The [diagnostic](cn-comparative-replay-plan-20261227.md)
+leaves 4,831 pairs outside the original 450. Use **all** 17,432
+observations for 1,260 companies across the original 108 cutoffs.
+The direction of any accounting difference cannot select a document.
+Do not inspect sealed years, outcomes, ranks or admissions.
+
+1. Freeze 69,728 references to the earlier interim, current interim,
+   intervening annual and the later comparative published with the
+   current-period statements. The underlying period for that last
+   value is the previous year. Its source to inspect is the current
+   document, using the comparative stamp even if it differs from
+   the stamp of the selected current report. Use the 16,396 distinct
+   keys spanning 11,543 company periods. Verify exact dates and codes.
+2. Search from each period end plus one day through the last original
+   cutoff inclusive, and never use a title on or after the cutoff
+   for a particular observation. Split 001872.SZ at December 26,
+   2018 under [the existing code history](cn-monthly-identity-20261224.md).
+   The earlier exchange code 000022.SZ accounts for 1,514 days.
+   Use the old code on its actual dates, including three older hits
+   from a search under the master code with the same organization.
+   Exclude the previously registered 2009 title and non-PDF entry.
+3. The 3,100 retained pages identify 1,198 organizations under
+   1,199 dated codes. For 62 missing organizations, search only
+   the 155 verified historical (code, date, name) opportunities,
+   chronologically to the first unique match per code. Require the
+   same name, original code, date and organization. No undated
+   current mapping. Keep missing cases explicit and review the
+   result before requesting any intervals.
+4. Reuse 552 pages across 505 intervals and 3,609 distinct entries.
+   Together they cover 174,789 of 1,269,097 issuer days. The only
+   missing intervals are 1,677 segments on 1,213 dated codes covering
+   1,094,308 days. Use the same four periodic CNINFO categories
+   and record all pages, versions, warnings and absences. Verify
+   unique entries, page totals, stamps and metadata. Keep all
+   official content and private inputs on their original hosts.
+5. Use the development host and the original single public stream,
+   no concurrency with the earlier identity request. Limit the
+   directory to 4,000 pages including identity searches, 4 MiB
+   per response, a minimum 1.25 seconds per request and 12 GiB
+   free disk reserve. Stop on refusal, changed receipts, inconsistent
+   pages or storage limits. Verified resume only. Before acquiring
+   any additional originals, freeze the path inventory, earlier
+   holdings, file counts, capacity, byte limits and scope separately.
+   No new service, paid request, AI call, or strategy change.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| SCOPE | `992bbbab3e5d06b0e016a88ccd1ece31627aa9522351c8a57458f8e01092736c` |
+| SEED_FILES | `3c3560ac41a6ff9c7adf506662901a50c70ca52441abd089d942bbad1a631667` |
+| INITIAL | `3fe1b75916242ab8447e09ff0f6c7d88c4ecd994700f86d510b250cc02cafec3` |
+| OPTIONS | `e5fa3a2d290c1f76892255323f41c68902fed8bf71ad9d137fc540f9d3283944` |
+| GAPS | `a2da0ce952b25483cfb75f156021eb731f8923643839e6e7e00d700e0b1be183` |
+| RETAINED | `24d648c1725ce43181ba91da2a8c8522fe1f0f0bc12c097ef61af3bbe8e859f4` |
+| RANGES | `2e4ea74763321724550536f5ad7f02f04a6ed405687da38703dda5c7365fc1aa` |
+| PAGES | `7c98370a7dad59b5aff24b59cfc0821bf6b7b365c777849104e53536b679d3d7` |
