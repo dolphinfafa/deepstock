@@ -116,9 +116,8 @@ def prepare(entries, folder, *, refresh=False, progress=False):
     return dict(counts, texts=pin(observed))
 
 
-def expanded_pages(path):
-    """Supplement only. Normalize legacy /Fl in local page and font objects and retain the first failed read."""
-    import pypdf
+def expand_legacy_streams(reader):
+    """Use the long FlateDecode spelling on the in-memory objects only."""
     from pypdf.generic import NameObject
 
     def expand(obj):
@@ -128,24 +127,33 @@ def expanded_pages(path):
         stream[NameObject("/Filter")] = NameObject("/FlateDecode")
         return 1
 
-    pages, changed = [], 0
+    changed = 0
+    for page in reader.pages:
+        contents = page.get("/Contents")
+        if contents is not None:
+            items = contents.get_object()
+            for obj in items if isinstance(items, list) else [items]:
+                changed += expand(obj)
+        if "/Resources" not in page:
+            continue
+        fonts = page["/Resources"].get("/Font")
+        if fonts is not None:
+            for font in fonts.get_object().values():
+                mapping = font.get_object().get("/ToUnicode")
+                if mapping is not None:
+                    changed += expand(mapping)
+    return changed
+
+
+def expanded_pages(path):
+    """Supplement only. Normalize legacy /Fl in local page and font objects and retain the first failed read."""
+    import pypdf
+
+    pages = []
     with pypdf.PdfReader(str(path), strict=False) as reader:
         if reader.is_encrypted:
             return None
-        for page in reader.pages:
-            contents = page.get("/Contents")
-            if contents is not None:
-                items = contents.get_object()
-                for obj in items if isinstance(items, list) else [items]:
-                    changed += expand(obj)
-            if "/Resources" not in page:
-                continue
-            fonts = page["/Resources"].get("/Font")
-            if fonts is not None:
-                for font in fonts.get_object().values():
-                    mapping = font.get_object().get("/ToUnicode")
-                    if mapping is not None:
-                        changed += expand(mapping)
+        changed = expand_legacy_streams(reader)
         if not changed:
             return None
         for page in reader.pages:
