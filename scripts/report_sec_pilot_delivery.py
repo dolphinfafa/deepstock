@@ -272,7 +272,8 @@ def verify_sample(db, all_cases, replays, dates):
                 by_channel=by_channel, summary=stats, lag_minutes=lag, stop=official["stop"])
 
 
-def report(root=DEFAULT_ROOT, *, progress=False):
+def verified(root=DEFAULT_ROOT, *, progress=False):
+    """Keep the two closed-window checks together. Do not export the underlying filing data."""
     require(datetime.now(timezone.utc).date() >= AS_OF, "The fixed window has not closed")
     original = build_report(root, START, LAST, AS_OF)
     require(pin(original) == PILOT and original["consecutive_complete_sessions"] == 14,
@@ -292,8 +293,16 @@ def report(root=DEFAULT_ROOT, *, progress=False):
                 "Changed retained timing cases")
         prior = verify_sample(db, cases, extra, days[:-1])
         now = verify_sample(db, cases, extra, days)
-        return dict(first=feeds, headers=raw, original=prior, extended=now, evidence=pin(cases),
-                    pilot=PILOT, changes=0, holdout_locked=True, evaluations=0, outcomes_examined=False)
+        findings = dict(first=feeds, headers=raw, original=prior, extended=now, evidence=pin(cases),
+                        pilot=PILOT, changes=0, holdout_locked=True, evaluations=0, outcomes_examined=False)
+        stored = defaultdict(list)
+        for code, kind, triggers in db.execute("SELECT accession,event_type,items FROM sec_event ORDER BY accession,cik"):
+            stored[code].append((kind, triggers))
+        return findings, days, cases, values, stored
+
+
+def report(root=DEFAULT_ROOT, *, progress=False):
+    return verified(root, progress=progress)[0]
 
 
 if __name__ == "__main__":
