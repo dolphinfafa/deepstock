@@ -154,6 +154,15 @@ For US filings use [primary issuer and attachment checks](us-sec-event-history.m
 and the [live results subgroup](../../docs/research/us-results-delivery-results-20261227.md).
 A live 8-K header does not prove attachment arrival.
 
+For the development archive use the [monthly exception register](../../docs/research/cn-monthly-exceptions-results-20261227.md)
+to inspect separate cutoff and subsequent observations. The [two-sided
+check](../../docs/research/cn-preceding-comparison-results-20261227.md)
+retains 760 clear observations under both fiscal histories. Keep
+[comparative sensitivity](../../docs/research/cn-comparative-replay-results-20261227.md)
+out of all historical inputs. On Windows the [earlier SEC check](../../docs/research/us-prior-only-results-20261227.md)
+does not require a current periodic filing. The 37 accounting
+matches do not establish historical delivery.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

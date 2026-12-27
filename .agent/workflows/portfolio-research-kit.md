@@ -329,6 +329,37 @@ python -B -m scripts.report_cn_advanced_physical --save
 python -B -m scripts.report_cn_advanced_physical --symbol 000070.SZ --cutoff 20200430
 ```
 
+### Both fiscal periods and other input flags
+
+The [earlier physical review](../../docs/research/cn-preceding-comparison-results-20261227.md)
+covers both periods on the same 2,487 observations. Keep the
+1,080 clear later histories fixed. The 760 clear on both dates
+include 115 opposite signs. Of the 760, 616 reuse an original.
+Dates missing from the [same-day inventory](../../docs/research/cn-preceding-unmatched-results-20261227.md)
+remain open. Never treat two passages as independent issuers.
+
+Use [monthly exceptions](../../docs/research/cn-monthly-exceptions-results-20261227.md)
+on the development server. A clear pair does not change the
+original admission. Keep the [turnover alignment](../../docs/research/cn-turnover-alignment-results-20261227.md)
+and [comparative control](../../docs/research/cn-comparative-replay-results-20261227.md)
+separate. The 504 potential sign reversals here answer a different
+question from the change of fiscal period or terminal history.
+Never substitute comparative values. The
+[other-period directory](../../docs/research/cn-comparative-directory-plan-20261227.md)
+retains both historical codes and any incomplete page sequences.
+
+After verifying the original PDF registers and both host manifests,
+run offline in the server's deepstock Conda environment. Use the
+following-session option for a separate check after the cutoff.
+Neither the option nor the default is a trading screen.
+
+```bash
+python -B -m scripts.report_cn_preceding_comparison --symbol 001896.SZ --cutoff 20180531
+python -B -m scripts.cn_monthly_exception_sources --save
+python -B -m scripts.report_cn_comparative_replay --save
+python -B -m scripts.cn_monthly_exceptions --symbol 600090.SH --cutoff 20200630 --following
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

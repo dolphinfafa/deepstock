@@ -193,6 +193,26 @@ python -B -m scripts.report_sec_primary_windows --save
 python -B -m scripts.report_sec_results_delivery
 ```
 
+### Earlier EPS evidence without a current periodic filing
+
+The [earlier-only check](../../docs/research/us-prior-only-results-20261227.md)
+identifies all 37 comparable events independently of the current
+10-Q or 10-K. The same 35 have timed distribution evidence. Keep
+year-ago corroboration separate from current EPS accuracy and
+both separate from actual delivery. Keep all 200 events in the
+denominator. The [repeated-location check](../../docs/research/us-repeated-exhibits-results-20261227.md)
+supports one further event only under the alternate diagnostic.
+It stays outside the original 37. Reopen the pinned local files
+on the quantitative host in the deepstock Conda environment.
+
+```bash
+python -B -m scripts.report_sec_repeated_exhibits --save
+python -B -m scripts.report_sec_repeat_check --save
+python -B -m scripts.report_sec_prior_metadata --save
+python -B -m scripts.report_sec_prior_readings --save
+python -B -m scripts.report_sec_prior_control --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
