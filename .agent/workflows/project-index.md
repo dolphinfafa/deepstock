@@ -260,6 +260,15 @@ documents. No target-quarter numeric replacement identified.
 Keep issuer statements separate from consensus and receipts
 separate from historical availability. All formal blocks stand.
 
+### December 27 historical statement receipts
+
+The [C1 source comparison](../../docs/research/cn-comparative-captions-results-20261227.md)
+reproduced all 1,566 prior intervals and all 327 uncertain
+name decisions. Preserve the 8,005 open uses and 127 sign
+exceptions. The [supplementary clock review](../../docs/research/cn-listing-press-plan-20261227.md)
+must retain the earlier 28,903 of 28,915. Do not promote
+article dates to initial exchange release times.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

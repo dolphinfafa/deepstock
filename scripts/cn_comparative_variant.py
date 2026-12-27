@@ -19,7 +19,8 @@ from scripts.report_cn_supplement_join import summarize
 
 CURRENT = "abf7947427a279fab31457b7288a5630ff3117a7eb4e06ce132fc9c2e64c6231"
 JOINED = "7ee833805aae80f5203d40ae02e1e11b3f79702f17b8c32d662931ddb035b3b6"
-VARIANTS = ("extended_issuer", "paired_issuer", "income_positions", "unit_positions")
+VARIANTS = ("extended_issuer", "paired_issuer", "income_positions", "unit_positions",
+            "caption_direct", "caption_earlier", "printed_issuer", "stable_issuer")
 
 
 def original(base):
@@ -82,7 +83,7 @@ def simulate(dataset, papers, positions, targets, *, issuer):
     return updated, checks, matches
 
 
-def comparison(base, dataset, key, variant, papers, positions, targets, *, save=False):
+def comparison(base, dataset, key, variant, papers, positions, targets, *, save=False, include_packet=False):
     require(variant in VARIANTS and DIGEST.fullmatch(key), "Unknown source check")
     old = dataset[0]
     updated, changes, matches = simulate(dataset, papers, positions, targets, issuer=variant.endswith("_issuer"))
@@ -114,4 +115,5 @@ def comparison(base, dataset, key, variant, papers, positions, targets, *, save=
                    combined_supplements=False, **LOCKS)
     if save:
         require(persist(base / ROOT / "supplement-joined", summary) == pin(summary), "Changed comparison")
-    return dict(proof=pin(summary), **summary)
+    result = dict(proof=pin(summary), **summary)
+    return (result, packet) if include_packet else result

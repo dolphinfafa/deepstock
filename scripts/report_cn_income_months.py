@@ -17,16 +17,23 @@ CONTROL = "f75d59dae74bccae7209f68a645a52f53e833780783d2e3dc1af5b5e59b9cde7"
 
 
 def insert(paper, cells, item):
-    current, previous = item["pair"]
+    require(item["status"] == "clear" and not item["reasons"] and paper["publisher"] == "direct",
+            "Direct identity and a previously clear reading required")
+    return checked_position(paper, cells, item, item["pair"])
+
+
+def checked_position(paper, cells, item, pair):
+    """Use the same original position checks for a separately verified earlier-name sensitivity."""
+    current, previous = pair
     page, period = item["page"], item["period"]
-    require(item["status"] == "clear" and not item["reasons"] and item["original"] == paper["source_record"]
+    require(item["original"] == paper["source_record"]
             and period == paper["period"] and DIGEST.fullmatch(current)
             and ((period.endswith("1231") and previous is None) or
                  (not period.endswith("1231") and previous and DIGEST.fullmatch(previous)))
             and item["quarter"] in ("equal", "no_quarters", "interim") and not item["competing"]
             and 0 < page <= paper["pages"] and not cells and paper["combined"] == amounts(cells)
             and not paper["scope_blocked"] and not paper["signed_blocked"] and paper["complete"]
-            and paper["publisher"] == "direct" and paper["label"] == "unmarked"
+            and paper["publisher"] in ("direct", "earlier") and paper["label"] == "unmarked"
             and set(paper["warnings"]) == {"no_shared_column"}
             and not set(paper["native_warnings"]) - {"no_shared_column"}, "Ineligible statement change")
     augmented = [["income", page, "consolidated", current, previous, None]]

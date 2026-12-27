@@ -240,6 +240,12 @@ def check(points, period, primary):
     require(primary in SOURCE and period[4:] in ("0331", "0630", "0930", "1231")
             and tuple(READERS) == ("pdfium", "pypdf"), "Wrong exception or engine order")
     tables = [open_table(points, period, engine) for engine in READERS]
+    return reconcile(points, tables, primary == "scaled", locate)
+
+
+def reconcile(points, tables, scaled, locator):
+    """Require identical headings, aligned signed cells and a complete independent reconciliation."""
+    require(len(tables) == 2 and isinstance(scaled, bool), "Missing independent reading")
     headers = [t if isinstance(t, str) else pin([t["title"], t["head"]["evidence"]]) for t in tables]
     out = dict(headings=headers)
     if headers[0] != headers[1]:
@@ -251,9 +257,9 @@ def check(points, period, primary):
     require(all(h[k] == b["head"][k] for k in ("width", "scale", "issuer")) and a["title"] == b["title"],
             "Different header")
     out.update(scale=h["scale"], issuer=h["issuer"], title=a["title"])
-    if (primary == "scaled") != (h["scale"] > 1):
+    if scaled != (h["scale"] > 1):
         return dict(out, result="scale_conflict")
-    hits = [locate(t["rows"]) for t in tables]
+    hits = [locator(t["rows"]) for t in tables]
     out["readers"] = [v if isinstance(v, str) else "located" for v in hits]
     if out["readers"][0] != out["readers"][1]:
         return dict(out, result="reader_row")

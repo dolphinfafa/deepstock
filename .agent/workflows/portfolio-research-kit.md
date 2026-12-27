@@ -651,6 +651,21 @@ across source populations. Preserve 402 original date gaps,
 including three conditional demonstrations, all 72 different
 days and 11 transitions. No production admission follows.
 
+### Caption and printed-name controls
+
+Use the [extended index](../../docs/research/cn-comparative-captions-results-20261227.md)
+with `scripts.report_cn_additional_index` and an exact
+`--symbol` and `--cutoff` on the server. Leave out both keys
+and pass `--save` only for the full private register. The
+previous six readings still give 9,124 cases. Two further
+restrictions independently add 182 distinct months and an
+additional 121 require earlier-name assumptions. The 9,427
+total includes 182 opposite signs but only 23 explicit
+before values among the latter. Keep those 121 conditional,
+the 8,005 open and the additional 240 missing earnings
+calculations separate. Earlier quarterly objections still
+apply. Keep all dated originals and failed admissions.
+
 ## Next phases
 
 The fixed synthetic capacity check is
