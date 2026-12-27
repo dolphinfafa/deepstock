@@ -20,6 +20,11 @@ def read(base, scope, *, progress=False):
     rows = manifest(base, scope)
     receipts = ledger(base, scope)
     roots = locations(base, scope)
+    return read_rows(scope, rows, receipts, roots, INVENTORY[scope][-1], progress=progress)
+
+
+def read_rows(scope, rows, receipts, roots, proof, *, progress=False):
+    require(scope in LOCATIONS and receipts.keys() == rows.keys() and pin(rows) == proof, "Different cover scope")
     host = "server" if scope == "server" else "quantitative"
     evidence = {}
     for i, (p, (period, code, _)) in enumerate(sorted(rows.items()), 1):
@@ -31,7 +36,7 @@ def read(base, scope, *, progress=False):
         evidence[p] = inspect(data, code, period)
         if progress and (i == 1 or i % 50 == 0 or i == len(rows)):
             print(json.dumps(dict(processed=i, total=len(rows))), flush=True)
-    return dict(ledger=receipts, records=evidence, secondary={}, host=host, source=INVENTORY[scope][-1],
+    return dict(ledger=receipts, records=evidence, secondary={}, host=host, source=proof,
                 versions=VERSIONS, texts=pin({p: a["proof"] for p, a in evidence.items()}),
                 strategy_input_approved=False, holdout_locked=True, returns_examined=False)
 

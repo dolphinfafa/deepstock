@@ -76,11 +76,11 @@ def include(records, items, days):
             require(records.setdefault(entry[1], entry) == entry, "Multiple descriptions for one cover")
 
 
-def schedule(base, people):
+def schedule(base, people, *, origins=ORIGINS):
     requested, orgs = target_days(people)
     remaining = {k: set(v) for k, v in requested.items()}
     found, receipts, spans = {k: {} for k in requested}, {}, []
-    for folder in ORIGINS:
+    for folder in origins:
         previous = catalog(base / folder)
         for (code, dates, category), pages in sorted(previous.items()):
             if category not in (CATEGORIES, PAIR) or code not in remaining:
@@ -155,8 +155,11 @@ def history(root, code, org, first, last, client):
 
 def directory(base, client=None, *, progress=False):
     people, active, found, gaps, days, orgs = plans(base)
+    return fill(base / COVERS, people, active, found, gaps, days, orgs, client, progress=progress)
+
+
+def fill(root, people, active, found, gaps, days, orgs, client=None, *, progress=False):
     receipts = {}
-    root = base / COVERS
     require(not (root / "refused.json").exists(), "Review previous refusal")
     for i, (code, first, last) in enumerate(gaps, 1):
         rows, records = history(root, code, orgs[code], first, last, client)

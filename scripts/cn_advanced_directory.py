@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date
 import gzip
 from hashlib import sha256
 import json
@@ -75,11 +75,11 @@ def population(base):
     return records, roll
 
 
-def seeds(base, subjects):
+def historical_identifiers(base, subjects, directories):
     """Read only dated PDF identifiers from previously registered, immutable search trees."""
     legacy = base / EVIDENCE.name / "raw"
     history, known, exclusions = {}, {}, []
-    for folder in [base / k / "directory" for k in DIRECTORIES] + [legacy]:
+    for folder in [base / k / "directory" for k in directories] + [legacy]:
         for meta in sorted(folder.glob("*/*.json" if folder == legacy else "*.json")):
             head = json.loads(meta.read_bytes())
             if head.get("http") != 200 or head.get("url") != API:
@@ -101,10 +101,19 @@ def seeds(base, subjects):
                     exclusions.append((code, line[1]))
                     continue
                 stamp = check_entry(line, code)
+                target = args["stock"]
+                if folder == legacy and target == "001872," + org and code == "000022":
+                    require(exchange_symbol("001872.SZ", stamp) == code + ".SZ", "Wrong historical alias date")
+                    target = code + "," + org
                 require("20100101" <= first <= stamp <= last <= "20201231" and row["orgId"]
-                        and re.fullmatch("[0-9A-Za-z]+", org) and (not args["stock"] or args["stock"] == code + "," + org)
+                        and re.fullmatch("[0-9A-Za-z]+", org) and (not target or target == code + "," + org)
                         and known.setdefault(code, org) == org, "Changed historical identity")
             history[meta.relative_to(base).as_posix()] = [pin(args), version]
+    return history, known, exclusions
+
+
+def seeds(base, subjects):
+    history, known, exclusions = historical_identifiers(base, subjects, DIRECTORIES)
     require(pin(history) == SOURCES and sorted(exclusions) == sorted(EXCLUDED) and len(known) == 486,
             "Different baseline for organization lookup")
     return known
@@ -117,7 +126,7 @@ def active(rows, stamp):
         return next(iter(eligible))
 
 
-def choices(root, roll, missing):
+def legal_options(root, roll, missing):
     archive = Archive(root)
     days, names, refs = reference(archive, "development")
     versions, pins = verified_manifests(root, "development", ["issuers"], days, names, refs)
@@ -137,6 +146,11 @@ def choices(root, roll, missing):
         for stamp, period in sorted(requested[symbol[:6]]):
             if name := active(rows, stamp):
                 selection[symbol[:6]].append((stamp, period, name))
+    return dict(selection)
+
+
+def choices(root, roll, missing):
+    selection = legal_options(root, roll, missing)
     require(selection.keys() == missing and pin(selection) == NAME_DAYS, "Different dated name selection")
     return dict(selection)
 

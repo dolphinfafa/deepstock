@@ -27,14 +27,15 @@ RECEIPTS = {
 }
 
 
-def read_covers(base, selected):
-    covers = {}
-    for scope, (key, proof) in RECEIPTS.items():
-        packet = open_register(base / COVERS / "readings", key)
+def read_covers(base, selected, *, folder=COVERS, receipts=RECEIPTS, inventory=INVENTORY, shared=None):
+    covers = dict(shared or {})
+    require(covers.keys() <= selected.keys(), "Unselected shared cover")
+    for scope, (key, proof) in receipts.items():
+        packet = open_register(base / folder / "readings", key)
         records, ledger = packet["records"], packet["ledger"]
         require(packet["host"] == ("server" if scope == "server" else "quantitative")
                 and packet["versions"] == VERSIONS and not packet["secondary"]
-                and packet["source"] == INVENTORY[scope][-1] and pin(ledger) == proof
+                and packet["source"] == inventory[scope][-1] and pin(ledger) == proof
                 and records.keys() == ledger.keys() and records.keys() <= selected.keys()
                 and not records.keys() & covers.keys()
                 and pin({p: v["proof"] for p, v in records.items()}) == packet["texts"],
@@ -48,9 +49,9 @@ def read_covers(base, selected):
                     and (scope != "additional" or item["role"] == "summary"), "Wrong issuer cover record")
             manifest[path] = [item["period"], item["code"], item["kb"]]
             covers[path] = dict(reading, valid=validate(reading, item), sha=sha)
-        require(pin(manifest) == INVENTORY[scope][-1], "Changed physical cover assignment")
+        require(pin(manifest) == inventory[scope][-1], "Changed physical cover assignment")
     missing = {p: [v["period"], v["code"], v["kb"]] for p, v in selected.items() if p not in covers}
-    require(pin(missing) == INVENTORY["unheld"][-1] and all(selected[p]["role"] == "full" for p in missing),
+    require(pin(missing) == inventory["unheld"][-1] and all(selected[p]["role"] == "full" for p in missing),
             "Unexpected unheld prior filing")
     return covers
 
