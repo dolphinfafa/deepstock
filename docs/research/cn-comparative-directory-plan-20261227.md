@@ -55,3 +55,27 @@ Do not inspect sealed years, outcomes, ranks or admissions.
 | RETAINED | `24d648c1725ce43181ba91da2a8c8522fe1f0f0bc12c097ef61af3bbe8e859f4` |
 | RANGES | `2e4ea74763321724550536f5ad7f02f04a6ed405687da38703dda5c7365fc1aa` |
 | PAGES | `7c98370a7dad59b5aff24b59cfc0821bf6b7b365c777849104e53536b679d3d7` |
+
+## Disagreement on pagination
+
+The search stopped at 603693 on April 28, 2020. HTTP 200 on
+both pages, 30 followed by 13 entries, reported totals of 40
+and 43. Three duplicate disclosures leave 40 distinct paths.
+All 43 show the same code, dated name and organization. No
+page establishes a full directory and neither can supply a
+positive mapping or a financial report. Preserve both as a
+veto on any inconsistent organization or date.
+
+For this one date, repeat the name and date filter **only within
+the four registered periodic categories**. Require a single complete
+page with at least one dated PDF, exact historical name, code,
+day and sole organization. Require agreement with both excluded
+pages. Keep the historical disclosure search separate from the
+organization mapping. Do not retry the broad pages. Resume the
+remaining three companies with the original rules. Keep the
+same limits including both original pages in the budget.
+
+| Rejected page | Compressed file SHA-256 |
+| --- | --- |
+| 1 | `d5d9cbf18715802a8995f6585dcf88040230c2f31cc9bd6914917f41ad86f595` |
+| 2 | `d59c646d9e91dc9aef307dbe32d01a496ba542f7e15d0f14661e820e7b000bcb` |
