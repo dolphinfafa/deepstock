@@ -516,6 +516,17 @@ python -B -m scripts.report_us_feed_registrants --save --progress
 python -B -m scripts.report_us_feed_redundancy --save --progress
 ```
 
+### Original index and CIK membership
+
+Verify the [original feed and issuer rows](../../docs/research/us-feed-issuers-results-20261228.md)
+in the closed pilot. Use the retained header and event parties,
+without changing the historical security map or mapping a shared
+accession to one stock. Keep event grouping separate.
+
+```bash
+python -B -m scripts.report_us_feed_issuers --save --progress
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

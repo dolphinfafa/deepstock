@@ -321,6 +321,16 @@ change is needed to replay either register.
 - Keep the December 28 normal collector and portfolio observations
   separate from both closed-window reviews. Use Conda deepstock.
 
+### December 28 retained filing evidence
+
+- [C1 directory completion](../../docs/research/cn-other-directory-results-20261228.md)
+  resolved 167 of 183 previously unmatched dated titles. Keep
+  16 without a match and 11 ties. Both input admissions remain blocked.
+- [SEC registrants](../../docs/research/us-feed-issuers-results-20261228.md)
+  match every original index and header. All 23 changes in the
+  response set are consistent with rows leaving the 100-row feed.
+  Keep joint filings separate from security attribution.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

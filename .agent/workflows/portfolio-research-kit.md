@@ -791,6 +791,30 @@ python -B -m scripts.report_cn_other_sources reconcile --save
 Use [the missing directory plan](../../docs/research/cn-other-directory-plan-20261228.md)
 for any remaining public metadata. Preserve both failed admissions.
 
+### Complete periodic directories and local report inventory
+
+The [completed index](../../docs/research/cn-other-directory-results-20261228.md)
+retains the 1,532 regular reports and 13 separate leads. Preserve
+all unresolved positions. Never sort a same-day pair by document
+number. Existing receipts support offline checks under Conda
+deepstock. Keep all original documents on the capture hosts.
+
+```bash
+# Server
+python -B -m scripts.cn_other_directory request --save
+python -B -m scripts.cn_other_directory server --save
+# Quantitative
+python -B -m scripts.cn_other_directory quantitative --save
+# Server with returned evidence
+python -B -m scripts.cn_other_directory reconcile --save
+python -B -m scripts.capture_cn_other_documents request --save
+# Quantitative with the public manifest
+python -B -m scripts.capture_cn_other_documents collect --save
+```
+
+Use the [dated reading controls](../../docs/research/cn-other-readings-plan-20261228.md)
+before interpreting any monetary agreement.
+
 ## Next phases
 
 The fixed synthetic capacity check is
