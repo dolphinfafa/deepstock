@@ -231,6 +231,23 @@ python -B -m scripts.report_sec_spacing_earlier
 python -B -m scripts.report_sec_spacing_alignment
 ```
 
+The [dated discrepancy review](../../docs/research/us-spacing-exceptions-results-20261227.md)
+reconciles four EPS differences at index 28. At index 92 the
+earlier 10-Q differs from the event. The July 2023 supplement
+already documented both adjustments. Keep the separate 11-file
+archive on Windows and do not fetch it again. Replay offline
+under Conda deepstock. No change to the original selection or
+clock evidence.
+
+```bash
+python -B -m scripts.report_sec_spacing_revision
+python -B -m scripts.capture_sec_spacing_supplement
+python -B -m scripts.report_sec_spacing_versions
+python -B -m scripts.capture_sec_intervening
+python -B -m scripts.capture_sec_intervening_exhibits
+python -B -m scripts.report_sec_intervening_revision
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

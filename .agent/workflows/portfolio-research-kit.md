@@ -382,6 +382,15 @@ collection stream owns these additions. Check the existing receipt
 and refusal state before any resume. The locally verified
 601313/601360 transition applies only to the disclosure directory.
 
+The [comparative directory review](../../docs/research/cn-comparative-supplement-results-20261227.md)
+keeps 402 issuer-months with a missing period or inexact date.
+Four title candidates are conditional. Do not merge them into
+the originals. Require the existing quantitative collection to
+finish and check the separate register before reading those
+files. Keep the image-only and rounded amounts distinct from
+an exact consolidated statement. Retain malformed PDF warnings
+even when the escaped text was recovered.
+
 ## Next phases
 
 The fixed synthetic capacity check is

@@ -171,6 +171,12 @@ See the [SEC exhibit diagnostics](../../docs/research/us-attachment-checks-resul
 for independently checked EPS locations. Only a retrospective check
 can use the subsequent periodic filing.
 
+The [C1 directory follow-up](../../docs/research/cn-comparative-supplement-results-20261227.md)
+separates four candidate titles, 66 periods before listing and
+59 periods with no exact day. The [US dated exceptions](../../docs/research/us-spacing-exceptions-results-20261227.md)
+preserve the earlier release and later revision as separate
+versions. Neither changes the research admission results.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
