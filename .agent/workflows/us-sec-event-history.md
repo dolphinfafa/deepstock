@@ -371,6 +371,28 @@ python -B -m scripts.report_sec_timely_publication --save
 python -B -m scripts.report_sec_timely_exceptions --save
 ```
 
+### Complete denominator and the ordinary news cross-check
+
+The [timing reconciliation](../../docs/research/us-timely-reconciliation-results-20261227.md)
+starts with all 200 events on the quantitative computer. Preserve
+the disjoint 37, nine, five, two and three accounting decisions,
+the 50 timed signed publications and the seven possible overlaps.
+Keep Jacobs separate. The 32 local source readings for these
+eight events were all late. Seven of the eight depend most on
+the current periodic filing. Keep actual receipt evidence
+separate from the published minute and SEC acceptance.
+
+Run `python -B -m scripts.report_sec_timely_reconciliation --save`
+there and `python -B -m scripts.report_sec_timely_news` on the
+development server using each host's deepstock Conda environment.
+The second uses only the 203 earlier Massive responses and
+verifies the original release boundaries. Ninety-nine of 128
+news articles were earlier than both publication clocks. Only
+nine of these tag the issuer alone. None of the nine offers
+both an EPS expression and a dollar figure. No estimate or
+trade signal can be inferred. No free trial, paid feed, AI
+call, credential change, event return or holdout access.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

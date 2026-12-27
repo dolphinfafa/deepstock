@@ -231,6 +231,16 @@ checks separate. Additional [SEC statement and time checks](../../docs/research/
 identify Allegion and CBRE as two other possible intersections.
 No historical receipt was verified. Keep both research gates.
 
+The [issuer check](../../docs/research/cn-comparative-issuer-results-20261227.md)
+identifies 362 earlier links and 298 with paired covers.
+Applied alone these give 8,055 and 7,973 dated histories.
+The [income statement check](../../docs/research/cn-comparative-unshared-results-20261227.md)
+gives 8,206 and supports 163 of the 309 opposite signs.
+Preserve all [quarter objections](../../docs/research/cn-comparative-objections-results-20261227.md)
+and separate alternative readings. The [SEC clock reconciliation](../../docs/research/us-timely-reconciliation-results-20261227.md)
+has seven possible overlaps plus Jacobs separately. No
+timely local receipt or independent consensus is established.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

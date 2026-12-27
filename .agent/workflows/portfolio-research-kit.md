@@ -576,6 +576,41 @@ computer. For each separate registered group run
 `capture_cn_issuer_covers "$group" --read --save` on its
 original host using the same Python module invocation.
 
+### Independent issuer and signed income checks
+
+Use each private scope's frozen geometry and reader path on
+its original machine. Keep rejected path 1202650497 outside
+the additional cover ledger. The previous 1,374 and remaining
+354 were both verified. Replay the additional scope with
+`python -B -m scripts.capture_cn_issuer_remainder --read --save`
+on the quantitative computer. Do not refetch it. The server
+uses only the [compact identity evidence](../../docs/research/cn-comparative-issuer-results-20261227.md),
+including the original warnings.
+
+```bash
+python -B -m scripts.report_cn_issuer_sources --reading "$reading" --receipt "$receipt" --save
+python -B -m scripts.report_cn_issuer_months --source "$names" --save
+python -B -m scripts.report_cn_issuer_months --source "$names" --paired --save
+```
+
+The independent [statement supplement](../../docs/research/cn-comparative-unshared-results-20261227.md)
+has 325 common signed tables, 291 clear positions and 21
+overlaps with the earlier September study. Each host uses
+`python -B -m scripts.report_cn_unshared_income "$scope" --folder "$ROOT/scope-pages" --save`.
+Verify all four receipts on the server using the same deepstock
+Conda environment.
+
+```bash
+python -B -m scripts.report_cn_income_controls --server "$s" --previous "$p" --large "$l" --additional "$a" --save
+python -B -m scripts.report_cn_income_months --save
+```
+
+This change alone supports 8,206 of 17,432 months and 163
+of 309 sign reversals. None of the additional 19 opposite
+signs has an explicit before amount. Preserve every veto
+on date, earlier version and statement scope. Never add
+independently obtained gains or backfill a comparison.
+
 ## Next phases
 
 The fixed synthetic capacity check is

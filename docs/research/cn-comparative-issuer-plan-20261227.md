@@ -91,3 +91,53 @@ receipts. Register HTTP observation times separately from the
 historic dates. Do not transfer original reports or extracted
 text between machines. Keep copies and historical evidence
 outside the input archive.
+
+## Controls for the independent replay
+
+After recording the four host manifests and before comparing
+earlier identities to the dated histories, replay all original
+issuers, aliases and date exclusions. Preserve an earlier warning
+even where completing a window changes the selected year. A
+new mark, alias or recorded conflict disqualifies a proposed
+link. Keep the 2,032 previously linked decisions as originally
+registered and report any change in their name multiplicities.
+A subsequent name cannot establish an earlier identity.
+
+The extra review will require every selected cover to be present.
+In a separate sensitivity require both full report and summary
+to identify the same issuer on at least one identical earlier
+period. Preserve the same 650 subjects for both tests. Keep
+the 45 earlier exclusions. No other amount, timing, native
+warning, September or title decision changes. Freeze the
+source-only results, then recompute all four roles at all 17,432
+dates. Check every previously unsupported role affected by a
+change of identity and all 309 earlier sign differences.
+Maintain a separate evaluation for each variant. No financial
+amount is extracted or inferred from a cover.
+
+## One incomplete public document response
+
+The original serial pass stopped on the first format failure
+after 1,374 valid files. The [000528 entry](https://static.cninfo.com.cn/finalpage/2016-08-30/1202650497.PDF)
+was the next ordered path. The server responded with HTTP 200.
+The content did not satisfy the original PDF framing rule.
+There was no HTTP refusal marker. No file or receipt for this
+path was admitted. The original verified prefix contains
+1,507,806,762 bytes with receipt digest
+`822afe8fb4510326ec644a79b1cb3d62b362271137427d0b1d7e945912114f45`.
+
+Keep that failed pass and seal the prefix. Check only the same
+public URL once more as a separate format diagnostic under
+the original method, host, pause, disk and response limits.
+Record the content digest and format outcome before considering
+any recovered receipt. Never relax the PDF rule or attempt an
+access workaround. Stop on HTTP refusal. Do not infer whether
+the initial payload contained a header, footer or valid text.
+If the response is a malformed PDF, exclude it from the original
+receipt ledger. Keep the corresponding identity unresolved.
+The remaining 354 unrequested paths have digest
+`ed6d33771d14f1209e7a03210a8bb043abd57faab09323a3b0eb1fdf16d495a7`
+and a directory estimate of 508,415 KB. They remain subject to
+the single serial stream, original 3 GiB total budget, 32 MiB
+per file and minimum 1.25 seconds between requests. An omitted
+path cannot disappear from the original denominator.
