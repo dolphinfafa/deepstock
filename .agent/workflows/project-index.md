@@ -443,6 +443,17 @@ change is needed to replay either register.
   No linkage or scheduling change. Review [original exhibits](../../docs/research/us-departure-exhibits-plan-20261228.md)
   in the separate closed 2024 development set.
 
+### Earlier notices and SEC attachment inventory
+
+- [C1](../../docs/research/cn-issuer-disclosures-inventory-20261228.md)
+  received 38 public notices from the 32 earlier windows.
+  Keep amendments and effective dates separate.
+- [SEC](../../docs/research/us-departure-exhibits-results-20261228.md)
+  has 67 distinct same-accession documents labelled Exhibit 99,
+  and 108 historical filings with cover symbols. Review
+  [supplementary sources](../../docs/research/us-departure-channel-scope-20261228.md).
+  Use the archive serializer for SEC lookback verification.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

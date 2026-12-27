@@ -1006,6 +1006,14 @@ reports have different names. Preserve all 217 unresolved
 observations. Check [prior legal names](../../docs/research/cn-issuer-disclosures-plan-20261228.md)
 separately for 74 dates without another objection.
 
+### Dated notice inventory
+
+[Thirty-eight public announcements](../../docs/research/cn-issuer-disclosures-inventory-20261228.md)
+cover name changes and recent statements on the prior
+15-document scope. Check actual heading, declared code,
+completed registration and date corrections separately.
+Do not promote a name based on a directory search.
+
 ## Next phases
 
 The fixed synthetic capacity check is

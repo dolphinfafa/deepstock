@@ -126,8 +126,11 @@ def review():
 
 def report(*, save=False):
     packet = review()
-    require(pin(packet) == PROOF, "Changed lookback or observed references")
-    key = preserve(FOLDER, "lookback", packet, save=save)
+    # The archive includes the canonical final newline. The embedded event hashes do not.
+    key = preserve(FOLDER, "lookback", packet, save=False)
+    require(key == PROOF, "Changed lookback or observed references")
+    if save:
+        require(preserve(FOLDER, "lookback", packet, save=True) == key, "Different archived record")
     return dict(proof=key, **packet["groups"], **GUARDS)
 
 

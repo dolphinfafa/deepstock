@@ -47,3 +47,21 @@ def test_shared_dates_keep_issuer_and_form_counts_distinct():
     group = limits([row, row, dict(row, cik=2)])
     assert (group["documents"], group["prior_dates"], group["prior_issuer_dates"]) == (3, 1, 2)
     assert group["maximum"]["rolling"] == 2
+
+
+def test_lookback_uses_the_archive_digest_and_rejects_changes_before_writing(tmp_path, monkeypatch):
+    from scripts import report_us_pilot_lookback as study
+
+    packet = dict(groups={"all": {"documents": 3}}, **study.GUARDS)
+    key = study.preserve(tmp_path, "lookback", packet, save=False)
+    assert key != study.pin(packet)
+    monkeypatch.setattr(study, "FOLDER", tmp_path)
+    monkeypatch.setattr(study, "review", lambda: packet)
+    monkeypatch.setattr(study, "PROOF", key)
+    assert study.report()["proof"] == key and not list(tmp_path.iterdir())
+    assert study.report(save=True)["proof"] == key
+    assert study.locked(tmp_path / "lookback", key) == packet
+    packet["groups"]["all"]["documents"] += 1
+    with pytest.raises(DataQualityError, match="lookback"):
+        study.report(save=True)
+    assert len(list((tmp_path / "lookback").iterdir())) == 1

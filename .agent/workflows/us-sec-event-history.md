@@ -650,6 +650,15 @@ a closed date. Verify every candidate before any link decision.
 The [2024 exhibit inventory](../../docs/research/us-departure-exhibits-plan-20261228.md)
 is a separate source examination. Keep H2 and H3 closed.
 
+### Possible public attachments and historical symbols
+
+The [original primary inventory](../../docs/research/us-departure-exhibits-results-20261228.md)
+finds labelled attachments on 64 of 117 retained H2 filings.
+Keep 108 with ticker evidence and the nine missing cases.
+Perform the [two archive preflight checks](../../docs/research/us-departure-channel-scope-20261228.md)
+before any new request. Use the canonical archive digest for
+the operating lookback. Neither decision changes the pilot.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
