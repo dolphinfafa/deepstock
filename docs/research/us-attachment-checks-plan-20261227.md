@@ -31,3 +31,16 @@ substitution or change to the original attribution or comparison.
    of publication clocks or new historical delivery claims.
 4. Use only retained public records. No market result, holdout,
    new subscription, paid analysis or trial.
+
+## Duration and event overlap before step 2
+
+The original count of 12 refers to **new events**. The first
+membership check stopped before any statement comparison because
+one extra duration already had a verified pair for the other
+duration. In the frozen spacing register, 12 new 10-Q pairs
+belong to 12 previously uncovered events. One new 10-K pair
+belongs to a previously covered event (zero-based index 1).
+Check all 13 additions in their 13 events as planned. Preserve
+the original 10-Q pair in that event and count the event once
+in the overall total of 56. No cell, issuer, duration or acceptance
+time changed.
