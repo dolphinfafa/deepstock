@@ -634,6 +634,13 @@ remaining 20, 16 have uniquely located pieces in order within
 the SEC section and one only in the body. Leave 91 complete
 passages unmatched. No changed event, pilot or holdout.
 
+### Earlier operating citations
+
+Use the [frozen citation dates](../../docs/research/us-live-lookback-plan-20261228.md)
+to test possible index coverage before startup. Count multiple
+parents explicitly and keep closed dates unresolved. No lookup
+outside the operating archive or backdated linkage.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

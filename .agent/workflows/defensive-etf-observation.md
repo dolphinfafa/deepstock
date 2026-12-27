@@ -30,6 +30,15 @@ has an on-time observation with a linked original file. The synthetic
 append test uses one more scheduled session without its price and carries
 targets between month-ends. It has no effect on the daily procedure.
 
+## December 28, 2026 original files
+
+The [calendar replay](../../docs/research/defensive-calendar-vintages-results-20261228.md)
+preserves all earlier scheduled decisions across 82 extensions
+and 28 original exports. In 19 of the 28 cases the daily plan
+still differs from a monthly carry using that file. This does
+not add an observed month-end, resolve the losses or authorize
+any change to the live observation procedure.
+
 ## Frozen Configuration
 
 - Universe: `SPY`, `QQQ`, `IWM`, `TLT`, `IEF`, `GLD`, and `SHY`.

@@ -420,6 +420,19 @@ change is needed to replay either register.
   locate 16 complete sequences in the original item and one
   elsewhere only. Retain the 91 incomplete whole passages.
 
+### Printed names and Defensive schedules
+
+- [C1](../../docs/research/cn-primary-introductions-results-20261228.md)
+  confirms 70 additional historical identities, 56 in the
+  originally normal quoted group. Check the retained older
+  periods and quarterly documents for the remaining 217.
+- [Defensive ETF](../../docs/research/defensive-calendar-vintages-results-20261228.md)
+  has stable scheduled decisions under 82 extensions and
+  28 original export comparisons. Preserve the daily records.
+- [Operating amendment dates](../../docs/research/us-live-lookback-plan-20261228.md)
+  are the next independent SEC clock check. No change to
+  the working collector or historical study.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

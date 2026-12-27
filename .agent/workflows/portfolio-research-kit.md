@@ -988,6 +988,15 @@ identities, 241 field checks and 106 sole unmarked. Keep both
 admissions blocked. Check [missing names](../../docs/research/cn-primary-introductions-plan-20261228.md)
 from the retained original pages only.
 
+### Retained issuer introductions
+
+The [two-host comparison](../../docs/research/cn-primary-introductions-results-20261228.md)
+adds 70 confirmed issuer-months and 33 with both clean fields
+and sole unmarked versions. Among 641 primary amount matches,
+424 have issuer evidence for all roles. Keep all other warnings.
+Inspect [earlier report periods](../../docs/research/cn-primary-intervals-plan-20261228.md)
+from the retained directories. Both admissions stay blocked.
+
 ## Next phases
 
 The fixed synthetic capacity check is
