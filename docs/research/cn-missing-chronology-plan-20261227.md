@@ -44,3 +44,39 @@ and disclosures known at each cutoff support these dates.
    data series, alter provider fields or test a return. Keep
    both admissions blocked, the holdout closed and all disclosures
    on the source hosts. No new subscription or paid inference.
+
+## Fixed remaining public searches
+
+The 97 prior documentary calculations use 49 distinct term keys
+and 287 references, covering five permanent issuers and six dated
+codes. The earlier exchange lifetime of 600087.SH ends June 5,
+2014. For 601268.SH it ends May 21, 2015. Both inventory windows
+end earlier. Use the original symbols only. Split 000022.SZ and
+001872.SZ on December 26, 2018 for directory coverage.
+
+Reuse the seven verified pages covering four intervals with 42
+entries and 1,912 issuer days. Only three intervals need the
+four-category periodic directory. They cover 3,103 issuer days.
+
+| Symbol | Inclusive first day | Inclusive last day |
+| --- | --- | --- |
+| 600087.SH | October 1, 2010 | May 30, 2014 |
+| 601268.SH | October 1, 2010 | April 30, 2015 |
+| 601558.SH | October 1, 2010 | December 31, 2010 |
+
+Use the existing official organization mapping, no current-code
+substitution. There is prior partial single-category evidence for
+601558.SH. Inspect its intersection separately. Keep negative
+results. Require at most 12 pages for the three intervals together,
+at most 4 MiB per response, 12 GiB free reserve, no redirects,
+a single serial stream with at least 1.25 seconds between requests,
+and stop on HTTP refusal or a broken receipt. No concurrent public
+query, document download or online inference.
+
+| Manifest | SHA-256 |
+| --- | --- |
+| Term usage | `58be37ff9fcb1b840330c45db1c973bb819b52f969544cfe85998c0a28ab0e3d` |
+| Gaps | `2ef03d5aca6824a1f497b77811e7b2365b81e33f0a41003e2c330dcb6b04604f` |
+| Retained disclosures | `b9d5eff47e4916a01976a417ee7fd4e6eac93ade3bc708751d986dd30810d95f` |
+| Intervals | `4ac41482b1d0dc1cc1e1cf06fecb5ebbd612100bf16cbda57e81e26bf014f504` |
+| Original receipts | `85ffc5b51a20f2b79b32d2a9f8de22a4f4e760aac2bc36b7536f80cbacc7f81d` |
