@@ -666,6 +666,31 @@ the 8,005 open and the additional 240 missing earnings
 calculations separate. Earlier quarterly objections still
 apply. Keep all dated originals and failed admissions.
 
+### Listing and closing-volume evidence
+
+Recompute the [issuer-day checks](../../docs/research/cn-listing-press-results-20261227.md)
+and [rolling histories](../../docs/research/cn-turnover-suspensions-results-20261227.md)
+on the server. The 28,903 strict dates do not change.
+The first comparison requires knowledge before each trading
+day. The second permits earlier issuer reports at the later
+monthly cutoff. Under the latter, 880 of 1,241 affected long
+histories include positive activity, 361 have none and 302
+other histories remain incomplete. Among quoted month-ends,
+493 of 495 affected long histories pass the daily comparison.
+Both comparisons retain the independent historical halt flags
+and the distinction from actual contemporaneous delivery.
+
+The [last five minutes](../../docs/research/cn-turnover-intraday-results-20261227.md)
+have 46 complete grids. In 21 of 23 exceptions and zero
+peers the two rate intervals contain the BaoStock volume less
+Tushare auction volume. Only 16 of these matches are unique
+among same-venue observations on that date. Six other amount
+differences are within half a yuan and one within five yuan.
+Use the private receipts and offline modes. Do not spend the
+reserved minute quota, rewrite rates or equate a missing
+quote to an executable open. Continue with the
+[remaining windows](../../docs/research/cn-turnover-remaining-plan-20261227.md).
+
 ## Next phases
 
 The fixed synthetic capacity check is

@@ -429,6 +429,24 @@ Nor is current validity established. Keep the repeat separate
 and every historical delivery unresolved. No replacement of
 targets, scoring, current periodic data or market reaction.
 
+### Issuer meetings and Nasdaq coverage
+
+The [supplementary investor review](../../docs/research/us-investor-communications-results-20261227.md)
+used nine issuer pages plus 35 Intel and 89 CrowdStrike slides.
+On the quantitative machine use the two pinned readers and
+`scripts.report_sec_investor_communications` with the existing
+private root. Preserve the distinct date and horizon checks.
+Neither deck supplies a new matching quarterly target. The
+CrowdStrike revision refers to August 28. Event notices cannot
+verify spoken commentary and no receipt proves timely delivery.
+No new forecast, score or economic comparison.
+
+[Operational gap G10](../../docs/research/us-halt-coverage-plan-20261227.md)
+uses the existing 14 closed pilot sessions and public exchange
+references only. Preserve source identifiers and resumption
+versions. No new collector, feed polling, signal, exposure
+or historical event is implied.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

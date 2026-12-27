@@ -269,6 +269,18 @@ exceptions. The [supplementary clock review](../../docs/research/cn-listing-pres
 must retain the earlier 28,903 of 28,915. Do not promote
 article dates to initial exchange release times.
 
+### December 27 evidence boundaries
+
+See the [C1 window denominators](../../docs/research/cn-turnover-suspensions-results-20261227.md)
+and the [auction comparison](../../docs/research/cn-turnover-intraday-results-20261227.md)
+for evidence in the original offline sessions. Existing access
+to the Tushare closing auction was verified on 46 development
+keys. It is a separate endpoint from the reserved stock minutes.
+Both C1 admissions remain blocked. The
+[public issuer briefing review](../../docs/research/us-investor-communications-results-20261227.md)
+used two retained PDFs on the quantitative computer. No new US
+trial, timing calibration or early delivery claim follows.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
