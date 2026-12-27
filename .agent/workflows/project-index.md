@@ -541,6 +541,17 @@ change is needed to replay either register.
   quotes. Keep the one exhibit agreement separate from
   a verified event, selection or signal.
 
+### C1 peer dates and H2 wording
+
+- The [cross-source comparison](../../docs/research/cn-monthly-control-dates-results-20261228.md)
+  has another 19 months on 002564.SZ. The 601126
+  [quantity evidence](../../docs/research/cn-paired-share-quantity-results-20261228.md)
+  distinguishes two reported share bases. No alteration
+  to licensed data, C1 eligibility, or coverage decisions.
+- [Direct CFO wording](../../docs/research/us-departure-quote-owner-results-20261228.md)
+  uses future tense in five of seven verified classifications.
+  No automatic employer, person or event-date inference.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

@@ -758,6 +758,21 @@ Only the [employer wording review](../../docs/research/us-departure-quote-owner-
 follows from this measurement. Keep all 117 records
 and H2's prior finding.
 
+### Employers and effective phrases
+
+Reopen the [original quote readings](../../docs/research/us-departure-quote-owner-results-20261228.md)
+on the quantitative computer and server respectively
+in the deepstock Conda environment.
+
+```bash
+python -B -m scripts.us_h2_quote_owner --save
+python -B -m scripts.report_us_h2_quote_owner --save
+```
+
+Preserve attached and surrounding references separately.
+Use the [date review](../../docs/research/us-departure-expression-date-plan-20261228.md)
+without changing original H2 records, rule, dates or trials.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

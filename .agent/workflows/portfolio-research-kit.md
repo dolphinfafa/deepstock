@@ -1105,6 +1105,21 @@ supports the daily price at all 12 observed conflicts.
 Keep both admissions blocked. Use the [original balance review](../../docs/research/cn-paired-share-reported-plan-20261228.md)
 for the two remaining class histories.
 
+### Fiscal classes, quantities and control dates
+
+Read [the reported balances](../../docs/research/cn-paired-share-reported-results-20261228.md)
+and [repurchase evidence](../../docs/research/cn-paired-treasury-timing-results-20261228.md).
+The Tushare rates on 601126 agree on the fiscal basis
+after subtracting the auction. Retain the second
+distributor's different full-day match on the June
+basis. Recheck the [printed precision](../../docs/research/cn-paired-rate-scale-results-20261228.md).
+The [53 peer differences](../../docs/research/cn-monthly-control-dates-results-20261228.md)
+add 19 separate source questions. Retain all original
+counts, 581 prior and 600 with the additional evidence.
+Follow the [control history](../../docs/research/cn-control-history-plan-20261228.md)
+before making any claim about the disputed dates.
+Keep both failed admissions and acquisition limits.
+
 ## Next phases
 
 The fixed synthetic capacity check is
