@@ -151,7 +151,8 @@ def dated_role(issuer, cut, role, detail, papers):
     groups = {}
     for label, key in (("exact", stamp), ("first", first), ("latest", last)):
         groups[label] = assess(sorted(by_date.get(key, ())), papers, expected)
-    return dict(role=role, period=period, stamp=stamp, tag=tag, first_day=first, latest_day=last, **groups)
+    return dict(role=role, period=period, stamp=stamp, tag=tag, first_day=first, latest_day=last,
+                visible=ordered, **groups)
 
 
 def month(record, information, papers, notices):

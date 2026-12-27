@@ -205,7 +205,8 @@ def document(data, code, period, proof, *, annual_supplement=False):
                 pdfium=a, pypdf=b, complete=complete, common=a["allocation"] if common else None)
 
 
-def page_chars(file):
+def page_chars(file, page_number=29):
+    require(type(page_number) is int and page_number > 0, "Positive physical page number required")
     import pypdf
     import pypdfium2
     views = {"pypdf": [], "pdfium": []}
@@ -217,9 +218,9 @@ def page_chars(file):
             views["pypdf"].append((round(x, 2), round(y, 2), norm(text)))
 
     with pypdf.PdfReader(str(file), strict=False) as source:
-        source.pages[28].extract_text(visitor_text=visitor)
+        source.pages[page_number - 1].extract_text(visitor_text=visitor)
     with pypdfium2.PdfDocument(str(file)) as pdf:
-        page = pdf[28]
+        page = pdf[page_number - 1]
         content = page.get_textpage()
         for i in range(content.count_chars()):
             value = content.get_text_range(i, 1)
