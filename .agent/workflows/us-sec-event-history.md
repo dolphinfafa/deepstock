@@ -1,5 +1,16 @@
 # US SEC Event History Study (`us_sec_event_history_v1`)
 
+## Current SEC handoff
+
+December 28, 2026 in China. Check the [day's summary](../../milestone/2026-12-28.md#current-handoff)
+and [next work](../../todo.md). The [issuer overlap](../../docs/research/us-periodic-issuer-comparisons-results-20261228.md)
+is a descriptive filing check. Count 62 issuers with both long
+sections and two shared across frequencies. Preserve 687 current
+reports, missing pairs, acceptance times, earlier amendments and
+unchanged-text references. Neither frequency supplies an independent
+replication of the other. Keep earlier Stage 1 failures, incomplete
+review and the holdout lock in force.
+
 ## Status
 
 - Policy: `config/us_sec_event_history_v1.json` (market `US`). Research
@@ -1116,6 +1127,16 @@ checks 343 originals, including a single unmatched year.
 Do not use the quarterly correction on annuals. Two earlier
 amendments have distinct receipt keys. Check their scope
 before interpreting a comparison.
+
+### Count SEC issuer overlap once
+
+Use [the annual and quarterly comparison](../../docs/research/us-periodic-issuer-comparisons-results-20261228.md)
+for the original 174-issuer cohort. The former annual and
+quarterly totals overlap at two companies when both long
+passages are required. All seven earlier amendments need
+their original acceptance clocks. In Conda deepstock on
+Windows run the offline verification
+`python -B -m scripts.report_sec_periodic_issuer_comparisons --save`.
 
 ## Owner decisions (2026-12-08)
 

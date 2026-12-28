@@ -9,6 +9,18 @@
 - **Authority**: The user is the chief architect. Execute requested decisions
   directly within the project scope.
 
+## Current research handoff
+
+December 28, 2026 in China. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
+and [next checks](../../todo.md). Codex leads on the Mac. The server
+runs the development archive jobs and dashboard. The quantitative
+computer collects the authorized public data and retains licensed
+inputs locally. Use Conda deepstock on each host.
+C1 input quality is the first priority. The [C1 workflow](portfolio-research-kit.md#current-c1-handoff)
+and [SEC workflow](us-sec-event-history.md#current-sec-handoff)
+point to the latest reproducible evidence. Preserve the other
+strategies' observation schedules. No purchases or new services.
+
 ## 1. Operating Rules
 
 ### Strategy Independence

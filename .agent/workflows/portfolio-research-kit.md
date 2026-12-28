@@ -7,6 +7,19 @@
 - **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
 - Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
 
+## Current C1 handoff
+
+Updated December 28, 2026 in China. Read the
+[day's summary](../../milestone/2026-12-28.md#current-handoff)
+and [next work](../../todo.md) before the historical evidence below.
+The two admission checks still fail. Preserve the original masks.
+[The register](../../docs/research/cn-monthly-listing-title-coverage-results-20261228.md)
+has 1,413 prior title matches. Require an actual printed code,
+security name, date, revision history and earlier availability.
+Keep the [eight mature name gaps](../../docs/research/cn-risk-cache-results-20261227.md)
+and [execution timing](../../docs/research/cn-monthly-opening-eligibility-results-20261228.md)
+separate. First-day labels cannot satisfy the age test.
+
 ## December 25 evidence readers
 
 The [statement and correction study](../../docs/research/cn-statement-evidence-20261225.md)
@@ -1637,6 +1650,19 @@ On Windows verify [the 271 additional pages](../../docs/research/cn-monthly-list
 with `python -B -m scripts.report_cn_monthly_listing_directory --save`.
 This command is offline. Use original exchange codes
 and validate public attachments separately.
+
+### Prior listing paper reconciliation
+
+Check the [two directories](../../docs/research/cn-monthly-listing-title-coverage-results-20261228.md)
+on both hosts with `python -B -m scripts.report_cn_monthly_listing_title_coverage --host server --save`
+or `--host quantitative`. Keep all 13 cases without a prior
+noncancelled title, the two earlier warnings, related supplements,
+and differing versions. Reuse 391 distinct earlier files before
+[the additional receipts](../../docs/research/cn-monthly-listing-files-results-20261228.md).
+In Windows Conda deepstock run the offline check
+`python -B -m scripts.capture_cn_monthly_listing_files --save`.
+The 656th attempt was interrupted before HTTP headers.
+Keep both attempt records. No risk flag changes.
 
 ## Next phases
 
