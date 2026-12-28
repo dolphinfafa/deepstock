@@ -1613,6 +1613,20 @@ python -B -m scripts.report_cn_monthly_special_prices --save
 python -B -m scripts.report_cn_monthly_opening_eligibility --save
 ```
 
+### First-session restrictions and the one-hour notices
+
+Use the [2012 notice comparison](../../docs/research/cn-monthly-notice-timing-results-20261228.md)
+before replaying the [first sessions](../../docs/research/cn-monthly-first-opening-results-20261228.md).
+Keep all 28 original questions, including 22 consistent
+with the historical hour. Preserve the ordinary flag at
+the prior cutoff independently of subsequent observations.
+On the server with Conda deepstock run
+
+```bash
+python -B -m scripts.report_cn_monthly_notice_timing --save
+python -B -m scripts.report_cn_monthly_first_opening --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

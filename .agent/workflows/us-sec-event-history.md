@@ -1096,6 +1096,17 @@ Compare the 323 quarterly pairs to the full 514-row
 inventory before describing coverage. Retain all
 amendment references and all fiscal conflicts.
 
+### Combined 2024 quarterly inventory
+
+Use [the quarterly reconciliation](../../docs/research/us-periodic-complete-quarters-results-20261228.md)
+on the quantitative host with Conda deepstock using
+`python -B -m scripts.report_sec_periodic_complete_quarters --save`.
+Reproduce 502 pairs in 168 issuers, including the one
+multi-class case from an earlier comparison. Keep
+all three missing partners and nine absent pairs.
+Count earlier amendments before interpreting coverage.
+Do not transfer quarterly assumptions to annuals.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

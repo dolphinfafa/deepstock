@@ -869,6 +869,16 @@ change is needed to replay either register.
   annual ones within this additional group. No change
   to existing research status.
 
+### Time questions and quarterly coverage
+
+- [One-hour evidence](../../docs/research/cn-monthly-notice-timing-results-20261228.md)
+  is conditional. In the [first-session check](../../docs/research/cn-monthly-first-opening-results-20261228.md)
+  18 withheld observations follow ordinary mature
+  quoted cutoffs. Keep all 65 opening masks.
+- [All 514 quarterly reports](../../docs/research/us-periodic-complete-quarters-results-20261228.md)
+  reconcile. Only six issuers supply 13 jointly
+  covered quarterly comparisons. No trial or signal.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
