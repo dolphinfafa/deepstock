@@ -2,14 +2,14 @@
 
 ## Current SEC handoff
 
-December 28, 2026 in China. Check the [day's summary](../../milestone/2026-12-28.md#current-handoff)
-and [next work](../../todo.md). The [issuer overlap](../../docs/research/us-periodic-issuer-comparisons-results-20261228.md)
-is a descriptive filing check. Count 62 issuers with both long
-sections and two shared across frequencies. Preserve 687 current
-reports, missing pairs, acceptance times, earlier amendments and
-unchanged-text references. Neither frequency supplies an independent
-replication of the other. Keep earlier Stage 1 failures, incomplete
-review and the holdout lock in force.
+December 28, 2026 in China. Paused for discussion.
+The [issuer comparison](../../docs/research/us-periodic-issuer-comparisons-results-20261228.md)
+has 62 jointly covered issuers. Only two occur at both
+frequencies. The [19 amendment checks](../../docs/research/us-periodic-amendment-scope-results-20261228.md)
+identify six explicit MD&A revisions at two companies,
+all later. Preserve the 2024 roster, source times and
+unchanged originals. The [next clock check](../../docs/research/us-periodic-report-clocks-plan-20261228.md)
+is a proposal. No pass, trial, holdout or trading action.
 
 ## Status
 

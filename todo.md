@@ -9,6 +9,14 @@ work stays local. The server hosts the existing Tushare credential and
 private monthly archive. London Mac is available for independent review.
 Run Python in the `deepstock` Conda environment on each host.
 
+### Owner discussion
+
+Research stopped after the [December 28 handoff](milestone/2026-12-28.md#current-handoff).
+The items below are proposed work. Existing observations stay on
+their current schedules. Decide whether to concentrate on unresolved
+monthly inputs and the first SEC monthly cutoff before broadening
+the archives. Keep current permissions and the original data gates.
+
 ### Next verification
 
 - The [December 28 duplicate check](milestone/2026-12-28.md)
@@ -35,8 +43,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [1,413 of 1,426 prior title matches](docs/research/cn-monthly-listing-title-coverage-results-20261228.md) and [1,043 newly verified originals](docs/research/cn-monthly-listing-files-results-20261228.md). | Check printed names, codes and dates. Trace 13 title exceptions and preserve the eight mature treatment questions. |
-| 25% SEC | [62 distinct issuers with joint section support](docs/research/us-periodic-issuer-comparisons-results-20261228.md) include two in both frequencies. | Check all 19 linked amendments, the first monthly cutoff and original receipt time independently. |
+| 50% C1 | [1,331 of 1,434 earlier documents](docs/research/cn-monthly-printed-names-results-20261228.md) pass first reading. [13 issuer exceptions](docs/research/cn-monthly-name-exceptions-results-20261228.md) are separate. | Prioritize 28 monthly timing questions, eight mature risk dates and fiscal versions before broader follow-up. Keep admission blocked. |
+| 25% SEC | [19 amendments](docs/research/us-periodic-amendment-scope-results-20261228.md) checked. Both sections are jointly covered at 62 issuers, only two across forms. | Discuss the [first monthly cutoff check](docs/research/us-periodic-report-clocks-plan-20261228.md). Do not reopen H2 or H3 or use the holdout. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

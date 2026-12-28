@@ -11,7 +11,7 @@
 
 ## Current research handoff
 
-December 28, 2026 in China. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
+December 28, 2026 in China. Research paused for owner discussion. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
 and [next checks](../../todo.md). Codex leads on the Mac. The server
 runs the development archive jobs and dashboard. The quantitative
 computer collects the authorized public data and retains licensed

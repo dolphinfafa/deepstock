@@ -9,16 +9,15 @@
 
 ## Current C1 handoff
 
-Updated December 28, 2026 in China. Read the
-[day's summary](../../milestone/2026-12-28.md#current-handoff)
-and [next work](../../todo.md) before the historical evidence below.
-The two admission checks still fail. Preserve the original masks.
-[The register](../../docs/research/cn-monthly-listing-title-coverage-results-20261228.md)
-has 1,413 prior title matches. Require an actual printed code,
-security name, date, revision history and earlier availability.
-Keep the [eight mature name gaps](../../docs/research/cn-risk-cache-results-20261227.md)
-and [execution timing](../../docs/research/cn-monthly-opening-eligibility-results-20261228.md)
-separate. First-day labels cannot satisfy the age test.
+December 28, 2026 in China. Work is paused for discussion.
+[1,331 of 1,434 documents](../../docs/research/cn-monthly-printed-names-results-20261228.md)
+pass the bounded reading checks. Review the 103 others separately.
+The [Shanghai diagnostic](../../docs/research/cn-monthly-shanghai-code-results-20261228.md)
+preserves the market key. Do not retry the refused
+[warning roster](../../docs/research/cn-monthly-warning-roster-results-20261228.md)
+or backup fields. See [the handoff](../../milestone/2026-12-28.md#current-handoff).
+Both input gates remain closed. Prioritize evidence relevant
+to actual monthly dates before collecting any additional archive.
 
 ## December 25 evidence readers
 
