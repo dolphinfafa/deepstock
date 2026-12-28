@@ -781,6 +781,16 @@ change is needed to replay either register.
   complete 21 comparisons. Keep the sample selection and
   the missing quarterly section evidence visible.
 
+### Dated interruption evidence and periodic years
+
+- [All six calendar omissions](../../docs/research/cn-monthly-halt-corroboration-results-20261228.md)
+  have matching reproduced times, including one without
+  an exchange sign-off. The [timing table](../../docs/research/cn-monthly-halt-candidates-results-20261228.md)
+  preserves 1,772 candidates and 340 unresolved dates.
+- [Two disputed annual pairs](../../docs/research/us-periodic-annual-conflicts-results-20261228.md)
+  show three hidden 2021 values on later visible years.
+  Keep the earlier failed year comparisons.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

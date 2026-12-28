@@ -1009,6 +1009,16 @@ both sides. Eight have both linked sections, all annual.
 Leave this queue closed. Verify the two earlier annual
 year conflicts before considering another collection.
 
+### Hidden fiscal years on additional 10-K pairs
+
+Run [the original-year check](../../docs/research/us-periodic-annual-conflicts-results-20261228.md)
+offline using Windows Conda deepstock with
+`python -B -m scripts.report_sec_periodic_annual_conflicts --save`.
+LH has a two-year jump and WTW has a zero step. All four
+covers and annual issuer contexts agree with calendar
+year-end. Preserve both observations and all original
+year labels. Keep the Monolithic Power exception separate.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

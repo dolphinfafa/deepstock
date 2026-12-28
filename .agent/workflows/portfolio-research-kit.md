@@ -1480,6 +1480,22 @@ and retain the dated 13:13:42 alternative separately.
 Keep all first and subsequent interruptions, including
 touching endpoints and the two open ends. No release.
 
+### Candidate times are retrospective evidence
+
+The [retained notice review](../../docs/research/cn-monthly-halt-corroboration-results-20261228.md)
+and [diagnostic lookup](../../docs/research/cn-monthly-halt-candidates-results-20261228.md)
+are offline in server Conda deepstock. Use the historical
+symbol. All returned openings are withheld.
+
+```bash
+python -B -m scripts.report_cn_monthly_halt_corroboration --save
+python -B -m scripts.report_cn_monthly_halt_candidates --save
+python -B -m scripts.report_cn_monthly_halt_candidates --symbol 002703.SZ --day 20121102
+```
+
+Do not send any retrospective record to a cutoff reader.
+Preserve both time conflicts and both ambiguous memo dates.
+
 ## Next phases
 
 The fixed synthetic capacity check is
