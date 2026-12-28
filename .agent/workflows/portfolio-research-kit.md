@@ -1585,6 +1585,20 @@ python -B -m scripts.report_cn_monthly_warmup_issuers --cache artifacts/takeover
 python -B -m scripts.report_cn_monthly_listing_events --save
 ```
 
+### Boundary sessions and issuer pricing roles
+
+Check the [74 transitions](../../docs/research/cn-monthly-listing-edges-results-20261228.md)
+and the [price-band groups](../../docs/research/cn-monthly-opening-classes-results-20261228.md)
+on the server in Conda deepstock. Treat the 81-session
+gap for 000520 separately. Preserve the 95 timing
+overlaps, earlier and same-day papers, cancelled
+notices and non-IPO transactions.
+
+```bash
+python -B -m scripts.report_cn_monthly_listing_edges --save
+python -B -m scripts.report_cn_monthly_opening_classes --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

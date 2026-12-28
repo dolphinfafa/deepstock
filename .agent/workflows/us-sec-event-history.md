@@ -1076,6 +1076,16 @@ primary and are clustered in 152 issuers. Preserve
 all 69 exclusions. Do not infer independence or text
 availability from distinct URLs.
 
+### Original filings of the 152 represented issuers
+
+Verify the [complete primary receipts](../../docs/research/us-periodic-linked-originals-results-20261228.md)
+on Windows in Conda deepstock with
+`python -B -m scripts.capture_sec_periodic_linked_originals --stage 5 --save`.
+The entry point is offline. The serial capture has
+finished, including a verified pause at 703 documents
+for the first Nasdaq scheduler check. Never reconstruct
+the 372 pairs from file order or text availability.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

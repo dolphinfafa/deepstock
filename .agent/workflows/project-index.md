@@ -849,6 +849,16 @@ change is needed to replay either register.
   freeze 744 distinct originals for 152 represented
   issuers. No order or return data used.
 
+### Verified quote transitions and 744 SEC reports
+
+- [Listing transitions](../../docs/research/cn-monthly-listing-edges-results-20261228.md)
+  include 46 quotes on 47 restoration dates. All
+  [395 price exceptions](../../docs/research/cn-monthly-opening-classes-results-20261228.md)
+  are identified without changing any limit or fill.
+- [All 744 originals](../../docs/research/us-periodic-linked-originals-results-20261228.md)
+  passed the full Windows offline recheck. Treat forms,
+  revisions, repeated issuers and earlier pairs separately.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
