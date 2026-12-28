@@ -880,6 +880,16 @@ python -B -m scripts.report_sec_periodic_annual_risk_text --save
 python -B -m scripts.report_sec_periodic_annual_label_check --save
 ```
 
+### Original H6 annual landing points
+
+The [native heading review](../../docs/research/us-periodic-annual-navigation-results-20261228.md)
+reopens all 106 cited annuals. The 32 unconfirmed but
+bounded cases have printed headings at both ends. Retain
+three disputed Item 1B endings, three unbounded originals
+and all earlier fiscal conflicts. No event promotion.
+Offline on Windows in Conda deepstock run
+`python -B -m scripts.report_sec_periodic_annual_navigation --save`.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

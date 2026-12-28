@@ -654,6 +654,18 @@ change is needed to replay either register.
   starts at or after 10:30. All 256 exact ordinary controls
   begin earlier. Keep source uncertainty and masks.
 
+### Minute labels, quantities and original annual headings
+
+- [Missing labels](../../docs/research/cn-monthly-minute-gaps-results-20261228.md)
+  precede first activity on every partial monthly date.
+  Check [second daily volumes](../../docs/research/cn-monthly-minute-daily-results-20261228.md)
+  and [clock conventions](../../docs/research/cn-monthly-minute-boundaries-results-20261228.md)
+  separately. The two outstanding single-date conflicts
+  involve different securities.
+- [Original annual headings](../../docs/research/us-periodic-annual-navigation-results-20261228.md)
+  support 32 further bounded filings without changing
+  the 71 confirmed navigation checks.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

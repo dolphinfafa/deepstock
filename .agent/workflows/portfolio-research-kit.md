@@ -1259,6 +1259,27 @@ There are 213 complete exact dates among 307, including
 32 full-grid differences, one missing identifier and eleven
 interval contradictions. Keep all withheld openings.
 
+### What remains after the monthly minute checks
+
+The [missing labels](../../docs/research/cn-monthly-minute-gaps-results-20261228.md)
+are all immediately before the first positive volume.
+[Daily quantities](../../docs/research/cn-monthly-minute-daily-results-20261228.md)
+agree on 575 of the 576 primary and ordinary dates. Keep
+000751.SZ on August 6, 2014 separate. The [clock analysis](../../docs/research/cn-monthly-minute-boundaries-results-20261228.md)
+finds only 600455.SH on July 3, 2012 has positive labels
+well inside an interruption under both minute conventions.
+Preserve every original contradiction. In Conda deepstock
+with the isolated Windows reader replay
+`python -B -m scripts.cn_monthly_minute_gaps --save`.
+After the verification transfer, replay on the server.
+
+```bash
+python -B -m scripts.report_cn_monthly_minute_gaps --save
+python -B -m scripts.report_cn_monthly_minute_boundaries --save
+python -B -m scripts.cn_monthly_minute_daily --first --save
+python -B -m scripts.cn_monthly_minute_daily --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
