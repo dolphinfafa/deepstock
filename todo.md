@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [307 dates](docs/research/cn-monthly-halt-register-results-20261228.md) include [80 mature normal quoted dates](docs/research/cn-monthly-source-intersections-results-20261228.md) on 77 combinations. Six of the 27 earliest slots lack complete exact quantities. | Preserve all missing rows. Check the six and their ordinary controls against coarser daily displays, and review dated clocks without inferring execution. |
-| 25% SEC | The [public release minute and periodic acceptance](docs/research/us-periodic-public-bounds-results-20261228.md) coincide once in 178 comparable events. | Verify the two SEC times independently from the wire and the issuer. Keep the original clocks and observe normal collection. |
+| 50% C1 | [Six early exceptions](docs/research/cn-monthly-priority-checks-results-20261228.md) include five differences of at most 98 shares. [Two clock conflicts](docs/research/cn-monthly-priority-clocks-results-20261228.md) remain within the 12 without a prior interval. | Compare native and rounded volume for the original 576 observations. Keep partial grids and sole late labels separate. |
+| 25% SEC | [One coincident minute](docs/research/us-periodic-coincident-minute-results-20261228.md) leaves both press and filing orders possible. | Check periodic availability at the 2024 monthly boundaries separately from 8-K timing. Observe normal collection. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

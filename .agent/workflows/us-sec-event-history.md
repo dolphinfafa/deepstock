@@ -931,6 +931,17 @@ public sessions in the full set include one with no
 mapped period. Windows, Conda deepstock, offline
 `python -B -m scripts.report_sec_periodic_public_bounds --save`.
 
+### One coincident release minute
+
+The [original forms and publication minute](../../docs/research/us-periodic-coincident-minute-results-20261228.md)
+support five possible positions of the release around
+the two SEC acceptances including equality. Keep the
+strictly later local observations and original dates.
+Offline, Windows Conda deepstock,
+`python -B -m scripts.report_sec_periodic_coincident_minute --save`.
+The 8-K decision is a cross-source diagnostic. H6 has
+its own registered monthly horizon.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

@@ -202,7 +202,7 @@ def summary(symbol, day, values):
                 before_1030=sum(t < 630 for t in positive), at_1030=630 in positive)
 
 
-def extract(raw, symbol, days):
+def extract(raw, symbol, days, *, compute=summary):
     import io
 
     csv_name(symbol)
@@ -224,7 +224,7 @@ def extract(raw, symbol, days):
         require(570 <= pos <= 690 or 780 <= pos <= 900, "Unexpected session")
         by_day[key].append((pos, field(cols[5]), field(cols[11])))
         require(len(by_day[key]) <= 500, "Unexpected row count")
-    return [summary(symbol, d, group) for d, group in zip(days, by_day.values(), strict=True)]
+    return [compute(symbol, d, group) for d, group in zip(days, by_day.values(), strict=True)]
 
 
 def inspect(root):

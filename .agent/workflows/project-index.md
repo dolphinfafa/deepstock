@@ -710,6 +710,16 @@ change is needed to replay either register.
   one falls within the same minute. No ordering within
   that minute is established.
 
+### Early C1 dates and the coincident SEC minute
+
+- [The six exceptions](../../docs/research/cn-monthly-priority-checks-results-20261228.md)
+  retain five differences under a lot and one missing
+  symbol. The [80 clock comparisons](../../docs/research/cn-monthly-priority-clocks-results-20261228.md)
+  preserve both providers and all conflicts.
+- [Garmin](../../docs/research/us-periodic-coincident-minute-results-20261228.md)
+  has two acceptances separated by 18 seconds. Keep
+  the minute interval for the release.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

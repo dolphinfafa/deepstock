@@ -1367,6 +1367,24 @@ python -B -m scripts.report_cn_monthly_source_intersections --symbol 002578.SZ -
 Both views are retrospective. Never put a later flag
 in a cutoff feature or infer execution from time coverage.
 
+### C1 early interruption evidence
+
+[Whole-lot observations](../../docs/research/cn-monthly-priority-lots-results-20261228.md)
+cannot distinguish the [five complete discrepancies](../../docs/research/cn-monthly-priority-checks-results-20261228.md).
+All five are within 98 shares. The sixth primary symbol
+remains absent. [Opening evidence](../../docs/research/cn-monthly-priority-clocks-results-20261228.md)
+includes four of 11 first sessions by 09:31. Preserve
+the incompatible 002260 descriptions and the isolated
+002089 15:00. No withheld open is changed. In Conda
+deepstock on Windows with the existing private reader
+replay `python -B -m scripts.cn_monthly_priority_lots --save`.
+Use the resulting proof on the server.
+
+```bash
+python -B -m scripts.report_cn_monthly_priority_checks --save
+python -B -m scripts.report_cn_monthly_priority_clocks --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
