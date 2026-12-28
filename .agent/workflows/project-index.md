@@ -594,6 +594,16 @@ change is needed to replay either register.
   amendment names an earlier report by date. Preserve the
   unconfirmed later link and all earlier assignments.
 
+### Published classes and alternative SEC primaries
+
+- Compare [secondary register amounts](../../docs/research/cn-control-secondary-ledger-results-20261228.md)
+  and [the director limits](../../docs/research/cn-control-director-limit-results-20261228.md).
+  Keep the rejected request separate from rounded public
+  evidence and retain full precision on both daily rates.
+- [Paired SEC primaries](../../docs/research/us-amendment-primary-pairs-results-20261228.md)
+  show why similar text does not resolve the same-day case.
+  Retain all original questions and dates.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

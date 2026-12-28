@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [The missing 88 primary days](docs/research/cn-control-transition-results-20261228.md) have arithmetic support. BaoStock fits 1,307 of 1,351 positive dates. | Check March 2014 on 002564 with independent class records. Retain 219 primary float discrepancies and both admission failures. |
-| 25% SEC | [Competing originals](docs/research/us-amendment-candidates-results-20261228.md) support five earlier references, one different report and one unclear amendment. | Compare original documents, including the earlier competing primary. Keep current date censoring and all assignments. |
+| 50% C1 | [Three class bases and six release conditions](docs/research/cn-control-director-limit-results-20261228.md) confirm all 44 primary comparisons. The second series still lacks an exact published basis. | Join all 625 monthly questions to the fiscal and calendar evidence. Preserve all withheld openings, original precision and both failed admissions. |
+| 25% SEC | [The seven primary comparisons](docs/research/us-amendment-primary-pairs-results-20261228.md) show overlap with competing originals. The dates and wording support different priorities. | Keep the two departure dates censored. Continue independent development evidence checks and preserve live observation boundaries. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

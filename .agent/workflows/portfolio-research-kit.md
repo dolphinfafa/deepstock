@@ -1172,6 +1172,17 @@ daily float differences, 357 original disputes and 44
 remaining secondary questions. Retain the original
 announcement clocks, 103 other dates and admission failures.
 
+### Director, pledge and secondary register
+
+The [Sina review](../../docs/research/cn-control-secondary-ledger-results-20261228.md)
+compares class definitions on 402 days. Keep all 87 other
+observations. The [common interval](../../docs/research/cn-control-change-register-results-20261228.md)
+is possible but nonunique. Preserve the sole HTTP 403
+and use no further requests there. The [18 fixed release cases](../../docs/research/cn-control-director-limit-results-20261228.md)
+retain all 44 secondary questions. A transfer ceiling is
+not an available share count. Require a new independent
+document before revisiting these calculations.
+
 ## Next phases
 
 The fixed synthetic capacity check is

@@ -63,7 +63,7 @@ def body(text, number, target, released):
     return {"days": len(days), "code": bool(re.search(r"(?<![0-9])002564(?![0-9])", normalized))}
 
 
-def document(base, roots, path, receipt, index, target):
+def detailed_document(base, roots, path, receipt, index, target):
     import pypdfium2 as pdfium
 
     number = Path(path).stem
@@ -85,7 +85,11 @@ def document(base, roots, path, receipt, index, target):
     quantity, actual = columns(parts, number)
     findings = [body("".join(data["pages"][k]), number, target, quantity) for k in ENGINES]
     require(findings[0] == findings[1], "Inconsistent printed announcement date")
-    return dict(source=pin(index), panels=blocks, rows=len(parts)-2, **findings[0]), quantity, actual
+    return dict(source=pin(index), panels=blocks, rows=len(parts)-2, **findings[0]), quantity, actual, parts
+
+
+def document(base, roots, path, receipt, index, target):
+    return detailed_document(base, roots, path, receipt, index, target)[:3]
 
 
 def apply(row, n):

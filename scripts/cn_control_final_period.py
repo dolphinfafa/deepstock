@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import json
 from pathlib import Path
 
 from scripts.cn_control_next_inventory import DEFAULT, IDENTITIES, PROOFS, ROOT as PRIOR, SAFETY, load, persist, pin, require, scan

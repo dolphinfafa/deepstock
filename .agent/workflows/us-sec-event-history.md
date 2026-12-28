@@ -818,6 +818,14 @@ restricting to Item 5.02. Keep the exploratory grammar,
 the narrow check, the different earlier report and the
 unconfirmed link distinct. No reclassification or new test.
 
+### Retained primary sections
+
+The [paired text review](../../docs/research/us-amendment-primary-pairs-results-20261228.md)
+keeps the original and alternative on the same date path.
+Repeated passages are longer on the initial association while
+the explicit date identifies a different earlier primary.
+Neither pattern certifies an executive exit or event date.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
