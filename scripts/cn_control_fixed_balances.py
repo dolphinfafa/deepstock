@@ -18,15 +18,16 @@ BITS = 42
 PROOF = "89e7f426c3b42a3e73a0f86e7aa3962bf03d787a8d4d2482412ecde96a90d330"
 
 
-def label(level, block):
+def label(level, block, *, code=CODE):
+    require(isinstance(code, str) and re.fullmatch(r"[0-9]{6}", code), "Invalid comparison issuer")
     require(type(level) is int and 0 <= level <= BITS and type(block) is int and 0 <= block < 1 << (BITS-level),
             "Invalid comparison interval")
-    return pin([TABLES, CODE, "open", level, block])
+    return pin([TABLES, code, "open", level, block])
 
 
-def intervals(n):
+def intervals(n, *, code=CODE):
     require(type(n) is int and 0 < n < (1 << BITS), "Printed balance out of scope")
-    return [label(i, n >> i) for i in range(BITS+1)]
+    return [label(i, n >> i, code=code) for i in range(BITS+1)]
 
 
 def signatures(earlier, states):

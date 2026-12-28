@@ -574,6 +574,16 @@ change is needed to replay either register.
   origin windows. Preserve the 2024 cutoff. Neither
   dated CFO expression can establish completion.
 
+### Four-issuer chronology and SEC amendments
+
+- [The C1 release chronology](../../docs/research/cn-control-release-bases-results-20261228.md)
+  retains 44 disputed dates without a second match
+  and all 625 expanded review months. Resolve earlier
+  sources independently of the rate match.
+- [Seven SEC amendment primaries](../../docs/research/us-departure-references-results-20261228.md)
+  cover six distinct origins. Keep form type, amendment
+  flag, referenced event and H2 assignment separate.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

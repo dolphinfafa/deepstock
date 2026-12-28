@@ -798,6 +798,18 @@ Role matches and appointments do not confirm an exit.
 Keep same-day items and amendments apart and retain
 all existing labels, cutoffs and eligibility decisions.
 
+### Seven development amendment primaries
+
+Read the [reference comparison](../../docs/research/us-departure-references-results-20261228.md).
+Keep 70 distinct original documents, seven amendments
+on six origins and all 117 original windows. All seven
+cover forms are 8-K/A but only two amendment flags are
+true. One same-day candidate has a competing original.
+Preserve each link with its own source key, including
+two for one origin. None touches the seven direct CFO
+uses. Keep the two attached dates censored and leave
+the 2025 and 2026 holdout closed.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

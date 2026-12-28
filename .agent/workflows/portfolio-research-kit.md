@@ -1148,6 +1148,19 @@ vendor transition and current knowledge distinct.
 All 402 Tushare rates fit at least one tested amount.
 This does not verify which one was available then.
 
+### Full control chronology
+
+Check the [six adjacent periods](../../docs/research/cn-control-next-periods-results-20261228.md)
+and [nine adjacent tables](../../docs/research/cn-control-next-balances-results-20261228.md)
+before the [release chronology](../../docs/research/cn-control-release-bases-results-20261228.md).
+The second series has 100 disputed rates matching earlier
+documents, 213 matching only later sources within the
+comparison and 44 without a fit. The groups overlap at
+the issuer-month level. Preserve 67 normal quoted long
+windows with later-only uses, 17 short and 12 at cutoff.
+An earlier disclosure outside this search can change
+a chronology label. It cannot change the original rates.
+
 ## Next phases
 
 The fixed synthetic capacity check is
