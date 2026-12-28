@@ -1431,6 +1431,24 @@ With that proof in the server Conda deepstock environment
 use `python -B -m scripts.report_cn_monthly_gap_amounts --save`.
 No minute is restored.
 
+### Exact calendar dates and notice clocks
+
+The [dated review](../../docs/research/cn-monthly-dated-flags-results-20261228.md)
+separates the cutoff table from subsequent sessions.
+Use server Conda deepstock for both commands.
+
+```bash
+python -B -m scripts.report_cn_monthly_dated_flags --save
+python -B -m scripts.report_cn_monthly_dated_flags --symbol 000688.SZ --cutoff 20130426
+```
+
+A null lookup cannot approve any input. Keep unknown
+status and all withheld openings. Windows verified
+[all nine band notices](../../docs/research/cn-monthly-resumption-rules-results-20261228.md).
+With the previous isolated PDF readers in Conda
+deepstock on Windows replay offline with
+`python -B -m scripts.report_cn_monthly_resumption_rules --cache artifacts/takeover-20261224/filing-readers30/listing --save`.
+
 ## Next phases
 
 The fixed synthetic capacity check is

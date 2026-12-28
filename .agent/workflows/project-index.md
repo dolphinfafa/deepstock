@@ -749,6 +749,17 @@ change is needed to replay either register.
   occur at the 174 issuers. There are 502 additional
   metadata pairs outside the original event linkage.
 
+### Historical calendar and receipt reuse
+
+- [The exact flags](../../docs/research/cn-monthly-dated-flags-results-20261228.md)
+  retain 19 ordinary quoted issues at cutoff, 72 in
+  the next five sessions. [The nine band notices](../../docs/research/cn-monthly-resumption-rules-results-20261228.md)
+  cannot resolve seven disputed openings or one recorded
+  delay. Keep the clocks separate.
+- [461 periodic originals](../../docs/research/us-periodic-receipt-inventory-results-20261228.md)
+  include 97 reusable documents beyond the original
+  364. Keep their issuer selection explicit.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

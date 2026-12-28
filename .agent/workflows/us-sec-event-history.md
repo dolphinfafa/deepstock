@@ -976,6 +976,18 @@ the original results-month comparison. Offline in
 Windows Conda deepstock replay
 `python -B -m scripts.report_sec_periodic_issuer_inventory --save`.
 
+### Exact receipt reuse before expanding H6
+
+In Windows Conda deepstock replay the
+[ten-store inventory](../../docs/research/us-periodic-receipt-inventory-results-20261228.md)
+using `python -B -m scripts.report_sec_periodic_receipt_inventory --save`.
+All 461 local originals passed. The 38 additional
+complete comparisons include 37 annuals. A further
+21 lack one file each. Review fiscal identity before
+considering additional acquisitions in the pre-existing
+collection window. Do not infer timely delivery from the
+newer archive. Keep the historical inventory fixed.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
