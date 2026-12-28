@@ -2,12 +2,30 @@
 
 ## Status
 
-- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. Codex reviewed and integrated it on December 24, including synthetic corrections to as-of timing, fills, immutability and evidence. Server and Windows verification passed. The independent data gate remains closed.
-- The kit is research evidence only. It has no signals, no plans, no orders and no broker access.
+- Phase 1 (core plus synthetic validation) was approved by the owner on 2026-12-14 and built on branch `research/portfolio-kit-p1` from `9c38d47`. Codex reviewed and integrated it on December 24, including synthetic corrections to as-of timing, fills, immutability and evidence. Server and Windows verification passed. Each study needs its own data admission.
+- The kit is for research only. It has no operational plans, orders or broker access.
 - **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
 - Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
 
-## US sector ETF input review
+## US sector ETF development decision
+
+The owner asked to complete the cycle and record issues for discussion.
+The [protocol](../../docs/research/us-sector-protocol-20261228.md) at
+`dbb7b84` preceded [admission](../../docs/research/us-sector-admission-20261228.md)
+at `6fc9b15`. Only that US ETF panel and the explicit cash path qualified.
+The [sole development trial](../../docs/research/us-sector-results-20261228.md)
+at `7c41b4c` failed. Keep the strategy out of operational registration.
+Never replace the sealed period, rerun the evaluated version, or infer
+admission for US stocks or other studies. The generic simulator retains
+its existing total-return convention.
+
+On Windows, run `python -B -m scripts.run_us_sector_study` without
+`--run` to check the ledger. Run `python -B -m scripts.verify_us_sector_study`
+to audit the saved fills, balances and statistics. Preserve the private
+`artifacts/research/us-sector-v1` directory including its trial marker
+and the existing distribution and benchmark inputs.
+
+### Historical US sector ETF input review
 
 December 28, 2026. The [input audit](../../docs/research/us-sector-inputs-20261228.md)
 uses pinned local archives, 2014 warm-up and 2015-2024 development.

@@ -23,9 +23,11 @@ Keep observation and collection active. The [C1 workflow](portfolio-research-kit
 and [SEC workflow](us-sec-event-history.md#current-sec-handoff)
 point to the latest reproducible evidence. Preserve the other
 strategies' observation schedules. No purchases or new services.
-The [sector ETF input review](../../docs/research/us-sector-inputs-20261228.md)
-confirms the initial nine funds and reconciles 443 distributions.
-US execution admission remains blocked. Keep all prior research stops.
+The [sector ETF development result](../../docs/research/us-sector-results-20261228.md)
+is final for this version. One restricted panel passed review. The
+top-three rule failed the comparison and is shelved. No parameter
+search or holdout. See the [discussion brief](../../docs/research/us-sector-review-20261228.md).
+Keep all prior research stops.
 
 ## 1. Operating Rules
 

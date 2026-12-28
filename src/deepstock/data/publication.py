@@ -86,8 +86,38 @@ def valid_upstream(value):
             and isinstance(value['sha256'], str) and bool(re.fullmatch('[0-9a-f]{64}', value['sha256'])))
 
 
+def _sector_development_contract(manifest):
+    """Keep the nested ETF research pins local and bind their digest to the public projection."""
+    contract = manifest["contract"]
+    fixed = {
+        "endpoint": "sector_etf_development_v1", "market": "US", "provider": "Norgate",
+        "origin": "derived_provider_export", "restricted": True, "timezone": "America/New_York",
+        "volume_unit": "shares", "amount_unit": "USD", "padding": "NONE",
+        "adjustment": "raw_NONE_and_TOTALRETURN",
+    }
+    sources = contract.get("sources")
+    keys = {"benchmark_manifest", "distributions", "french_daily", "prior_counts_revision"}
+    if (set(contract) != set(fixed) | {"distribution_provider", "policy", "sources"}
+            or any(contract.get(k) != v for k, v in fixed.items())
+            or contract["restricted"] is not True or contract["distribution_provider"] != "State Street"
+            or any(manifest.get(k) != fixed[k] for k in ("provider", "origin", "market"))
+            or manifest.get("node") != "quant-computer" or manifest.get("preview_allowed") is not False
+            or not isinstance(sources, dict) or set(sources) != keys
+            or not valid_upstream([contract["policy"], *(sources[k] for k in keys - {"prior_counts_revision"})])
+            or not isinstance(sources["prior_counts_revision"], str)
+            or not re.fullmatch("[0-9a-f]{40}", sources["prior_counts_revision"])):
+        raise ValueError("Unrecognized restricted sector ETF provenance")
+    digest = hashlib.sha256(canonical_json(contract)).hexdigest()
+    return {**fixed, "license_note": "Restricted ETF research with State Street distributions. "
+            "Local contract SHA-256 " + digest}
+
+
 def publication_manifest(native):
     value = deepcopy(native)
+    contract = value.get("contract")
+    if (isinstance(contract, dict) and contract.get("endpoint") == "sector_etf_development_v1"
+            and not contract.keys() <= GENERAL_CONTRACT_KEYS):
+        value["contract"] = _sector_development_contract(value)
     for key in ('source_path', 'raw_file', 'clean_file'):
         value.pop(key, None)
     value['preview_allowed'] = False

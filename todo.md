@@ -42,10 +42,10 @@ Both sealed periods remain untouched. No live or paper orders.
 
 ### Research priorities
 
-The [initial sector ETF check](docs/research/us-sector-inputs-20261228.md)
-confirmed nine funds, changing mandates and a cash timing issue.
-Next address raw-share accounting, XLRE disposition and fractional
-settlement before US admission. No performance trial. Keep Track B deferred.
+The [sector ETF comparison](docs/research/us-sector-results-20261228.md)
+failed after one registered trial. Keep it shelved, the holdout sealed
+and Track B deferred. Discuss [the objective and open issues](docs/research/us-sector-review-20261228.md)
+with the owner. Avoid any further variant or parameter search.
 
 Maintain existing observations and SEC collection. Preserve the
 December 23 index success. Check the next normal index run and monitor

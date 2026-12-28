@@ -4,7 +4,8 @@ import sys
 import pytest
 
 from deepstock.data.store import write_json
-from deepstock.data.publication import canonical_json, publication_manifest, publication_batches, MAX_BATCH_BYTES
+from deepstock.data.publication import (canonical_json, publication_manifest, publication_batches,
+                                        MAX_BATCH_BYTES, GENERAL_CONTRACT_KEYS)
 from scripts import publish_data_catalog as publisher
 
 
@@ -169,3 +170,43 @@ def test_two_writers_with_the_same_pending_batch_submit_only_once(tmp_path, monk
     assert sent == [values]
     assert sorted(r["published"] for r in reports) == [0, 2]
     assert sorted(r["already_acknowledged"] for r in reports) == [0, 2]
+
+
+def sector_source():
+    return {
+        "id": "b" * 64, "market": "US", "provider": "Norgate", "preview_allowed": False,
+        "node": "quant-computer", "origin": "derived_provider_export", "source_path": "localonly",
+        "contract": {
+            "endpoint": "sector_etf_development_v1", "market": "US", "provider": "Norgate",
+            "origin": "derived_provider_export", "restricted": True, "timezone": "America/New_York",
+            "volume_unit": "shares", "amount_unit": "USD", "padding": "NONE",
+            "adjustment": "raw_NONE_and_TOTALRETURN", "distribution_provider": "State Street",
+            "policy": "a" * 64,
+            "sources": {"benchmark_manifest": "2" * 64, "distributions": "3" * 64,
+                        "french_daily": "4" * 64, "prior_counts_revision": "5" * 40},
+        },
+    }
+
+
+def test_sector_projection_binds_provenance_without_sharing_nested_pins():
+    native = sector_source()
+    before = canonical_json(native)
+    wire = publisher.wire_manifest(native)
+    assert before == canonical_json(native)
+    assert wire == publisher.wire_manifest(wire)
+    assert wire["preview_allowed"] is False and wire["contract"]["restricted"] is True
+    assert wire["contract"].keys() <= GENERAL_CONTRACT_KEYS
+    assert "sources" not in wire["contract"] and "source_path" not in wire
+    assert b"localonly" not in canonical_json(wire) and b"5" * 40 not in canonical_json(wire)
+    native["contract"]["sources"]["distributions"] = "8" * 64
+    assert publisher.wire_manifest(native) != wire
+
+
+@pytest.mark.parametrize("change", [{"restricted": False}, {"policy": "malformed"},
+                                    {"distribution_provider": "unreviewed"}, {"rows": [1.99]},
+                                    {"sources": {}}, {"origin": "provider_response"}])
+def test_sector_projection_rejects_inexact_contract(change):
+    native = sector_source()
+    native["contract"].update(change)
+    with pytest.raises(ValueError, match="provenance"):
+        publisher.wire_manifest(native)

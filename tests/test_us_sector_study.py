@@ -121,3 +121,19 @@ def test_no_restart_on_partial_run(tmp_path):
     study.claim_trial(tmp_path / "ledger", tmp_path / "trial")
     with pytest.raises(ledger.LedgerError):
         study.claim_trial(tmp_path / "ledger", tmp_path / "trial")
+
+
+def test_recorded_development_receipt_is_bound_to_the_reviewed_panel(tmp_path):
+    receipt = admission.pinned(admission.DOCS / "us-sector-admission-20261228.json", study.ADMISSION_SHA)
+    aggregate = json.loads((admission.DOCS / "us-sector-results-20261228.json").read_bytes())
+    path = tmp_path / "aggregate.jsonl"
+    path.write_text(json.dumps(aggregate, allow_nan=False) + "\n", encoding="utf8")
+    row, = ledger.verify(path)
+    assert row["data_versions"] == receipt["data_versions"]
+    assert (row["review_commit"], row["admission_sha256"]) == (study.REVIEW, study.ADMISSION_SHA)
+    assert row["policy_sha256"] == admission.POLICY_SHA
+    assert row["stage"] == "stage1" and row["sequence"] == 0
+    assert row["result"]["outcome"] == "shelve"
+    assert row["result"]["primary"]["n"] == 118
+    assert row["result"]["matched"]["draws"] == 1000
+    assert [key for key, passed in row["result"]["checks"].items() if passed] == ["drawdown"]

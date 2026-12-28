@@ -1,0 +1,380 @@
+{
+  "admission_sha256": "0ae2c22d26f7bd62b19b2d63a0f35134748eae32e10f203254a5a6bbb4aab8e2",
+  "code_commit": "7c41b4c26352c6be3a5bbf7fbecb34ca577c518e",
+  "data_versions": {
+    "benchmark_manifest": "9d78ec973754704f03c792b85d0ac473993a1e953cb0c14d8c90b856496412c2",
+    "dataset": "05294fc3168ab53ffff072b6b922b7e8b276157a452e2c6e30eb25c8f176757d",
+    "distributions": "c6308a961a06d19d166cec19fdbfda308591cc43542e9a7ed01baf4117e0855b",
+    "french_daily": "ccb7bd731c20359f458c69efac68d7c263c546f7a26792f226cb4ba007268597",
+    "policy": "82dd9ee9ce994d38684977697f0ef3fa647838faef52cc050d1b0f4cedd0eb0e",
+    "prior_counts_revision": "7b1e3304ccbbdf0f25d1f9f8c8c6802644ad5e63"
+  },
+  "evidence_sha256": "176ea7dd1556982dc6c91c3c7a7c59151c835e245a53f943d111c9caa8b37947",
+  "hypothesis": "US_SECTOR_ROTATION",
+  "policy_id": "us_sector_rotation_v1_20261228",
+  "policy_sha256": "82dd9ee9ce994d38684977697f0ef3fa647838faef52cc050d1b0f4cedd0eb0e",
+  "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "recorded_at_utc": "2026-12-28T15:28:00.313244+00:00",
+  "result": {
+    "checks": {
+      "annual_consistency": false,
+      "base_over_equal": false,
+      "base_over_spy": false,
+      "delayed_stress_over_equal": false,
+      "delayed_stress_over_spy": false,
+      "drawdown": true,
+      "high_fraction_over_equal": false,
+      "high_fraction_over_spy": false,
+      "matched_random": false,
+      "mean_excess_t": false,
+      "stress_over_equal": false,
+      "stress_over_spy": false
+    },
+    "comparisons": {
+      "base": {
+        "equal": {
+          "cagr": 0.11607749612602403,
+          "cost_usd": 512.349429466,
+          "costs": {
+            "commission": 421.65819999999997,
+            "fees": 1.5740994659999998,
+            "slippage": 89.11713,
+            "taxes": 0.0
+          },
+          "drawdown": -0.35928599703293007,
+          "fills": 564,
+          "final_usd": 29443.840421533998,
+          "mean_cash_weight": 0.024453281820969338,
+          "min_cash": 177.61002186600027,
+          "shortfalls": 0,
+          "total": 1.9443840421533998,
+          "turnover_one_way_pa": 0.27168948477691884,
+          "two_sided_usd": 89117.13
+        },
+        "rotation": {
+          "cagr": 0.10981164717191083,
+          "cost_usd": 1130.492819196,
+          "costs": {
+            "commission": 324.2357,
+            "fees": 12.210819196000003,
+            "slippage": 794.0463,
+            "taxes": 0.0
+          },
+          "drawdown": -0.29884727399612054,
+          "fills": 354,
+          "final_usd": 27858.083556804006,
+          "mean_cash_weight": 0.010916653353617665,
+          "min_cash": 16.13196271400193,
+          "shortfalls": 0,
+          "total": 1.7858083556804005,
+          "turnover_one_way_pa": 2.6334478622239894,
+          "two_sided_usd": 794046.3
+        },
+        "spy": {
+          "cagr": 0.13563952467676121,
+          "cost_usd": 60.031877798,
+          "costs": {
+            "commission": 12.0,
+            "fees": 0.970907798,
+            "slippage": 47.06097,
+            "taxes": 0.0
+          },
+          "drawdown": -0.3333620671794758,
+          "fills": 12,
+          "final_usd": 34929.972416202,
+          "mean_cash_weight": 0.011523547853207325,
+          "min_cash": 4.177390464000098,
+          "shortfalls": 2,
+          "total": 2.4929972416201998,
+          "turnover_one_way_pa": 0.1302581631827374,
+          "two_sided_usd": 47060.97
+        }
+      },
+      "delayed_stress": {
+        "equal": {
+          "cagr": 0.11536113889698862,
+          "cost_usd": 666.4099817819999,
+          "costs": {
+            "commission": 438.3295,
+            "fees": 1.5962942820000001,
+            "slippage": 226.4841875,
+            "taxes": 0.0
+          },
+          "drawdown": -0.35912569251773585,
+          "fills": 582,
+          "final_usd": 29258.530073217997,
+          "mean_cash_weight": 0.024618496202731356,
+          "min_cash": 158.741925438,
+          "shortfalls": 0,
+          "total": 1.9258530073217996,
+          "turnover_one_way_pa": 0.2771176474903002,
+          "two_sided_usd": 90593.67499999999
+        },
+        "rotation": {
+          "cagr": 0.10074118617736727,
+          "cost_usd": 2223.868953548,
+          "costs": {
+            "commission": 321.12969999999996,
+            "fees": 11.635628548000003,
+            "slippage": 1891.1036249999997,
+            "taxes": 0.0
+          },
+          "drawdown": -0.2979019188548845,
+          "fills": 351,
+          "final_usd": 25698.313959452003,
+          "mean_cash_weight": 0.010972850690478193,
+          "min_cash": 7.284923877999518,
+          "shortfalls": 0,
+          "total": 1.5698313959452004,
+          "turnover_one_way_pa": 2.631046944518149,
+          "two_sided_usd": 756441.45
+        },
+        "spy": {
+          "cagr": 0.13546560672234742,
+          "cost_usd": 131.355782108,
+          "costs": {
+            "commission": 12.0,
+            "fees": 0.975257108,
+            "slippage": 118.380525,
+            "taxes": 0.0
+          },
+          "drawdown": -0.3339558805972169,
+          "fills": 12,
+          "final_usd": 34877.405900892,
+          "mean_cash_weight": 0.011431200452884078,
+          "min_cash": 2.5854549999993424,
+          "shortfalls": 1,
+          "total": 2.4877405900892002,
+          "turnover_one_way_pa": 0.13120211416061156,
+          "two_sided_usd": 47352.21
+        }
+      },
+      "high_fraction": {
+        "equal": {
+          "cagr": 0.11718804849948139,
+          "cost_usd": 521.811093814,
+          "costs": {
+            "commission": 430.5277,
+            "fees": 1.5853188139999999,
+            "slippage": 89.69807499999999,
+            "taxes": 0.0
+          },
+          "drawdown": -0.3584077301186246,
+          "fills": 573,
+          "final_usd": 29733.207628186,
+          "mean_cash_weight": 0.02419078174816683,
+          "min_cash": 177.61002186600027,
+          "shortfalls": 0,
+          "total": 1.9733207628186,
+          "turnover_one_way_pa": 0.27117730544672464,
+          "two_sided_usd": 89698.075
+        },
+        "rotation": {
+          "cagr": 0.10981164717191083,
+          "cost_usd": 1130.492819196,
+          "costs": {
+            "commission": 324.2357,
+            "fees": 12.210819196000003,
+            "slippage": 794.0463,
+            "taxes": 0.0
+          },
+          "drawdown": -0.29884727399612054,
+          "fills": 354,
+          "final_usd": 27858.083556804006,
+          "mean_cash_weight": 0.010916653353617665,
+          "min_cash": 16.13196271400193,
+          "shortfalls": 0,
+          "total": 1.7858083556804005,
+          "turnover_one_way_pa": 2.6334478622239894,
+          "two_sided_usd": 794046.3
+        },
+        "spy": {
+          "cagr": 0.13563952467676121,
+          "cost_usd": 60.031877798,
+          "costs": {
+            "commission": 12.0,
+            "fees": 0.970907798,
+            "slippage": 47.06097,
+            "taxes": 0.0
+          },
+          "drawdown": -0.3333620671794758,
+          "fills": 12,
+          "final_usd": 34929.972416202,
+          "mean_cash_weight": 0.011523547853207325,
+          "min_cash": 4.177390464000098,
+          "shortfalls": 2,
+          "total": 2.4929972416201998,
+          "turnover_one_way_pa": 0.1302581631827374,
+          "two_sided_usd": 47060.97
+        }
+      },
+      "stress": {
+        "equal": {
+          "cagr": 0.11535858671658894,
+          "cost_usd": 666.408313434,
+          "costs": {
+            "commission": 438.3295,
+            "fees": 1.596275934,
+            "slippage": 226.48253749999998,
+            "taxes": 0.0
+          },
+          "drawdown": -0.35914010418592135,
+          "fills": 582,
+          "final_usd": 29257.871741566,
+          "mean_cash_weight": 0.024615743325927513,
+          "min_cash": 158.741925438,
+          "shortfalls": 0,
+          "total": 1.9257871741566,
+          "turnover_one_way_pa": 0.27712482113011716,
+          "two_sided_usd": 90593.015
+        },
+        "rotation": {
+          "cagr": 0.10074118617736727,
+          "cost_usd": 2223.868953548,
+          "costs": {
+            "commission": 321.12969999999996,
+            "fees": 11.635628548000003,
+            "slippage": 1891.1036249999997,
+            "taxes": 0.0
+          },
+          "drawdown": -0.2979019188548845,
+          "fills": 351,
+          "final_usd": 25698.313959452003,
+          "mean_cash_weight": 0.010972850690478193,
+          "min_cash": 7.284923877999518,
+          "shortfalls": 0,
+          "total": 1.5698313959452004,
+          "turnover_one_way_pa": 2.631046944518149,
+          "two_sided_usd": 756441.45
+        },
+        "spy": {
+          "cagr": 0.13546560672234742,
+          "cost_usd": 131.355782108,
+          "costs": {
+            "commission": 12.0,
+            "fees": 0.975257108,
+            "slippage": 118.380525,
+            "taxes": 0.0
+          },
+          "drawdown": -0.3339558805972169,
+          "fills": 12,
+          "final_usd": 34877.405900892,
+          "mean_cash_weight": 0.011431200452884078,
+          "min_cash": 2.5854549999993424,
+          "shortfalls": 1,
+          "total": 2.4877405900892002,
+          "turnover_one_way_pa": 0.13120211416061156,
+          "two_sided_usd": 47352.21
+        }
+      }
+    },
+    "diagnostics": {
+      "alpha_pa": -0.018904444660681426,
+      "alpha_t": -0.9576694043152373,
+      "daily_sessions": 2475,
+      "market_beta": 0.9459951744559429,
+      "momentum_loading": 0.2390558483024252,
+      "single_trial_dsr": {
+        "benchmark_sharpe": 0.0,
+        "n_obs": 118,
+        "n_trials": 1,
+        "probability": 0.38457125998744635,
+        "sharpe": -0.027258199448616925,
+        "z": -0.29349670201434547
+      },
+      "static_triples": {
+        "beaten": 32,
+        "count": 84,
+        "median": 0.0007476369392323461
+      }
+    },
+    "matched": {
+      "draws": 1000,
+      "empirical_p": 0.5924075924075924,
+      "median": -0.0028282751173831894,
+      "p95": 0.026381436316135688,
+      "passes_p95": false,
+      "percentile": 0.408
+    },
+    "outcome": "shelve",
+    "primary": {
+      "approx_ci95_pa": [
+        -0.04148612902467973,
+        0.028352699031033296
+      ],
+      "approx_p": 0.7124373089462348,
+      "arithmetic_excess_pa": -0.006566714996823215,
+      "folds": {
+        "2015": {
+          "difference": -0.0006728066147997369,
+          "equal": -0.008555831377599965,
+          "intervals": 11,
+          "rotation": -0.009228637992399702
+        },
+        "2016": {
+          "difference": -0.08547538670864685,
+          "equal": 0.15733695153943716,
+          "intervals": 12,
+          "rotation": 0.07186156483079031
+        },
+        "2017": {
+          "difference": -0.04245045871125552,
+          "equal": 0.18182619197838457,
+          "intervals": 12,
+          "rotation": 0.13937573326712904
+        },
+        "2018": {
+          "difference": -0.02252971382689717,
+          "equal": -0.08016311873270732,
+          "intervals": 12,
+          "rotation": -0.10269283255960449
+        },
+        "2019": {
+          "difference": -0.02642879232982942,
+          "equal": 0.2910334718909182,
+          "intervals": 12,
+          "rotation": 0.2646046795610888
+        },
+        "2020": {
+          "difference": 0.07376963271964021,
+          "equal": 0.09421767259410219,
+          "intervals": 12,
+          "rotation": 0.1679873053137424
+        },
+        "2021": {
+          "difference": -0.05532889333108604,
+          "equal": 0.28134431192526166,
+          "intervals": 12,
+          "rotation": 0.22601541859417562
+        },
+        "2022": {
+          "difference": 0.13523581218693947,
+          "equal": -0.05170239256027087,
+          "intervals": 12,
+          "rotation": 0.0835334196266686
+        },
+        "2023": {
+          "difference": -0.03798676535883905,
+          "equal": 0.123586775202289,
+          "intervals": 12,
+          "rotation": 0.08560000984344995
+        },
+        "2024": {
+          "difference": -0.01932907179922183,
+          "equal": 0.22389341361435333,
+          "intervals": 11,
+          "rotation": 0.2045643418151315
+        }
+      },
+      "hac_se_pa": 0.017816027565232914,
+      "hac_t": -0.36858468998093774,
+      "n": 118,
+      "positive_years": 2
+    }
+  },
+  "review_commit": "6fc9b1564aca2e9303b13cd2cca99c9200d161d0",
+  "row_sha256": "0ce68cbddb821855166982fe6413014bf3742b0a9c707986f09bbe478d5ba562",
+  "sequence": 0,
+  "stage": "stage1",
+  "variant": "nine_12_1_top3"
+}

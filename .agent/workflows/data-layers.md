@@ -13,6 +13,14 @@ SQLite. See csi300-opening-auction.md for selection and blocked-input behavior.
 
 ## Storage and contracts
 
+December 28 sector ETF development slice. The Windows-local registered
+extract retains the distribution provider, policy and four source pins.
+The nested native structure fails the general metadata contract. For the
+exact restricted `sector_etf_development_v1` schema, publish the ordinary
+bounded fields with the SHA-256 of the native contract in the license note.
+Reject undeclared extensions. Keep the native record and server allowlist
+unchanged. No price rows, file paths or nested provenance leave Windows.
+
 The December 25 ADX publication uses the same metadata endpoint, batch
 limits, projections and acknowledgement database as the full Windows
 inventory. The two writers may overlap. After assembling a pending
