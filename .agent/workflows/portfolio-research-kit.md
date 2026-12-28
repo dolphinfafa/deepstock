@@ -1385,6 +1385,26 @@ python -B -m scripts.report_cn_monthly_priority_checks --save
 python -B -m scripts.report_cn_monthly_priority_clocks --save
 ```
 
+### All 576 dates at their recorded precision
+
+All 32 complete disputed differences share a nearest
+lot. All 61 incomplete sums still differ to whole
+lots. The [primary comparison](../../docs/research/cn-monthly-quantity-precision-results-20261228.md)
+keeps every discrepancy. The [two isolated closes](../../docs/research/cn-monthly-isolated-close-results-20261228.md)
+have conflicting afternoon labels even with an exact
+daily total. In Windows Conda deepstock with the
+[previous isolated reader](../../docs/research/cn-monthly-volume-resolution-results-20261228.md)
+replay both additions.
+
+```bash
+python -B -m scripts.cn_monthly_volume_resolution --save
+python -B -m scripts.cn_monthly_isolated_close --save
+```
+
+On the server use both proofs under Conda deepstock
+with `python -B -m scripts.report_cn_monthly_quantity_precision --save`.
+Never use the 10,000-share boundary as a correction.
+
 ## Next phases
 
 The fixed synthetic capacity check is

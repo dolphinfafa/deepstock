@@ -942,6 +942,17 @@ Offline, Windows Conda deepstock,
 The 8-K decision is a cross-source diagnostic. H6 has
 its own registered monthly horizon.
 
+### Monthly bounds on the H6 source sample
+
+Use the [frozen 2024 month-end calendar](../../docs/research/us-periodic-monthly-calendar-results-20261228.md)
+separately from the earlier 8-K clock. The 132 of
+181 pairs include 13 multi-registrant pairs and one
+fiscal conflict. Of 20 combined cases, 16 meet the
+monthly bound. None has on-time local receipts.
+The initiating sample is selected from results events.
+In Windows Conda deepstock replay offline with
+`python -B -m scripts.report_sec_periodic_monthly_calendar --save`.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

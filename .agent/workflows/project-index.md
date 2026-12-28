@@ -720,6 +720,16 @@ change is needed to replay either register.
   has two acceptances separated by 18 seconds. Keep
   the minute interval for the release.
 
+### Unshared Shanghai gaps and H6 calendar
+
+- [All 61 incomplete sums](../../docs/research/cn-monthly-quantity-precision-results-20261228.md)
+  differ to nearest lots. Both [isolated 15:00 cases](../../docs/research/cn-monthly-isolated-close-results-20261228.md)
+  have only morning volume on the alternate source.
+- [The 2024 monthly calendar](../../docs/research/us-periodic-monthly-calendar-results-20261228.md)
+  puts 132 of 181 periodic bounds before the relevant
+  month-end 09:00 cutoff. Retain the 40 earlier 8-K
+  possibilities as a separate question.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
