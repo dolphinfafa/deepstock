@@ -1325,6 +1325,27 @@ After the comparison transfer on the server replay
 `python -B -m scripts.report_cn_monthly_verified_auction --save`
 and `python -B -m scripts.cn_monthly_volume_exception --save`.
 
+### Actual minute prefixes and dated halt precision
+
+On the [six closing labels](../../docs/research/cn-monthly-closing-intervals-results-20261228.md)
+both residual ranges are skipped between 14:56 and 14:57.
+Do not interpolate. The [signed reproductions](../../docs/research/cn-monthly-minute-notices-results-20261228.md)
+have 39 distinct new intervals. Including the earlier
+600455.SH comparison, the [24 dates](../../docs/research/cn-monthly-minute-seconds-results-20261228.md)
+have 23 positive labels compatible with explicit second
+bounds on an end label, 13 with minute-only starts, one
+uncertain adjacent resumption and a date-only case.
+No changes to the original 48 interior labels.
+
+In Conda deepstock on the server replay
+`python -B -m scripts.report_cn_monthly_closing_intervals --bounds --save`.
+On Windows after bounds verification with the isolated
+reader use `python -B -m scripts.cn_monthly_closing_intervals --save`
+and `python -B -m scripts.cn_monthly_minute_notices --save`.
+On the server after verification transfer replay
+`python -B -m scripts.report_cn_monthly_closing_intervals --save`
+and `python -B -m scripts.report_cn_monthly_minute_seconds --save`.
+
 ## Next phases
 
 The fixed synthetic capacity check is

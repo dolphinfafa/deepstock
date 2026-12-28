@@ -908,6 +908,18 @@ words. Do not extract a terminal fragment as a complete
 section. On the quantitative computer under Conda deepstock
 run `python -B -m scripts.report_sec_periodic_annual_pages --save`.
 
+### H6 annual references and the earlier results clock
+
+The [cross-check](../../docs/research/us-periodic-joint-clocks-results-20261228.md)
+retains all 200 events. Of 56 with both annual references,
+ten can meet the earlier periodic timing bound. Four of
+20 with combined documentary support are among them,
+including one single-display H4 overlap. All three
+earlier public candidates have later filing days.
+Keep the filing event and any 8-K use separate.
+Windows in Conda deepstock, offline only
+`python -B -m scripts.report_sec_periodic_joint_clocks --save`.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

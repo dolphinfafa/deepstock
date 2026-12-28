@@ -689,6 +689,17 @@ change is needed to replay either register.
   use original break declarations. They corroborate
   repeated headers, with no change to annual status.
 
+### Minute-level comparisons and quarterly timing
+
+- [Two turnover ranges](../../docs/research/cn-monthly-closing-intervals-results-20261228.md)
+  are skipped between consecutive observations. The
+  [dated notices](../../docs/research/cn-monthly-minute-notices-results-20261228.md)
+  clarify boundary labels on [both month-edge cases](../../docs/research/cn-monthly-minute-seconds-results-20261228.md).
+  Preserve the daily and original calendar differences.
+- In the [periodic evidence](../../docs/research/us-periodic-joint-clocks-results-20261228.md)
+  four combined cases meet the earlier decision time
+  bound and none has proven historical delivery.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
