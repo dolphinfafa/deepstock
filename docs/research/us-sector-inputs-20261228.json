@@ -1,0 +1,28 @@
+{
+  "admitted": false,
+  "execution_dates": 119,
+  "full_open_intervals": 118,
+  "observed": {
+    "cash": 442,
+    "cash_over_cent": 0,
+    "cash_within_mill": 442,
+    "in_kind": 1,
+    "in_kind_over_cent": 0,
+    "in_kind_within_mill": 1,
+    "open_scale_breaks": 0,
+    "pay_after_end": 1,
+    "rows": 27680,
+    "same_day_payment": 0,
+    "sector_cash": 398,
+    "sectors_unpaid": 2,
+    "spy_cash": 44,
+    "spy_unpaid": 39,
+    "unexplained": 0,
+    "unpaid_at_next_open": 41
+  },
+  "synthetic_units": {
+    "pending_cash_claims": 1,
+    "sessions_checked": 2768,
+    "unresolved_child_fractions": 1
+  }
+}

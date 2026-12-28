@@ -42,9 +42,10 @@ Both sealed periods remain untouched. No live or paper orders.
 
 ### Research priorities
 
-Discuss [the archive comparison](docs/research/research-options-20261228.md).
-The proposed first check concerns historical US sector ETF membership
-and mandate changes. No new study is approved. Keep Track B deferred.
+The [initial sector ETF check](docs/research/us-sector-inputs-20261228.md)
+confirmed nine funds, changing mandates and a cash timing issue.
+Next address raw-share accounting, XLRE disposition and fractional
+settlement before US admission. No performance trial. Keep Track B deferred.
 
 Maintain existing observations and SEC collection. Preserve the
 December 23 index success. Check the next normal index run and monitor

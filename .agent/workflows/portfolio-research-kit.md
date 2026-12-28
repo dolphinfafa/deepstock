@@ -7,6 +7,15 @@
 - **No real-market study may run** until the framework has passed review and a Phase 2 (CN) or Phase 3 (US) panel has passed its data admission report (owner instruction, 2026-12-14).
 - Design: `/mnt/project-files/review/deepstock-plan-and-portfolio-framework-20261214.md` section 3, which is also in the Mac `handoff/` folder.
 
+## US sector ETF input review
+
+December 28, 2026. The [input audit](../../docs/research/us-sector-inputs-20261228.md)
+uses pinned local archives, 2014 warm-up and 2015-2024 development.
+Run `python -B -m scripts.report_sector_etf_inputs` on the quantitative
+computer in Conda deepstock. No real-market strategy or US panel is
+admitted. The synthetic entitlement reference is separate from execution.
+Do not credit cash alongside automatic total-return reinvestment.
+
 ## Current C1 handoff
 
 December 28, 2026 in China. The [one preselection amendment](../../docs/research/c1-h7-amendment-20261228.md)

@@ -23,9 +23,9 @@ Keep observation and collection active. The [C1 workflow](portfolio-research-kit
 and [SEC workflow](us-sec-event-history.md#current-sec-handoff)
 point to the latest reproducible evidence. Preserve the other
 strategies' observation schedules. No purchases or new services.
-The [archive comparison](../../docs/research/research-options-20261228.md)
-is for owner discussion. The field counts do not admit a US panel or
-start a sector strategy. Preserve all existing research stops.
+The [sector ETF input review](../../docs/research/us-sector-inputs-20261228.md)
+confirms the initial nine funds and reconciles 443 distributions.
+US execution admission remains blocked. Keep all prior research stops.
 
 ## 1. Operating Rules
 
