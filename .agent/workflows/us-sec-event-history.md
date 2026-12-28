@@ -890,6 +890,15 @@ and all earlier fiscal conflicts. No event promotion.
 Offline on Windows in Conda deepstock run
 `python -B -m scripts.report_sec_periodic_annual_navigation --save`.
 
+### H6 repeated native Item 1A headings
+
+The [three original filings](../../docs/research/us-periodic-annual-repeats-results-20261228.md)
+have seven explicit continued headings in ADM and
+thirteen following contents markers in each HIG annual.
+Preserve every fragment and keep the exclusions.
+Run `python -B -m scripts.report_sec_periodic_annual_repeats --save`
+offline under Conda deepstock on Windows.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

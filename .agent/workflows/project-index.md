@@ -666,6 +666,17 @@ change is needed to replay either register.
   support 32 further bounded filings without changing
   the 71 confirmed navigation checks.
 
+### Historical clocks on separate sources
+
+- [The original 000043.SZ file](../../docs/research/cn-monthly-minute-alternate-results-20261228.md)
+  supplies six otherwise absent dates. Preserve the
+  [221 overlapping checks](../../docs/research/cn-monthly-minute-paired-results-20261228.md)
+  and the [two published starts](../../docs/research/cn-monthly-minute-clocks-results-20261228.md)
+  on 600455.SH separately from approved inputs.
+- The [three unbounded SEC reports](../../docs/research/us-periodic-annual-repeats-results-20261228.md)
+  have 36 Item 1A headings. Do not use just the final
+  fragment. The diagnostic does not join text.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

@@ -1280,6 +1280,30 @@ python -B -m scripts.cn_monthly_minute_daily --first --save
 python -B -m scripts.cn_monthly_minute_daily --save
 ```
 
+### Retain both minute sources and the disputed start
+
+All 307 monthly observations now have some activity
+evidence. The [missing code](../../docs/research/cn-monthly-minute-alternate-results-20261228.md)
+uses the original 000043.SZ. Both minute files agree
+on the side of 10:30 for [all 221 overlapping dates](../../docs/research/cn-monthly-minute-paired-results-20261228.md),
+but only 56 agree on all common labels. The [600455.SH
+time review](../../docs/research/cn-monthly-minute-clocks-results-20261228.md)
+keeps both published starts. An alternative 09:46
+leaves no full minute under both conventions.
+No change to earlier trading masks or admission.
+
+Under Conda deepstock, first on Windows run
+`python -B -m scripts.cn_monthly_minute_alternate --stage N --save`
+for N equal to one, two and three, then
+`python -B -m scripts.cn_monthly_minute_clocks --page --save`.
+On the server after the original comparison transfer
+replay both commands offline.
+
+```bash
+python -B -m scripts.cn_monthly_minute_clocks --save
+python -B -m scripts.report_cn_monthly_minute_paired --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
