@@ -1496,6 +1496,21 @@ python -B -m scripts.report_cn_monthly_halt_candidates --symbol 002703.SZ --day 
 Do not send any retrospective record to a cutoff reader.
 Preserve both time conflicts and both ambiguous memo dates.
 
+### Monthly exceptions with full public notice text
+
+In server Conda deepstock use the archived readers to
+check [the earlier notice bodies](../../docs/research/cn-monthly-halt-edge-notices-results-20261228.md)
+and [minute activity](../../docs/research/cn-monthly-halt-edge-times-results-20261228.md).
+
+```bash
+python -B -m scripts.report_cn_monthly_halt_edge_notices --cache artifacts/takeover-20261224/filing-readers30/names --save
+python -B -m scripts.report_cn_monthly_halt_edge_times --save
+```
+
+The additional 37 dates include two manually checked
+references. Do not treat the first positive minute as
+evidence for an unstated interruption endpoint.
+
 ## Next phases
 
 The fixed synthetic capacity check is

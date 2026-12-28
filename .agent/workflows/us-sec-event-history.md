@@ -1019,6 +1019,15 @@ covers and annual issuer contexts agree with calendar
 year-end. Preserve both observations and all original
 year labels. Keep the Monolithic Power exception separate.
 
+### Periodic filings outside linked issuers
+
+Replay the [historical identity check](../../docs/research/us-periodic-other-issuers-results-20261228.md)
+on Windows in Conda deepstock using
+`python -B -m scripts.report_sec_periodic_other_issuers --save`.
+The 61 missing unique comparisons exclude the expired
+Pioneer mapping. Preserve other excluded classes and
+the 372 missing unique pairs at linked issuers.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

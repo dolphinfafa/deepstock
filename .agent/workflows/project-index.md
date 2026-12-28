@@ -791,6 +791,15 @@ change is needed to replay either register.
   show three hidden 2021 values on later visible years.
   Keep the earlier failed year comparisons.
 
+### Unresolved boundary dates and member history
+
+- The [full memo readings](../../docs/research/cn-monthly-halt-edge-notices-results-20261228.md)
+  and [supplementary clocks](../../docs/research/cn-monthly-halt-edge-times-results-20261228.md)
+  support 37 additional C1 timings and retain 28 cases.
+- The [174-issuer check](../../docs/research/us-periodic-other-issuers-results-20261228.md)
+  finds 62 of 63 unique member matches for the 17 other
+  issuers. One comparison is already present.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

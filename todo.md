@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [17 multiple suspensions](docs/research/cn-monthly-halt-corroboration-results-20261228.md) have timed notices. [242 of 307 monthly disputes](docs/research/cn-monthly-halt-candidates-results-20261228.md) have candidate times. | Inspect the 13 missing month-end or first-session intervals and the remaining 52 separately. Retain all openings as withheld. |
-| 25% SEC | [Two annual conflicts](docs/research/us-periodic-annual-conflicts-results-20261228.md) retain three hidden 2021 labels across four annual documents. | Check dated security and membership evidence on 17 issuers without prior periodic links before considering additional originals. |
+| 50% C1 | [32 dated bodies](docs/research/cn-monthly-halt-edge-notices-results-20261228.md) and [five additional dates](docs/research/cn-monthly-halt-edge-times-results-20261228.md) raise candidate timing coverage to 279 of 307. | Reconcile all 307 with observed grids. Look for dated evidence on the five remaining boundary cases. |
+| 25% SEC | [62 of 63 reports](docs/research/us-periodic-other-issuers-results-20261228.md) map uniquely across 17 issuers without original links. | Check the 122 missing originals in stages on the quantitative computer. Preserve the expired name. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
