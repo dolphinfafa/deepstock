@@ -1346,6 +1346,27 @@ On the server after verification transfer replay
 `python -B -m scripts.report_cn_monthly_closing_intervals --save`
 and `python -B -m scripts.report_cn_monthly_minute_seconds --save`.
 
+### Common register for the 307 historical questions
+
+The [original 307](../../docs/research/cn-monthly-halt-register-results-20261228.md)
+fall in 288 issuer-months. The [intersections](../../docs/research/cn-monthly-source-intersections-results-20261228.md)
+put 80 dates in 77 mature and normal quoted combinations.
+Only one shares an issuer and month with the 625. No
+disputed date coincides with a date in the 197 market
+reviews. Retain both registers. Two offline readers on
+the server under Conda deepstock provide a complete replay
+and optional single observation lookups without --save.
+
+```bash
+python -B -m scripts.report_cn_monthly_halt_register --save
+python -B -m scripts.report_cn_monthly_source_intersections --save
+python -B -m scripts.report_cn_monthly_halt_register --symbol 000043.SZ --day 20120131
+python -B -m scripts.report_cn_monthly_source_intersections --symbol 002578.SZ --cutoff 20120427
+```
+
+Both views are retrospective. Never put a later flag
+in a cutoff feature or infer execution from time coverage.
+
 ## Next phases
 
 The fixed synthetic capacity check is

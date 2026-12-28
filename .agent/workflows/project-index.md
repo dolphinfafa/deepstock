@@ -700,6 +700,16 @@ change is needed to replay either register.
   four combined cases meet the earlier decision time
   bound and none has proven historical delivery.
 
+### C1 common calendar and public periodic clocks
+
+- [The 307 dates](../../docs/research/cn-monthly-halt-register-results-20261228.md)
+  and [625 separate questions](../../docs/research/cn-monthly-source-intersections-results-20261228.md)
+  share one issuer-month. Use the offline day and month
+  lookups in the research kit. Both remain diagnostic.
+- Of [178 events with both source times](../../docs/research/us-periodic-public-bounds-results-20261228.md),
+  one falls within the same minute. No ordering within
+  that minute is established.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

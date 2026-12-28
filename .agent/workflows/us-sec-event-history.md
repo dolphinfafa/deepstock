@@ -920,6 +920,17 @@ Keep the filing event and any 8-K use separate.
 Windows in Conda deepstock, offline only
 `python -B -m scripts.report_sec_periodic_joint_clocks --save`.
 
+### Public release and periodic timing across all 200 events
+
+The [complete release time comparison](../../docs/research/us-periodic-public-bounds-results-20261228.md)
+has 190 published minutes and 178 with current periodic
+acceptance. All 20 combined cases have a public minute.
+Three of four with possible timing are limited by the
+periodic filing, one by overlapping clocks. Four earlier
+public sessions in the full set include one with no
+mapped period. Windows, Conda deepstock, offline
+`python -B -m scripts.report_sec_periodic_public_bounds --save`.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
