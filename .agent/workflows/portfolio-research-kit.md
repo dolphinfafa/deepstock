@@ -1304,6 +1304,27 @@ python -B -m scripts.cn_monthly_minute_clocks --save
 python -B -m scripts.report_cn_monthly_minute_paired --save
 ```
 
+### What the closing minutes verify
+
+The [Shanghai minute checks](../../docs/research/cn-monthly-closing-minutes-results-20261228.md)
+have 46 complete grids, including ten with activity
+marked 14:58. The [aggregate verification](../../docs/research/cn-monthly-verified-auction-results-20261228.md)
+matches all 2,208 earlier BaoStock bars and 46 Tushare
+15:00 quantities. The two remaining joint rate differences
+are October 23, 2020 on 601801.SH and 603813.SH.
+In a [separate Shenzhen session](../../docs/research/cn-monthly-volume-exception-results-20261228.md)
+on August 6, 2014, nearest whole lots cannot distinguish
+the original eight-share difference. Leave original
+amounts and dates intact.
+
+In Windows Conda deepstock with the isolated reader replay
+`python -B -m scripts.cn_monthly_closing_minutes --stage N --save`
+for N equal to one then two and
+`python -B -m scripts.cn_monthly_volume_exception --local --save`.
+After the comparison transfer on the server replay
+`python -B -m scripts.report_cn_monthly_verified_auction --save`
+and `python -B -m scripts.cn_monthly_volume_exception --save`.
+
 ## Next phases
 
 The fixed synthetic capacity check is

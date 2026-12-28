@@ -677,6 +677,18 @@ change is needed to replay either register.
   have 36 Item 1A headings. Do not use just the final
   fragment. The diagnostic does not join text.
 
+### Closing minutes and repeated page evidence
+
+- [Forty-six Shanghai sessions](../../docs/research/cn-monthly-closing-minutes-results-20261228.md)
+  have exact [closing auction matches](../../docs/research/cn-monthly-verified-auction-results-20261228.md).
+  Keep the ten 14:58 stamps, two March differences and
+  two residual October arithmetic conflicts separate.
+  [The Shenzhen whole-lot comparison](../../docs/research/cn-monthly-volume-exception-results-20261228.md)
+  preserves the primary eight-share discrepancy.
+- The [three annual page counts](../../docs/research/us-periodic-annual-pages-results-20261228.md)
+  use original break declarations. They corroborate
+  repeated headers, with no change to annual status.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

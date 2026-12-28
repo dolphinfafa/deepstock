@@ -899,6 +899,15 @@ Preserve every fragment and keep the exclusions.
 Run `python -B -m scripts.report_sec_periodic_annual_repeats --save`
 offline under Conda deepstock on Windows.
 
+### H6 explicit page transitions
+
+The [page declarations](../../docs/research/us-periodic-annual-pages-results-20261228.md)
+separate 31 of 33 adjacent repeated headings. Both
+other pairs are on one page with zero intervening
+words. Do not extract a terminal fragment as a complete
+section. On the quantitative computer under Conda deepstock
+run `python -B -m scripts.report_sec_periodic_annual_pages --save`.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
