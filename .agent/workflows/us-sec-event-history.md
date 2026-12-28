@@ -1028,6 +1028,15 @@ The 61 missing unique comparisons exclude the expired
 Pioneer mapping. Preserve other excluded classes and
 the 372 missing unique pairs at linked issuers.
 
+### Complete pairs on the 17 other issuers
+
+For the [61 new comparisons](../../docs/research/us-periodic-other-originals-results-20261228.md)
+use Windows Conda deepstock. Replay offline with
+`python -B -m scripts.capture_sec_periodic_other_issuers --stage 4 --save`.
+The 2, 4 and 64 original prefixes use stages 1, 2 and 3.
+Do not request any original again. Retain separate fiscal,
+sole-registrant and section counts.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

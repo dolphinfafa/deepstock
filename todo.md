@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [32 dated bodies](docs/research/cn-monthly-halt-edge-notices-results-20261228.md) and [five additional dates](docs/research/cn-monthly-halt-edge-times-results-20261228.md) raise candidate timing coverage to 279 of 307. | Reconcile all 307 with observed grids. Look for dated evidence on the five remaining boundary cases. |
-| 25% SEC | [62 of 63 reports](docs/research/us-periodic-other-issuers-results-20261228.md) map uniquely across 17 issuers without original links. | Check the 122 missing originals in stages on the quantitative computer. Preserve the expired name. |
+| 50% C1 | [279 of 307 disputed dates](docs/research/cn-monthly-halt-overlay-results-20261228.md) have candidate times, 187 also have exact primary volume. | Check 26 remaining sessions against actual continuation and resumption notices. Preserve conflicts and the two differing schedules. |
+| 25% SEC | [122 original filings](docs/research/us-periodic-other-originals-results-20261228.md) yield 59 matched periods, 55 also single issuer, six with both linked sections. | Check the two EA quarterly exceptions and missing section boundaries. No further collection for these pairs. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

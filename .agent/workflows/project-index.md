@@ -800,6 +800,15 @@ change is needed to replay either register.
   finds 62 of 63 unique member matches for the 17 other
   issuers. One comparison is already present.
 
+### Monthly clock coverage and new original pairs
+
+- The [historical lookup](../../docs/research/cn-monthly-halt-overlay-results-20261228.md)
+  retains all 2,112 disputed dates. Of 279 monthly times,
+  187 have a complete matching primary grid.
+- The [additional 122 originals](../../docs/research/us-periodic-other-originals-results-20261228.md)
+  cover 17 previously unlinked issuers. Preserve the
+  two EA fiscal exceptions and co-registrants.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

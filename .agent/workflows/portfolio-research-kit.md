@@ -1511,6 +1511,19 @@ The additional 37 dates include two manually checked
 references. Do not treat the first positive minute as
 evidence for an unstated interruption endpoint.
 
+### Consolidated development interruption review
+
+Use [the retrospective table](../../docs/research/cn-monthly-halt-overlay-results-20261228.md)
+on the server in Conda deepstock. Preserve second-level
+clocks, both conflicting cases and all 2,112 original flags.
+
+```bash
+python -B -m scripts.report_cn_monthly_halt_overlay --save
+python -B -m scripts.report_cn_monthly_halt_overlay --symbol 600455.SH --day 20120703
+```
+
+Never load it as a signal or executable open.
+
 ## Next phases
 
 The fixed synthetic capacity check is
