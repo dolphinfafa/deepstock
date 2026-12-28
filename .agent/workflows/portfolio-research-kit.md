@@ -1627,6 +1627,17 @@ python -B -m scripts.report_cn_monthly_notice_timing --save
 python -B -m scripts.report_cn_monthly_first_opening --save
 ```
 
+### First-day names and missing public search windows
+
+Use [the first-day reader](../../docs/research/cn-monthly-listing-names-results-20261228.md)
+in Conda deepstock on the server using
+`python -B -m scripts.report_cn_monthly_listing_names --save`.
+Keep both earlier warnings and all 1,424 same-day names.
+On Windows verify [the 271 additional pages](../../docs/research/cn-monthly-listing-directory-results-20261228.md)
+with `python -B -m scripts.report_cn_monthly_listing_directory --save`.
+This command is offline. Use original exchange codes
+and validate public attachments separately.
+
 ## Next phases
 
 The fixed synthetic capacity check is

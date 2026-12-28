@@ -1107,6 +1107,16 @@ all three missing partners and nine absent pairs.
 Count earlier amendments before interpreting coverage.
 Do not transfer quarterly assumptions to annuals.
 
+### Annual comparisons in the original 2024 roster
+
+In Conda deepstock on Windows run
+`python -B -m scripts.report_sec_periodic_complete_years --save`.
+The [full annual comparison](../../docs/research/us-periodic-complete-years-results-20261228.md)
+checks 343 originals, including a single unmatched year.
+Do not use the quarterly correction on annuals. Two earlier
+amendments have distinct receipt keys. Check their scope
+before interpreting a comparison.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

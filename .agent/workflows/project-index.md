@@ -879,6 +879,15 @@ change is needed to replay either register.
   reconcile. Only six issuers supply 13 jointly
   covered quarterly comparisons. No trial or signal.
 
+### Listing titles and annual reporting pairs
+
+- [First-session names](../../docs/research/cn-monthly-listing-names-results-20261228.md)
+  and [151 additional intervals](../../docs/research/cn-monthly-listing-directory-results-20261228.md)
+  reconcile on the fixed dates. No original risk flag changed.
+- [171 annual pairs](../../docs/research/us-periodic-complete-years-results-20261228.md)
+  include 58 joint readings. Keep the two earlier amendments
+  and seven later amendments distinct.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [22 one-hour records](docs/research/cn-monthly-notice-timing-results-20261228.md) and [65 first sessions](docs/research/cn-monthly-first-opening-results-20261228.md) checked. No opening released. | Reconcile the 1,424 unknown listing-day treatments to prior notices and preserve the two warning controls. |
-| 25% SEC | [514 quarterly reports](docs/research/us-periodic-complete-quarters-results-20261228.md) include 502 pairs but only six issuers with both text sections. | Review all annual reports independently, including unavailable comparisons and amended originals. |
+| 50% C1 | [1,426 first sessions](docs/research/cn-monthly-listing-names-results-20261228.md) and [271 additional directory pages](docs/research/cn-monthly-listing-directory-results-20261228.md) checked. | Verify issuer, date and security name on original papers. Preserve separate notices, day-of versions and cancellations. |
+| 25% SEC | [171 annual pairs](docs/research/us-periodic-complete-years-results-20261228.md) include 58 jointly covered companies. | Reconcile annual and quarterly overlap by issuer and review the scope and timing of the seven earlier amendments. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
