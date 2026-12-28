@@ -5,9 +5,10 @@ is sized with ``close[t]`` and NAV at that close, and traded at the open of
 session ``t+1``. Sells run before buys. An order that can't fill (no open
 price, open at the limit, T+1, capacity) is retried at later opens for at most
 ``max_retry_sessions`` sessions and every block is logged; a new rebalance
-replaces pending orders.
+replaces pending orders. With persistent_exits a full liquidation survives
+both the retry limit and later rebalances until filled or delisted.
 
-Holdings are whole lots at purchase. Corporate actions apply through the
+Holdings use whole lots unless fractional sizing is enabled. Corporate actions apply through the
 adjustment factor ratio, so splits and bonus shares scale the share count and
 cash dividends are reinvested as fractional shares (dividend tax and odd-lot
 handling of dividends are not modelled in Phase 1). A holding past its
@@ -33,11 +34,14 @@ class ExecConfig:
     capacity_fraction: float = 0.01     # of the prior session's share volume
     terminal_haircut: float = 0.0       # adverse haircut on delisting (stress: 0.3)
     sizing_cost_buffer: float = 0.003   # cash kept for costs when sizing buys
+    persistent_exits: bool = False
+    fractional: bool = False
 
     def __post_init__(self):
         if (not np.isfinite(self.capital) or self.capital <= 0 or type(self.lot) is not int or self.lot < 1
                 or type(self.max_retry_sessions) is not int or self.max_retry_sessions < 1
                 or not 0 < self.capacity_fraction <= 1 or not 0 <= self.terminal_haircut <= 1
+                or type(self.persistent_exits) is not bool or type(self.fractional) is not bool
                 or not 0 <= self.sizing_cost_buffer < 1 or self.tier not in ("base", "stress")):
             raise ValueError("Invalid execution capital, lot, tier, capacity, retry or haircut")
 
@@ -123,7 +127,7 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                 elif np.isfinite(ratio[j]) and ratio[j] != 1.0:
                     # Pending quantities use signal-date share units, including a full exit.
                     adjusted = qty * ratio[j]
-                    if qty > 0:
+                    if qty > 0 and not cfg.fractional:
                         adjusted = np.floor(adjusted / cfg.lot) * cfg.lot
                     if adjusted:
                         pending[j] = (adjusted, tries)
@@ -137,6 +141,8 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                     qty, tries = pending[j]
                     if (qty < 0) != (side == SELL):
                         continue
+                    liquidation = cfg.persistent_exits and side == SELL and -qty >= shares[j] - 1e-9
+                    expire = not liquidation and tries + 1 >= cfg.max_retry_sessions
                     price = open_[d, j]
                     reason = None
                     if not np.isfinite(price):
@@ -151,10 +157,26 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                     if reason is None:
                         if side == SELL:
                             fill = min(want, shares[j], cap[j]) if not bought_today[j] else 0.0
-                            if fill < shares[j] - 1e-9:
+                            if not cfg.fractional and fill < shares[j] - 1e-9:
                                 fill = np.floor(fill / cfg.lot) * cfg.lot
                             if fill <= 0:
                                 reason = "t_plus_1" if bought_today[j] else "capacity"
+                        elif cfg.fractional:
+                            fill = min(want, cap[j])
+                            if fill > 0:
+                                cb = costs.order_cost(BUY, fill, price, dates[d], cfg.tier, symbols[j])
+                                if fill * price + cb.total > cash:
+                                    lo, hi = 0., fill
+                                    for _ in range(48):
+                                        mid = (lo + hi) / 2
+                                        fee = costs.order_cost(BUY, mid, price, dates[d], cfg.tier, symbols[j])
+                                        if mid * price + fee.total <= cash:
+                                            lo = mid
+                                        else:
+                                            hi = mid
+                                    fill = lo
+                            if fill <= 1e-9:
+                                reason = "cash" if cap[j] > 0 else "capacity"
                         else:
                             fill = np.floor(min(want, cap[j]) / cfg.lot) * cfg.lot
                             while fill > 0:
@@ -167,7 +189,7 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                     if reason is not None:
                         blocked.append({"date": dates[d], "symbol": symbols[j], "side": side, "shares": want,
                                         "reason": reason, "attempt": tries + 1})
-                        if tries + 1 >= cfg.max_retry_sessions:
+                        if expire:
                             blocked.append({"date": dates[d], "symbol": symbols[j], "side": side, "shares": want,
                                             "reason": "dropped_after_retries", "attempt": tries + 1})
                             pending.pop(j)
@@ -186,14 +208,14 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
                         bought_today[j] = True
                     log_trade(d, j, side, fill, price, cb, "rebalance" if tries == 0 else "retry")
                     remaining = want - fill
-                    if ((remaining > 1e-9 and side == SELL and shares[j] > 0
+                    if ((cfg.fractional and remaining > 1e-9)
+                            or (remaining > 1e-9 and side == SELL and shares[j] > 0
                          and (remaining >= cfg.lot or remaining >= shares[j] - 1e-9))
                             or (remaining >= cfg.lot and side == BUY)):
-                        expired = tries + 1 >= cfg.max_retry_sessions
                         blocked.append({"date": dates[d], "symbol": symbols[j], "side": side,
                                         "shares": remaining, "attempt": tries + 1,
-                                        "reason": "dropped_after_retries" if expired else "partial_fill"})
-                        if expired:
+                                        "reason": "dropped_after_retries" if expire else "partial_fill"})
+                        if expire:
                             pending.pop(j)
                         else:
                             pending[j] = (remaining if side == BUY else -remaining, tries + 1)
@@ -207,16 +229,22 @@ def simulate(panel: Panel, targets: list[tuple[int, np.ndarray]], cfg: ExecConfi
             if (weights.shape != (N,) or not np.isfinite(weights).all()
                     or (weights < 0).any() or weights.sum() > 1.0 + 1e-9):
                 raise ValueError("Weights must be a non-negative vector summing to at most 1")
-            pending = {}
+            pending = {j: (-shares[j], tries) for j, (qty, tries) in pending.items()
+                       if cfg.persistent_exits and shares[j] > 0 and -qty >= shares[j] - 1e-9}
             ref = close[d]
             if np.any((weights > 0) & ~np.isfinite(ref)):
                 raise ValueError("A positive target requires an observed signal close")
             for j in np.flatnonzero((weights > 0) | (shares > 0)):
+                if j in pending:
+                    continue
                 current = shares[j]
                 if weights[j] > 0 and np.isfinite(ref[j]):
-                    target = lot_shares(weights[j] * nav, ref[j], cfg.lot, cfg.sizing_cost_buffer)
+                    if cfg.fractional:
+                        target = weights[j] * nav / (ref[j] * (1 + cfg.sizing_cost_buffer))
+                    else:
+                        target = lot_shares(weights[j] * nav, ref[j], cfg.lot, cfg.sizing_cost_buffer)
                     # don't churn a holding for less than one lot of difference
-                    if current > 0 and target > 0:
+                    if not cfg.fractional and current > 0 and target > 0:
                         # Reinvested distributions can leave fractional units.
                         # Rebalance in whole lots and preserve the residual until liquidation.
                         target = current + np.trunc((target - current) / cfg.lot) * cfg.lot

@@ -319,13 +319,13 @@ def classify_announcement(title: str) -> EventLabel:
 @contextmanager
 def _command_lock(root: Path, name: str):
     root.mkdir(parents=True, exist_ok=True)
-    handle = (root / f".{name}.lock").open("w")
+    # Lock an existing byte range without truncating or writing through
+    # another collector's Windows lock. Locking beyond EOF is permitted.
+    handle = (root / f".{name}.lock").open("a+b")
     try:
         if fcntl is not None:
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         else:
-            handle.write("0")
-            handle.flush()
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
     except (BlockingIOError, OSError):

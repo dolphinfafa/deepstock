@@ -363,3 +363,28 @@ def test_buffer_keeps_holdings_until_exit_rank():
     second = construct.select(scores, eligible, symbols, first, rule)
     assert np.flatnonzero(second).tolist() == [0, 1, 3]                # rank 6 exits, best new name enters
     assert construct.weights(second, rule).sum() == pytest.approx(1.0)
+
+
+def test_persistent_exit_survives_rebalance_and_entry_still_expires():
+    panel = _tiny_panel(open_nan=[(d, 0) for d in range(3, 7)] + [(d, 1) for d in range(1, 3)])
+    cfg = execution.ExecConfig(capital=100_000, max_retry_sessions=2, persistent_exits=True)
+    sim = execution.simulate(panel, [(0, np.array([.4, .4])), (2, np.zeros(2)),
+                                     (4, np.array([.4, 0.]))], cfg, costs.CNCost())
+    assert sim.trades.side.tolist() == ["buy", "sell"]
+    assert sim.trades.date.iat[-1] == panel.dates[7]
+    assert len(sim.blocked[sim.blocked.reason == "dropped_after_retries"]) == 1
+    assert sim.blocked[sim.blocked.reason == "dropped_after_retries"].side.iat[0] == "buy"
+
+
+def test_fractional_and_account_implementation_costs():
+    panel = _tiny_panel()
+    targets = [(0, np.array([1., 0.]))]
+    cfg = execution.ExecConfig(capital=999, fractional=True, persistent_exits=True)
+    fractional = execution.simulate(panel, targets, cfg, costs.CNCost(commission_min=0))
+    assert 99 < fractional.trades.shares.iat[0] < 100
+    assert fractional.cash.min() >= 0
+    account = execution.simulate(panel, targets, execution.ExecConfig(capital=999), costs.CNCost())
+    assert account.trades.empty
+    for minimum, fee in [(5, 5), (0, 2.5)]:
+        assert costs.CNCost(commission_min=minimum).order_cost(
+            "buy", 1000, 10., panel.dates[0], "base").commission == fee
