@@ -604,6 +604,16 @@ change is needed to replay either register.
   show why similar text does not resolve the same-day case.
   Retain all original questions and dates.
 
+### Dated input audit and fiscal declarations
+
+- See the [C1 review register](../../docs/research/cn-monthly-source-register-results-20261228.md)
+  and [34 direct observations](../../docs/research/cn-monthly-cutoff-classes-results-20261228.md).
+  Keep all 625 issuer-month questions and the calendar checks
+  on the other 231,071 ordinary quoted keys.
+- The [SEC fiscal labels](../../docs/research/us-periodic-fiscal-results-20261228.md)
+  have one two-year increment across 181 pairs. Retain the
+  conflict and all original coverage and decision dates.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

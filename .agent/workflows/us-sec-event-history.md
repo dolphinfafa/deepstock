@@ -826,6 +826,21 @@ Repeated passages are longer on the initial association while
 the explicit date identifies a different earlier primary.
 Neither pattern certifies an executive exit or event date.
 
+### H6 fiscal periods in the retained originals
+
+The [fiscal comparison](../../docs/research/us-periodic-fiscal-results-20261228.md)
+verifies all 364 original forms and the preceding section
+index. Of 181 pairs 180 have a one-year increment and the
+same designation. The [one conflict](../../docs/research/us-periodic-fiscal-check-results-20261228.md)
+appears in the hidden year on the 2023 side. Do not replace
+a fact or infer the period solely from a calendar year.
+Use Windows and Conda deepstock after both original indexes.
+
+```bash
+python -B -m scripts.report_sec_periodic_fiscal --save
+python -B -m scripts.report_sec_periodic_fiscal_check --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

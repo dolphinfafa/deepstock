@@ -1183,6 +1183,19 @@ retain all 44 secondary questions. A transfer ceiling is
 not an available share count. Require a new independent
 document before revisiting these calculations.
 
+### Review register and direct month-end share classes
+
+The [625 questions](../../docs/research/cn-monthly-source-register-results-20261228.md)
+cover 383 listing or reporting constraints, 45 fiscal
+comparisons and 197 market questions. Use the separate
+retrospective trace to check a historical key. The
+[earlier March notices](../../docs/research/cn-control-pre-release-results-20261228.md)
+date 24 amounts earlier, although all 24 applications were
+after the announced listing. The [34 direct questions](../../docs/research/cn-monthly-cutoff-classes-results-20261228.md)
+include 19 rate disagreements, two displayed zeros and 13
+class or scale issues. Never import the later evidence into
+an earlier decision. Retain both admissions as blocked.
+
 ## Next phases
 
 The fixed synthetic capacity check is
