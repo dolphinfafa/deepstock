@@ -9,6 +9,14 @@ Historical entries below describe the original deployments. The December 14
 retirement of standalone Stock Turtle and CSI 300 Opening Auction including E1
 remains in force.
 
+## December 28 owner decision
+
+The [development-only review](../../docs/research/c1-h7-results-20261228.md)
+stops C1 before returns and ends the H7 count cycle. Jay ended 8-K
+and filing language research. Keep collection and observation intact.
+The independent archive checks and synthetic execution modes introduce
+no data service, deployment, order route or schedule.
+
 ## December 25 research evidence
 
 The quantitative computer retains SEC originals, Norgate inputs,

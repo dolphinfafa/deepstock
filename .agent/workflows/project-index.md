@@ -11,13 +11,15 @@
 
 ## Current research handoff
 
-December 28, 2026 in China. Research paused for owner discussion. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
+December 28, 2026 in China. The [count cycle](../../docs/research/c1-h7-results-20261228.md)
+ended before returns. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
 and [next checks](../../todo.md). The owner directs the project.
 Codex handles research and development on the Mac. The server
 runs the development archive jobs and dashboard. The quantitative
 computer collects the authorized public data and retains licensed
 inputs locally. Use Conda deepstock on each host.
-C1 input quality is the first priority. The [C1 workflow](portfolio-research-kit.md#current-c1-handoff)
+C1 missed input gates after one repair round. H7 missed the count floor.
+Keep observation and collection active. The [C1 workflow](portfolio-research-kit.md#current-c1-handoff)
 and [SEC workflow](us-sec-event-history.md#current-sec-handoff)
 point to the latest reproducible evidence. Preserve the other
 strategies' observation schedules. No purchases or new services.

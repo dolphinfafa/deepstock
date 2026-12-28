@@ -1,0 +1,274 @@
+{
+  "c1": {
+    "A": {
+      "after": {
+        "changed_transitions": 530,
+        "issuers_displaced": 153,
+        "months": 105,
+        "peak": 7,
+        "slots": 268
+      },
+      "alternative_disputed_exit_windows": 0,
+      "before": {
+        "changed_transitions": 644,
+        "issuers_displaced": 188,
+        "months": 108,
+        "peak": 8,
+        "slots": 341
+      },
+      "disputed_entry_windows": 0,
+      "disputed_exit_windows": 0,
+      "draws": 256,
+      "entries": 3066,
+      "exits": 2966,
+      "extra_direct_evidence": 166,
+      "random_median": 148,
+      "random_pass": 2,
+      "restatement": {
+        "changed_transitions": 462,
+        "issuers_displaced": 97,
+        "months": 93,
+        "peak": 7,
+        "slots": 204
+      },
+      "target_slots": 10800,
+      "unknown_status": 0,
+      "within_limits": false
+    },
+    "B": {
+      "disputed_entry_windows": 0,
+      "disputed_exit_windows": 0,
+      "entries": 3031,
+      "exits": 2931,
+      "target_slots": 10800
+    },
+    "C": {
+      "disputed_entry_windows": 0,
+      "disputed_exit_windows": 0,
+      "entries": 807,
+      "exits": 787,
+      "target_slots": 2160
+    },
+    "D": {
+      "disputed_entry_windows": 0,
+      "disputed_exit_windows": 0,
+      "entries": 818,
+      "exits": 798,
+      "target_slots": 2160
+    },
+    "E": {
+      "after": {
+        "changed_transitions": 164,
+        "issuers_displaced": 45,
+        "months": 51,
+        "peak": 3,
+        "slots": 60
+      },
+      "alternative_disputed_exit_windows": 0,
+      "before": {
+        "changed_transitions": 198,
+        "issuers_displaced": 52,
+        "months": 60,
+        "peak": 3,
+        "slots": 75
+      },
+      "disputed_entry_windows": 0,
+      "disputed_exit_windows": 0,
+      "draws": 256,
+      "entries": 818,
+      "exits": 798,
+      "extra_direct_evidence": 33,
+      "random_median": 35,
+      "random_pass": 1,
+      "restatement": {
+        "changed_transitions": 130,
+        "issuers_displaced": 32,
+        "months": 39,
+        "peak": 3,
+        "slots": 44
+      },
+      "target_slots": 2160,
+      "unknown_status": 0,
+      "within_limits": false
+    },
+    "admission": false,
+    "audit": {
+      "complete": false,
+      "draw": "c4f5c9981006fb55354b95c9ed6a625c0bff54d2143b7536b4824551791c5c99",
+      "unique_issuers": 84,
+      "unique_months": 65
+    },
+    "development_months": 108,
+    "real_returns": false,
+    "repaired_components": 2484
+  },
+  "attribution": {
+    "A": {
+      "causes": {
+        "advanced_period": 70,
+        "new_period_addition": 6,
+        "original_complete": 24,
+        "same_period_addition": 66
+      },
+      "distinct_direct_issuers": 54,
+      "earnings_only": {
+        "changed_transitions": 442,
+        "issuers_displaced": 128,
+        "months": 101,
+        "peak": 5,
+        "slots": 220
+      },
+      "fiscal_and_activity_only": {
+        "changed_transitions": 484,
+        "issuers_displaced": 139,
+        "months": 105,
+        "peak": 6,
+        "slots": 246
+      },
+      "market_and_risk_only": {
+        "changed_transitions": 88,
+        "issuers_displaced": 27,
+        "months": 35,
+        "peak": 3,
+        "slots": 46
+      }
+    },
+    "E": {
+      "causes": {
+        "advanced_period": 14,
+        "new_period_addition": 2,
+        "original_complete": 9,
+        "same_period_addition": 8
+      },
+      "distinct_direct_issuers": 14,
+      "earnings_only": {
+        "changed_transitions": 138,
+        "issuers_displaced": 37,
+        "months": 46,
+        "peak": 2,
+        "slots": 50
+      },
+      "fiscal_and_activity_only": {
+        "changed_transitions": 154,
+        "issuers_displaced": 42,
+        "months": 50,
+        "peak": 2,
+        "slots": 57
+      },
+      "market_and_risk_only": {
+        "changed_transitions": 10,
+        "issuers_displaced": 3,
+        "months": 3,
+        "peak": 1,
+        "slots": 3
+      }
+    },
+    "audit": {
+      "admission": false,
+      "all_terms_documented": 0,
+      "dated_terms": 1,
+      "draw": "c4f5c9981006fb55354b95c9ed6a625c0bff54d2143b7536b4824551791c5c99",
+      "replayed": 100,
+      "terms": 280
+    }
+  },
+  "h7": {
+    "below_minimum_even_without_discount": true,
+    "ceiling": {
+      "effective": {
+        "0": 845,
+        "0.02": 698.66,
+        "0.05": 554.59
+      },
+      "events": 845,
+      "issuers": 293,
+      "months": 119,
+      "peak_issuer": 101,
+      "peak_month": 46,
+      "years": {
+        "2015": 95,
+        "2016": 108,
+        "2017": 89,
+        "2018": 94,
+        "2019": 104,
+        "2020": 109,
+        "2021": 52,
+        "2022": 77,
+        "2023": 74,
+        "2024": 43
+      }
+    },
+    "inclusive": {
+      "distinct_issuers": 273,
+      "effective": {
+        "0": 746,
+        "0.02": 624.11,
+        "0.05": 501.26
+      },
+      "events": 746,
+      "issuers": 273,
+      "months": 118,
+      "peak_issuer": 100,
+      "peak_month": 45,
+      "purchases": 12960,
+      "raw_triggers": 2320,
+      "years": {
+        "2015": 82,
+        "2016": 94,
+        "2017": 86,
+        "2018": 87,
+        "2019": 94,
+        "2020": 98,
+        "2021": 42,
+        "2022": 63,
+        "2023": 66,
+        "2024": 34
+      }
+    },
+    "returns": false,
+    "screen": {
+      "amendments": 128,
+      "bad_age": 550,
+      "bad_price_or_size": 18,
+      "duplicate": 1936,
+      "excluded_footnote": 674,
+      "filings": 9335,
+      "joint": 3331,
+      "other": 43,
+      "other_security": 153,
+      "outside_end": 53,
+      "plan_or_private": 2722,
+      "range": 5494,
+      "related": 1683,
+      "shared_price": 926,
+      "ten_percent_only": 758
+    },
+    "strict": {
+      "distinct_issuers": 238,
+      "effective": {
+        "0": 532,
+        "0.02": 456.24,
+        "0.05": 375.94
+      },
+      "events": 532,
+      "issuers": 238,
+      "months": 107,
+      "peak_issuer": 15,
+      "peak_month": 37,
+      "purchases": 4826,
+      "raw_triggers": 1142,
+      "years": {
+        "2015": 57,
+        "2016": 67,
+        "2017": 59,
+        "2018": 66,
+        "2019": 63,
+        "2020": 69,
+        "2021": 28,
+        "2022": 50,
+        "2023": 48,
+        "2024": 25
+      }
+    }
+  }
+}

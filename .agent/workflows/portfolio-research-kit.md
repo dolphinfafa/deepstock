@@ -9,15 +9,22 @@
 
 ## Current C1 handoff
 
-December 28, 2026 in China. Work is paused for discussion.
+December 28, 2026 in China. The [one preselection amendment](../../docs/research/c1-h7-amendment-20261228.md)
+authorized blinded development target counts. The [results](../../docs/research/c1-h7-results-20261228.md)
+fail both limits after the one repair. Recommend shelving. Keep the
+original registration and synthetic compatibility checks unchanged.
+For the new synthetic mechanics use `python -B -m scripts.validate_c1_amendment`
+in Conda deepstock. Keep the commission marked unconfirmed. Neither real returns nor a holdout run are authorized.
+
+### Earlier review
+
 [1,331 of 1,434 documents](../../docs/research/cn-monthly-printed-names-results-20261228.md)
 pass the bounded reading checks. Review the 103 others separately.
 The [Shanghai diagnostic](../../docs/research/cn-monthly-shanghai-code-results-20261228.md)
 preserves the market key. Do not retry the refused
 [warning roster](../../docs/research/cn-monthly-warning-roster-results-20261228.md)
 or backup fields. See [the handoff](../../milestone/2026-12-28.md#current-handoff).
-Both input gates remain closed. Prioritize evidence relevant
-to actual monthly dates before collecting any additional archive.
+Both input gates remain closed. No further archive work this cycle.
 
 ## December 25 evidence readers
 

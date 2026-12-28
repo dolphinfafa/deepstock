@@ -2,14 +2,23 @@
 
 ## Current SEC handoff
 
-December 28, 2026 in China. Paused for discussion.
+December 28, 2026 in China. Jay closed 8-K and filing-language research.
+Collection remains active. H7 alone continued for the authorized
+[count screen](../../docs/research/c1-h7-results-20261228.md). Its
+permissive envelope has 845 events versus 900 required. End this
+cycle before returns. Keep the seven-member Holm family and leave
+untested hypotheses at p=1. No policy hash for earlier work changed.
+The four-evaluation checkpoint remains incomplete.
+
+### Earlier review
+
 The [issuer comparison](../../docs/research/us-periodic-issuer-comparisons-results-20261228.md)
 has 62 jointly covered issuers. Only two occur at both
 frequencies. The [19 amendment checks](../../docs/research/us-periodic-amendment-scope-results-20261228.md)
 identify six explicit MD&A revisions at two companies,
 all later. Preserve the 2024 roster, source times and
 unchanged originals. The [next clock check](../../docs/research/us-periodic-report-clocks-plan-20261228.md)
-is a proposal. No pass, trial, holdout or trading action.
+was proposed and is now closed. No pass, trial, holdout or trading action.
 
 ## Status
 
