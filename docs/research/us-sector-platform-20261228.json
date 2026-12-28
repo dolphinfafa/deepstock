@@ -1,0 +1,23 @@
+{
+  "compatibility": {
+    "version": "5b25922fd768cbdb5e94076b977d9ca0845986c0e05f26ee1c424d1d1f39aba6",
+    "sessions": 1254,
+    "monthly_decisions": 60,
+    "config": "404e1d3791e2bebfdd79a4f6a815c1b7991783d5b49de89988c0cd818d48143a",
+    "max_day_error": 4.436555289810684e-16,
+    "total_gap_pp": 3.1086244689504383e-13,
+    "passed": true
+  },
+  "scale": {
+    "synthetic": true,
+    "shape": [
+      4032,
+      5500
+    ],
+    "decisions": 185,
+    "draws": 1000,
+    "peak_working_set_bytes": 2552807424,
+    "seconds": 263.688,
+    "passed": true
+  }
+}

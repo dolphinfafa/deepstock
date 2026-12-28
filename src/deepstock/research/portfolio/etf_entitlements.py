@@ -1,4 +1,4 @@
-"""Independent accounting reference for US ETF admission tests. No order path.
+"""Distribution accounting for research-only US ETF simulations.
 
 Use prior-close units before any ex-date fills. Keep cash unavailable through
 the payable day's open. Fractional child shares need independent settlement
@@ -35,6 +35,7 @@ class Settlement:
     cash: Decimal
     shares: dict[str, int]
     unresolved: tuple[Claim, ...]
+    fractions: tuple[Claim, ...] = ()
 
 
 class Entitlements:
@@ -54,15 +55,20 @@ class Entitlements:
                 raise ValueError("Invalid or duplicate ex-date")
             events[action.symbol] = action
 
-    def before_open(self, session: date, prior: Mapping[str, int]) -> Settlement:
+    def before_open(self, session: date, prior: Mapping[str, int], *,
+                    fraction_prices: Mapping[str, Decimal] | None = None) -> Settlement:
+        """An explicit scenario price resolves a delivered fraction exactly once."""
         if session != self._next or self._next is None:
             raise ValueError("Skipped or repeated session")
         if any(type(q) is not int or q < 0 for q in prior.values()):
             raise ValueError("Expected whole prior-close holdings")
+        fraction_prices = fraction_prices or {}
+        if any(not price.is_finite() or price < 0 for price in fraction_prices.values()):
+            raise ValueError("Invalid cash-in-lieu price")
         for symbol, action in self._due.get(session, {}).items():
             if prior.get(symbol, 0):
                 self._pending.append(Claim(action, action.per_share * prior[symbol]))
-        cash, shares, remaining = Decimal(0), {}, []
+        cash, shares, remaining, fractions = Decimal(0), {}, [], []
         for claim in self._pending:
             child = claim.action.child
             if session <= claim.action.payable:
@@ -74,10 +80,15 @@ class Entitlements:
                 if whole:
                     shares[child] = shares.get(child, 0) + whole
                 if claim.units != whole:
-                    remaining.append(Claim(claim.action, claim.units - whole))
+                    dust = Claim(claim.action, claim.units - whole)
+                    if child in fraction_prices:
+                        cash += dust.units * fraction_prices[child]
+                        fractions.append(dust)
+                    else:
+                        remaining.append(dust)
         self._pending = remaining
         self._next = next(self._sessions, None)
-        return Settlement(cash, shares, tuple(remaining))
+        return Settlement(cash, shares, tuple(remaining), tuple(fractions))
 
 
 def receivable_value(claims: tuple[Claim, ...], marks: Mapping[str, Decimal]) -> Decimal:
