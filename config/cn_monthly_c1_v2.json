@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-28",
+  "supersedes_for_this_cycle": "cn_monthly_c1_v1",
+  "original_sha256": "d8a742a4d235eeada40a65a46e6b3e070242f241958f1d16e19b9a6ef452b81f",
+  "policy_id": "cn_monthly_c1_v2",
+  "actual_commission_confirmed": false,
+  "commission_rate": 0.00025,
+  "commission_min": 5,
+  "windows": [
+    [
+      20,
+      15
+    ],
+    [
+      250,
+      120
+    ]
+  ],
+  "cap": 25,
+  "portfolios": {
+    "A": [
+      100,
+      200,
+      null
+    ],
+    "B": [
+      100,
+      200,
+      25
+    ],
+    "C": [
+      20,
+      40,
+      null
+    ],
+    "D": [
+      20,
+      40,
+      25
+    ],
+    "E": [
+      20,
+      40,
+      25
+    ]
+  },
+  "decisions": [
+    "A",
+    "E"
+  ],
+  "slots": {
+    "A": [
+      108,
+      5
+    ],
+    "E": [
+      21,
+      2
+    ]
+  },
+  "random_arms": 256,
+  "seed": 20261228,
+  "audit_seed": 20261229,
+  "primary_earnings": "reported_parent",
+  "confirmed_coverage_for_adjusted": false,
+  "entry_attempts": 5,
+  "persistent_exits": true,
+  "development_return_admission": false,
+  "holdout_locked": true
+}

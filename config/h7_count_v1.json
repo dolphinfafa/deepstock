@@ -1,0 +1,35 @@
+{
+  "policy_id": "h7_count_v1",
+  "date": "2026-12-28",
+  "scope": [
+    "2015-01-01",
+    "2024-12-31"
+  ],
+  "status": "count_only",
+  "owner_closed": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+  ],
+  "active": [
+    "H7"
+  ],
+  "trade_gap_days": 30,
+  "max_age": 45,
+  "holding": 20,
+  "rho": 0.02,
+  "min_effective": 900,
+  "stronger": 1475,
+  "active_months": 96,
+  "max_month_share": 0.1,
+  "max_issuer_share": 0.02,
+  "variants": [
+    "v1_horizon",
+    "dollar_weighted",
+    "ceo_cfo_only"
+  ],
+  "allow_returns": false
+}
