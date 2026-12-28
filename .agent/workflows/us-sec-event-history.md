@@ -810,6 +810,14 @@ two for one origin. None touches the seven direct CFO
 uses. Keep the two attached dates censored and leave
 the 2025 and 2026 holdout closed.
 
+### Competing development reports
+
+Use the [all-original review](../../docs/research/us-amendment-candidates-results-20261228.md).
+Count earlier acceptances across every original 8-K before
+restricting to Item 5.02. Keep the exploratory grammar,
+the narrow check, the different earlier report and the
+unconfirmed link distinct. No reclassification or new test.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

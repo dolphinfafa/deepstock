@@ -584,6 +584,16 @@ change is needed to replay either register.
   cover six distinct origins. Keep form type, amendment
   flag, referenced event and H2 assignment separate.
 
+### Control amounts and competing SEC filings
+
+- [The last two control changes](../../docs/research/cn-control-transition-results-20261228.md)
+  explain 88 more primary days and 65 secondary days.
+  No comparison qualifies a replacement or a panel.
+- [Competing original reports](../../docs/research/us-amendment-candidates-results-20261228.md)
+  link five later amendments by two dates. The same-day
+  amendment names an earlier report by date. Preserve the
+  unconfirmed later link and all earlier assignments.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

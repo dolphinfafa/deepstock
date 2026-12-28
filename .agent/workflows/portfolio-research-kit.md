@@ -1161,6 +1161,17 @@ windows with later-only uses, 17 short and 12 at cutoff.
 An earlier disclosure outside this search can change
 a chronology label. It cannot change the original rates.
 
+### Control changes and exact comparisons
+
+Read the [interim repair](../../docs/research/cn-control-early-borders-results-20261228.md)
+and [2015 publication interval](../../docs/research/cn-control-final-period-results-20261228.md)
+before the [combined checks](../../docs/research/cn-control-transition-results-20261228.md).
+All 1,351 primary observations now have at least one
+arithmetic explanation in the tested set. Keep the 219
+daily float differences, 357 original disputes and 44
+remaining secondary questions. Retain the original
+announcement clocks, 103 other dates and admission failures.
+
 ## Next phases
 
 The fixed synthetic capacity check is

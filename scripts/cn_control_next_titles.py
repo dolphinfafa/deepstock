@@ -26,9 +26,9 @@ def files(base, previous):
     return {p: observation(*entry) for p in sorted(previous) if (entry := resolve(p, roots))}
 
 
-def detail(item):
+def detail(item, *, scope=SCOPE):
     code, path, text, ms, size, org, day, state = item
-    ends = [z for c, a, z in SCOPE if code == c and a <= day <= z]
+    ends = [z for c, a, z in scope if code == c and a <= day <= z]
     require(len(ends) == 1 and state == "dated", "Unexpected issuer or announcement day")
     end, = ends
     extras = [k for k, regex in TERMS.items() if re.search(regex, norm(text))]

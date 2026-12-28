@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [Fixed chronology](docs/research/cn-control-release-bases-results-20261228.md) of 357 disputed days finds 213 with later-only evidence, 100 with earlier matches and 44 unresolved in the tested sources. | Check earlier public evidence and the unmatched primary intervals of 23 and 65 days. Retain both failed admissions. |
-| 25% SEC | [Seven amendments](docs/research/us-departure-references-results-20261228.md) cover six origins and no direct CFO use. Two flagged amendments versus seven 8-K/A forms. | Preserve date censoring. Check competing originals, issuer identity and form coverage without a new evaluation. |
+| 50% C1 | [The missing 88 primary days](docs/research/cn-control-transition-results-20261228.md) have arithmetic support. BaoStock fits 1,307 of 1,351 positive dates. | Check March 2014 on 002564 with independent class records. Retain 219 primary float discrepancies and both admission failures. |
+| 25% SEC | [Competing originals](docs/research/us-amendment-candidates-results-20261228.md) support five earlier references, one different report and one unclear amendment. | Compare original documents, including the earlier competing primary. Keep current date censoring and all assignments. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 
