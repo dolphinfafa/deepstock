@@ -828,6 +828,16 @@ change is needed to replay either register.
   confirm 20 of 21 additional long passages and preserve
   all previous confirmations. Page-only links stay unresolved.
 
+### Full indicator comparison and quarterly pairs
+
+- [Development session replay](../../docs/research/cn-monthly-indicator-development-results-20261228.md)
+  reconciles every original day's indicator, missing
+  observation and opening block. The [108 windows](../../docs/research/cn-monthly-indicator-use-results-20261228.md)
+  match all 2,902 links. No approval.
+- [Paired SEC quarterlies](../../docs/research/us-periodic-quarterly-pairs-results-20261228.md)
+  have 18 confirmed long risk pairs. Four also meet
+  the MD&A comparison. Preserve the earlier sample.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

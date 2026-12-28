@@ -1057,6 +1057,15 @@ Retain both navigation readings. Leave the fiscal
 exception, multi-registrant filings and unverified captions
 separate from a single-document heading gain.
 
+### Quarterly paired comparisons
+
+The [matched quarterly report](../../docs/research/us-periodic-quarterly-pairs-results-20261228.md)
+compares old and revised risk links with identical
+timing, fiscal and identity checks. Use Windows Conda
+deepstock with `python -B -m scripts.report_sec_periodic_quarterly_pairs --save`.
+Separate the 11 amendments from all original versions.
+Only three issuers provide any of the four joint pairs.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

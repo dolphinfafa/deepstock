@@ -1556,6 +1556,20 @@ python -B -m scripts.report_cn_monthly_indicator_reconstruction --save
 python -B -m scripts.report_cn_monthly_indicator_replay --save
 ```
 
+### Development history of indicator copies
+
+[2,674 development dates](../../docs/research/cn-monthly-indicator-development-results-20261228.md)
+reproduce the 285-session evidence. Keep 2,990 withheld
+opens and all other unresolved fields. The [calendar
+comparison](../../docs/research/cn-monthly-indicator-use-results-20261228.md)
+has 14 affected issuer-months. Use the earlier private
+indicator and session copies in server Conda deepstock.
+
+```bash
+python -B -m scripts.report_cn_monthly_indicator_development --save
+python -B -m scripts.report_cn_monthly_indicator_use --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
