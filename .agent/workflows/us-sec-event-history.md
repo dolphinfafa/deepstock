@@ -998,6 +998,17 @@ single sides are sole-registrant originals with common
 facts. Check duplicates and collector state before
 accessing any missing file. Keep two fiscal conflicts.
 
+### First 21 missing counterpart originals
+
+Replay the [three retained stages](../../docs/research/us-periodic-one-sided-results-20261228.md)
+in Windows Conda deepstock using
+`python -B -m scripts.capture_sec_periodic_one_sided --stage 3 --save`
+or the earlier prefixes with 1 or 2. Each CLI is offline.
+All 21 have common fiscal facts and one registrant on
+both sides. Eight have both linked sections, all annual.
+Leave this queue closed. Verify the two earlier annual
+year conflicts before considering another collection.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

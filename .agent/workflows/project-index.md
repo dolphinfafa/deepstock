@@ -771,6 +771,16 @@ change is needed to replay either register.
   include 33 sole-registrant fiscal matches. Fourteen have
   both linked sections on both sides. All are annual.
 
+### Multi-period clock comparisons and completed pairs
+
+- The [parser for 47 multiple records](../../docs/research/cn-monthly-multiple-halts-results-20261228.md)
+  reproduces all 878 control delays. [One third start](../../docs/research/cn-monthly-halt-validation-results-20261228.md)
+  differs by 29 printed minutes. The 20 control differences
+  cover identical trading minutes.
+- [21 new originals](../../docs/research/us-periodic-one-sided-results-20261228.md)
+  complete 21 comparisons. Keep the sample selection and
+  the missing quarterly section evidence visible.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

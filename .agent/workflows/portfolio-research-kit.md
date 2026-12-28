@@ -1464,6 +1464,22 @@ python -B -m scripts.report_cn_monthly_status_press --cache artifacts/takeover-2
 Do not infer opening feasibility from a daily exemption.
 Do not move any press observation to the earlier cutoff.
 
+### Multiple suspension periods
+
+Replay [the strict clock parser](../../docs/research/cn-monthly-multiple-halts-results-20261228.md)
+and [the external comparisons](../../docs/research/cn-monthly-halt-validation-results-20261228.md)
+in server Conda deepstock. Both commands are offline.
+
+```bash
+python -B -m scripts.report_cn_monthly_multiple_halts --save
+python -B -m scripts.report_cn_monthly_halt_validation --save
+```
+
+Keep 002703's third start at its original stored value
+and retain the dated 13:13:42 alternative separately.
+Keep all first and subsequent interruptions, including
+touching endpoints and the two open ends. No release.
+
 ## Next phases
 
 The fixed synthetic capacity check is
