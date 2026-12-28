@@ -1066,6 +1066,16 @@ deepstock with `python -B -m scripts.report_sec_periodic_quarterly_pairs --save`
 Separate the 11 amendments from all original versions.
 Only three issuers provide any of the four joint pairs.
 
+### Additional original reports of the represented issuers
+
+Reconcile the [441 remaining records](../../docs/research/us-periodic-linked-coverage-results-20261228.md)
+on Windows in Conda deepstock with
+`python -B -m scripts.report_sec_periodic_linked_coverage --save`.
+The 372 selected pairs exclude repeats of an existing
+primary and are clustered in 152 issuers. Preserve
+all 69 exclusions. Do not infer independence or text
+availability from distinct URLs.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

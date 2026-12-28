@@ -1570,6 +1570,21 @@ python -B -m scripts.report_cn_monthly_indicator_development --save
 python -B -m scripts.report_cn_monthly_indicator_use --save
 ```
 
+### Earlier listing notices and strict session replay
+
+Use [four earlier issuer notices](../../docs/research/cn-monthly-warmup-issuers-results-20261228.md)
+from the Windows cache and only the verified metadata
+on the server. The [listing event replay](../../docs/research/cn-monthly-listing-events-results-20261228.md)
+requires earlier publication for every start and exit.
+Keep all five same-day gaps open. No new quote, open
+or zero turnover is implied. In Conda deepstock run
+the first command on Windows and the second on Linux.
+
+```bash
+python -B -m scripts.report_cn_monthly_warmup_issuers --cache artifacts/takeover-20261224/filing-readers30/names --save
+python -B -m scripts.report_cn_monthly_listing_events --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

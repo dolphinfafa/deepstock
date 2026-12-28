@@ -838,6 +838,17 @@ change is needed to replay either register.
   have 18 confirmed long risk pairs. Four also meet
   the MD&A comparison. Preserve the earlier sample.
 
+### Historical listing status and additional SEC filings
+
+- [Seven warm-up observations](../../docs/research/cn-monthly-warmup-issuers-results-20261228.md)
+  have earlier issuer evidence. The [separate listing
+  view](../../docs/research/cn-monthly-listing-events-results-20261228.md)
+  covers 28,910 of 28,915 missing quotes. Keep pending
+  same-day starts and all existing price and timing blocks.
+- [Additional periodic pairs](../../docs/research/us-periodic-linked-coverage-results-20261228.md)
+  freeze 744 distinct originals for 152 represented
+  issuers. No order or return data used.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
