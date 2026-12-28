@@ -965,6 +965,17 @@ In Windows Conda deepstock on the original input use
 Measure the selection effect of starting with results
 8-K events before extending any interpretation.
 
+### 2024 issuer-level submission inventory
+
+Of 687 original reports in the [metadata review](../../docs/research/us-periodic-issuer-inventory-results-20261228.md)
+683 have one earlier candidate. The 502 additional
+metadata pairs remain separate. Check all prior
+receipt collections for reuse before any further
+requests. Preserve the 174-issuer selection and
+the original results-month comparison. Offline in
+Windows Conda deepstock replay
+`python -B -m scripts.report_sec_periodic_issuer_inventory --save`.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

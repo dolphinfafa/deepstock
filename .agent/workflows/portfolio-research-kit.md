@@ -1418,6 +1418,19 @@ with `python -B -m scripts.cn_monthly_gap_reference --save`.
 On the server with that private proof in Conda deepstock
 use `python -B -m scripts.report_cn_monthly_gap_comparison --save`.
 
+### Monetary evidence on the incomplete Shanghai records
+
+[The turnover review](../../docs/research/cn-monthly-gap-turnover-results-20261228.md)
+records four additional afternoon contradictions. Six
+cases exceed the largest observed minute in quantity and
+[amount](../../docs/research/cn-monthly-gap-amounts-results-20261228.md).
+Keep 600617 separate at a daily rounding boundary. With
+the isolated reader in Windows Conda deepstock replay
+`python -B -m scripts.cn_monthly_gap_turnover --save`.
+With that proof in the server Conda deepstock environment
+use `python -B -m scripts.report_cn_monthly_gap_amounts --save`.
+No minute is restored.
+
 ## Next phases
 
 The fixed synthetic capacity check is

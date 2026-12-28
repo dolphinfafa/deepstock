@@ -739,6 +739,16 @@ change is needed to replay either register.
   covers 19 pairs with both linked sections within the
   118 same-month sole-registrant fiscal matches.
 
+### Shanghai turnover and the periodic filing inventory
+
+- [Four afternoon contradictions](../../docs/research/cn-monthly-gap-turnover-results-20261228.md)
+  are separate from the incomplete morning clocks. The
+  [daily test](../../docs/research/cn-monthly-gap-amounts-results-20261228.md)
+  shows six large money and quantity differences.
+- [687 original reports](../../docs/research/us-periodic-issuer-inventory-results-20261228.md)
+  occur at the 174 issuers. There are 502 additional
+  metadata pairs outside the original event linkage.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
