@@ -564,6 +564,16 @@ change is needed to replay either register.
   with the same office in an exhibit. Both are evidence of
   wording only. Preserve the locked periods and failed gates.
 
+### Fixed share comparisons and subsequent 8-K evidence
+
+- For 002564 the [two releases](../../docs/research/cn-control-availability-results-20261228.md)
+  help separate nominal shares from actual availability.
+  Keep 45 BaoStock rates without a tested match.
+- The [later development filings](../../docs/research/us-departure-later-evidence-results-20261228.md)
+  have 69 distinct original sections and 29 censored
+  origin windows. Preserve the 2024 cutoff. Neither
+  dated CFO expression can establish completion.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

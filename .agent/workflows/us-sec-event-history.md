@@ -787,6 +787,17 @@ on the server using
 Keep report, filing and event dates distinct. Preserve
 the original classifications and two incomplete evaluations.
 
+### Subsequent original evidence
+
+The [90-day review](../../docs/research/us-departure-later-evidence-results-20261228.md)
+reopens all 69 distinct later Item 5.02 originals
+inside the development cutoff. Link by CIK and date
+for evidence only. Count 72 uses for 51 origins.
+Both direct dates fall outside their observed periods.
+Role matches and appointments do not confirm an exit.
+Keep same-day items and amendments apart and retain
+all existing labels, cutoffs and eligibility decisions.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

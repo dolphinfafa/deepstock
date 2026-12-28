@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [357 differences](docs/research/cn-control-secondary-results-20261228.md) on 1,351 issuer-days bring the [expanded review](docs/research/cn-control-window-results-20261228.md) to 625 normal quoted months. | Match original printed balances and actual release dates using [the public file register](docs/research/cn-control-disclosures-results-20261228.md). Retain both failed admissions. |
-| 25% SEC | [Two directly attached dates](docs/research/us-departure-expression-date-results-20261228.md) are later than both report and filing dates. One exhibit repeats the same date. | Check whether the original documents describe notice, transition, an appointment or completed action. Keep every original H2 assignment. |
+| 50% C1 | [Two release notices and printed balances](docs/research/cn-control-availability-results-20261228.md) account for 402 Tushare and 357 BaoStock rates on 002564. 108 disputed matches are to later disclosures. | Verify the adjacent periods on four issuers, review monthly relevance and retain both failed admissions. |
+| 25% SEC | [69 subsequent 8-Ks](docs/research/us-departure-later-evidence-results-20261228.md) verified. Both explicit dates are beyond the available windows. | Check amendment coverage and independent linkage in development. Retain labels and keep censored windows unclassified. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

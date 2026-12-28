@@ -1135,6 +1135,19 @@ on the quantitative computer and test printed amounts
 before assigning any interpretation. No substitution
 of an adjacent or subsequent class. Both admissions remain blocked.
 
+### Printed share classes and effective dates
+
+Preserve [the 14 endpoints](../../docs/research/cn-control-issuer-balances-results-20261228.md),
+[fixed integer comparisons](../../docs/research/cn-control-fixed-balances-results-20261228.md)
+and [two separate releases](../../docs/research/cn-control-availability-results-20261228.md).
+For 002564, 108 of the 153 BaoStock differences match
+later printed balances. In another 44 days the Tushare
+circulating amount fits a nominal release that exceeds
+the actual one. Keep the notice date, listing, distribution,
+vendor transition and current knowledge distinct.
+All 402 Tushare rates fit at least one tested amount.
+This does not verify which one was available then.
+
 ## Next phases
 
 The fixed synthetic capacity check is
