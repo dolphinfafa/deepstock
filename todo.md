@@ -11,9 +11,9 @@ Run Python in the `deepstock` Conda environment on each host.
 
 ### Next verification
 
-- The [December 27 duplicate check](milestone/2026-12-27.md)
+- The [December 28 duplicate check](milestone/2026-12-28.md)
   verified both receipts, eight additional catalog entries, 2,716
-  unchanged ADX acknowledgements and the full 213,881-entry catalog.
+  unchanged ADX acknowledgements and the full 213,889-entry catalog.
   The source session remains December 24. Verify the
   [scoped ADX publication](.agent/workflows/adx-prospective.md)
   on the next new capture. Compare its ordered versions and aggregate
@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [Repurchases](docs/research/cn-paired-treasury-timing-results-20261228.md) match three reported share differences. All [53 peer disagreements](docs/research/cn-monthly-control-dates-results-20261228.md) concern 002564 and add 19 months. | Check [the surrounding history](docs/research/cn-control-history-plan-20261228.md) and independent issuer evidence. Keep both original admission failures. |
-| 25% SEC | [Five of seven direct CFO quotes](docs/research/us-departure-quote-owner-results-20261228.md) use future language. Three have date patterns following effective language. | Check [the actual dates and scope](docs/research/us-departure-expression-date-plan-20261228.md) against the original documents without changing H2 or assigning a departure. |
+| 50% C1 | [357 differences](docs/research/cn-control-secondary-results-20261228.md) on 1,351 issuer-days bring the [expanded review](docs/research/cn-control-window-results-20261228.md) to 625 normal quoted months. | Match original printed balances and actual release dates using [the public file register](docs/research/cn-control-disclosures-results-20261228.md). Retain both failed admissions. |
+| 25% SEC | [Two directly attached dates](docs/research/us-departure-expression-date-results-20261228.md) are later than both report and filing dates. One exhibit repeats the same date. | Check whether the original documents describe notice, transition, an appointment or completed action. Keep every original H2 assignment. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

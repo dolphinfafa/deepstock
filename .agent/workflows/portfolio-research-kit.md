@@ -1120,6 +1120,21 @@ Follow the [control history](../../docs/research/cn-control-history-plan-2026122
 before making any claim about the disputed dates.
 Keep both failed admissions and acquisition limits.
 
+### Original four-issuer turnover histories
+
+Use the [first paired dates](../../docs/research/cn-control-history-results-20261228.md),
+[997 additional comparisons](../../docs/research/cn-control-secondary-results-20261228.md)
+and [monthly overlaps](../../docs/research/cn-control-window-results-20261228.md).
+All 1,351 price and volume pairs agree. The 357 rate
+differences add 25 further normal quoted issuer-months,
+moving the expanded source review from 600 to 625. Keep
+the original 581. Reproduce the CLI checks offline with
+Conda deepstock on the original hosts. Keep the
+[101 issuer publications](../../docs/research/cn-control-disclosures-results-20261228.md)
+on the quantitative computer and test printed amounts
+before assigning any interpretation. No substitution
+of an adjacent or subsequent class. Both admissions remain blocked.
+
 ## Next phases
 
 The fixed synthetic capacity check is

@@ -552,6 +552,18 @@ change is needed to replay either register.
   uses future tense in five of seven verified classifications.
   No automatic employer, person or event-date inference.
 
+### Four C1 histories and date wording
+
+- [Full selected control years](../../docs/research/cn-control-secondary-results-20261228.md)
+  have 357 rate differences among 1,351 matched days.
+  The [625 normal quoted review months](../../docs/research/cn-control-window-results-20261228.md)
+  retain the original 581 and include 44 separate additions.
+  Review the dated public statements and effective releases.
+- [SEC quote dates](../../docs/research/us-departure-expression-date-results-20261228.md)
+  include two direct future dates. Only one is repeated
+  with the same office in an exhibit. Both are evidence of
+  wording only. Preserve the locked periods and failed gates.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

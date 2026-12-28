@@ -773,6 +773,20 @@ Preserve attached and surrounding references separately.
 Use the [date review](../../docs/research/us-departure-expression-date-plan-20261228.md)
 without changing original H2 records, rule, dates or trials.
 
+### Explicit dates and contingent succession
+
+The [date audit](../../docs/research/us-departure-expression-date-results-20261228.md)
+keeps two explicit future dates, one fiscal reference,
+one time bound and two earlier mentions in the seven
+direct uses. Count an exhibit in the same filing as
+same-source support only. In Conda deepstock run
+`python -B -m scripts.us_h2_expression_dates --save`
+on the quantitative computer. Verify the compact packet
+on the server using
+`python -B -m scripts.report_us_h2_expression_dates --save`.
+Keep report, filing and event dates distinct. Preserve
+the original classifications and two incomplete evaluations.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
