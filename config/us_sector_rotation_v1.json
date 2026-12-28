@@ -1,0 +1,102 @@
+{
+  "policy_id": "us_sector_rotation_v1_20261228",
+  "hypothesis": "US_SECTOR_ROTATION",
+  "variant": "nine_12_1_top3",
+  "market": "US",
+  "stage": "stage1",
+  "variant_budget": 1,
+  "scope": "development_only_no_orders",
+  "universe": [
+    "XLB",
+    "XLE",
+    "XLF",
+    "XLI",
+    "XLK",
+    "XLP",
+    "XLU",
+    "XLV",
+    "XLY"
+  ],
+  "reference": "SPY",
+  "child_only": "XLRE",
+  "warmup": "2014-01-02",
+  "cutoff": "2024-12-31",
+  "signal_start": "2015-01-30",
+  "first_open": "2015-02-02",
+  "liquidate_open": "2024-12-02",
+  "intervals": 118,
+  "signal": {
+    "observations": "XNYS month-end total-return close",
+    "numerator_months_ago": 1,
+    "denominator_months_ago": 12,
+    "descending": true,
+    "tie": "alphabetical",
+    "size": 3,
+    "weight": "equal",
+    "buffer": 0
+  },
+  "execution": {
+    "currency": "USD",
+    "capital": 10000,
+    "sizing": "prior close",
+    "cost_buffer": 0.003,
+    "lot": 1,
+    "cap_prior_volume": 0.01,
+    "fill": "next raw open, sell first, buy alphabetically with cash cap, expire residual",
+    "cash_rate": 0,
+    "leverage": false,
+    "dividend_tax": "pre-tax",
+    "fees": "USCost",
+    "per_share": 0.005,
+    "order_min": 1,
+    "order_max_pct": 0.01,
+    "sec_fee_rate": 0.0000278,
+    "finra_taf_per_share": 0.000166,
+    "finra_taf_max": 8.3,
+    "slippage_bp": {
+      "base": 10,
+      "stress": 25
+    }
+  },
+  "distributions": {
+    "release": "first open strictly after payable",
+    "size": "prior close units",
+    "child_ex": "2016-09-19",
+    "child_pay": "2016-09-22",
+    "child_sale": "2016-09-23",
+    "child_delayed_sale": "2016-09-29",
+    "child_per_parent": "0.139146",
+    "fraction": "zero credited at release",
+    "sensitivity": "full USD 100 per fractional unit credited at release. Validate recorded child daily highs below 100. Also delay whole sale to fifth open under stress."
+  },
+  "controls": {
+    "primary": "nine_equal_monthly",
+    "secondary": "SPY_monthly",
+    "null": "uniform three, match monthly constituent overlap with observed targets, same execution",
+    "seed": 20261228,
+    "draws": 1000,
+    "statistic": "annualized arithmetic monthly net excess over nine",
+    "static_three_diagnostic": 84
+  },
+  "gates": {
+    "hac_lags": 4,
+    "primary_min_t": 2,
+    "strict_null_quantile": 0.95,
+    "positive_calendar_years": 6,
+    "ten_year_buckets": "entry month year, compounded net vs nine",
+    "positive_cagr_edge_vs_both": [
+      "base",
+      "stress",
+      "high_fraction",
+      "delayed_stress"
+    ],
+    "base_max_drawdown_gap_to_spy": 0.05
+  },
+  "sources": {
+    "benchmark_manifest": "9d78ec973754704f03c792b85d0ac473993a1e953cb0c14d8c90b856496412c2",
+    "distributions": "c6308a961a06d19d166cec19fdbfda308591cc43542e9a7ed01baf4117e0855b",
+    "french_daily": "ccb7bd731c20359f458c69efac68d7c263c546f7a26792f226cb4ba007268597",
+    "prior_counts_revision": "7b1e3304ccbbdf0f25d1f9f8c8c6802644ad5e63"
+  },
+  "stop": "any failed admission check stops before ranking. any failed development gate shelves this version. no holdout, refit or promotion."
+}
