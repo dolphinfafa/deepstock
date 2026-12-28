@@ -1232,6 +1232,20 @@ python -B -m scripts.report_cn_monthly_third_feed --save
 python -B -m scripts.report_cn_monthly_third_timing --save
 ```
 
+### Public presentation across four fixed daily series
+
+The [full third-source comparison](../../docs/research/cn-monthly-third-series-results-20261228.md)
+keeps 1,454 sessions including 103 with no positive quote.
+All 1,347 available records agree at the close and at
+nearest lots with ties to even. Four positive days lack
+a public row. The turnover agreement changes with the
+clock and issuer. Keep both series and the 357 original
+flags. On Windows after the earlier public history run
+`python -B -m scripts.cn_monthly_third_series --stage N --save`
+for N equal to 1, 2 and 3. On the server after verification
+run `python -B -m scripts.report_cn_monthly_third_series --save`.
+Both commands use Conda deepstock and no online requests.
+
 ## Next phases
 
 The fixed synthetic capacity check is

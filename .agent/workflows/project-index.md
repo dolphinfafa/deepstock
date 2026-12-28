@@ -634,6 +634,17 @@ change is needed to replay either register.
   are retained. Keep 56 two-sided and ten one-sided
   quarterly citations separate. No text substitution.
 
+### Original display and annual boundaries
+
+- The [four C1 control histories](../../docs/research/cn-monthly-third-series-results-20261228.md)
+  include 242 distinguishable public percentages. Their
+  agreements vary by issuer and publication timing.
+- The [H6 annual sections](../../docs/research/us-periodic-annual-risk-text-results-20261228.md)
+  have 20 comparisons with corroborated annual and
+  quarterly boundaries under all identity and date checks.
+  Keep the [three December year issues](../../docs/research/us-periodic-annual-label-check-results-20261228.md)
+  separate from 52- and 53-week calendars.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

@@ -864,6 +864,22 @@ Under Conda deepstock on Windows run
 for N equal to 1, 2 and 3. Keep observation times separate
 from the historical filing timestamps.
 
+### H6 annual risk excerpts and earlier fiscal periods
+
+The [same-document navigation review](../../docs/research/us-periodic-annual-risk-text-results-20261228.md)
+finds 103 long annual risk sections and 71 with corroborated
+boundaries. The 56 two-sided quarterly references leave
+20 pairs with single issuers, aligned labels and checked
+navigation in all four forms. A [separate fiscal review](../../docs/research/us-periodic-annual-label-check-results-20261228.md)
+traces five inconsistent quarterly links to three earlier
+annual reports. Leave them as filed. Under Conda deepstock
+on Windows after the annual inventory use these offline checks.
+
+```bash
+python -B -m scripts.report_sec_periodic_annual_risk_text --save
+python -B -m scripts.report_sec_periodic_annual_label_check --save
+```
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay
