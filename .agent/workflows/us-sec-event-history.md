@@ -1086,6 +1086,16 @@ finished, including a verified pause at 703 documents
 for the first Nasdaq scheduler check. Never reconstruct
 the 372 pairs from file order or text availability.
 
+### Original pair review for represented issuers
+
+Use [the offline pair check](../../docs/research/us-periodic-linked-pairs-results-20261228.md)
+on Windows under Conda deepstock with
+`python -B -m scripts.report_sec_periodic_linked_pairs --save`.
+A moved destination without an ending stays unbounded.
+Compare the 323 quarterly pairs to the full 514-row
+inventory before describing coverage. Retain all
+amendment references and all fiscal conflicts.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

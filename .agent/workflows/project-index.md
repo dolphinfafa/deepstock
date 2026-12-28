@@ -859,6 +859,16 @@ change is needed to replay either register.
   passed the full Windows offline recheck. Treat forms,
   revisions, repeated issuers and earlier pairs separately.
 
+### First-session opening problems and SEC reporting periods
+
+- The [six special prices](../../docs/research/cn-monthly-special-prices-results-20261228.md)
+  include four explicit references. [All 65 first-session issues](../../docs/research/cn-monthly-opening-eligibility-results-20261228.md)
+  concern timing. Keep first and later sessions separate.
+- [New SEC comparisons](../../docs/research/us-periodic-linked-pairs-results-20261228.md)
+  leave only nine joint quarterly observations and ten
+  annual ones within this additional group. No change
+  to existing research status.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

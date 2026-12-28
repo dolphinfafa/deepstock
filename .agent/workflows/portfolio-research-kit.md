@@ -1599,6 +1599,20 @@ python -B -m scripts.report_cn_monthly_listing_edges --save
 python -B -m scripts.report_cn_monthly_opening_classes --save
 ```
 
+### C1 price references and prior cutoffs
+
+Run [the transaction review](../../docs/research/cn-monthly-special-prices-results-20261228.md)
+and [the opening calendar](../../docs/research/cn-monthly-opening-eligibility-results-20261228.md)
+in Conda deepstock on the server. Preserve the two
+amounts without an explicit opening role and all
+3,290 sessions with a timing or price issue. A halted
+issuer at the preceding cutoff can still be a holding.
+
+```bash
+python -B -m scripts.report_cn_monthly_special_prices --save
+python -B -m scripts.report_cn_monthly_opening_eligibility --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
