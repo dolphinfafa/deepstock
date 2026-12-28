@@ -78,3 +78,24 @@ def test_one_year_step_and_other_gaps_are_separate():
 def test_scope_retains_unpaired_observations():
     pairs = [dict(current=None, candidates=[]), dict(current=ROW, candidates=[])]
     assert [v["status"] for v in pairs_table(pairs, {}, {}, {})] == ["no_current", "no_pair"]
+
+
+def test_2021_taxonomy_recovered_only_on_explicit_replay():
+    old = fixture().replace("dei/2024", "dei/2021")
+    assert inspect(old, ROW)["skipped"] == {"unsupported_namespace": 6}
+    revised = inspect(old, ROW, include_dei_2021=True)
+    assert revised["status"] == "common" and revised["year"] == 2024 and revised["quarter"] == "Q1"
+    assert inspect(old, ROW)["status"] == "missing"
+    with pytest.raises(DataQualityError):
+        inspect(old, ROW, include_dei_2021="yes")
+
+
+@pytest.mark.parametrize("namespace", ["dei/2021q1", "dei/20211", "other/2021"])
+def test_no_inference_from_namespace_year(namespace):
+    source = fixture().replace("dei/2024", namespace)
+    assert inspect(source, ROW, include_dei_2021=True)["status"] == "missing"
+
+
+def test_legacy_issuer_gate_is_unchanged():
+    source = fixture().replace("dei/2024", "dei/2021").replace("0000000010", "0000000019")
+    assert inspect(source, ROW, include_dei_2021=True)["status"] == "identity_or_amendment"

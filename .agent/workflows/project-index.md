@@ -809,6 +809,15 @@ change is needed to replay either register.
   cover 17 previously unlinked issuers. Preserve the
   two EA fiscal exceptions and co-registrants.
 
+### Cross-session interruptions and older DEI
+
+- The [25 new directory pages](../../docs/research/cn-monthly-halt-continuations-results-20261228.md)
+  support [42 document checks](../../docs/research/cn-monthly-halt-returns-results-20261228.md).
+  Distinguish 002260's estimates from the announced return.
+- [One of 604 SEC receipts](../../docs/research/us-periodic-other-coverage-results-20261228.md)
+  changes under explicit 2021 DEI support. Preserve the
+  separate hidden year conflict on Electronic Arts.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

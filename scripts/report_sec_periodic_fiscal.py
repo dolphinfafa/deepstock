@@ -82,7 +82,10 @@ def decide(values, row, periods):
     return "common"
 
 
-def inspect(body, row):
+def inspect(body, row, *, include_dei_2021=False):
+    """Keep historical replays fixed and allow the dated 2021 DEI taxonomy for separate checks."""
+    require(type(include_dei_2021) is bool, "Explicit taxonomy choice required")
+    supported = NAMESPACES | {"http://xbrl.sec.gov/dei/2021"} if include_dei_2021 else NAMESPACES
     root, contexts = parse(body)
     readings = defaultdict(set)
     kept, dropped, periods, hidden = Counter(), Counter(), {}, Counter()
@@ -94,7 +97,7 @@ def inspect(body, row):
         key = FACTS[name]
         context = node.get("contextRef")
         state, period = classify_context(contexts.get(context), row["cik"])
-        if namespace not in NAMESPACES:
+        if namespace not in supported:
             state = "unsupported_namespace"
         elif state == "duration" and period[1] != row["period"]:
             state = "other_end"

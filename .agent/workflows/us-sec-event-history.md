@@ -1037,6 +1037,16 @@ The 2, 4 and 64 original prefixes use stages 1, 2 and 3.
 Do not request any original again. Retain separate fiscal,
 sole-registrant and section counts.
 
+### SEC DEI 2021 and quarterly risk sections
+
+Use [the additional issuer comparison](../../docs/research/us-periodic-other-coverage-results-20261228.md)
+on Windows in Conda deepstock with
+`python -B -m scripts.report_sec_periodic_other_coverage --save`.
+The June 2023 EA tag remains disputed. The December 2022
+tag resolves on an older namespace. The standard replay
+continues to reproduce its original coverage. Preserve
+all quarterly headings and individual navigation results.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

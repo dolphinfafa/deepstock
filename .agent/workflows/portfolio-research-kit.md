@@ -1524,6 +1524,24 @@ python -B -m scripts.report_cn_monthly_halt_overlay --symbol 600455.SH --day 201
 
 Never load it as a signal or executable open.
 
+### Dated multi-session interruptions
+
+The [unfiltered issuer inventory](../../docs/research/cn-monthly-halt-continuations-results-20261228.md)
+and [four daily sequences](../../docs/research/cn-monthly-halt-returns-results-20261228.md)
+retain 27 intermediate suspensions. The 15:00 quantity
+on 002089 remains necessary for the daily sum despite the
+announced 13:00 start. Keep its opening withheld.
+
+Run the first two commands on the quantitative computer
+in Conda deepstock. After the checked metadata transfer,
+run the third in server Conda deepstock.
+
+```bash
+python -B -m scripts.cn_monthly_halt_continuations --save
+python -B -m scripts.report_cn_monthly_halt_returns --host quantitative --cache artifacts/takeover-20261224/filing-readers30/names --save
+python -B -m scripts.report_cn_monthly_halt_returns --host server --cache artifacts/takeover-20261224/filing-readers30/names --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
