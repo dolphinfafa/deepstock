@@ -42,6 +42,10 @@ Both sealed periods remain untouched. No live or paper orders.
 
 ### Research priorities
 
+Discuss [the archive comparison](docs/research/research-options-20261228.md).
+The proposed first check concerns historical US sector ETF membership
+and mandate changes. No new study is approved. Keep Track B deferred.
+
 Maintain existing observations and SEC collection. Preserve the
 December 23 index success. Check the next normal index run and monitor
 collection health independently. Do not infer a missed filing day from

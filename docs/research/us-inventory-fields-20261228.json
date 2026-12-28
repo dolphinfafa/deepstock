@@ -1,0 +1,39 @@
+{
+  "calendar_sessions": 2768,
+  "etfs": {
+    "all_files_common_sessions": 1645,
+    "all_files_complete_windows": 67,
+    "full_sector_files": 9,
+    "initial_full_files": 9,
+    "initial_sector_files": 9,
+    "initial_sector_over_500": 0,
+    "sector_files": 11,
+    "spy_sessions": 2768
+  },
+  "member_range": [
+    501,
+    506
+  ],
+  "minimum_joint_count": 494,
+  "minimum_joint_fraction": 0.9801587301587301,
+  "months": 120,
+  "months_missing_next_open": 10,
+  "securities": 708,
+  "total": {
+    "adjusted_126": 60330,
+    "adjusted_253": 60141,
+    "adjusted_63": 60426,
+    "joint": 60141,
+    "members": 60503,
+    "missing_next_close": 95,
+    "missing_next_close_after_open": 82,
+    "next_open": 59627,
+    "no_open_through_month": 13,
+    "over_100": 25032,
+    "over_1000": 592,
+    "over_500": 1870,
+    "paired": 59641,
+    "raw_close": 60503,
+    "volume_20": 60492
+  }
+}
