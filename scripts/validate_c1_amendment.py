@@ -47,7 +47,8 @@ def controls():
             require(len(trades) and result.cash.min() >= -1e-6 and np.isfinite(result.nav).all(), "Bad execution")
             if key == "E":
                 require((trades.loc[trades.side=="buy","shares"] % 100 == 0).all(), "Non-lot buy")
-            counts[f"{key}-{tier}-{minimum}"] = dict(fills=len(trades), commission=round(trades.commission.sum(),2))
+            counts[f"{key}-{tier}-{minimum}"] = dict(
+                fills=len(trades), commission=round(float(trades.commission.sum()), 2))
     return counts
 
 
