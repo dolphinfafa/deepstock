@@ -1542,6 +1542,20 @@ python -B -m scripts.report_cn_monthly_halt_returns --host quantitative --cache 
 python -B -m scripts.report_cn_monthly_halt_returns --host server --cache artifacts/takeover-20261224/filing-readers30/names --save
 ```
 
+### Separate development indicator copies
+
+Keep the [272 original indicators](../../docs/research/cn-monthly-indicator-reconstruction-results-20261228.md)
+and the proposed rows in the private server archive.
+The [285-session replay](../../docs/research/cn-monthly-indicator-replay-results-20261228.md)
+has zero invalid indicators in the copy and the same
+118 withheld opens. Never substitute the copy in a
+portfolio. In server Conda deepstock run these commands in order.
+
+```bash
+python -B -m scripts.report_cn_monthly_indicator_reconstruction --save
+python -B -m scripts.report_cn_monthly_indicator_replay --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is

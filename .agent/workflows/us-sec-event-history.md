@@ -1047,6 +1047,16 @@ tag resolves on an older namespace. The standard replay
 continues to reproduce its original coverage. Preserve
 all quarterly headings and individual navigation results.
 
+### Quarterly return links
+
+Use [the local heading comparison](../../docs/research/us-periodic-quarterly-boundaries-results-20261228.md)
+only after verifying the additional primary and fiscal
+records. In Windows Conda deepstock run
+`python -B -m scripts.report_sec_periodic_quarterly_boundaries --save`.
+Retain both navigation readings. Leave the fiscal
+exception, multi-registrant filings and unverified captions
+separate from a single-document heading gain.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

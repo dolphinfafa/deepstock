@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [42 retained documents](docs/research/cn-monthly-halt-continuations-results-20261228.md) checked [four cross-session interruptions](docs/research/cn-monthly-halt-returns-results-20261228.md). Preserve the 15:00 conflict. | Reconstruct the 272 dated share discrepancies in a detached copy. Test the original adapter with unchanged source files. |
-| 25% SEC | [604 original receipts](docs/research/us-periodic-other-coverage-results-20261228.md) checked. One older namespace recovers EA December 2022. June 2023 remains disputed. | Recheck the 21 long quarterly sections and their 67 controls against their actual next printed items. |
+| 50% C1 | [272 indicator records](docs/research/cn-monthly-indicator-reconstruction-results-20261228.md) and [285 complete sessions](docs/research/cn-monthly-indicator-replay-results-20261228.md) tested in a detached copy. | Verify the same fields across 2,674 development sessions and reconstruct the 108 monthly windows. |
+| 25% SEC | [359 quarterly reports](docs/research/us-periodic-quarterly-boundaries-results-20261228.md) reviewed. The 20 longer gains come from four issuers. | Compare original and revised paired passage availability. Retain fiscal, identity and length limits. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

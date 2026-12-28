@@ -818,6 +818,16 @@ change is needed to replay either register.
   changes under explicit 2021 DEI support. Preserve the
   separate hidden year conflict on Electronic Arts.
 
+### Detached C1 fields and SEC navigation
+
+- [Four source windows](../../docs/research/cn-monthly-indicator-reconstruction-results-20261228.md)
+  cover 272 days. The [offline replay](../../docs/research/cn-monthly-indicator-replay-results-20261228.md)
+  changes only three normalized fields. Retain all
+  original gate decisions.
+- [SEC quarterly checks](../../docs/research/us-periodic-quarterly-boundaries-results-20261228.md)
+  confirm 20 of 21 additional long passages and preserve
+  all previous confirmations. Page-only links stay unresolved.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
