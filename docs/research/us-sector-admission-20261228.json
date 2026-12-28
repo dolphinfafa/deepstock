@@ -1,0 +1,27 @@
+{
+  "actions": 443,
+  "checks_passed": true,
+  "child_sessions": 10,
+  "daily_rows": 27690,
+  "data_versions": {
+    "benchmark_manifest": "9d78ec973754704f03c792b85d0ac473993a1e953cb0c14d8c90b856496412c2",
+    "dataset": "05294fc3168ab53ffff072b6b922b7e8b276157a452e2c6e30eb25c8f176757d",
+    "distributions": "c6308a961a06d19d166cec19fdbfda308591cc43542e9a7ed01baf4117e0855b",
+    "french_daily": "ccb7bd731c20359f458c69efac68d7c263c546f7a26792f226cb4ba007268597",
+    "policy": "82dd9ee9ce994d38684977697f0ef3fa647838faef52cc050d1b0f4cedd0eb0e",
+    "prior_counts_revision": "7b1e3304ccbbdf0f25d1f9f8c8c6802644ad5e63"
+  },
+  "decisions": 118,
+  "extract": "9bdbe92e4fd82c2e591646948cc824a1dfde062df3025e7715da47cda5b5a788",
+  "factor_sessions": 2475,
+  "freeze": "dbb7b84dc93fdb94c864a29b4a6eb24f356c1e5b",
+  "initial_capacity_pass": true,
+  "input_exclusions": [],
+  "panel": "d8b69642339b7c2e4036c363f1ab60c5084fa2d578d6ee05e2d00fa5510470da",
+  "policy": "82dd9ee9ce994d38684977697f0ef3fa647838faef52cc050d1b0f4cedd0eb0e",
+  "returns_computed": false,
+  "revision": "50a6b5ca262b216beb3fcdfddc46a5f58aa9a7a8",
+  "scope": "US ETF development only",
+  "sessions": 2768,
+  "version": "05294fc3168ab53ffff072b6b922b7e8b276157a452e2c6e30eb25c8f176757d"
+}
