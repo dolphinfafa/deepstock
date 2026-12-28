@@ -645,6 +645,15 @@ change is needed to replay either register.
   Keep the [three December year issues](../../docs/research/us-periodic-annual-label-check-results-20261228.md)
   separate from 52- and 53-week calendars.
 
+### Monthly development minute evidence
+
+- [Public files and exact day projection](../../docs/research/cn-monthly-minute-source-results-20261228.md)
+  cover 306 of the 307 dates missing usable five-minute
+  evidence. The [calendar check](../../docs/research/cn-monthly-minute-volume-results-20261228.md)
+  finds 145 of 210 one-hour dates meet both tests. Each
+  starts at or after 10:30. All 256 exact ordinary controls
+  begin earlier. Keep source uncertainty and masks.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

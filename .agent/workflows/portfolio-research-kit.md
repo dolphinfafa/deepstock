@@ -1246,6 +1246,19 @@ for N equal to 1, 2 and 3. On the server after verification
 run `python -B -m scripts.report_cn_monthly_third_series --save`.
 Both commands use Conda deepstock and no online requests.
 
+### Retrospective minute quantities at monthly boundaries
+
+The [new source](../../docs/research/cn-monthly-minute-source-results-20261228.md)
+reopens 203 public historical symbols privately on Windows
+under the isolated Arrow reader. Follow that page to replay
+stages one through four offline. The [comparison](../../docs/research/cn-monthly-minute-volume-results-20261228.md)
+uses times, counts and checksums on the server. In Conda
+deepstock run `python -B -m scripts.report_cn_monthly_minute_volume --save`.
+There are 213 complete exact dates among 307, including
+51 of 66 priority dates. Preserve 61 incomplete dates,
+32 full-grid differences, one missing identifier and eleven
+interval contradictions. Keep all withheld openings.
+
 ## Next phases
 
 The fixed synthetic capacity check is
