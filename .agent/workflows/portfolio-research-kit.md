@@ -1449,6 +1449,21 @@ With the previous isolated PDF readers in Conda
 deepstock on Windows replay offline with
 `python -B -m scripts.report_cn_monthly_resumption_rules --cache artifacts/takeover-20261224/filing-readers30/listing --save`.
 
+### Original dates, separate opening constraints
+
+Replay both [daily band boundaries](../../docs/research/cn-monthly-rule-boundaries-results-20261228.md)
+and [subsequent press references](../../docs/research/cn-monthly-status-press-results-20261228.md)
+offline in server Conda deepstock with the retained PDF
+readers. Keep minutes and seconds distinct.
+
+```bash
+python -B -m scripts.report_cn_monthly_rule_boundaries --save
+python -B -m scripts.report_cn_monthly_status_press --cache artifacts/takeover-20261224/filing-readers30/names --save
+```
+
+Do not infer opening feasibility from a daily exemption.
+Do not move any press observation to the earlier cutoff.
+
 ## Next phases
 
 The fixed synthetic capacity check is

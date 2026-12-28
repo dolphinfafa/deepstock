@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [Daily calendar flags](docs/research/cn-monthly-dated-flags-results-20261228.md) recover all 20 mature status cases. [Nine notices](docs/research/cn-monthly-resumption-rules-results-20261228.md) explain daily band exceptions. | Check independent publication times for the later ten ordinary cases. Reconcile the dated exemptions with other opening constraints. |
-| 25% SEC | [97 reusable originals](docs/research/us-periodic-receipt-inventory-results-20261228.md) add 38 pairs. Another 21 require one more document each. | Review the retained pairs and check needs by filing and issuer. Avoid overlap with normal collection. |
+| 50% C1 | [Nine exemptions](docs/research/cn-monthly-rule-boundaries-results-20261228.md) retain eight timing flags. [Ten name cases](docs/research/cn-monthly-status-press-results-20261228.md) yield four reports before the affected opening. | Reconstruct multiple suspension intervals independently and compare with known delays and public clocks. |
+| 25% SEC | [33 of 38 comparisons](docs/research/us-periodic-reused-pairs-results-20261228.md) have one registrant and fiscal agreement. Fourteen support both sections. | Check only 21 missing counterparts first. Keep selection bias and clock limits explicit. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

@@ -988,6 +988,16 @@ considering additional acquisitions in the pre-existing
 collection window. Do not infer timely delivery from the
 newer archive. Keep the historical inventory fixed.
 
+### Section coverage of the additional original pairs
+
+In Windows Conda deepstock replay [the additional
+comparisons](../../docs/research/us-periodic-reused-pairs-results-20261228.md)
+with `python -B -m scripts.report_sec_periodic_reused_pairs --save`.
+Separate annual and quarterly evidence. The 21 held
+single sides are sole-registrant originals with common
+facts. Check duplicates and collector state before
+accessing any missing file. Keep two fiscal conflicts.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

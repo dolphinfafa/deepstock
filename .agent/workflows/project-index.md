@@ -760,6 +760,17 @@ change is needed to replay either register.
   include 97 reusable documents beyond the original
   364. Keep their issuer selection explicit.
 
+### Suspension precision and issuer evidence
+
+- [Four exact interruption starts](../../docs/research/cn-monthly-rule-boundaries-results-20261228.md)
+  include two seconds-level starts in the opening minute.
+  [Ten subsequent status records](../../docs/research/cn-monthly-status-press-results-20261228.md)
+  have four public references before the affected opening.
+  None establishes publication before the earlier cutoff.
+- [The additional 38 SEC pairs](../../docs/research/us-periodic-reused-pairs-results-20261228.md)
+  include 33 sole-registrant fiscal matches. Fourteen have
+  both linked sections on both sides. All are annual.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock
