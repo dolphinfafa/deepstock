@@ -624,6 +624,16 @@ change is needed to replay either register.
   One has both annuals in the initial set. Preserve all
   131 quarterly comparisons including missing spans.
 
+### Public rate presentation and annual source inventory
+
+- The [third display](../../docs/research/cn-monthly-third-feed-results-20261228.md)
+  supports different sources over different dates. The
+  earlier [March 17 exception](../../docs/research/cn-monthly-third-timing-results-20261228.md)
+  affects eight normal quoted windows. No share updates.
+- [All 106 referenced annuals](../../docs/research/us-periodic-risk-annuals-results-20261228.md)
+  are retained. Keep 56 two-sided and ten one-sided
+  quarterly citations separate. No text substitution.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

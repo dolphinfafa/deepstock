@@ -852,6 +852,18 @@ discussion. After the fiscal and navigation checks run
 `python -B -m scripts.report_sec_periodic_risk_references --save`
 under Conda deepstock on Windows. This command is offline.
 
+### Earlier annual originals for the H6 references
+
+The [annual inventory](../../docs/research/us-periodic-risk-annuals-results-20261228.md)
+retains 101 new SEC originals plus the five already present.
+Eight of the 106 have multiple registrants. The 56 two-sided
+comparisons use the original quarterly citation rules.
+Use only the local receipts after the citation register.
+Under Conda deepstock on Windows run
+`python -B -m scripts.capture_sec_periodic_risk_annuals --stage N --save`
+for N equal to 1, 2 and 3. Keep observation times separate
+from the historical filing timestamps.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

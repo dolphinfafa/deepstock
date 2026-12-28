@@ -1213,6 +1213,25 @@ python -B -m scripts.report_cn_monthly_document_dates --save
 python -B -m scripts.report_cn_monthly_single_observation --save
 ```
 
+### Third turnover display at the issue dates
+
+The [whole-lot check](../../docs/research/cn-monthly-third-feed-results-20261228.md)
+cannot distinguish the rates on the four earlier dates. On
+002564 all 44 unresolved dates are distinguishable. The
+[notice comparison](../../docs/research/cn-monthly-third-timing-results-20261228.md)
+fits a single earlier BaoStock range on 51 of 52 public
+readings from March 7 to May 22, with March 17 still open.
+Preserve all 44 in the original audit. Use Conda deepstock
+on Windows for each of stages 1 through 3 with
+`python -B -m scripts.cn_monthly_third_feed --stage N --save`.
+After the initial pairing and monthly register on the server
+run both offline reports.
+
+```bash
+python -B -m scripts.report_cn_monthly_third_feed --save
+python -B -m scripts.report_cn_monthly_third_timing --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
