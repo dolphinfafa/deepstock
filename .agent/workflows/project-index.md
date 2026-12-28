@@ -730,6 +730,15 @@ change is needed to replay either register.
   month-end 09:00 cutoff. Retain the 40 earlier 8-K
   possibilities as a separate question.
 
+### Shanghai missing minutes and H6 monthly text
+
+- [Conditional bounds](../../docs/research/cn-monthly-gap-comparison-results-20261228.md)
+  are positive on 61 dates. None of the 55 earlier
+  controls lies outside. Check turnover independently.
+- [Monthly text evidence](../../docs/research/us-periodic-monthly-evidence-results-20261228.md)
+  covers 19 pairs with both linked sections within the
+  118 same-month sole-registrant fiscal matches.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

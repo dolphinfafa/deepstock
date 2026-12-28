@@ -35,8 +35,8 @@ below to guide effort, without changing the observation schedules.
 
 | Effort | Work completed | Next decision or check |
 | ---: | --- | --- |
-| 50% C1 | [576 volume comparisons](docs/research/cn-monthly-quantity-precision-results-20261228.md) separate the 61 missing labels from 32 complete differences. Both [isolated 15:00 labels](docs/research/cn-monthly-isolated-close-results-20261228.md) lack alternate support. | Seek independent Shanghai evidence. Test whether a missing positive contribution is consistent with the earlier daily amounts. No fabricated minute. |
-| 25% SEC | [Monthly bounds](docs/research/us-periodic-monthly-calendar-results-20261228.md) leave 118 of 181 periodic pairs by month end without fiscal or multi-registrant flags. | Recheck original pairs, text boundaries and independent citations by month without scores. Observe normal collection. |
+| 50% C1 | [61 missing-label dates](docs/research/cn-monthly-gap-comparison-results-20261228.md) fall below the lower daily bound. The 55 earlier controls fit. | Test the monetary totals with retained files. Preserve disputed days and check the unresolved treatment records. |
+| 25% SEC | [19 of 118 pairs](docs/research/us-periodic-monthly-evidence-results-20261228.md) have both linked sections. None has an on-time receipt. | Inspect the existing periodic filing inventory independently of results-event selection. Observe collection. |
 | 15% Defensive | [82 calendar prefixes and 28 linked original exports](docs/research/defensive-calendar-vintages-results-20261228.md) have stable scheduled decisions. 19 of 28 daily observations differ from a monthly carry on the original file. | Preserve observed plans, frozen procedure, three losing windows, trailing threshold and risk review. Inspect the existing observation after the next run. |
 | 10% ARC and ADX | Verified [six separate segments](docs/research/adx-continuity-20261225.md) and 28 common observation gaps. | Check original task results, fresh data date, local append and delivery together. Never stitch gaps. |
 

@@ -953,6 +953,18 @@ The initiating sample is selected from results events.
 In Windows Conda deepstock replay offline with
 `python -B -m scripts.report_sec_periodic_monthly_calendar --save`.
 
+### Primary H6 passages at the monthly cutoff
+
+The [original text replay](../../docs/research/us-periodic-monthly-evidence-results-20261228.md)
+rechecked all 364 filings. The 118 same-month matches
+have 49 linked MD&A, 26 linked risk and 19 with both.
+Sixteen of 19 are annual pairs. Separate direct wording
+from annual references. No receipts qualified at the time.
+In Windows Conda deepstock on the original input use
+`python -B -m scripts.report_sec_periodic_monthly_evidence --rebuild --save`.
+Measure the selection effect of starting with results
+8-K events before extending any interpretation.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

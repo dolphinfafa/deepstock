@@ -1405,6 +1405,19 @@ On the server use both proofs under Conda deepstock
 with `python -B -m scripts.report_cn_monthly_quantity_precision --save`.
 Never use the 10,000-share boundary as a correction.
 
+### Conditional residuals for the partial days
+
+All 61 [incomplete Shanghai days](../../docs/research/cn-monthly-gap-comparison-results-20261228.md)
+fall below their daily bounds. All 55 prior controls lie
+within the bounds. Keep all six cases above the largest
+observed minute and preserve the missing clocks. No
+imputation or implied admission. On Windows in Conda
+deepstock with the earlier isolated reader replay the
+[stored public files](../../docs/research/cn-monthly-gap-reference-results-20261228.md)
+with `python -B -m scripts.cn_monthly_gap_reference --save`.
+On the server with that private proof in Conda deepstock
+use `python -B -m scripts.report_cn_monthly_gap_comparison --save`.
+
 ## Next phases
 
 The fixed synthetic capacity check is
