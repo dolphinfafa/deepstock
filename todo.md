@@ -2,7 +2,8 @@
 
 ## Active work from December 28, 2026
 
-Codex leads development and research on the MacBook Pro. Use the server
+The owner directs Deepstock and sets research priorities. Codex handles
+development and research on the MacBook Pro. Use the server
 for jobs and the [dashboard](https://dev-cn-01.yios.cn/deepstock/system).
 The quantitative computer owns collection and licensed inputs. Its native
 work stays local. The server hosts the existing Tushare credential and

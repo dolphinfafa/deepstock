@@ -7,7 +7,8 @@
 - Milestone: `m1_event_logs_only`
 - Execution status: research only, no orders. `paper_authorized=false`,
   `live_authorized=false`. IBKR is an optional later step and is not used.
-- Codex on the MacBook Pro owns development. London Mac is advisory.
+- The owner directs the project. Codex handles development on the MacBook
+  Pro. London Mac advises the owner on request.
   The original Milestone 1 release used `35ff92b` and `f160b16` on `main`.
 - Registry/catalog: not registered yet. Adding a strategy changes the fixed
   strategy counts asserted by `tests/test_web_platform.py`, so registration is

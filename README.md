@@ -5,7 +5,8 @@ trading control plane.
 
 ## Working setup
 
-Codex leads research and development on the MacBook Pro. The development
+The owner directs Deepstock and decides which research to pursue.
+Codex handles research and development on the MacBook Pro. The development
 server runs jobs, verification and the dashboard. Windows collects data and
 retains native SDKs and licensed datasets. London Mac provides independent
 advice on request. See the [project index](.agent/workflows/project-index.md)

@@ -12,7 +12,8 @@
 ## Current research handoff
 
 December 28, 2026 in China. Research paused for owner discussion. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
-and [next checks](../../todo.md). Codex leads on the Mac. The server
+and [next checks](../../todo.md). The owner directs the project.
+Codex handles research and development on the Mac. The server
 runs the development archive jobs and dashboard. The quantitative
 computer collects the authorized public data and retains licensed
 inputs locally. Use Conda deepstock on each host.
@@ -1080,17 +1081,21 @@ control plane. New major infrastructure still requires user confirmation.
 
 ## 7. Project Configuration
 
-### Operating roles from 2026-12-24
+### Operating roles
 
-- Codex on the owner's MacBook Pro leads development, research design,
-  independent strategy evaluation, review and release. The owner retains
-  decisions on risk, amendments and trading.
+- Under the [December 28 handoff](../../milestone/2026-12-28.md#owner-direction-and-london-mac),
+  the owner directly sets project priorities and decides whether to
+  continue or retire research. The owner retains decisions on risk,
+  amendments and trading.
+- Codex on the owner's MacBook Pro handles development, research design,
+  independent strategy evaluation, review and release under that direction.
 - The development server runs jobs, isolated verification, the application
   database and the authenticated dashboard. Keep its local notebooks intact.
 - The Windows quantitative computer collects data. Run native SDK checks,
   licensed studies and existing prospective observations where authorized.
   Keep raw files local and share approved metadata and aggregate evidence.
-- London Mac advises on complex questions and independent reviews as needed.
+- London Mac advises the owner on complex questions and independent reviews
+  when asked. The handoff itself assigns no research or implementation.
   The former study computer is outside the active topology.
 
 ### London Mac

@@ -5,8 +5,10 @@ Read [the project index](.agent/workflows/project-index.md) and
 all project text and for every prompt, reply, review, commit message, and status
 report exchanged with Codex.
 
-Codex on the MacBook Pro leads research, implementation and releases.
-London Mac is a consultant for complex questions and independent review.
+As of December 28, 2026, the owner directs Deepstock and sets its priorities.
+London Mac advises the owner on request. Wait for a specific question or
+assignment before starting research or making changes. Codex handles
+research, implementation and releases on the MacBook Pro.
 Answer the specific review request and identify evidence, assumptions and
 risks. For an explicitly requested patch, use a branch and report the commit,
 validation commands, and results. For backtests, include strategy and config,

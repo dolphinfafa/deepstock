@@ -1,9 +1,10 @@
 # Deepstock Project Overview
 
-As of December 24, 2026, Codex leads research and development on the MacBook
-Pro. The development server runs tasks and the authenticated dashboard.
+As of December 28, 2026, the owner directs the project. Codex handles
+research and development on the MacBook Pro. The development server
+runs tasks and the authenticated dashboard.
 Windows collects data and runs work tied to its SDKs and licensed datasets.
-London Mac advises on complex questions. The study computer is retired.
+London Mac advises the owner on request. The study computer is retired.
 Historical entries below describe the original deployments. The December 14
 retirement of standalone Stock Turtle and CSI 300 Opening Auction including E1
 remains in force.

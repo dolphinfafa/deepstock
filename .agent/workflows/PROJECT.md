@@ -10,11 +10,12 @@ automatically attached to ARC or another controller.
 The initial priority is reproducible research and paper trading; live trading is
 out of scope until separately designed, reviewed, and approved.
 
-The MacBook Pro is the primary Codex development and research workspace.
+The owner directs the project. The MacBook Pro is the primary Codex
+development and research workspace.
 Use the development server for jobs, release verification and the dashboard.
 The Windows quantitative computer owns collection and inputs that require a
-local SDK or license. London Mac provides optional independent advice. See
-[operating roles](project-index.md#operating-roles-from-2026-12-24).
+local SDK or license. London Mac advises the owner on request. See
+[operating roles](project-index.md#operating-roles).
 
 ## Mandatory Working Rules
 
