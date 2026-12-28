@@ -614,6 +614,16 @@ change is needed to replay either register.
   have one two-year increment across 181 pairs. Retain the
   conflict and all original coverage and decision dates.
 
+### Monthly and quarterly source comparisons
+
+- Recheck the [27 distinct C1 observations](../../docs/research/cn-monthly-single-observation-results-20261228.md)
+  before counting 119 single-date windows. Retain both
+  original admission decisions and the dated sources.
+- [Annual references in H6](../../docs/research/us-periodic-risk-references-results-20261228.md)
+  identify two earlier originals in 56 quarterly pairs.
+  One has both annuals in the initial set. Preserve all
+  131 quarterly comparisons including missing spans.
+
 ### Think Before Act
 
 November5 owner-authorized QMT VIP evaluation verifies token login,300-stock

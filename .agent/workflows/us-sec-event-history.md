@@ -841,6 +841,17 @@ python -B -m scripts.report_sec_periodic_fiscal --save
 python -B -m scripts.report_sec_periodic_fiscal_check --save
 ```
 
+### H6 annual references in quarterly risk sections
+
+Of 263 original quarters, 122 [literal annual references](../../docs/research/us-periodic-risk-references-results-20261228.md)
+identify 106 distinct earlier annual reports. Only five
+of them are within the 364 originals. Keep the 20 absent
+boundaries, separate filing and receipt clocks and avoid
+assuming an unchanged statement incorporates the full risk
+discussion. After the fiscal and navigation checks run
+`python -B -m scripts.report_sec_periodic_risk_references --save`
+under Conda deepstock on Windows. This command is offline.
+
 ## Owner decisions (2026-12-08)
 
 1. Use the historical SEC EDGAR archive with a conservative publication delay

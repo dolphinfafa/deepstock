@@ -1196,6 +1196,23 @@ include 19 rate disagreements, two displayed zeros and 13
 class or scale issues. Never import the later evidence into
 an earlier decision. Retain both admissions as blocked.
 
+### Repeated historical turnover questions
+
+The [119 single-day windows](../../docs/research/cn-monthly-single-observation-results-20261228.md)
+come from 27 dates by issuer. Keep the historical code, both
+quantities and the printed zeros. [Whole lots](../../docs/research/cn-monthly-volume-unit-results-20261228.md)
+break 488 agreements for two gains. The [two publication clocks](../../docs/research/cn-monthly-document-dates-results-20261228.md)
+leave at least one missing earlier comparison in 21 of 79
+normal quoted windows. Never move later evidence into an
+earlier input. After the monthly register and March revision,
+replay on the server under Conda deepstock.
+
+```bash
+python -B -m scripts.report_cn_monthly_volume_unit --save
+python -B -m scripts.report_cn_monthly_document_dates --save
+python -B -m scripts.report_cn_monthly_single_observation --save
+```
+
 ## Next phases
 
 The fixed synthetic capacity check is
