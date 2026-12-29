@@ -65,6 +65,15 @@ Use the task exit code and both publication receipts when checking a
 run. An observation can have reached the server before its catalog
 publication fails.
 
+## First new capture after the publication change
+
+On December 29 China time the [December 28 US close](../../milestone/2026-12-29.md#catalog-delivery)
+added one plan and settled the previous trading session's plan in segment
+six. All 2,716 ordered input and export acknowledgements matched while
+the Defensive inventory was running. The two settlements and zero
+switches in this segment remain below the review thresholds. Preserve
+the original five breaks. No metadata retry was needed.
+
 ## October 22 background recovery
 
 The installation uses the shared

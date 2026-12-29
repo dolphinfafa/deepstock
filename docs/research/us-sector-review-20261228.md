@@ -22,7 +22,7 @@ spending another trial. No paid input is needed for this decision.
 | Fee and fill uncertainty | Use the existing fee model, slippage stress, whole units and a USD 10,000 research balance. No claim of confirmed commission terms, live buying power or simultaneous auction fills. |
 | Old Defensive compatibility | The earlier Massive file has adjusted closes only. The legacy reconstruction validates the earlier calculation, separately from new raw-open tests. |
 | Limited independent history | There are 118 monthly intervals. The interval for excess includes gains and losses. Preserve uncertainty and do not search alternate lookbacks on these results. |
-| Metadata publication risk | The new private provenance fields failed the local publication preflight. Project only the fixed restricted schema with a digest. Retain all native evidence. Verify the regular publication separately. |
+| Metadata publication risk | Resolved on [December 29](../../milestone/2026-12-29.md#catalog-delivery). The native contract stayed on Windows. The regular publication matched the approved projection digest on both hosts. |
 
 ## Decision for the next conversation
 

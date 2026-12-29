@@ -39,6 +39,14 @@ still differs from a monthly carry using that file. This does
 not add an observed month-end, resolve the losses or authorize
 any change to the live observation procedure.
 
+## December 29, 2026 continuity check
+
+The [first post-holiday append](../../milestone/2026-12-29.md#new-observations-after-the-holiday)
+matched the original export for December 28. All 48 earlier effective
+records and plans retained their hashes. The 49th effective observation
+passes the timing and position checks. Three losing windows and the
+open risk review still prevent promotion.
+
 ## Frozen Configuration
 
 - Universe: `SPY`, `QQQ`, `IWM`, `TLT`, `IEF`, `GLD`, and `SHY`.

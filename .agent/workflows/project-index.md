@@ -11,8 +11,8 @@
 
 ## Current research handoff
 
-December 28, 2026 in China. The [count cycle](../../docs/research/c1-h7-results-20261228.md)
-ended before returns. Start with [the current handoff](../../milestone/2026-12-28.md#current-handoff)
+December 29, 2026 in China. The [count cycle](../../docs/research/c1-h7-results-20261228.md)
+ended before returns. Start with [the current handoff](../../milestone/2026-12-29.md#current-handoff)
 and [next checks](../../todo.md). The owner directs the project.
 Codex handles research and development on the Mac. The server
 runs the development archive jobs and dashboard. The quantitative
@@ -27,6 +27,9 @@ The [sector ETF development result](../../docs/research/us-sector-results-202612
 is final for this version. One restricted panel passed review. The
 top-three rule failed the comparison and is shelved. No parameter
 search or holdout. See the [discussion brief](../../docs/research/us-sector-review-20261228.md).
+The [December 29 observations](../../milestone/2026-12-29.md#new-observations-after-the-holiday)
+advanced to the December 28 US close. Both metadata publishers completed
+during overlapping runs. Neither strategy is ready for promotion.
 Keep all prior research stops.
 
 ## 1. Operating Rules

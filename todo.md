@@ -1,6 +1,6 @@
 # TODO
 
-## Active work from December 28, 2026
+## Active work from December 29, 2026
 
 The owner directs Deepstock and sets research priorities. Codex handles
 development and research on the MacBook Pro. Use the server
@@ -22,15 +22,12 @@ Jay closed the 8-K and filing-text studies while retaining collection.
 H7 was authorized separately for counts. It also stops for this cycle.
 Both sealed periods remain untouched. No live or paper orders.
 
-### Next verification
+### Observation and collection checks
 
-- The [December 28 duplicate check](milestone/2026-12-28.md)
-  verified both receipts, eight additional catalog entries, 2,716
-  unchanged ADX acknowledgements and the full 213,889-entry catalog.
-  The source session remains December 24. Verify the
-  [scoped ADX publication](.agent/workflows/adx-prospective.md)
-  on the next new capture. Compare its ordered versions and aggregate
-  receipts. Preserve gaps and use only the relevant delivery retry.
+- The [December 29 check](milestone/2026-12-29.md) verified both new
+  observations, all 2,716 ADX acknowledgements, the restricted sector
+  metadata and both 218,402-entry catalogs. The most recent source
+  session is December 28. Preserve gaps and retry only failed deliveries.
 - Require 126 settled sessions and four switches for an ADX human review.
   Defensive governance requires 30 observations over at least 42 calendar
   days, all quantitative gates and an explicit risk review.
