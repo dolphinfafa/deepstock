@@ -24,6 +24,15 @@ spending another trial. No paid input is needed for this decision.
 | Limited independent history | There are 118 monthly intervals. The interval for excess includes gains and losses. Preserve uncertainty and do not search alternate lookbacks on these results. |
 | Metadata publication risk | Resolved on [December 29](../../milestone/2026-12-29.md#catalog-delivery). The native contract stayed on Windows. The regular publication matched the approved projection digest on both hosts. |
 
+## Observation and collection follow-up
+
+The [December 29 checks](../../milestone/2026-12-29.md) verified the
+new Defensive and ADX observations. Neither meets its review requirements.
+SEC and Nasdaq coverage each reached 960 minutes. Keep the two failed
+SEC polls visible even though all 187 indexed filings were seen earlier.
+The scheduled index closed the collection check. No data purchase or
+manual repair is outstanding for this cycle.
+
 ## Decision for the next conversation
 
 If the mandate is growth above SPY after costs, keep the current stop.

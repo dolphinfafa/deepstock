@@ -2,6 +2,13 @@
 
 ## Status
 
+On December 28 the owner closed 8-K and filing-language research and
+retained SEC and Nasdaq collection. The [first post-holiday session](../../milestone/2026-12-29.md#december-28-us-collection)
+completed both minute windows and the scheduled index reconciliation.
+Preserve the SEC collector's partial status for two failed polls. The
+15-session streak measures coverage. Keep the research stops and the
+holdout in place. Earlier design and release notes follow.
+
 - Strategy ID: `us_sec_event_shadow_v1` (market `US`)
 - Policy file: `config/us_sec_event_shadow_v1.json`
 - Milestone: `m1_event_logs_only`

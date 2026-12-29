@@ -30,7 +30,9 @@ search or holdout. See the [discussion brief](../../docs/research/us-sector-revi
 The [December 29 observations](../../milestone/2026-12-29.md#new-observations-after-the-holiday)
 advanced to the December 28 US close. Both metadata publishers completed
 during overlapping runs. Neither strategy is ready for promotion.
-Keep all prior research stops.
+The [scheduled SEC index](../../milestone/2026-12-29.md#december-28-us-collection)
+matched all 187 distinct filings to earlier feed sightings. Preserve
+the two failed polls and all prior research stops.
 
 ## 1. Operating Rules
 

@@ -31,11 +31,10 @@ Both sealed periods remain untouched. No live or paper orders.
 - Require 126 settled sessions and four switches for an ADX human review.
   Defensive governance requires 30 observations over at least 42 calendar
   days, all quantitative gates and an explicit risk review.
-- The [December 24 check](docs/research/sec-edgar-calendar-20261225.md)
-  verified all 960 Nasdaq minutes and 14 consecutive complete sessions.
-  Check normal collection on December 28, the next filing day. Preserve
-  the December 23 index success and the partial SEC run on the closure
-  date. Do not repeat the completed reconciliation.
+- The [December 28 US session](milestone/2026-12-29.md#december-28-us-collection)
+  extended the streak to 15 complete sessions. Both feeds covered 960
+  minutes. All 187 distinct 8-K family filings had prior feed sightings.
+  Retain the partial SEC status and both rejected polls. No retry is due.
 
 ### Research priorities
 
@@ -44,10 +43,10 @@ failed after one registered trial. Keep it shelved, the holdout sealed
 and Track B deferred. Discuss [the objective and open issues](docs/research/us-sector-review-20261228.md)
 with the owner. Avoid any further variant or parameter search.
 
-Maintain existing observations and SEC collection. Preserve the
-December 23 index success. Check the next normal index run and monitor
-collection health independently. Do not infer a missed filing day from
-a duplicate task's exit code. No change to schedules or subscriptions.
+Maintain existing observations and SEC collection. Check successful
+daily index records separately from collector errors and the scheduler's
+latest exit code. Preserve the [holiday record](docs/research/sec-edgar-calendar-20261225.md).
+No change to schedules or subscriptions.
 
 ### Preserved limitations
 
