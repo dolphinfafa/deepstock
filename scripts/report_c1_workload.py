@@ -7,6 +7,8 @@ import json
 
 import numpy as np
 
+from scripts.cn_comparative_issuer import ROOT as COMPARATIVE, FIELDS
+from scripts.cn_development_sources import ADVANCED, PHYSICAL, EARLIER, STRICT
 from scripts.report_c1_cost_check import BASELINE, POLICY, direct_cases, pinned
 from scripts.report_c1_materiality import (
     ROOT, SOURCE, QUESTIONS, amount, calendar, difference, inputs, load, masks, path, read, require,
@@ -79,6 +81,34 @@ def queue_size(keys, chains, archive, leads):
         "issuer_days_outside_both": len({(c, stamp) for c, _, stamp, _ in left}),
         "issuers_outside_both": len({c for c, *_ in left}),
         "chains_with_all_keys_indexed": sum(set(chains[k]) <= indexed for k in keys),
+    }
+
+
+def document_index():
+    """Index only the current-period field of each paper, never a later comparative."""
+    comparative = load(ROOT / COMPARATIVE / "fields", FIELDS)["records"]
+    advanced = load(ROOT / ADVANCED / "physical", PHYSICAL)["papers"]
+    preceding = load(ROOT / EARLIER / "strict", STRICT)["papers"]
+    require(len(comparative) == 12141 and len(advanced) == 2207, "Document indexes changed")
+    values = {}
+    for reports in (comparative, advanced, preceding):
+        for row in reports.values():
+            key = row["code"], row["period"], row["stamp"]
+            value = row["combined"]["current"] if reports is comparative else row["value"]
+            values.setdefault(key, set()).add(value)
+    return values
+
+
+def remaining_work(keys, chains, known, documents):
+    needed = {term for k in keys for term in chains[k]} - known
+    exact = {term for term in needed if term[3] in documents.get(term[:3], ())}
+    missing = {term for term in needed if term[:3] not in documents}
+    return {
+        "extra_amount_leads": len(exact),
+        "same_issuer_period_and_date_without_amount_match": len(needed - missing - exact),
+        "without_document_lead": len(missing),
+        "without_amount_lead": len(needed - exact),
+        "distinct_issuer_days_without_amount_lead": len({(c, d) for c, _, d, _ in needed - exact}),
     }
 
 
@@ -175,6 +205,7 @@ def report():
     old, audit, cases = ({key(cell) for cell in group} for group in (prior, provisional, direct))
     archive = audit_index()
     known_terms = related_terms(source, reviews, updated)
+    documents = document_index()
     checked = summarize(old, chains, archive)
     original = baseline["attribution"]["audit"]
     require((checked["term_uses"], checked["matched_uses_in_old_index"], checked["complete_in_old_index"])
@@ -191,6 +222,11 @@ def report():
             "earnings": queue_size(earnings, chains, archive, known_terms),
             "provisional_audit": queue_size(audit, chains, archive, known_terms),
             "combined": queue_size(earnings | audit, chains, archive, known_terms),
+        },
+        "physical_indexes": {
+            label: remaining_work(group, chains, archive | known_terms, documents)
+            for label, group in (("earnings", earnings), ("provisional_audit", audit),
+                                 ("combined", earnings | audit))
         },
         "market_and_activity": daily, "new_documents": 0, "actual_audit": False,
         "admission": False, "returns": False, "holdout": False,
