@@ -36,10 +36,12 @@ Do not credit cash alongside automatic total-return reinvestment.
 
 ## Current C1 handoff
 
-December 28, 2026 in China. The [one preselection amendment](../../docs/research/c1-h7-amendment-20261228.md)
+January 1, 2027. The [one preselection amendment](../../docs/research/c1-h7-amendment-20261228.md)
 authorized blinded development target counts. The [results](../../docs/research/c1-h7-results-20261228.md)
-fail both limits after the one repair. Recommend shelving. Keep the
-original registration and synthetic compatibility checks unchanged.
+fail both limits with the earlier register. The [methods review](../../milestone/2027-01-01.md)
+qualifies the shelving recommendation. The original-document audit is
+incomplete and the proposed recount has not run. No new work is authorized.
+Keep the original registration and synthetic compatibility checks unchanged.
 For the new synthetic mechanics use `python -B -m scripts.validate_c1_amendment`
 in Conda deepstock. Keep the commission marked unconfirmed. Neither real returns nor a holdout run are authorized.
 

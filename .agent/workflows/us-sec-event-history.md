@@ -5,8 +5,11 @@
 December 28, 2026 in China. Jay closed 8-K and filing-language research.
 Collection remains active. H7 alone continued for the authorized
 [count screen](../../docs/research/c1-h7-results-20261228.md). Its
-permissive envelope has 845 events versus 900 required. End this
-cycle before returns. Keep the seven-member Holm family and leave
+845-event estimate is conditional on filtering of blank swap flags.
+The [January 1 review](../../milestone/2027-01-01.md) records the separate
+issuer concentration failure. Keep this cycle closed before returns.
+The proposed CEO succession question has no study authorization.
+Keep the seven-member Holm family and leave
 untested hypotheses at p=1. No policy hash for earlier work changed.
 The four-evaluation checkpoint remains incomplete.
 

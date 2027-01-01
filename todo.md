@@ -1,6 +1,6 @@
 # TODO
 
-## Active work from December 29, 2026
+## Current status on January 1, 2027
 
 The owner directs Deepstock and sets research priorities. Codex handles
 development and research on the MacBook Pro. Use the server
@@ -12,10 +12,13 @@ Run Python in the `deepstock` Conda environment on each host.
 
 ### Decision after the authorized count cycle
 
-See the [December 28 aggregate report](docs/research/c1-h7-results-20261228.md).
-Recommend shelving C1. One repair round is exhausted. A and E both failed
-the displacement tests. Do not broaden the data search, change thresholds,
-or evaluate returns. Account terms remain unconfirmed. Keep the original
+Read the [January 1 review](milestone/2027-01-01.md) alongside the
+[December 28 aggregate report](docs/research/c1-h7-results-20261228.md).
+A and E both failed the displacement tests. The old register did not
+establish that a targeted repair had been exhausted. C1 remains blocked.
+The proposed recount and US event feasibility check await owner direction.
+Do not broaden the data search, change thresholds or evaluate returns.
+Account terms remain unconfirmed. Keep the original
 registration and [one amendment](docs/research/c1-h7-amendment-20261228.md).
 
 Jay closed the 8-K and filing-text studies while retaining collection.
