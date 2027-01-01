@@ -1,0 +1,121 @@
+{
+  "baseline_sha256": "1d64ebd59627f25975c2be90ce4dd0a7398a1e171d987b248a6d2a9fc838b3a5",
+  "books": {
+    "A": {
+      "baseline": {
+        "changed_transitions": 530,
+        "issuers_displaced": 153,
+        "months": 105,
+        "peak": 7,
+        "slots": 268
+      },
+      "baseline_causes": {
+        "direct": 194,
+        "restored_by_reference_prior": 65,
+        "unresolved_with_reference_prior": 9
+      },
+      "baseline_draws": {
+        "draws": 256,
+        "random_median": 148.0,
+        "random_pass": 2
+      },
+      "conditional": {
+        "changed_transitions": 232,
+        "issuers_displaced": 57,
+        "months": 66,
+        "peak": 4,
+        "slots": 96
+      },
+      "conditional_causes": {
+        "direct": 0,
+        "restored_by_reference_prior": 55,
+        "unresolved_with_reference_prior": 41
+      },
+      "conditional_draws": {
+        "draws": 256,
+        "random_median": 56.0,
+        "random_pass": 256
+      },
+      "full_pass": true,
+      "passes": true,
+      "random_pass": true,
+      "total_and_peak_limits": [
+        108,
+        5
+      ]
+    },
+    "E": {
+      "baseline": {
+        "changed_transitions": 164,
+        "issuers_displaced": 45,
+        "months": 51,
+        "peak": 3,
+        "slots": 60
+      },
+      "baseline_causes": {
+        "direct": 36,
+        "restored_by_reference_prior": 14,
+        "unresolved_with_reference_prior": 10
+      },
+      "baseline_draws": {
+        "draws": 256,
+        "random_median": 35.0,
+        "random_pass": 1
+      },
+      "conditional": {
+        "changed_transitions": 60,
+        "issuers_displaced": 13,
+        "months": 19,
+        "peak": 1,
+        "slots": 19
+      },
+      "conditional_causes": {
+        "direct": 0,
+        "restored_by_reference_prior": 8,
+        "unresolved_with_reference_prior": 11
+      },
+      "conditional_draws": {
+        "draws": 256,
+        "random_median": 11.0,
+        "random_pass": 256
+      },
+      "full_pass": true,
+      "passes": true,
+      "random_pass": true,
+      "total_and_peak_limits": [
+        21,
+        2
+      ]
+    }
+  },
+  "cost_screen_pass": true,
+  "data_admission": false,
+  "decision": "assess document workload",
+  "development_months": 108,
+  "direct_scope": {
+    "A": {
+      "added_market_or_status_only": 28,
+      "also_market_or_status": 0,
+      "direct": 194,
+      "previous_definition": 166,
+      "unknown_status": 0
+    },
+    "E": {
+      "added_market_or_status_only": 3,
+      "also_market_or_status": 0,
+      "direct": 36,
+      "previous_definition": 33,
+      "unknown_status": 0
+    },
+    "issuer_months": 194,
+    "issuers": 59,
+    "months": 88,
+    "overlap": 36
+  },
+  "document_days_available": 2,
+  "holdout": false,
+  "plan_sha256": "197f4fb217a9ef04bb4bb4a92881cfb6b48905e62ac8cf4efb2acb618328d757",
+  "policy_sha256": "d394588c0fe93cba729bb81944081d0b27d83bd896bb03460613744d13869e2c",
+  "real_repairs": 0,
+  "returns": false
+}
