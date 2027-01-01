@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 
-from scripts.report_c1_workload import PLAN, SCREEN, pinned, sample, summarize
+from scripts.report_c1_workload import PLAN, SCREEN, pinned, queue_size, sample, summarize
 
 
 def test_cost_screen_control():
@@ -44,3 +44,6 @@ def test_repeated_terms_leave_publication_and_amount_versions_distinct():
     assert summarize(chains, chains, {original}) == dict(
         issuer_months=2, issuers=1, term_uses=4, unique_terms=3, issuer_publication_days=2,
         matched_uses_in_old_index=2, unmatched_unique_in_old_index=2, complete_in_old_index=1)
+    assert queue_size(chains, chains, {original}, {original, later}) == dict(
+        extra_keys_with_leads=1, outside_both_indexes=1, issuer_days_outside_both=1,
+        issuers_outside_both=1, chains_with_all_keys_indexed=1)

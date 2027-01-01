@@ -16,6 +16,7 @@ from scripts.report_cn_development_income import verify_identity
 from scripts.report_cn_monthly_overlap import EVIDENCE
 from scripts.report_cn_primary_evidence import AUDIT, DESTINATION
 from scripts.report_cn_statement_evidence import filings, read_revisions
+from scripts.report_cn_turnover_suspensions import CALENDAR, FOLDER, PUBLIC, intervals, open_register
 from scripts.report_cn_turnover_windows import HALT, LABELS, OFF, POSITIVE, ZERO
 
 
@@ -51,11 +52,44 @@ def summarize(keys, chains, archive):
     }
 
 
+def related_terms(source, reviews, updated):
+    """Reuse exact search keys from other dated reviews, never their admission status."""
+    leads = set()
+    for n, (_, _, level, _) in reviews.items():
+        code, cutoff, idx = source["records"][n]
+        finding = updated.get((code, cutoff), level)
+        if finding not in {"advanced_clear", "advanced_exact", "advanced_amounts",
+                           "primary_pair", "primary_amounts", "same_day", "same_day_tie"}:
+            continue
+        state = source["states"][idx][1]
+        verify_identity(code, cutoff, state)
+        for _, p, stamp, token, *_ in state[1]["joined"]:
+            require(p < stamp < cutoff, "Missing original search key")
+            leads.add((code, p, stamp, token))
+    return leads
+
+
+def queue_size(keys, chains, archive, leads):
+    unique = {term for key in keys for term in chains[key]}
+    indexed = archive | leads
+    left = unique - indexed
+    return {
+        "extra_keys_with_leads": len((unique - archive) & leads),
+        "outside_both_indexes": len(left),
+        "issuer_days_outside_both": len({(c, stamp) for c, _, stamp, _ in left}),
+        "issuers_outside_both": len({c for c, *_ in left}),
+        "chains_with_all_keys_indexed": sum(set(chains[k]) <= indexed for k in keys),
+    }
+
+
 def market_work(x, cells, days, cuts, axis, states):
     register = {(r["issuer"], r["cutoff"]): r
                 for r in load(ROOT / SOURCE / "register", QUESTIONS)["records"]
                 if r["group"] == "market"}
     reasons, history, shared = Counter(), {}, set()
+    folder = ROOT / FOLDER / "review"
+    clocks = intervals(days, axis, states, open_register(folder, CALENDAR), open_register(folder, PUBLIC))
+    spells, issuer_reasons = set(), set()
     activity_months = 0
     for i, j in cells:
         code, cutoff = axis[j][0], days[cuts[i]]
@@ -64,6 +98,7 @@ def market_work(x, cells, days, cuts, axis, states):
                 "Unexplained market exception")
         if issue:
             reasons[issue["reason"]] += 1
+            issuer_reasons.add((code, issue["reason"]))
             for item in issue["days"]:
                 require(days[cuts[i] - item["age"]] == item["day"] <= cutoff,
                         "Misdated market evidence")
@@ -74,8 +109,12 @@ def market_work(x, cells, days, cuts, axis, states):
                 state = states[d, j]
                 if state not in (POSITIVE, ZERO, HALT, OFF):
                     history[code, days[d]] = LABELS[state]
+                    require((d, j) in clocks and clocks[d, j][1] < cutoff,
+                            "Listing absence lacks an earlier issuer notice")
+                    spells.add(clocks[d, j][0])
     return {
         "market_by_reason": dict(reasons), "market_issuer_days": len(shared),
+        "market_issuer_reason_pairs": len(issuer_reasons), "listing_intervals_with_notices": len(spells),
         "missing_activity_months": activity_months, "activity_issuer_days": dict(Counter(history.values())),
         "distinct_issuer_days": len(shared | history.keys()),
         "status_unknown": sum(int(x["status_unknown"][k]) for k in cells),
@@ -135,6 +174,7 @@ def report():
                 require(state[2]["1"] == state[2]["joined"], "Missing fiscal classification")
     old, audit, cases = ({key(cell) for cell in group} for group in (prior, provisional, direct))
     archive = audit_index()
+    known_terms = related_terms(source, reviews, updated)
     checked = summarize(old, chains, archive)
     original = baseline["attribution"]["audit"]
     require((checked["term_uses"], checked["matched_uses_in_old_index"], checked["complete_in_old_index"])
@@ -147,6 +187,11 @@ def report():
         "earnings_exceptions": summarize(earnings, chains, archive),
         "earnings_by_history": dict(history), "earnings_by_existing_lead": dict(leads),
         "earnings_and_provisional_audit": summarize(earnings | audit, chains, archive),
+        "other_index_comparison": {
+            "earnings": queue_size(earnings, chains, archive, known_terms),
+            "provisional_audit": queue_size(audit, chains, archive, known_terms),
+            "combined": queue_size(earnings | audit, chains, archive, known_terms),
+        },
         "market_and_activity": daily, "new_documents": 0, "actual_audit": False,
         "admission": False, "returns": False, "holdout": False,
     }
