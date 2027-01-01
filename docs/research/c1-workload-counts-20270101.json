@@ -1,0 +1,174 @@
+{
+  "actual_audit": false,
+  "admission": false,
+  "direct_and_sample_overlap": 2,
+  "disclosure_priorities": {
+    "both_books": {
+      "outstanding_by_period_end": {
+        "0630": 1,
+        "0930": 1,
+        "1231": 1
+      },
+      "reused_terms": 28,
+      "terms": 29,
+      "uses": 111,
+      "without_amount": 3,
+      "without_document": 0
+    },
+    "provisional_audit_only": {
+      "outstanding_by_period_end": {
+        "0331": 42,
+        "0630": 23,
+        "0930": 75,
+        "1231": 78
+      },
+      "reused_terms": 18,
+      "terms": 261,
+      "uses": 279,
+      "without_amount": 218,
+      "without_document": 205
+    },
+    "remaining_A": {
+      "outstanding_by_period_end": {
+        "0331": 4,
+        "0630": 2,
+        "0930": 5,
+        "1231": 2
+      },
+      "reused_terms": 80,
+      "terms": 139,
+      "uses": 289,
+      "without_amount": 13,
+      "without_document": 3
+    }
+  },
+  "document_index_control": {
+    "amount_matches": 12119,
+    "dated_matches": 14253,
+    "development_keys": 99752,
+    "document_keys": 15020
+  },
+  "earnings_and_provisional_audit": {
+    "complete_in_old_index": 11,
+    "issuer_months": 241,
+    "issuer_publication_days": 417,
+    "issuers": 126,
+    "matched_uses_in_old_index": 80,
+    "term_uses": 679,
+    "unique_terms": 429,
+    "unmatched_unique_in_old_index": 397
+  },
+  "earnings_by_existing_lead": {
+    "advanced_clear": 46,
+    "advanced_exact": 5,
+    "advanced_incomplete": 25,
+    "coarse_statement": 7,
+    "primary_amounts": 15,
+    "primary_pair": 5,
+    "same_day": 39
+  },
+  "earnings_by_history": {
+    "advanced_period": 70,
+    "new_period_addition": 6,
+    "same_period_addition": 66
+  },
+  "earnings_exceptions": {
+    "complete_in_old_index": 11,
+    "issuer_months": 142,
+    "issuer_publication_days": 160,
+    "issuers": 47,
+    "matched_uses_in_old_index": 79,
+    "term_uses": 400,
+    "unique_terms": 168,
+    "unmatched_unique_in_old_index": 137
+  },
+  "holdout": false,
+  "market_and_activity": {
+    "activity_issuer_days": {
+      "listing_gap": 739
+    },
+    "distinct_issuer_days": 1014,
+    "listing_intervals_with_notices": 8,
+    "market_by_reason": {
+      "additional": 1,
+      "distributors": 10,
+      "historical_code": 6,
+      "restriction": 11
+    },
+    "market_issuer_days": 275,
+    "market_issuer_reason_pairs": 6,
+    "missing_activity_months": 25,
+    "status_unknown": 0
+  },
+  "new_documents": 0,
+  "original_sample": {
+    "complete_in_old_index": 0,
+    "issuer_months": 100,
+    "issuer_publication_days": 263,
+    "issuers": 84,
+    "matched_uses_in_old_index": 1,
+    "term_uses": 280,
+    "unique_terms": 270,
+    "unmatched_unique_in_old_index": 269
+  },
+  "other_index_comparison": {
+    "combined": {
+      "chains_with_all_keys_indexed": 111,
+      "extra_keys_with_leads": 104,
+      "issuer_days_outside_both": 289,
+      "issuers_outside_both": 94,
+      "outside_both_indexes": 293
+    },
+    "earnings": {
+      "chains_with_all_keys_indexed": 110,
+      "extra_keys_with_leads": 101,
+      "issuer_days_outside_both": 36,
+      "issuers_outside_both": 13,
+      "outside_both_indexes": 36
+    },
+    "provisional_audit": {
+      "chains_with_all_keys_indexed": 2,
+      "extra_keys_with_leads": 6,
+      "issuer_days_outside_both": 253,
+      "issuers_outside_both": 85,
+      "outside_both_indexes": 257
+    }
+  },
+  "physical_indexes": {
+    "combined": {
+      "distinct_issuer_days_without_amount_lead": 231,
+      "extra_amount_leads": 59,
+      "same_issuer_period_and_date_without_amount_match": 26,
+      "without_amount_lead": 234,
+      "without_document_lead": 208
+    },
+    "earnings": {
+      "distinct_issuer_days_without_amount_lead": 16,
+      "extra_amount_leads": 20,
+      "same_issuer_period_and_date_without_amount_match": 13,
+      "without_amount_lead": 16,
+      "without_document_lead": 3
+    },
+    "provisional_audit": {
+      "distinct_issuer_days_without_amount_lead": 215,
+      "extra_amount_leads": 39,
+      "same_issuer_period_and_date_without_amount_match": 13,
+      "without_amount_lead": 218,
+      "without_document_lead": 205
+    }
+  },
+  "plan_sha256": "3934f743758f6e5b3d91b062b594809af5e5974766dd0c772812da3395714bbf",
+  "provisional_sample": {
+    "complete_in_old_index": 0,
+    "issuer_months": 100,
+    "issuer_publication_days": 260,
+    "issuers": 87,
+    "matched_uses_in_old_index": 1,
+    "term_uses": 282,
+    "unique_terms": 264,
+    "unmatched_unique_in_old_index": 263
+  },
+  "returns": false,
+  "sample_overlap": 80,
+  "screen_sha256": "8fd678309f750890e884e42dee5cf6d63c6450ec652d6bb7d12c95109cb6f43c"
+}

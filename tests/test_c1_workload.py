@@ -27,6 +27,29 @@ def test_cost_screen_control():
     assert not any(counts[k] for k in ("real_repairs", "data_admission", "returns", "holdout"))
 
 
+def test_published_workload_reconciles_to_each_source_and_priority():
+    data = json.loads(pinned("docs/research/c1-workload-counts-20270101.json",
+                             "414468bbc2ca8ae5a2a50ef1a3f381d8f75dc607d348a4fdb6e78a947010573e"))
+    assert data["plan_sha256"] == PLAN and data["screen_sha256"] == SCREEN
+    assert not any(data[k] for k in ("new_documents", "actual_audit", "admission", "returns", "holdout"))
+    assert data["original_sample"]["matched_uses_in_old_index"] == 1
+    for name, table in (("combined", "earnings_and_provisional_audit"), ("earnings", "earnings_exceptions"),
+                        ("provisional_audit", "provisional_sample")):
+        first = data[table]["unmatched_unique_in_old_index"]
+        reviews = data["other_index_comparison"][name]
+        physical = data["physical_indexes"][name]
+        assert first - reviews["extra_keys_with_leads"] == reviews["outside_both_indexes"]
+        assert reviews["outside_both_indexes"] - physical["extra_amount_leads"] == physical["without_amount_lead"]
+        assert (physical["without_document_lead"] + physical["same_issuer_period_and_date_without_amount_match"]
+                == physical["without_amount_lead"])
+    priorities = data["disclosure_priorities"].values()
+    assert sum(p["terms"] for p in priorities) == data["earnings_and_provisional_audit"]["unique_terms"]
+    assert sum(p["uses"] for p in priorities) == data["earnings_and_provisional_audit"]["term_uses"]
+    for field in ("without_document", "without_amount"):
+        assert sum(p[field] for p in priorities) == data["physical_indexes"]["combined"][field + "_lead"]
+    assert all(sum(p["outstanding_by_period_end"].values()) == p["without_amount"] for p in priorities)
+
+
 def test_draw_reuses_seed_but_tracks_post_change_holdings():
     book = np.ones((108, 21), dtype=bool)
     book[:, -1] = False
