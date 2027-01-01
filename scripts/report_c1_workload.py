@@ -135,6 +135,25 @@ def remaining_work(keys, chains, known, documents):
     }
 
 
+def disclosure_priorities(shared, earnings, provisional, chains, known, documents):
+    """Assign each original once. Keep individual keys in memory on the archive host."""
+    require(shared <= earnings, "Unexpected E terms")
+    uses = Counter(term for k in earnings | provisional for term in chains[k])
+    seen, groups = set(), {}
+    for name, group in (("both_books", shared), ("remaining_A", earnings - shared),
+                        ("provisional_audit_only", provisional)):
+        terms = {term for k in group for term in chains[k]} - seen
+        seen.update(terms)
+        pending = [t for t in terms if t not in known and t[3] not in documents.get(paper_key(t), ())]
+        groups[name] = dict(terms=len(terms), uses=sum(uses[t] for t in terms),
+                            reused_terms=sum(uses[t] > 1 for t in terms),
+                            without_amount=len(pending),
+                            without_document=sum(paper_key(t) not in documents for t in pending),
+                            outstanding_by_period_end=dict(Counter(t[1][4:] for t in pending)))
+    require(seen == uses.keys(), "Missing filing references")
+    return groups
+
+
 def market_work(x, cells, days, cuts, axis, states):
     register = {(r["issuer"], r["cutoff"]): r
                 for r in load(ROOT / SOURCE / "register", QUESTIONS)["records"]
@@ -229,6 +248,8 @@ def report():
     archive = audit_index()
     known_terms = related_terms(source, reviews, updated)
     documents = document_index()
+    require(counts["E"]["direct"] == counts["overlap"], "E exceptions extend beyond A")
+    shared = {key(pair) for pair in direct if wide["E"][pair]} & earnings
     checked = summarize(old, chains, archive)
     original = baseline["attribution"]["audit"]
     require((checked["term_uses"], checked["matched_uses_in_old_index"], checked["complete_in_old_index"])
@@ -247,6 +268,8 @@ def report():
             "combined": queue_size(earnings | audit, chains, archive, known_terms),
         },
         "document_index_control": index_control(source, documents),
+        "disclosure_priorities": disclosure_priorities(
+            shared, earnings, audit, chains, archive | known_terms, documents),
         "physical_indexes": {
             label: remaining_work(group, chains, archive | known_terms, documents)
             for label, group in (("earnings", earnings), ("provisional_audit", audit),

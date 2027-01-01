@@ -5,7 +5,8 @@ import numpy as np
 import pytest
 
 from scripts.report_c1_workload import (
-    PLAN, SCREEN, index_control, paper_key, pinned, queue_size, remaining_work, sample, summarize,
+    PLAN, SCREEN, disclosure_priorities, index_control, paper_key, pinned, queue_size,
+    remaining_work, sample, summarize,
 )
 
 
@@ -68,3 +69,16 @@ def test_papers_use_the_historic_identifier_at_publication():
         document_keys=3, development_keys=2, dated_matches=1, amount_matches=1)
     with pytest.raises(ValueError, match="master identifier"):
         paper_key(("000022.SZ", *after[1:]))
+
+
+def test_disclosure_priority_preserves_reuse_across_books_and_audit():
+    first = ("000001.SZ", "20171231", "20180420", "a")
+    other = ("000001.SZ", "20180331", "20180424", "b")
+    third = ("000001.SZ", "20180630", "20180823", "c")
+    chains = {1: [first], 2: [first, other], 3: [first, third]}
+    groups = disclosure_priorities({1}, {1, 2}, {2, 3}, chains, {other}, {paper_key(third): {None}})
+    assert groups["both_books"] == dict(terms=1, uses=3, reused_terms=1, without_amount=1,
+                                       without_document=1, outstanding_by_period_end={"1231": 1})
+    assert groups["remaining_A"]["without_amount"] == 0
+    assert groups["provisional_audit_only"]["outstanding_by_period_end"] == {"0630": 1}
+    assert groups["provisional_audit_only"]["without_document"] == 0
