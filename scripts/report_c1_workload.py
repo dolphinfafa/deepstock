@@ -7,6 +7,8 @@ import json
 
 import numpy as np
 
+from deepstock.data.cn_panel import MAINLAND
+from deepstock.research.portfolio.adapters.cn import CODE_CHANGES, exchange_symbol
 from scripts.cn_comparative_issuer import ROOT as COMPARATIVE, FIELDS
 from scripts.cn_development_sources import ADVANCED, PHYSICAL, EARLIER, STRICT
 from scripts.report_c1_cost_check import BASELINE, POLICY, direct_cases, pinned
@@ -94,15 +96,36 @@ def document_index():
     for reports in (comparative, advanced, preceding):
         for row in reports.values():
             key = row["code"], row["period"], row["stamp"]
+            require(len(key[0]) == 6 and key[0].isdigit(), "Unexpected paper identifier")
             value = row["combined"]["current"] if reports is comparative else row["value"]
             values.setdefault(key, set()).add(value)
     return values
 
 
+def paper_key(term):
+    """The paper uses the six-digit ticker on the publication date."""
+    code, period, stamp, _ = term
+    require(MAINLAND.fullmatch(code) and code not in CODE_CHANGES, "Unexpected master identifier")
+    return exchange_symbol(code, stamp)[:6], period, stamp
+
+
+def index_control(source, documents):
+    """Check the join on all dated development fields before reporting any gaps."""
+    terms = {(state[0], p, d, t) for _, state in source["states"]
+             for _, p, d, t, *_ in state[1]["joined"] if d and t}
+    keys = {paper_key(term): term for term in terms}
+    require(len(keys) == len(terms), "Ambiguous current-period control")
+    hits = keys.keys() & documents.keys()
+    matches = sum(keys[k][3] in documents[k] for k in hits)
+    require(matches > 0, "Document and income indexes do not match")
+    return dict(document_keys=len(documents), development_keys=len(terms),
+                dated_matches=len(hits), amount_matches=matches)
+
+
 def remaining_work(keys, chains, known, documents):
     needed = {term for k in keys for term in chains[k]} - known
-    exact = {term for term in needed if term[3] in documents.get(term[:3], ())}
-    missing = {term for term in needed if term[:3] not in documents}
+    exact = {term for term in needed if term[3] in documents.get(paper_key(term), ())}
+    missing = {term for term in needed if paper_key(term) not in documents}
     return {
         "extra_amount_leads": len(exact),
         "same_issuer_period_and_date_without_amount_match": len(needed - missing - exact),
@@ -223,6 +246,7 @@ def report():
             "provisional_audit": queue_size(audit, chains, archive, known_terms),
             "combined": queue_size(earnings | audit, chains, archive, known_terms),
         },
+        "document_index_control": index_control(source, documents),
         "physical_indexes": {
             label: remaining_work(group, chains, archive | known_terms, documents)
             for label, group in (("earnings", earnings), ("provisional_audit", audit),

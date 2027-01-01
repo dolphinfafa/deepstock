@@ -4,7 +4,9 @@ import json
 import numpy as np
 import pytest
 
-from scripts.report_c1_workload import PLAN, SCREEN, pinned, queue_size, remaining_work, sample, summarize
+from scripts.report_c1_workload import (
+    PLAN, SCREEN, index_control, paper_key, pinned, queue_size, remaining_work, sample, summarize,
+)
 
 
 def test_cost_screen_control():
@@ -37,16 +39,32 @@ def test_draw_reuses_seed_but_tracks_post_change_holdings():
 
 
 def test_repeated_terms_leave_publication_and_amount_versions_distinct():
-    original = ("X", "20171231", "20180401", "a")
-    later = ("X", "20171231", "20180420", "a")
-    different = ("X", "20171231", "20180420", "b")
-    chains = {("X", "20180531"): [original], ("X", "20180629"): [original, later, different]}
+    code = "000001.SZ"
+    original = (code, "20171231", "20180401", "a")
+    later = (code, "20171231", "20180420", "a")
+    different = (code, "20171231", "20180420", "b")
+    chains = {(code, "20180531"): [original], (code, "20180629"): [original, later, different]}
     assert summarize(chains, chains, {original}) == dict(
         issuer_months=2, issuers=1, term_uses=4, unique_terms=3, issuer_publication_days=2,
         matched_uses_in_old_index=2, unmatched_unique_in_old_index=2, complete_in_old_index=1)
     assert queue_size(chains, chains, {original}, {original, later}) == dict(
         extra_keys_with_leads=1, outside_both_indexes=1, issuer_days_outside_both=1,
         issuers_outside_both=1, chains_with_all_keys_indexed=1)
-    assert remaining_work(chains, chains, set(), {later[:3]: {"a"}}) == dict(
+    assert remaining_work(chains, chains, set(), {("000001", "20171231", "20180420"): {"a"}}) == dict(
         extra_amount_leads=1, same_issuer_period_and_date_without_amount_match=1,
         without_document_lead=1, without_amount_lead=2, distinct_issuer_days_without_amount_lead=2)
+
+
+def test_papers_use_the_historic_identifier_at_publication():
+    before = ("001872.SZ", "20180930", "20181225", "a")
+    after = ("001872.SZ", "20180930", "20181226", "a")
+    assert paper_key(before) == ("000022", "20180930", "20181225")
+    assert paper_key(after) == ("001872", "20180930", "20181226")
+    wrong = {("001872", "20180930", "20181225"): {"a"}, ("001872", "20180630", "20181226"): {"a"}}
+    source = {"states": [[0, [before[0], {"joined": [[0, *before[1:]], [0, *after[1:]]]}]]]}
+    with pytest.raises(ValueError, match="indexes do not match"):
+        index_control(source, wrong)
+    assert index_control(source, {**wrong, paper_key(before): {"a"}}) == dict(
+        document_keys=3, development_keys=2, dated_matches=1, amount_matches=1)
+    with pytest.raises(ValueError, match="master identifier"):
+        paper_key(("000022.SZ", *after[1:]))
