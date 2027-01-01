@@ -8,7 +8,8 @@ Collection remains active. H7 alone continued for the authorized
 845-event estimate is conditional on filtering of blank swap flags.
 The [January 1 review](../../milestone/2027-01-01.md) records the separate
 issuer concentration failure. Keep this cycle closed before returns.
-The proposed CEO succession question has no study authorization.
+On January 1 Jay deferred the CEO discussion. No event count, price
+study or replacement idea was started in the shortened round.
 Keep the seven-member Holm family and leave
 untested hypotheses at p=1. No policy hash for earlier work changed.
 The four-evaluation checkpoint remains incomplete.

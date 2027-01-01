@@ -10,13 +10,20 @@ work stays local. The server hosts the existing Tushare credential and
 private monthly archive. London Mac is available for independent review.
 Run Python in the `deepstock` Conda environment on each host.
 
-### Decision after the authorized count cycle
+### Decision after the January 1 cost check
 
-Read the [January 1 review](milestone/2027-01-01.md) alongside the
-[December 28 aggregate report](docs/research/c1-h7-results-20261228.md).
-A and E both failed the displacement tests. The old register did not
-establish that a targeted repair had been exhausted. C1 remains blocked.
-The proposed recount and US event feasibility check await owner direction.
+Read the [decision page](docs/research/c1-decision-20270101.md) and
+[January 1 review](milestone/2027-01-01.md). The [December inputs](docs/research/c1-h7-results-20261228.md)
+still fail. Assuming the direct exceptions cleared brought A to 96 of
+108 allowed displacements and E to 19 of 21. C1 is the sole candidate.
+The owner has deferred the CEO discussion.
+
+- Await Jay's decision on the targeted originals. If approved, count
+  all retrieval, reconciliation and the actual post-repair audit against
+  the same two working days. Stop if the remaining work cannot fit.
+- Keep evidence gaps open. A timing estimate or provisional audit
+  sample cannot qualify C1 for historical returns or trading.
+
 Do not broaden the data search, change thresholds or evaluate returns.
 Account terms remain unconfirmed. Keep the original
 registration and [one amendment](docs/research/c1-h7-amendment-20261228.md).

@@ -11,16 +11,19 @@
 
 ## Current research handoff
 
-January 1, 2027 in China. Start with the [methods review](../../milestone/2027-01-01.md)
-and [current limits](../../todo.md). The next round is a proposal only.
+January 1, 2027 in China. Start with the [C1 decision](../../docs/research/c1-decision-20270101.md),
+[methods review](../../milestone/2027-01-01.md) and [current limits](../../todo.md).
 The [December count cycle](../../docs/research/c1-h7-results-20261228.md)
 ended before returns. The owner directs the project.
 Codex handles research and development on the Mac. The server
 runs the development archive jobs and dashboard. The quantitative
 computer collects the authorized public data and retains licensed
 inputs locally. Use Conda deepstock on each host.
-C1 failed the recorded input checks. The earlier register did not establish
-that the targeted repair was exhausted. C1 remains blocked pending review.
+C1 remains the only candidate for discussion. Both portfolios met the
+conditional cost limits after assuming all 194 direct exceptions cleared.
+The original inputs still fail. No repair or audit was completed. Await
+Jay's decision on document work, capped at two days including the audit.
+Keep the CEO discussion deferred and all paused work inactive.
 H7 stays closed. Its reported 845-event estimate is conditional.
 Keep observation and collection active. The [C1 workflow](portfolio-research-kit.md#current-c1-handoff)
 and [SEC workflow](us-sec-event-history.md#current-sec-handoff)

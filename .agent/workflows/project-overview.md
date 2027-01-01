@@ -9,6 +9,14 @@ Historical entries below describe the original deployments. The December 14
 retirement of standalone Stock Turtle and CSI 300 Opening Auction including E1
 remains in force.
 
+## January 1, 2027 research decision
+
+The [C1 decision](../../docs/research/c1-decision-20270101.md) supersedes
+the proposed three-day plan. Both books passed a hypothetical cost check.
+The observed inputs still fail and the audit remains open. C1 is the only
+candidate for a decision on further document work. Continue existing
+observation and collection schedules. No new strategy or deployment.
+
 ## December 28 owner decision
 
 The [development-only review](../../docs/research/c1-h7-results-20261228.md)

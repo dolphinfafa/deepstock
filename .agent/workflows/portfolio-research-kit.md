@@ -38,9 +38,20 @@ Do not credit cash alongside automatic total-return reinvestment.
 
 January 1, 2027. The [one preselection amendment](../../docs/research/c1-h7-amendment-20261228.md)
 authorized blinded development target counts. The [results](../../docs/research/c1-h7-results-20261228.md)
-fail both limits with the earlier register. The [methods review](../../milestone/2027-01-01.md)
-qualifies the shelving recommendation. The original-document audit is
-incomplete and the proposed recount has not run. No new work is authorized.
+fail both limits with the earlier register. The [conditional cost check](../../docs/research/c1-decision-20270101.md)
+assumed 194 exceptions resolved. A fell from 268 to 96 displaced names
+over 108 months and E from 60 to 19. Both passed all 256 seeded paths.
+The original-document audit is incomplete. Wait for the owner to decide
+whether to spend up to two additional working days including the audit.
+The [workload estimate](../../docs/research/c1-workload-counts-20270101.json)
+uses a provisional E sample only. Draw the actual audit on the final
+post-repair book. No new study, data admission or trading permission.
+
+To reproduce the aggregate checks on the development archive host only,
+use Conda deepstock and run `python -B -m scripts.report_c1_cost_check`
+then `python -B -m scripts.report_c1_workload` from the repository root.
+Compare with the [published counts](../../docs/research/c1-cost-counts-20270101.json)
+and workload estimate. Keep the issuer-level records on that host.
 Keep the original registration and synthetic compatibility checks unchanged.
 For the new synthetic mechanics use `python -B -m scripts.validate_c1_amendment`
 in Conda deepstock. Keep the commission marked unconfirmed. Neither real returns nor a holdout run are authorized.
