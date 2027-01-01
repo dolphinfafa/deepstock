@@ -1,0 +1,156 @@
+"""Size the conditional C1 document queue in memory. No acquisitions or repairs."""
+from __future__ import annotations
+
+from collections import Counter
+from hashlib import sha256
+import json
+
+import numpy as np
+
+from scripts.report_c1_cost_check import BASELINE, POLICY, direct_cases, pinned
+from scripts.report_c1_materiality import (
+    ROOT, SOURCE, QUESTIONS, amount, calendar, difference, inputs, load, masks, path, read, require,
+)
+from scripts.report_cn_development_evidence import INCOME, RESULT, TARGET, verify
+from scripts.report_cn_development_income import verify_identity
+from scripts.report_cn_monthly_overlap import EVIDENCE
+from scripts.report_cn_primary_evidence import AUDIT, DESTINATION
+from scripts.report_cn_statement_evidence import filings, read_revisions
+from scripts.report_cn_turnover_windows import HALT, LABELS, OFF, POSITIVE, ZERO
+
+
+PLAN = "3934f743758f6e5b3d91b062b594809af5e5974766dd0c772812da3395714bbf"
+SCREEN = "8fd678309f750890e884e42dee5cf6d63c6450ec652d6bb7d12c95109cb6f43c"
+
+
+def sample(book, seed):
+    require(book.shape[0] == 108 and (book.sum(1) == 20).all(), "Wrong E book")
+    draw = np.argwhere(book)[np.random.default_rng(seed).choice(2160, 100, replace=False)]
+    return {tuple(row) for row in draw}, sha256(draw.astype("<i8").tobytes()).hexdigest()
+
+
+def audit_index():
+    folder = ROOT / EVIDENCE.name
+    originals = filings(evidence=folder)
+    revisions = read_revisions(originals, evidence=folder)
+    return {(c, period, row["publication"], row["amount_sha256"])
+            for (c, period), first in originals.items()
+            for row in [first, *revisions.get((c, period), [])]}
+
+
+def summarize(keys, chains, archive):
+    uses = [term for key in keys for term in chains[key]]
+    unique = set(uses)
+    return {
+        "issuer_months": len(keys), "issuers": len({c for c, _ in keys}),
+        "term_uses": len(uses), "unique_terms": len(unique),
+        "issuer_publication_days": len({(c, stamp) for c, _, stamp, _ in unique}),
+        "matched_uses_in_old_index": sum(t in archive for t in uses),
+        "unmatched_unique_in_old_index": len(unique - archive),
+        "complete_in_old_index": sum(set(chains[k]) <= archive for k in keys),
+    }
+
+
+def market_work(x, cells, days, cuts, axis, states):
+    register = {(r["issuer"], r["cutoff"]): r
+                for r in load(ROOT / SOURCE / "register", QUESTIONS)["records"]
+                if r["group"] == "market"}
+    reasons, history, shared = Counter(), {}, set()
+    activity_months = 0
+    for i, j in cells:
+        code, cutoff = axis[j][0], days[cuts[i]]
+        issue = register.get((code, cutoff))
+        require(bool(issue) or x["strict"][i, j] or x["status_unknown"][i, j],
+                "Unexplained market exception")
+        if issue:
+            reasons[issue["reason"]] += 1
+            for item in issue["days"]:
+                require(days[cuts[i] - item["age"]] == item["day"] <= cutoff,
+                        "Misdated market evidence")
+                shared.add((code, item["day"]))
+        if not x["dated"][i, j]:
+            activity_months += 1
+            for d in range(cuts[i] - 249, cuts[i] + 1):
+                state = states[d, j]
+                if state not in (POSITIVE, ZERO, HALT, OFF):
+                    history[code, days[d]] = LABELS[state]
+    return {
+        "market_by_reason": dict(reasons), "market_issuer_days": len(shared),
+        "missing_activity_months": activity_months, "activity_issuer_days": dict(Counter(history.values())),
+        "distinct_issuer_days": len(shared | history.keys()),
+        "status_unknown": sum(int(x["status_unknown"][k]) for k in cells),
+    }
+
+
+def report():
+    pinned("docs/research/c1-workload-plan-20270101.md", PLAN)
+    result = json.loads(pinned("docs/research/c1-cost-counts-20270101.json", SCREEN))
+    require(result["cost_screen_pass"] and result["document_days_available"] == 2, "Cost stop")
+    baseline = json.loads(pinned("docs/research/c1-h7-counts-20261228.json", BASELINE))
+    seed = json.loads(pinned("config/cn_monthly_c1_v2.json", POLICY))["audit_seed"]
+    x = inputs()
+    before, wide = path(x, False), path(x, True)
+    cleared, counts = direct_cases(x, wide)
+    assumed = path(x, cleared)
+    require(counts == result["direct_scope"] and all(
+        difference(assumed[k], wide[k]) == result["books"][k]["conditional"] and
+        difference(before[k], wide[k]) == result["books"][k]["baseline"] for k in ("A", "E")),
+        "Cost screen did not reproduce")
+    prior, draw = sample(before["E"], seed)
+    require(draw == baseline["c1"]["audit"]["draw"], "Prior sample differs")
+    provisional, _ = sample(assumed["E"], seed)
+    direct = {tuple(pair) for pair in np.argwhere(cleared)}
+    days, axis, states, _, _ = masks(ROOT)
+    cuts, _, _ = calendar(days, axis, states)
+    daily = market_work(x, direct, days, cuts, axis, states)
+
+    def key(pair):
+        i, j = pair
+        return axis[j][0], days[cuts[i]]
+
+    source = load(ROOT / TARGET / "income", INCOME)
+    verify(source)
+    versions = {(c, cut): (n, idx) for n, (c, cut, idx) in enumerate(source["records"])}
+    reviews = {row[0]: row[1:] for row in load(ROOT / TARGET / "review", RESULT)["retrospective"]}
+    updated = {(r["code"], r["cutoff"]): r["facts"]["finding"] for r in
+               load(ROOT / DESTINATION / "reconciliation", AUDIT)["records"]}
+    totals = read("income")["supplement"]
+    history, leads, chains, earnings = Counter(), Counter(), {}, set()
+    for pair in direct | prior | provisional:
+        code, cutoff = k = key(pair)
+        n, idx = versions[k]
+        state = source["states"][idx][1]
+        verify_identity(code, cutoff, state)
+        require(amount(int(totals[pair])) == state[2]["joined"], "Income state differs")
+        parts = state[1]["joined"]
+        require(parts and all(p < stamp < cutoff for _, p, stamp, *_ in parts), "Late fiscal evidence")
+        chains[k] = [(code, p, stamp, token) for _, p, stamp, token, *_ in parts]
+        if pair in direct:
+            if n in reviews and not x["fixed"][pair]:
+                label, _, level, _ = reviews[n]
+                earnings.add(k)
+                history[label] += 1
+                leads[updated.get(k, level)] += 1
+            elif n not in reviews:
+                require(state[2]["1"] == state[2]["joined"], "Missing fiscal classification")
+    old, audit, cases = ({key(cell) for cell in group} for group in (prior, provisional, direct))
+    archive = audit_index()
+    checked = summarize(old, chains, archive)
+    original = baseline["attribution"]["audit"]
+    require((checked["term_uses"], checked["matched_uses_in_old_index"], checked["complete_in_old_index"])
+            == (original["terms"], original["dated_terms"], original["all_terms_documented"]),
+            "Original sample match rates changed")
+    return {
+        "plan_sha256": PLAN, "screen_sha256": SCREEN, "original_sample": checked,
+        "provisional_sample": summarize(audit, chains, archive),
+        "sample_overlap": len(audit & old), "direct_and_sample_overlap": len(cases & audit),
+        "earnings_exceptions": summarize(earnings, chains, archive),
+        "earnings_by_history": dict(history), "earnings_by_existing_lead": dict(leads),
+        "earnings_and_provisional_audit": summarize(earnings | audit, chains, archive),
+        "market_and_activity": daily, "new_documents": 0, "actual_audit": False,
+        "admission": False, "returns": False, "holdout": False,
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps(report(), sort_keys=True, indent=2))

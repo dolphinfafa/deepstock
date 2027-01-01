@@ -1,0 +1,46 @@
+"""Check dated evidence workload, draw timing and conditional cost gates."""
+import json
+
+import numpy as np
+import pytest
+
+from scripts.report_c1_workload import PLAN, SCREEN, pinned, sample, summarize
+
+
+def test_cost_screen_control():
+    pinned("docs/research/c1-workload-plan-20270101.md", PLAN)
+    counts = json.loads(pinned("docs/research/c1-cost-counts-20270101.json", SCREEN))
+    scope = counts["direct_scope"]
+    assert scope["issuer_months"] == sum(scope[k]["direct"] for k in "AE") - scope["overlap"]
+    for k in "AE":
+        row = counts["books"][k]
+        assert scope[k]["direct"] == scope[k]["previous_definition"] + scope[k]["added_market_or_status_only"]
+        for stage in ("baseline", "conditional"):
+            assert row[stage]["slots"] == sum(row[stage + "_causes"].values())
+        assert row["conditional"]["slots"] <= row["total_and_peak_limits"][0]
+        assert row["conditional"]["peak"] <= row["total_and_peak_limits"][1]
+        assert row["conditional_draws"]["random_pass"] >= 244
+    assert counts["cost_screen_pass"] and counts["document_days_available"] == 2
+    assert not any(counts[k] for k in ("real_repairs", "data_admission", "returns", "holdout"))
+
+
+def test_draw_reuses_seed_but_tracks_post_change_holdings():
+    book = np.ones((108, 21), dtype=bool)
+    book[:, -1] = False
+    rows, digest = sample(book, 20261229)
+    assert len(rows) == 100 and (rows, digest) == sample(book, 20261229)
+    book[:, 0], book[:, -1] = False, True
+    shifted, new_digest = sample(book, 20261229)
+    assert digest != new_digest and shifted == {(i, j+1) for i, j in rows}
+    with pytest.raises(ValueError, match="Wrong E book"):
+        sample(book[1:], 20261229)
+
+
+def test_repeated_terms_leave_publication_and_amount_versions_distinct():
+    original = ("X", "20171231", "20180401", "a")
+    later = ("X", "20171231", "20180420", "a")
+    different = ("X", "20171231", "20180420", "b")
+    chains = {("X", "20180531"): [original], ("X", "20180629"): [original, later, different]}
+    assert summarize(chains, chains, {original}) == dict(
+        issuer_months=2, issuers=1, term_uses=4, unique_terms=3, issuer_publication_days=2,
+        matched_uses_in_old_index=2, unmatched_unique_in_old_index=2, complete_in_old_index=1)
